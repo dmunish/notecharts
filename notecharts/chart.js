@@ -159,10 +159,9 @@ function notecharts(config, payload) {
     async function render() {
         const el = await element();
         try {
-            const compressed = typeof payload === 'string';
             await load('echarts');
-            await Promise.all([load('echarts-gl'), compressed && load('fzstd')]);
-            const { options, maps } = compressed ? decode(payload) : payload;
+            await Promise.all([load('echarts-gl'), load('fzstd')]);
+            const { options, maps } = decode(payload);
             await loadFonts(options);
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 

@@ -1,92 +1,99 @@
-"""``Palette``: sample colours from named palettes or from your own colours."""
-
 from __future__ import annotations
 
 import importlib
-from typing import get_args
 
 from ._catalog import PALETTES, PaletteName
-from ._color import RGB, ColorFormat, adjust, parse, to_string
+from ._color import RGB, adjust, parse, to_css
 
 NAMES = {name.lower(): name for name in PALETTES}
-_NAMED_PADDING = 0.1  # skip the extremes of named palettes, which are often near-white/black
+
+_PADDING = 0.1  # sequential/diverging palettes skip their extremes, which are often near-white/black
+_GRADIENT_STOPS = 5
 
 
-def Palette(
+def palette(
     palette: PaletteName | str | list[str],
     n: int,
-    format: ColorFormat = 'hex',
-    value: float | str | None = None,
-    saturation: float | str | None = None,
-    alpha: float = 1.0,
+    *,
     reverse: bool = False,
+    lighten: float = 0.0,
+    saturate: float = 0.0,
+    alpha: float = 1.0,
 ) -> list[str]:
-    """*n* colours sampled from a palette.
+    """*n* CSS colours, e.g. for ECharts' ``color`` option.
 
     Args:
-        palette: A palette name (case-insensitive, see ``PaletteBrowser()``), a single colour
-            (repeated *n* times), or a list of colours to interpolate between.
+        palette: A palette name (case-insensitive; see ``browse_palettes()``), one colour, or a
+            list of colours to blend between. Qualitative palettes (Set2, Tableau, ...) give their
+            own colours in order, repeating if needed; the others are sampled evenly.
         n: Number of colours.
-        format: ``"hex"``, ``"rgb"``, ``"rgba"`` or ``"hsv"``.
-        value: HSV brightness: a number in [0, 1] sets it, a string like ``"+0.2"`` shifts it.
-        saturation: HSV saturation, set or shifted like *value*.
-        alpha: Opacity in [0, 1]; applies to the hex, rgb and rgba formats.
-        reverse: Reverse the colour order.
+        reverse: Reverse the palette before taking colours.
+        lighten: Brightness shift in [-1, 1]; negative darkens.
+        saturate: Saturation shift in [-1, 1]; negative desaturates.
+        alpha: Opacity in [0, 1].
     """
+    return _colors(palette, n, reverse, lighten, saturate, alpha)
+
+
+def gradient(
+    palette: PaletteName | str | list[str],
+    *,
+    horizontal: bool = False,
+    reverse: bool = False,
+    lighten: float = 0.0,
+    saturate: float = 0.0,
+    alpha: float = 1.0,
+) -> dict:
+    """An ECharts linear gradient through *palette* (as for ``palette``), top to bottom or left
+    to right, for any single-colour option such as ``itemStyle.color`` or ``areaStyle.color``."""
+    stops = _colors(palette, _GRADIENT_STOPS, reverse, lighten, saturate, alpha)
+    return {
+        'type': 'linear', 'x': 0, 'y': 0, 'x2': int(horizontal), 'y2': int(not horizontal),
+        'colorStops': [{'offset': i / (len(stops) - 1), 'color': c} for i, c in enumerate(stops)],
+    }
+
+
+def _colors(spec, n, reverse, lighten, saturate, alpha) -> list[str]:
     if not isinstance(n, int) or n <= 0:
         raise ValueError(f'n must be a positive integer, got {n!r}.')
-    if format not in get_args(ColorFormat):
-        raise ValueError(f'format must be one of {get_args(ColorFormat)}, got {format!r}.')
-    for name, spec in (('value', value), ('saturation', saturation)):
-        _check_component(name, spec)
-    if not 0 <= alpha <= 1:
-        raise ValueError(f'alpha must be in [0, 1], got {alpha!r}.')
-
-    colors, padding = _source(palette)
-    sampled = _sample(colors, n, padding)
+    for name, amount, low in (('lighten', lighten, -1), ('saturate', saturate, -1), ('alpha', alpha, 0)):
+        if not low <= amount <= 1:
+            raise ValueError(f'{name} must be in [{low}, 1], got {amount!r}.')
+    source, qualitative = _source(spec)
     if reverse:
-        sampled.reverse()
-    return [to_string(adjust(rgb, value, saturation), format, alpha) for rgb in sampled]
+        source = source[::-1]
+    if qualitative:
+        picked = [source[i % len(source)] for i in range(n)]
+    else:
+        picked = _sample(source, n, _PADDING if isinstance(spec, str) else 0.0)
+    return [to_css(adjust(rgb, lighten, saturate), alpha) for rgb in picked]
 
 
-def _source(palette: str | list[str]) -> tuple[list[RGB], float]:
-    if isinstance(palette, str):
-        if name := NAMES.get(palette.lower()):
-            return _load(name), _NAMED_PADDING
+def _source(spec: str | list[str]) -> tuple[list[RGB], bool]:
+    """The palette's colours, and whether it is qualitative."""
+    if isinstance(spec, str):
+        if name := NAMES.get(spec.lower()):
+            module, attribute = f'palettable.{PALETTES[name]}'.rsplit('.', 1)
+            source = getattr(importlib.import_module(module), attribute)
+            return [tuple(c / 255 for c in rgb) for rgb in source.colors], source.type == 'qualitative'
         try:
-            return [parse(palette)], 0.0
+            return [parse(spec)], False
         except ValueError:
-            raise ValueError(f'Unknown palette or color {palette!r}; see PaletteBrowser().') from None
-    if isinstance(palette, list) and palette:
-        return [parse(color) for color in palette], 0.0
-    raise TypeError(f'palette must be a name, a color or a non-empty list of colors, got {palette!r}.')
+            raise ValueError(f'Unknown palette or color {spec!r}; see browse_palettes().') from None
+    if isinstance(spec, list) and spec:
+        return [parse(color) for color in spec], False
+    raise TypeError(f'palette must be a name, a color or a non-empty list of colors, got {spec!r}.')
 
 
-def _load(name: str) -> list[RGB]:
-    module, attribute = f'palettable.{PALETTES[name]}'.rsplit('.', 1)
-    return [tuple(c / 255 for c in rgb) for rgb in getattr(importlib.import_module(module), attribute).colors]
-
-
-def _sample(colors: list[RGB], n: int, padding: float) -> list[RGB]:
-    """*n* evenly spaced colours along the piecewise-linear gradient through *colors*."""
-    last = len(colors) - 1
+def _sample(source: list[RGB], n: int, padding: float) -> list[RGB]:
+    """*n* evenly spaced colours along the piecewise-linear gradient through *source*."""
+    last = len(source) - 1
     if n == 1 or last == 0:
-        return [colors[len(colors) // 2]] * n
+        return [source[len(source) // 2]] * n
     sampled = []
     for i in range(n):
         position = last * (padding + (1 - 2 * padding) * i / (n - 1))
         left = min(int(position), last - 1)
         t = position - left
-        sampled.append(tuple(a + (b - a) * t for a, b in zip(colors[left], colors[left + 1])))
+        sampled.append(tuple(a + (b - a) * t for a, b in zip(source[left], source[left + 1])))
     return sampled
-
-
-def _check_component(name: str, spec: float | str | None) -> None:
-    if spec is None:
-        return
-    if isinstance(spec, str):
-        if spec.strip()[:1] not in ('+', '-'):
-            raise ValueError(f'{name} offsets must start with + or -, got {spec!r}.')
-        float(spec)
-    elif not 0 <= spec <= 1:
-        raise ValueError(f'{name} must be in [0, 1] or an offset like "+0.2", got {spec!r}.')

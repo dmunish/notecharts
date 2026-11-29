@@ -3,8 +3,12 @@
 from .chart import Chart
 from .js import JSCode
 from .option import Option
-from .palette import Palette, PaletteBrowser
-from .templates import Bar, Line, Pie, Radar, Scatter
+from .palette import browse_palettes, gradient, palette
+from .templates import bar, line, pie, radar, scatter
 
-__version__ = "0.5.2"
-__all__ = ["Chart", "JSCode", "Palette", "PaletteBrowser", "Option", "Bar", "Line", "Scatter", "Radar", "Pie"]
+__version__ = "0.6.0"
+__all__ = [
+    "Chart", "JSCode", "Option",
+    "palette", "gradient", "browse_palettes",
+    "bar", "line", "scatter", "pie", "radar",
+]
