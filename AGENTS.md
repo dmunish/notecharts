@@ -56,7 +56,9 @@ In the browser, `chart.js`:
 ## Lessons and invariants
 
 - **Codec contract:** `_codec.py` encodes and `chart.js`'s `decode` reverses it, so their shape and column constants must match.
-  - A table is columnarized only when it has at least 4 rows and every column is all finite numbers or all strings. Everything else stays JSON.
+  - A table is columnarized only when it has at least 4 rows and each column's non-null values are all finite numbers or all strings. Everything else stays JSON.
+  - Nulls are stored as a list of positions, so one gap (a NaN) doesn't disable packing for a whole table.
+  - Strings that are ISO timestamps of one shape (as `to_plain` writes them) are stored as delta-coded days, seconds or microseconds since 1970. `chart.js` must rebuild the *identical* text, because ECharts reads a timestamp without a timezone as local time. The encoder formats every value back and falls back to plain strings unless all of them match.
   - Integers stay below 2**51, so zigzagged deltas stay JS-safe.
   - The header length is in UTF-8 bytes, not characters.
   - `tests/test_chart.py::test_options_reach_echarts_unchanged` guards all of this.

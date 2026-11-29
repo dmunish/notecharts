@@ -21,6 +21,16 @@ ROUND_TRIPS = {
     'big_ints': [2 ** 52, -(2 ** 52), 2 ** 53, 7],
     'mixed_rows': [[i, i * 1.5, f'cat{i % 3}'] for i in range(10)],
     'objects': [{'name': f'n{i}', 'value': i} for i in range(6)],
+    'numbers_with_gaps': [[i, None if i % 7 == 0 else i * 0.5] for i in range(20)],
+    'dates': [datetime.date(2024, 2, 27) + datetime.timedelta(days=i) for i in range(6)],
+    'times_with_gaps': [{'t': None if i == 2 else datetime.datetime(2024, 1, 1, 23, 58) + datetime.timedelta(minutes=i),
+                         'v': i} for i in range(6)],
+    'microseconds': [datetime.datetime(2024, 1, 1, 0, 0, 59, 999_998) + datetime.timedelta(microseconds=i)
+                     for i in range(4)],  # crosses a whole second, which isoformat() writes without a fraction
+    'timezones': [datetime.datetime(2024, 1, 1, i, tzinfo=datetime.timezone(datetime.timedelta(hours=5, minutes=30)))
+                  for i in range(4)],
+    'before_1970': [datetime.datetime(1900 + i, 6, 1, 12, 30) for i in range(4)],
+    'not_quite_iso': ['2024-01-01 10:00', '2024-01-01 11:00', '2024-01-01 12:00', '2024-01-01 13:00'],
     'not_columnar': [[1, '-'], [2, None], [True, 3], [{'a': 1}, 4]],
     'many_strings': [f's{i}' for i in range(70_000)],
 }
@@ -32,10 +42,18 @@ def test_options_reach_echarts_unchanged(run_js, case):
     assert run_js(chart)['options'] == chart.options
 
 
-def test_only_homogeneous_arrays_are_columnarized():
+def test_columns_of_one_type_plus_nulls_are_columnarized():
     tables = []
-    skeleton = _extract_tables({'a': {'data': [1, 2, 3, 4]}, 'b': {'data': [1, 2, 3, None]}}, tables)
-    assert skeleton == {'a': {'data': '@@C0@@'}, 'b': {'data': [1, 2, 3, None]}}
+    skeleton = _extract_tables({'a': {'data': [1, 2, None, 4]}, 'b': {'data': [1, 2, 3, '-']}}, tables)
+    assert skeleton == {'a': {'data': '@@C0@@'}, 'b': {'data': [1, 2, 3, '-']}}
+
+
+def test_large_time_series_stay_small():
+    n = 100_000
+    frame = pd.DataFrame({'t': pd.date_range('2024-01-01', periods=n, freq='min'),
+                          'value': np.round(np.cumsum(np.random.default_rng(7).normal(0, 1, n)), 2)})
+    frame.loc[5000:5100, 'value'] = np.nan
+    assert len(Chart({'dataset': {'source': frame}}).to_html()) < 300_000  # rows as JSON: about 5 MB
 
 
 GEO = {'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {'name': 'Ünïcode'},
