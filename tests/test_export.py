@@ -1,8 +1,9 @@
+import io
 import struct
 
 import pytest
 
-from notecharts import Chart, JSCode, _export
+from notecharts import Chart, JSCode, _export, scatter
 from notecharts._assets import LIBRARIES
 
 OPTIONS = {
@@ -65,3 +66,11 @@ def test_browser_errors_reach_python():
     broken = {'series': JSCode('(function () { throw new Error("boom"); })()')}
     with pytest.raises(RuntimeError, match='failed to render: boom'):
         Chart(broken).to_image()
+
+
+@needs_browser
+def test_3d_charts_export_after_echarts_gl_has_drawn():
+    pil = pytest.importorskip('PIL.Image')
+    chart = scatter(x=[0, 1, 2], y=[0, 2, 1], z=[1, 0, 2], width=400, height=400, theme='light')
+    image = pil.open(io.BytesIO(chart.to_image())).convert('L')
+    assert image.crop((0, 0, 400, 40)).getextrema()[0] > 240  # a blank band above the box, not a close-up

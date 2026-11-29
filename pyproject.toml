@@ -28,7 +28,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "numpy", "pandas", "pyright"]
+dev = ["pytest", "numpy", "pandas", "pillow", "pyright"]
 
 [project.urls]
 Homepage = "https://github.com/dmunish/notecharts"

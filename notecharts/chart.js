@@ -188,13 +188,15 @@ function notecharts(config, payload) {
             const chart = window.echarts.init(el, config.theme, {
                 renderer: config.renderer, devicePixelRatio: config.devicePixelRatio,
             });
-            if (config.export) {
-                // getDataURL draws synchronously, so without animation it captures the final frame.
+            if (config.export) {  // capture the final frame, not one mid-animation
                 options.animation = false;
                 [].concat(options.series || []).forEach(series => { series.animation = false; });
             }
             chart.setOption(options);
             if (config.export) {
+                // ECharts-GL draws on later frames and loads label textures asynchronously. Exports
+                // run on the headless browser's virtual clock, so this wait costs no real time.
+                await new Promise(resolve => setTimeout(resolve, 1000));
                 publish('notecharts-image', chart.getDataURL({ type: config.export, excludeComponents: ['toolbox'] }));
             } else {
                 new ResizeObserver(() => chart.resize()).observe(el);
