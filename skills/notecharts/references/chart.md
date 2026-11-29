@@ -146,7 +146,7 @@ Chart({
 }, height=600)
 ```
 
-Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D points), `graphGL`, `lines3D`, `map3D`, `polygons3D`, `flowGL`. Image exports of 3D charts are currently unreliable (see troubleshooting); they're fine interactively.
+Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D points), `graphGL`, `lines3D`, `map3D`, `polygons3D`, `flowGL`. Image export works for 3D charts too.
 
 ## Images and files
 

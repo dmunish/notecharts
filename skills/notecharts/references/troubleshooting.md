@@ -33,7 +33,6 @@
 - **Image is the wrong size:** exports use `width`/`height`; with `width="100%"` the size is the headless window's. Pass pixel numbers, and `pixel_ratio=2` for sharpness.
 - **`.jpg`** isn't recognised; use `.jpeg` or `format="jpeg"`.
 - **The first export is slow:** it downloads ECharts into a local cache once.
-- **3D charts (ECharts-GL) export with the camera inside the data**, a known issue. Use the interactive chart (its toolbox can save an image) until it's fixed.
 - **Fonts in images:** Google Fonts are fetched during the export, so the export needs internet for them.
 
 ## Fonts
