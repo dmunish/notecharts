@@ -121,18 +121,6 @@ chart.to_html()                # an embeddable HTML fragment
 
 Images are scaled by `pixel_ratio` and rendered locally in a headless Chromium-based browser. notecharts looks for the WebView2 runtime that ships with Windows, Chrome, Edge, Brave or Chromium. To use a specific one, set the `NOTECHARTS_BROWSER` environment variable to its path. On Colab or a bare Linux machine, install Chromium once with `pip install playwright && playwright install --with-deps chromium`.
 
-### Upgrading from 0.5
-| 0.5 | 0.6 |
-|---|---|
-| `Chart(options, maps={"HK": geo})` with `"map": "HK"` | `"map": geo` in the options |
-| `devicePixelRatio=2` | `pixel_ratio=2` |
-| `chart.display()` / `display(mode="static")` | the chart as a cell's last line / `chart.to_image()` |
-| `chart.save("png")` / `save(path=...)` | `chart.to_image("png")` / `chart.save(path)` |
-| `Palette("Viridis", 5, value="+0.2", reverse=True)` | `palette("Viridis", 5, lighten=0.2, reverse=True)` |
-| `PaletteBrowser()` | `browse_palettes()` |
-| `Bar(x, y, dataframe=df)`, `Pie(data, name, value)`, `Radar(data, series_col=...)` | `bar(df, x, y)`, `pie(df, names, values)`, `radar(df, names=...)` |
-| `compress=False` | removed; payloads are always compressed |
-
 ## Notes
 - **Name:** Pronounced ***note-charts*** or ***not-echarts***.
 - **Security:** Use of `JSCode` allows for arbitrary JavaScript execution in the browser/notebook context. Always ensure you are passing trusted code and data to your charts.
