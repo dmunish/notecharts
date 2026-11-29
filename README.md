@@ -58,7 +58,7 @@ PaletteBrowser(n=6)
 
 
 ### Templates
-Use the pre-configured templates for common visualizations, and optionally override any default styling of the class.
+Use the pre-configured templates for common visualizations, and optionally override any default styling of the class. `options` is deep-merged over the template's defaults, and a `"series"` dict in it applies to every series, e.g. `options={"series": {"label": {"show": True}}}`.
 
 ```python
 from notecharts import Line

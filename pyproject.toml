@@ -42,4 +42,4 @@ include = ["notecharts*"]
 version = {attr = "notecharts.__version__"}
 
 [tool.setuptools.package-data]
-notecharts = ["*.html"]
+notecharts = ["*.js"]

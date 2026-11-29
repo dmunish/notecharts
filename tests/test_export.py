@@ -16,8 +16,7 @@ OPTIONS = {
 
 def has_browser() -> bool:
     try:
-        _export.find_browser()
-        return True
+        return bool(_export.find_browser())
     except RuntimeError:
         return False
 
@@ -38,16 +37,16 @@ def test_missing_browser_explains_how_to_install(monkeypatch):
         _export.find_browser()
 
 
-def test_notebook_html_loads_from_cdn_and_export_html_from_disk():
+def test_notebooks_load_libraries_from_cdn_and_exports_from_disk():
     chart = Chart(OPTIONS)
-    assert LIBRARIES['echarts'] in chart._make_chart_html()
-    exported = chart._make_chart_html(export='png')
+    assert LIBRARIES['echarts'] in chart._html()
+    exported = chart._html(export='png')
     assert 'cdn.jsdelivr' not in exported and 'file://' in exported
 
 
 @needs_browser
 @pytest.mark.parametrize('fmt, magic', [('png', b'\x89PNG'), ('jpeg', b'\xff\xd8\xff'), ('svg', b'<svg')])
-def test_export_formats_including_jscode(fmt, magic):
+def test_every_format_exports_including_jscode(fmt, magic):
     assert Chart(OPTIONS, width=400, height=300).save(fmt).startswith(magic)
 
 
@@ -55,5 +54,11 @@ def test_export_formats_including_jscode(fmt, magic):
 def test_png_is_scaled_by_device_pixel_ratio(tmp_path):
     path = tmp_path / 'chart.png'
     Chart(OPTIONS, width=400, height=300, devicePixelRatio=2).save(path=path)
-    width, height = struct.unpack('>II', path.read_bytes()[16:24])  # IHDR
-    assert (width, height) == (800, 600)
+    assert struct.unpack('>II', path.read_bytes()[16:24]) == (800, 600)  # IHDR width, height
+
+
+@needs_browser
+def test_browser_errors_reach_python():
+    broken = {'series': JSCode('(function () { throw new Error("boom"); })()')}
+    with pytest.raises(RuntimeError, match='failed to render: boom'):
+        Chart(broken).save('png')
