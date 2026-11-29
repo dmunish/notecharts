@@ -98,6 +98,14 @@ uv sync --group dev
 
 Tests need Node ≥ 23.8 (it has native zstd) for the tests that run `chart.js`, and a Chromium-based browser for the export tests. Each group is skipped when its tool is missing. Every bug fix gets a test that fails without the fix.
 
+To build a wheel, always start clean:
+
+```powershell
+Remove-Item -Recurse -Force build, dist, notecharts.egg-info -ErrorAction SilentlyContinue; uv build --wheel
+```
+
+setuptools stages files in `build/` and never deletes stale ones. A module deleted or turned into a package still ships otherwise, and a stale package shadows a module of the same name. (A wheel once shipped the deleted `templates/` package beside `templates.py`.)
+
 ## Commits
 
 Format: `[<tag>] <scope>: <one-line description>`, imperative mood, lowercase, no trailing period.
