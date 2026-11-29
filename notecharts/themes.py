@@ -11,7 +11,12 @@ from ._merge import merge
 
 ThemeName = Literal['light', 'dark', 'notecharts', 'notecharts-dark']
 
+# Tableau 10: distinct, colour-blind aware, and legible on light and dark backgrounds.
+_COLORS = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f',
+           '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac']
+
 _NOTECHARTS = {
+    'color': _COLORS,
     'backgroundColor': '#ffffff',
     'animationDuration': 1000,
     'animationEasing': 'cubicOut',
@@ -23,9 +28,15 @@ _NOTECHARTS = {
     'grid': {'left': '5%', 'right': '5%', 'top': '18%', 'bottom': '18%', 'containLabel': True},
     'categoryAxis': {'axisLine': {'show': False}, 'axisTick': {'show': False},
                      'axisLabel': {'fontSize': 12, 'margin': 15}},
-    'valueAxis': {'splitLine': {'lineStyle': {'type': 'dashed'}}, 'axisLabel': {'fontSize': 12, 'margin': 15}},
+    'valueAxis': {'axisLine': {'onZero': False}, 'splitLine': {'lineStyle': {'type': 'dashed'}},
+                  'axisLabel': {'fontSize': 12, 'margin': 15}},
     'line': {'symbol': 'circle', 'symbolSize': 8, 'lineStyle': {'width': 3}},
     'scatter': {'symbolSize': 10},
+    'boxplot': {'boxWidth': [12, 40], 'itemStyle': {'color': 'transparent', 'borderWidth': 1.5}},
+    'heatmap': {'itemStyle': {'borderColor': '#ffffff', 'borderWidth': 1.5}, 'label': {'fontSize': 11},
+                'emphasis': {'itemStyle': {'shadowBlur': 8, 'shadowColor': 'rgba(0, 0, 0, 0.25)'}}},
+    'visualMap': {'orient': 'horizontal', 'left': 'center', 'bottom': 16, 'itemWidth': 12, 'itemHeight': 180,
+                  'calculable': True, 'textStyle': {'fontSize': 12}},
     # Circular charts sit a little low, between a top title and a bottom legend.
     'pie': {'radius': '55%', 'center': ['50%', '53%'], 'itemStyle': {'borderRadius': 10}},
     # Read by both the radar component and radar series; each uses the keys it knows.
@@ -46,6 +57,8 @@ _DARK = {
               'splitLine': {'lineStyle': {'color': '#263042'}}, 'splitArea': {'show': False},
               'areaStyle': {'opacity': 0.25}},
     'toolbox': {'iconStyle': {'borderColor': '#9ca3af'}},
+    'heatmap': {'itemStyle': {'borderColor': '#0b0f19'}},
+    'visualMap': {'textStyle': {'color': '#d1d5db'}},
 }
 
 
