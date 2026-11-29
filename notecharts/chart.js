@@ -37,22 +37,42 @@ function notecharts(config, payload) {
         return r;
     }
 
-    function readColumn(r, rows) {
-        const kind = r.byte(), column = new Array(rows);
-        if (kind === 0) {  // scaled integers, delta + zigzag coded
-            const scale = 10 ** r.byte();
-            for (let i = 0, value = 0; i < rows; i++) {
-                const z = r.uvarint();
-                value += z % 2 ? -(z + 1) / 2 : z / 2;
-                column[i] = value / scale;
-            }
-        } else if (kind === 1) {  // float64
-            for (let i = 0; i < rows; i++) column[i] = r.float64();
-        } else {  // dictionary-coded strings
-            const strings = Array.from({ length: r.uvarint() }, r.string);
-            for (let i = 0; i < rows; i++) column[i] = strings[r.uvarint()];
+    function readDeltas(r) {  // a count, then zigzag-coded differences
+        const ints = new Array(r.uvarint());
+        for (let i = 0, value = 0; i < ints.length; i++) {
+            const z = r.uvarint();
+            ints[i] = value += z % 2 ? -(z + 1) / 2 : z / 2;
         }
-        return column;
+        return ints;
+    }
+
+    function timeText(count, unit) {  // as Python's isoformat() wrote it
+        if (unit === 0) return new Date(count * 864e5).toISOString().slice(0, 10);
+        const text = new Date(unit === 1 ? count * 1000 : Math.floor(count / 1000)).toISOString().slice(0, 19);
+        const micro = unit === 2 ? ((count % 1e6) + 1e6) % 1e6 : 0;
+        return micro ? `${text}.${String(micro).padStart(6, '0')}` : text;
+    }
+
+    function readValues(r, kind, n) {
+        if (kind === 0) {  // integers at a decimal scale
+            const scale = 10 ** r.byte();
+            return readDeltas(r).map(v => v / scale);
+        }
+        if (kind === 1) return Array.from({ length: n }, r.float64);
+        if (kind === 2) {  // dictionary-coded strings
+            const strings = Array.from({ length: r.uvarint() }, r.string);
+            return Array.from({ length: n }, () => strings[r.uvarint()]);
+        }
+        const unit = r.byte(), suffix = r.string();  // ISO timestamps
+        return readDeltas(r).map(count => timeText(count, unit) + suffix);
+    }
+
+    function readColumn(r, rows) {
+        const kind = r.byte(), nulls = new Set(readDeltas(r));
+        const values = readValues(r, kind, rows - nulls.size);
+        if (!nulls.size) return values;
+        let next = 0;
+        return Array.from({ length: rows }, (_, i) => nulls.has(i) ? null : values[next++]);
     }
 
     function readTable(r) {

@@ -31,7 +31,7 @@ def to_plain(obj: Any) -> Any:
     if isinstance(obj, float):
         return obj if math.isfinite(obj) else None
     if isinstance(obj, (datetime.date, datetime.time)):
-        return obj.isoformat()
+        return obj.isoformat() if obj == obj else None  # pandas NaT is a date that isn't equal to itself
     if hasattr(obj, '__geo_interface__'):  # GeoDataFrames, shapely geometries
         return to_plain(obj.__geo_interface__)
     if hasattr(obj, 'columns') and hasattr(obj, 'to_dict'):
