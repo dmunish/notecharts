@@ -28,7 +28,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "numpy", "pandas"]
+dev = ["pytest", "numpy", "pandas", "pyright"]
 
 [project.urls]
 Homepage = "https://github.com/dmunish/notecharts"
@@ -42,4 +42,4 @@ include = ["notecharts*"]
 version = {attr = "notecharts.__version__"}
 
 [tool.setuptools.package-data]
-notecharts = ["*.js"]
+notecharts = ["*.js", "*.pyi", "py.typed"]
