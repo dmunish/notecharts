@@ -7,10 +7,11 @@ from typing import Literal, get_args
 
 from IPython.display import HTML, Image, display
 
+from ._assets import LIBRARIES, local_libraries
 from ._codec import compress, extract_columnar
-from ._export import render_to_bytes
+from ._export import render_image
 from ._fonts import discover_fonts
-from ._serialize import JSCode, contains_jscode, serialize_options, to_json, to_plain
+from ._serialize import JSCode, serialize_options, to_json, to_plain
 from .option import Option
 
 __all__ = ['Chart', 'JSCode', 'Renderer', 'Theme']
@@ -89,10 +90,10 @@ class Chart:
             self.options.setdefault('backgroundColor', 'white')
         self.fonts = list(discover_fonts(self.options, JSCode))
 
-    def _make_chart_html(self, chart_id: str | None = None) -> str:
-        if chart_id is None:
-            chart_id = f'echart_{uuid.uuid4().hex}'
-
+    def _make_chart_html(self, export: str | None = None) -> str:
+        """Notebook HTML, or with *export* a page that publishes that image format."""
+        # The SVG renderer ignores getDataURL's type, so raster exports need canvas.
+        renderer = self.renderer if export is None else ('svg' if export == 'svg' else 'canvas')
         if self.compress:
             skeleton, blob = extract_columnar(self.options)
             options_code = compress(serialize_options(skeleton), blob)
@@ -103,11 +104,13 @@ class Chart:
 
         return (_HTML_TEMPLATE
             .replace('__FONT_LINK__', self._build_font_link())
-            .replace('__CHART_ID__', chart_id)
+            .replace('__LIBRARIES__', to_json(LIBRARIES if export is None else local_libraries()))
+            .replace('__CHART_ID__', f'echart_{uuid.uuid4().hex}')
             .replace('__WIDTH__', html.escape(self.width))
             .replace('__HEIGHT__', html.escape(self.height))
             .replace('__THEME__', self.theme)
-            .replace('__RENDERER__', self.renderer)
+            .replace('__RENDERER__', renderer)
+            .replace('__EXPORT_FORMAT__', to_json(export))
             .replace('__DEVICE_PIXEL_RATIO__', str(self.devicePixelRatio))
             .replace('__COMPRESS_FORMAT__', 'zstd' if self.compress else 'none')
             .replace('__HAS_MAPS__', _bool_js(self.maps))
@@ -137,7 +140,8 @@ class Chart:
         Args:
             format: ``"html"``, ``"png"``, ``"jpeg"``, or ``"svg"``.  Defaults to
                 ``"png"``, or is inferred from the *path* suffix when provided.
-                Raster and vector formats are rendered by the remote renderer.
+                Images are rendered by a local headless Chromium (see
+                ``NOTECHARTS_BROWSER``).
             path: Optional destination file path.  When given, the bytes are
                 written there and *None* is returned.
 
@@ -146,8 +150,8 @@ class Chart:
             is given.
 
         Raises:
-            ValueError: *format* is unsupported, or *options* contain ``JSCode``
-                when a non-HTML format is requested.
+            ValueError: *format* is unsupported.
+            RuntimeError: no Chromium-based browser was found for an image export.
         """
         if format is None:
             format = Path(path).suffix.lstrip('.').lower() if path else 'png'
@@ -156,20 +160,7 @@ class Chart:
         if format == 'html':
             payload = self._make_chart_html().encode('utf-8')
         else:
-            if contains_jscode(self.options):
-                raise ValueError(
-                    'JSCode options can only be exported as HTML. '
-                    'Use save(format="html").'
-                )
-            payload = render_to_bytes(
-                options=self.options,
-                maps=self.maps,
-                width=self.width,
-                height=self.height,
-                theme=self.theme,
-                device_pixel_ratio=self.devicePixelRatio,
-                format=format,
-            )
+            payload = render_image(self._make_chart_html(export=format))
 
         if path is None:
             return payload
@@ -185,11 +176,10 @@ class Chart:
 
         Args:
             mode: ``"interactive"`` (default) embeds the live ECharts HTML;
-                ``"static"`` renders a remote PNG and embeds it as an image.
+                ``"static"`` embeds a PNG exported with :meth:`save`.
 
         Raises:
-            ValueError: *mode* is invalid, or *options* contain ``JSCode``
-                when ``mode="static"`` is requested.
+            ValueError: *mode* is invalid.
         """
         if _validate_param(mode, DisplayMode, 'mode') == 'static':
             display(

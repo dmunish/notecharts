@@ -3,6 +3,8 @@ __FONT_LINK__
 <script>
 (function() {
 
+    var LIBRARIES = __LIBRARIES__;  // notecharts/_assets.py
+
     function waitForDom(id, cb) {
         var dom = document.getElementById(id);
         if (dom) { cb(dom); return; }
@@ -198,7 +200,20 @@ __FONT_LINK__
                 });
             }
 
+            var exportFormat = __EXPORT_FORMAT__;
+            if (exportFormat) {
+                // No animation, so getDataURL (which draws synchronously) sees the final frame.
+                options.animation = false;
+                [].concat(options.series || []).forEach(function(s) { s.animation = false; });
+            }
             chart.setOption(options);
+            if (exportFormat) {
+                // Read by notecharts/_export.py from the headless browser's DOM dump.
+                var out = document.createElement('pre');
+                out.id = 'notecharts-export';
+                out.textContent = chart.getDataURL({ type: exportFormat, excludeComponents: ['toolbox'] });
+                document.body.appendChild(out);
+            }
 
             window.addEventListener('resize', function () { chart.resize(); });
         });
@@ -240,7 +255,7 @@ __FONT_LINK__
         var needsFzstd = '__COMPRESS_FORMAT__' !== 'none' || __MAPS_COMPRESSED__;
         if (typeof window.echarts !== 'undefined') {
             if (needsFzstd && typeof window.fzstd === 'undefined') {
-                loadScript('https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js', function() {
+                loadScript(LIBRARIES.fzstd, function() {
                     initChart(window.echarts, window.fzstd);
                 });
             } else {
@@ -248,10 +263,10 @@ __FONT_LINK__
             }
             return;
         }
-        loadScript('https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js', function() {
-            loadScript('https://cdn.jsdelivr.net/npm/echarts-gl@2.1.0/dist/echarts-gl.min.js', function() {
+        loadScript(LIBRARIES.echarts, function() {
+            loadScript(LIBRARIES['echarts-gl'], function() {
                 if (needsFzstd && typeof window.fzstd === 'undefined') {
-                    loadScript('https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js', function() {
+                    loadScript(LIBRARIES.fzstd, function() {
                         initChart(window.echarts, window.fzstd);
                     });
                 } else {
@@ -264,8 +279,8 @@ __FONT_LINK__
     function loadViaRequire() {
         var needsFzstd = '__COMPRESS_FORMAT__' !== 'none' || __MAPS_COMPRESSED__;
         var paths = {
-            'echarts': 'https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min',
-            'echarts-gl': 'https://cdn.jsdelivr.net/npm/echarts-gl@2.1.0/dist/echarts-gl.min'
+            'echarts': LIBRARIES.echarts.replace(/\.js$/, ''),
+            'echarts-gl': LIBRARIES['echarts-gl'].replace(/\.js$/, '')
         };
         require.config({ paths: paths });
 
@@ -280,7 +295,7 @@ __FONT_LINK__
         }
 
         if (needsFzstd && typeof window.fzstd === 'undefined') {
-            fetch('https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js')
+            fetch(LIBRARIES.fzstd)
                 .then(function(res) { return res.text(); })
                 .then(function(text) {
                     var wrapper = new Function('module', 'exports', 'define', text);
