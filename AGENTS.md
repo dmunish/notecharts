@@ -11,7 +11,7 @@ notecharts/
   chart.js           everything that runs in the browser: decode, load libraries and fonts, render
   js.py              JSCode, to_plain (JSON-ready copy), script-safe to_json / to_js
   themes.py          built-in ECharts theme objects, including the notecharts look
-  templates.py       bar, line, scatter, pie, radar: data -> plain dataset/encode options
+  templates.py       bar, line, scatter, histogram, boxplot, heatmap, pie, radar: data -> plain options
   _merge.py          deep merge used by themes and template overrides
   _codec.py          compact payload encoder (columnar tables + zstd + Z85); chart.js decodes it
   _assets.py         library URLs (one source of truth) and cached copies for exports
@@ -76,12 +76,15 @@ In the browser, `chart.js`:
   - Exports switch animation off and capture right after `setOption`. `getDataURL` draws synchronously, while waiting for ECharts' `finished` event depends on animation frames ticking under the headless browser's virtual clock, which proved flaky.
   - Libraries come from the local cache (`_assets.py`), never the CDN, because per-export CDN fetches proved flaky.
 - **Browser discovery (`find_browser`):** the order is `$NOTECHARTS_BROWSER`, then `PATH`, then known install locations. On Windows the WebView2 runtime comes first because it ships with the OS. Don't pass `--user-data-dir`: headless Chromium already uses a throwaway profile, and Brave hangs on a brand-new one. Pass `--no-sandbox` only when running as root (Colab, Docker).
-- **Templates** are functions that emit plain, readable options: `dataset` + `encode` where ECharts supports it, plain `data` for scatter (ECharts-GL) and radar.
+- **Templates** are functions that emit plain, readable options: `dataset` + `encode` where ECharts supports it, plain `data` elsewhere (scatter, because of ECharts-GL; grouped series; radar; boxplot; heatmap).
+  - Templates are for what notebook users plot every day (exploratory data analysis, ML, the social sciences, coursework). Add one only when turning a DataFrame into the options is the hard part, such as binning or quartiles. Prefer a keyword on an existing template (`group=`, `stack=`, `horizontal=`) to a new function.
+  - Statistics are computed in Python, with no numpy dependency: histogram bins, and quartiles by linear interpolation (numpy's default) with whiskers at 1.5 IQR. The histogram is a `custom` series whose `renderItem` draws each bin edge to edge, because ECharts has no histogram series.
+  - Layout that depends on the data stays in the template: `line` picks a value or time x-axis from its data, and dense lines drop their dots and vertical grid. Single-series charts hide the legend and reclaim its space, heatmaps rotate more than 8 labels, and dark themes run the default sequential scale dark to bright.
   - The look lives in the `"notecharts"` theme (`themes.py`), never in template code. A template only adds what a theme can't: the dataset, encodings, axis types, tooltip triggers and toolbox.
   - Data references follow one rule: a column name when `data` is given, else the values themselves. A list means one series per column, and a dict names the series.
   - Shared keywords are declared once, in `Style` (a TypedDict with `Unpack`), so editors autocomplete them.
   - In `options`, a `"series"` dict applies to every series. That's the one rule beyond a plain deep merge.
-- **Themes** are ECharts theme objects. A theme's top-level key applies to the component or series type of that name, and `radar` is read by both the radar component and the radar series. Theme objects don't inherit, so dark variants are built by merging over the light one.
+- **Themes** are ECharts theme objects. The notecharts themes use Tableau 10, because ECharts 6's default palette includes a dark slate that disappears on dark backgrounds, and they keep value axes at the plot edges (`onZero: false`) so axis lines don't cut through the data. A theme's top-level key applies to the component or series type of that name, and `radar` is read by both the radar component and the radar series. Theme objects don't inherit, so dark variants are built by merging over the light one.
 - **Palettes:**
   - Qualitative palettes (palettable's `type`) hand out their own colours in order, so the catalog points them at their largest variant. Sequential and diverging palettes are sampled evenly, skipping 10% at each end.
   - Output is `#rrggbb`, or `rgba()` when there's alpha. These are CSS forms ECharts parses, and HSV isn't one.

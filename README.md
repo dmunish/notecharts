@@ -73,17 +73,23 @@ Chart(options, width=700, height=400, theme="notecharts")
 A chart shows itself as the last line of a cell. `Chart` takes `width` and `height` (numbers are pixels), `theme`, `renderer` (`"canvas"` or `"svg"`) and `pixel_ratio`.
 
 ### Templates
-One line from data to chart. With a DataFrame (or a dict of columns), pass column names; without one, pass the values themselves. A list of `y` columns makes one series each, and a dict names them.
+One line from data to chart. With a DataFrame (or a dict of columns), pass column names; without one, pass the values themselves. A list of `y` columns makes one series each, and a dict names them; `group="column"` makes one series per value of a column instead.
 
 ```python
-from notecharts import bar, line, scatter, pie, radar
+from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, radar
 
-bar(df, x="day", y=["sales", "costs"], title="Weekly Sales", palette="Set2")
-line(x=["Mon", "Tue", "Wed"], y={"Product A": [120, 200, 150], "Product B": [180, 160, 200]})
-scatter(df, x="height", y="weight", z="age")                    # 3D with z
+line(runs, x="epoch", y="val_loss", group="run")                # numeric x axis; dates get a time axis
+scatter(df, x="height", y="weight", group="species")            # add z= for 3D
+bar(importances, x="feature", y="importance", horizontal=True)
+bar(survey, x="question", y=["agree", "neutral", "disagree"], stack=True, palette="Set2")
+histogram(df, x="returns", bins=40)
+boxplot(tips, x="day", y="tip")                                 # whiskers at 1.5 IQR, outliers as points
+heatmap(df.corr())                                              # also heatmap(df, x=..., y=..., value=...)
 pie(values={"Apples": 40, "Pears": 25, "Plums": 35})
 radar(df, names="team", max=50_000, theme="notecharts-dark", font="Poppins")
 ```
+
+`heatmap` picks a diverging colour scale centred on zero when values cross it, as in correlation matrices, and a sequential one otherwise.
 
 Every template accepts `title`, `palette`, `font`, `options` and any `Chart` keyword. `options` is deep-merged over the defaults, and a `"series"` dict in it applies to every series: `options={"series": {"label": {"show": True}}}`. Templates produce plain ECharts options, so `chart.options` shows what was built, ready to copy and adapt.
 
