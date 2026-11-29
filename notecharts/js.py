@@ -21,8 +21,9 @@ class JSCode:
 
 
 def to_plain(obj: Any) -> Any:
-    """A deep copy of *obj* made of JSON types: numpy/pandas values via ``tolist()``,
-    dates as ISO strings, NaN/inf as ``None`` (an ECharts gap). ``JSCode`` is kept."""
+    """A deep copy of *obj* made of JSON types: ``__geo_interface__`` objects as GeoJSON,
+    DataFrames as row objects (ECharts' ``dataset.source`` format), numpy/pandas values via
+    ``tolist()``, dates as ISO strings, NaN/inf as ``None`` (an ECharts gap). ``JSCode`` is kept."""
     if isinstance(obj, dict):
         return {k: to_plain(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
@@ -31,6 +32,10 @@ def to_plain(obj: Any) -> Any:
         return obj if math.isfinite(obj) else None
     if isinstance(obj, (datetime.date, datetime.time)):
         return obj.isoformat()
+    if hasattr(obj, '__geo_interface__'):  # GeoDataFrames, shapely geometries
+        return to_plain(obj.__geo_interface__)
+    if hasattr(obj, 'columns') and hasattr(obj, 'to_dict'):
+        return to_plain(obj.to_dict('records'))
     if hasattr(obj, 'tolist'):
         return to_plain(obj.tolist())
     return obj

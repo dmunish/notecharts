@@ -30,14 +30,16 @@ Click the images above to view how to make them.
 
 ## Key Features
 
-- **Declarative API:** Pass a dictionary, get a chart. No complex class hierarchies to learn.
-- **Rich Color Palettes:** Browse 185 professionally-designed customizable color palettes from [Palettable](https://jiffyclub.github.io/palettable/), or make your own palettes from scratch.
-- **JavaScript Support:** Inject raw JavaScript functions using `JSCode` for formatters, tooltips, and custom processing logic.
-- **Code Completion:** Declare the type of the config dict as `Option` for hinting and auto-complete. 
-- **Font Injection:** Automatically detect font declarations in your config, fetch the corresponding fonts (if available) from Google Fonts.
-- **Templates:** Includes pre-built primitives like `Bar`, `Line`, `Scatter`, `Radar` and `Pie` with beautiful defaults.
-- **Environment Agnostic:** Works seamlessly in VS Code and Google Colab.
-- **Compression:** Compresses the data and config objects so the notebook doesn't balloon in size.
+- **ECharts, unchanged:** Options are the ECharts option dict as in the [docs](https://echarts.apache.org/en/option.html), so examples from the gallery and elsewhere run as is.
+- **Python data in place:** wherever ECharts expects JSON, use DataFrames (`"dataset": {"source": df}`), numpy arrays, pandas Series, dates, and GeoJSON or GeoDataFrames (`"map": gdf`).
+- **Palettes:** 185 palettes from [Palettable](https://jiffyclub.github.io/palettable/), as plain colour lists (`palette()`) or gradients (`gradient()`) for any colour option.
+- **Themes:** the polished `"notecharts"` and `"notecharts-dark"` looks, stock ECharts `"light"` and `"dark"`, or any theme from the ECharts Theme Builder.
+- **Templates:** `bar`, `line`, `scatter`, `pie` and `radar` turn a DataFrame into readable ECharts options in one line.
+- **JavaScript:** `JSCode` for formatters, tooltips and custom logic.
+- **Fonts:** any `fontFamily` in your options is fetched from Google Fonts.
+- **Code completion:** annotate options as `Option` for hints and autocomplete.
+- **Images:** export PNG, JPEG or SVG locally, using a browser you already have.
+- **Works everywhere, stays small:** Jupyter, VS Code and Colab; data is compressed so notebooks don't balloon.
 
 ## Installation
 
@@ -47,129 +49,89 @@ pip install notecharts
 
 ## Usage
 
-### Palette Browser
-Use the built-in PaletteBrowser to explore available palettes, or visualize custom palettes.
-```python
-from notecharts import PaletteBrowser
-
-PaletteBrowser(n=6)
-```
-<img src="https://github.com/dmunish/notecharts/blob/main/assets/browser.png?raw=true" alt="Palette Browser" width="100%" border="0"></img>
-
-
-### Templates
-Use the pre-configured templates for common visualizations, and optionally override any default styling of the class. `options` is deep-merged over the template's defaults, and a `"series"` dict in it applies to every series, e.g. `options={"series": {"label": {"show": True}}}`.
+### Charts
+If you can find an example in the [ECharts Gallery](https://echarts.apache.org/examples/en/index.html), you can run it here: write its options as a dict.
 
 ```python
-from notecharts import Line
-
-Line(
-    x=["Mon", "Tue", "Wed", "Thu", "Fri"],
-    y={
-        "Product A": [120, 200, 150, 220, 280],
-        "Product B": [180, 160, 200, 240, 290],
-        "Product C": [160, 120, 140, 190, 250]
-    },
-    title="Weekly Sales",
-    palette="Spectral",
-    theme="dark",
-    width="650px",
-    font="Elms Sans",
-    options= {
-        "legend": {"itemGap": 25} # Override class defaults
-    }
-).display()
-```
-
-#### With DataFrames
-
-All pre-built charts support direct DataFrame integration:
-
-```python
-import pandas as pd
-import random
-from notecharts import Radar
- 
-random.seed()
- 
-df = pd.DataFrame({
-    "Category": ["Primary", "Secondary", "Tertiary", "Quaternary"],
-    "Equipment": [random.randint(4000, 6000) for _ in range(4)],
-    "Materials": [random.randint(10000, 16000) for _ in range(4)],
-    "Food & Beverage": [random.randint(10000, 30000) for _ in range(4)],
-    "Apparel": [random.randint(10000, 40000) for _ in range(4)],
-    "Tourism": [random.randint(10000, 50000) for _ in range(4)],
-    "Technology": [random.randint(5000, 15000) for _ in range(4)],
-})
- 
-Radar(
-    data=df,
-    series_col="Category",
-    title="Radar",
-    theme="dark",
-    palette={
-        "palette": "agSunset",
-        "value": "+0.5"         # Offset-based modifications to palette
-    },
-    width="600px",
-    font="Poppins",
-).display()
-```
-
-
-### Full Control
-Complete control over every aspect of the chart, through a beautiful, declarative API. If you can find an example on the [ECharts Gallery](https://echarts.apache.org/examples/en/index.html), you can run it in `notecharts`.
-
-```python
-from notecharts import Chart, JSCode, Palette, Option
+from notecharts import Chart, JSCode, Option, palette
 
 options: Option = {
-    "title": {"text": "Bar Chart"},
-    "textStyle": {"fontFamily": "Josefin Sans"},    # Automatically loaded from Google Fonts
-    "xAxis": {"type": "category"},
-    "yAxis": {
-        "axisLabel": {
-            "formatter": JSCode("function(v) { return '$' + v.toLocaleString(); }")
-        }
-    },
-    "tooltip": {
-        "trigger": "axis"
-    },
+    "title": {"text": "Weekly Sales"},
+    "textStyle": {"fontFamily": "Josefin Sans"},          # loaded from Google Fonts
+    "tooltip": {"trigger": "axis"},
     "legend": {},
-    "dataset": {
-        "source": [
-            ["Product", "Sales", "Expenses", "Profit"],
-            ["Mon", 120, 80, 40],
-            ["Tue", 150, 100, 50],
-            ["Wed", 200, 120, 80],
-            ["Thurs", 180, 110, 70],
-            ["Fri", 220, 140, 80],
-        ]
-    },
-
-    "series": [
-        {"name": "Sales", "type": "bar"},
-        {"name": "Expenses", "type": "bar"},
-        {"name": "Profit", "type": "bar"}
-    ],
-    "color": Palette("Bamako", 3)   # Load n colors from any palette,
-                                    # or create your own palette through interpolation,
-                                    # like Palette(["#003566", "#ffc300"], 5)
+    "dataset": {"source": df},                            # a DataFrame with day, sales, costs columns
+    "xAxis": {"type": "category"},
+    "yAxis": {"axisLabel": {"formatter": JSCode("v => '$' + v.toLocaleString()")}},
+    "series": [{"type": "bar"}, {"type": "bar"}],
+    "color": palette("Bamako", 2),                        # plain colours from any palette
 }
 
-Chart(options, width="700px").display()
+Chart(options, width=700, height=400, theme="notecharts")
 ```
 
-### Saving Charts
-Use `save()` to export the chart as raw bytes in `html`, `png` (default), `jpeg`, or `svg` format. Pass a `path` to write directly to a file; the format is inferred from the file extension. Images are scaled by `devicePixelRatio`.
+A chart shows itself as the last line of a cell. `Chart` takes `width` and `height` (numbers are pixels), `theme`, `renderer` (`"canvas"` or `"svg"`) and `pixel_ratio`.
 
-Image exports render the chart locally in a headless Chromium-based browser. notecharts looks for the WebView2 runtime that ships with Windows, Chrome, Edge, Brave or Chromium. To use a specific one, set the `NOTECHARTS_BROWSER` environment variable to its path. On Colab or a bare Linux machine, install Chromium once with `pip install playwright && playwright install --with-deps chromium`.
+### Templates
+One line from data to chart. With a DataFrame (or a dict of columns), pass column names; without one, pass the values themselves. A list of `y` columns makes one series each, and a dict names them.
 
 ```python
-png = Chart(options, devicePixelRatio=2).save("png")   # -> bytes
-Chart(options).save(path="chart.png")                  # writes file, returns None
-Chart(options).save(path="chart.svg")                 # inferred from extension
+from notecharts import bar, line, scatter, pie, radar
+
+bar(df, x="day", y=["sales", "costs"], title="Weekly Sales", palette="Set2")
+line(x=["Mon", "Tue", "Wed"], y={"Product A": [120, 200, 150], "Product B": [180, 160, 200]})
+scatter(df, x="height", y="weight", z="age")                    # 3D with z
+pie(values={"Apples": 40, "Pears": 25, "Plums": 35})
+radar(df, names="team", max=50_000, theme="notecharts-dark", font="Poppins")
 ```
+
+Every template accepts `title`, `palette`, `font`, `options` and any `Chart` keyword. `options` is deep-merged over the defaults, and a `"series"` dict in it applies to every series: `options={"series": {"label": {"show": True}}}`. Templates produce plain ECharts options, so `chart.options` shows what was built, ready to copy and adapt.
+
+### Palettes and gradients
+```python
+from notecharts import palette, gradient, browse_palettes
+
+browse_palettes()                                      # every palette; click to copy
+palette("Viridis", 5)                                  # ['#482475', ...]
+palette("Set2", 3)                                     # qualitative palettes keep their own colours
+palette(["#003566", "#ffc300"], 5)                     # blend your own
+palette("Magma", 4, reverse=True, lighten=0.2, saturate=-0.1, alpha=0.8)
+gradient("Plasma")                                     # an ECharts linear gradient, e.g. for areaStyle.color
+```
+
+Templates take the same thing: `palette="Viridis"`, a list of colours, or `palette={"palette": "Viridis", "reverse": True}`.
+
+### Themes
+`theme` is `"light"` (default) or `"dark"` for stock ECharts, `"notecharts"` or `"notecharts-dark"` for this library's look (the templates' default), or any ECharts theme object, such as one exported from the [Theme Builder](https://echarts.apache.org/en/theme-builder.html).
+
+### Maps
+Put the GeoJSON, or a GeoPandas GeoDataFrame, where ECharts expects a map name. There's no `registerMap` step:
+
+```python
+Chart({"series": [{"type": "map", "map": hk_geojson}]})
+Chart({"geo": {"map": countries_gdf}, "series": [...]})
+```
+
+### Images and files
+```python
+chart.to_image("png")          # PNG bytes; as a cell's last line, shows the image
+chart.save("chart.svg")        # html, png, jpeg or svg, from the file extension
+chart.to_html()                # an embeddable HTML fragment
+```
+
+Images are scaled by `pixel_ratio` and rendered locally in a headless Chromium-based browser. notecharts looks for the WebView2 runtime that ships with Windows, Chrome, Edge, Brave or Chromium. To use a specific one, set the `NOTECHARTS_BROWSER` environment variable to its path. On Colab or a bare Linux machine, install Chromium once with `pip install playwright && playwright install --with-deps chromium`.
+
+### Upgrading from 0.5
+| 0.5 | 0.6 |
+|---|---|
+| `Chart(options, maps={"HK": geo})` with `"map": "HK"` | `"map": geo` in the options |
+| `devicePixelRatio=2` | `pixel_ratio=2` |
+| `chart.display()` / `display(mode="static")` | the chart as a cell's last line / `chart.to_image()` |
+| `chart.save("png")` / `save(path=...)` | `chart.to_image("png")` / `chart.save(path)` |
+| `Palette("Viridis", 5, value="+0.2", reverse=True)` | `palette("Viridis", 5, lighten=0.2, reverse=True)` |
+| `PaletteBrowser()` | `browse_palettes()` |
+| `Bar(x, y, dataframe=df)`, `Pie(data, name, value)`, `Radar(data, series_col=...)` | `bar(df, x, y)`, `pie(df, names, values)`, `radar(df, names=...)` |
+| `compress=False` | removed; payloads are always compressed |
 
 ## Notes
 - **Name:** Pronounced ***note-charts*** or ***not-echarts***.

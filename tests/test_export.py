@@ -39,21 +39,24 @@ def test_missing_browser_explains_how_to_install(monkeypatch):
 
 def test_notebooks_load_libraries_from_cdn_and_exports_from_disk():
     chart = Chart(OPTIONS)
-    assert LIBRARIES['echarts'] in chart._html()
+    assert LIBRARIES['echarts'] in chart.to_html()
     exported = chart._html(export='png')
     assert 'cdn.jsdelivr' not in exported and 'file://' in exported
 
 
 @needs_browser
 @pytest.mark.parametrize('fmt, magic', [('png', b'\x89PNG'), ('jpeg', b'\xff\xd8\xff'), ('svg', b'<svg')])
-def test_every_format_exports_including_jscode(fmt, magic):
-    assert Chart(OPTIONS, width=400, height=300).save(fmt).startswith(magic)
+def test_every_format_exports_and_displays(fmt, magic):
+    image = Chart(OPTIONS, width=400, height=300).to_image(fmt)
+    assert image.startswith(magic)
+    shown = {'png': image._repr_png_, 'jpeg': image._repr_jpeg_, 'svg': image._repr_svg_}[fmt]()
+    assert shown is not None
 
 
 @needs_browser
-def test_png_is_scaled_by_device_pixel_ratio(tmp_path):
+def test_saved_png_is_scaled_by_pixel_ratio(tmp_path):
     path = tmp_path / 'chart.png'
-    Chart(OPTIONS, width=400, height=300, devicePixelRatio=2).save(path=path)
+    Chart(OPTIONS, width=400, height=300, pixel_ratio=2).save(path)
     assert struct.unpack('>II', path.read_bytes()[16:24]) == (800, 600)  # IHDR width, height
 
 
@@ -61,4 +64,4 @@ def test_png_is_scaled_by_device_pixel_ratio(tmp_path):
 def test_browser_errors_reach_python():
     broken = {'series': JSCode('(function () { throw new Error("boom"); })()')}
     with pytest.raises(RuntimeError, match='failed to render: boom'):
-        Chart(broken).save('png')
+        Chart(broken).to_image()

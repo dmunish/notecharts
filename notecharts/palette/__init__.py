@@ -1,8 +1,7 @@
-"""Colour palettes: ``Palette`` samples colours, ``PaletteBrowser`` shows them."""
+"""Colour palettes: ``palette`` and ``gradient`` return plain ECharts values; ``browse_palettes`` shows them."""
 
-from ._browser import PaletteBrowser
+from ._browser import browse_palettes
 from ._catalog import PaletteName
-from ._color import ColorFormat
-from ._palette import Palette
+from ._palette import gradient, palette
 
-__all__ = ['Palette', 'PaletteBrowser', 'PaletteName', 'ColorFormat']
+__all__ = ['palette', 'gradient', 'browse_palettes', 'PaletteName']

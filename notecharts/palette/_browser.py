@@ -7,7 +7,7 @@ from typing import Literal
 
 from IPython.display import HTML, display
 
-from ._palette import NAMES, Palette
+from ._palette import NAMES, palette
 
 _STYLE = """<style>
 .nc-palettes { display: flex; flex-wrap: wrap; gap: 24px 18px; padding: 12px 4px;
@@ -29,33 +29,36 @@ _COPY = (
 )
 
 
-def PaletteBrowser(
-    palette: str | list[str] = 'all',
+def browse_palettes(
+    palettes: str | list[str] | None = None,
+    *,
+    n: int = 6,
     mode: Literal['discrete', 'gradient'] = 'discrete',
     height: int = 50,
     width: int = 250,
-    n: int = 6,
 ) -> None:
-    """Show palettes as clickable swatches.
+    """Show palettes as swatches; click a colour or a name to copy it.
 
     Args:
-        palette: ``"all"``, a palette name, a list of names, a colour, or a list of colours
+        palettes: None for all, a palette name, a list of names, or a list of colours
             (shown as one custom palette).
+        n: Colours per palette.
         mode: ``"discrete"`` bands or a smooth ``"gradient"``.
         height: Swatch height in pixels.
         width: Card width in pixels.
-        n: Colours per palette.
     """
-    if isinstance(palette, str):
-        names = sorted(NAMES.values(), key=str.lower) if palette.strip().lower() == 'all' else [palette]
-    elif isinstance(palette, list) and palette:
-        names = palette if all(str(p).lower() in NAMES for p in palette) else None
+    if palettes is None:
+        names = sorted(NAMES.values(), key=str.lower)
+    elif isinstance(palettes, str):
+        names = [palettes]
+    elif isinstance(palettes, list) and palettes:
+        names = palettes if all(str(p).lower() in NAMES for p in palettes) else None
     else:
-        raise TypeError('palette must be "all", a name, a colour, or a non-empty list of them.')
+        raise TypeError('palettes must be None, a name, or a non-empty list of names or colours.')
     if names is None:  # a custom list of colours
-        cards = {'Custom Palette': Palette(palette, max(n, len(palette)))}
+        cards = {'Custom Palette': palette(palettes, max(n, len(palettes)))}
     else:
-        cards = {NAMES.get(name.lower(), name): Palette(name, n) for name in names}
+        cards = {NAMES.get(name.lower(), name): palette(name, n) for name in names}
 
     body = ''.join(_card(name, colors, mode, height, width) for name, colors in cards.items())
     display(HTML(f'{_STYLE}<div class="nc-palettes">{body}</div>'))

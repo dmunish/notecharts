@@ -7,6 +7,7 @@ import pytest
 
 from notecharts import Chart, JSCode
 from notecharts._codec import _extract_tables
+from notecharts.themes import THEMES
 
 
 def line(data):
@@ -25,10 +26,9 @@ ROUND_TRIPS = {
 }
 
 
-@pytest.mark.parametrize('compress', [True, False])
 @pytest.mark.parametrize('case', ROUND_TRIPS)
-def test_options_reach_echarts_unchanged(run_js, case, compress):
-    chart = Chart(line(ROUND_TRIPS[case]), compress=compress)
+def test_options_reach_echarts_unchanged(run_js, case):
+    chart = Chart(line(ROUND_TRIPS[case]))
     assert run_js(chart)['options'] == chart.options
 
 
@@ -38,9 +38,26 @@ def test_only_homogeneous_arrays_are_columnarized():
     assert skeleton == {'a': {'data': '@@C0@@'}, 'b': {'data': [1, 2, 3, None]}}
 
 
-def test_maps_are_registered(run_js):
-    geo = {'type': 'FeatureCollection', 'features': [{'properties': {'name': 'Ünïcode'}}]}
-    assert run_js(Chart(line([1, 2]), maps={'world': geo}))['maps'] == {'world': geo}
+GEO = {'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {'name': 'Ünïcode'},
+       'geometry': {'type': 'Polygon', 'coordinates': [[[0, 0], [1, 0], [1, 1], [0, 0]]]}}]}
+
+
+class Shape:  # like a GeoDataFrame or a shapely geometry
+    __geo_interface__ = GEO
+
+
+def test_geojson_goes_where_the_map_name_goes(run_js):
+    chart = Chart({'geo': {'map': Shape()}, 'series': [{'type': 'map', 'map': GEO}]})
+    received = run_js(chart)
+    name = received['options']['geo']['map']
+    assert received['options']['series'][0]['map'] == name  # the same map is embedded once
+    assert received['maps'] == {name: GEO}
+
+
+def test_themes_reach_echarts_init(run_js):
+    assert run_js(Chart({}, theme='notecharts'))['theme'] == THEMES['notecharts']
+    assert run_js(Chart({}, theme='dark'))['theme'] == 'dark'
+    assert run_js(Chart({}, theme={'color': ['#123456']}))['theme'] == {'color': ['#123456']}
 
 
 def test_jscode_becomes_a_function(run_js):
@@ -48,33 +65,37 @@ def test_jscode_becomes_a_function(run_js):
     assert run_js(chart)['options']['tooltip'] == {'formatter': '[function]'}
 
 
-@pytest.mark.parametrize('compress', [True, False])
-def test_strings_cannot_close_the_script_tag(run_js, compress):
+def test_strings_cannot_close_the_script_tag(run_js):
     options = {'title': {'text': '</script><script>alert(1)</script> & <b>'}}
-    chart = Chart(options, compress=compress)
-    assert chart._html().count('</script>') == 1
+    chart = Chart(options)
+    assert chart.to_html().count('</script>') == 1
     assert run_js(chart)['options']['title'] == options['title']
 
 
-def test_numpy_pandas_and_dates_become_json(run_js):
-    options = line(np.array([1.5, np.nan, 3.0, 4.0]))
-    options['xAxis'] = {'data': pd.to_datetime(['2024-01-01', '2024-01-02'])}
-    options['yAxis'] = {'max': np.int64(10), 'min': datetime.date(2024, 1, 1)}
+def test_python_data_types_become_json(run_js):
+    frame = pd.DataFrame({'day': ['Mon', 'Tue'], 'sales': [1.5, np.nan]})
+    options = {
+        'dataset': {'source': frame},
+        'xAxis': {'data': pd.to_datetime(['2024-01-01', '2024-01-02'])},
+        'yAxis': {'max': np.int64(10), 'min': datetime.date(2024, 1, 1)},
+        'series': [{'type': 'line', 'data': np.array([1.5, np.inf])}],
+    }
     received = run_js(Chart(options))['options']
-    assert received['series'][0]['data'] == [1.5, None, 3.0, 4.0]
+    assert received['dataset']['source'] == [{'day': 'Mon', 'sales': 1.5}, {'day': 'Tue', 'sales': None}]
     assert received['xAxis']['data'] == ['2024-01-01T00:00:00', '2024-01-02T00:00:00']
     assert received['yAxis'] == {'max': 10, 'min': '2024-01-01'}
+    assert received['series'][0]['data'] == [1.5, None]
 
 
 def test_user_options_are_never_modified():
     options = {'series': [{'type': 'bar', 'data': [1, 2, 3, 4, 5]}]}
     before = json.dumps(options)
-    Chart(options)._html()
+    Chart(options).to_html()
     assert json.dumps(options) == before
 
 
 def test_size_numbers_are_pixels_and_attributes_escaped():
-    html = Chart({}, width=600, height='300px"><b')._html()
+    html = Chart({}, width=600, height='300px"><b').to_html()
     assert 'width:600px;' in html and '"><b' not in html
 
 

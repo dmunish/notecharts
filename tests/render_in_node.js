@@ -6,13 +6,16 @@ const zlib = require('zlib');
 const html = require('fs').readFileSync(0, 'utf8');
 const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
-const result = { options: null, maps: {}, error: null };
+const result = { options: null, maps: {}, theme: null, error: null };
 const element = { set textContent(text) { result.error = text; } };
 const window = {
     'echarts-gl': {},
     fzstd: { decompress: (bytes) => new Uint8Array(zlib.zstdDecompressSync(bytes)) },
     echarts: {
-        init: () => ({ setOption: (options) => { result.options = options; }, resize() {} }),
+        init: (el, theme) => {
+            result.theme = theme;
+            return { setOption: (options) => { result.options = options; }, resize() {} };
+        },
         registerMap: (name, geo) => { result.maps[name] = geo; },
     },
 };
