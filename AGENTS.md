@@ -19,6 +19,7 @@ notecharts/
   option.py          Option, a plain dict at runtime
   option.pyi         GENERATED types and docs for Option; never edit by hand
   palette/           palette()/gradient() (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
+skills/notecharts/   agent skill for using notecharts: SKILL.md (overview) and references/ (details, recipes)
 scripts/             generate_option.py, which writes option.pyi from the ECharts docs
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node with stubs
 examples/            notebooks used by the README gallery
@@ -53,6 +54,7 @@ In the browser, `chart.js`:
 - **Never mutate user input.** Work on the `to_plain` copy.
 - **Lossless or untouched.** An optimization such as the columnar codec must either reproduce the data exactly or leave it alone.
 - **Consistent public API.** Use snake_case Python names, and use `Literal` aliases for enumerated parameters. All templates should accept data the same way.
+- **The skill follows the API.** When the public API or a default changes, update `skills/notecharts` in the same docs commit. Its code blocks must run: each one is executed and exported when it's written.
 - **Comments are rare.** Write them only for why something is done, never for what the code does. Put lessons that apply generally in this file instead.
 
 ## Lessons and invariants

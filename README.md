@@ -34,7 +34,8 @@ Click the images above to view how to make them.
 - **Python data in place:** wherever ECharts expects JSON, use DataFrames (`"dataset": {"source": df}`), numpy arrays, pandas Series, dates, and GeoJSON or GeoDataFrames (`"map": gdf`).
 - **Palettes:** 185 palettes from [Palettable](https://jiffyclub.github.io/palettable/), as plain colour lists (`palette()`) or gradients (`gradient()`) for any colour option.
 - **Themes:** the polished `"notecharts"` and `"notecharts-dark"` looks, stock ECharts `"light"` and `"dark"`, or any theme from the ECharts Theme Builder.
-- **Templates:** `bar`, `line`, `scatter`, `pie` and `radar` turn a DataFrame into readable ECharts options in one line.
+- **Templates:** `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar` turn a DataFrame into readable ECharts options in one line.
+- **Agent skill:** [`skills/notecharts`](skills/notecharts/SKILL.md) teaches AI agents to make charts with notecharts.
 - **JavaScript:** `JSCode` for formatters, tooltips and custom logic.
 - **Fonts:** any `fontFamily` in your options is fetched from Google Fonts.
 - **Editor help:** in VS Code and PyCharm, option keys autocomplete, with the ECharts reference on hover. Annotate a variable as `Option` to also check its values.
