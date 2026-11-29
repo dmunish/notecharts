@@ -63,12 +63,3 @@ def serialize_options(options: dict) -> str:
         result = result.replace(f'"{placeholder}"', js_code)
     return result
 
-
-def contains_jscode(value: Any) -> bool:
-    if isinstance(value, JSCode):
-        return True
-    if isinstance(value, dict):
-        return any(contains_jscode(v) for v in value.values())
-    if isinstance(value, list):
-        return any(contains_jscode(v) for v in value)
-    return False

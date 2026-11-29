@@ -1,37 +1,97 @@
-"""Remote rendering of chart to raster/vector bytes for ``Chart.save()``."""
+"""Export a chart to PNG/JPEG/SVG by running its HTML in a local headless Chromium."""
 
+from __future__ import annotations
+
+import base64
+import glob
+import html
 import os
-from typing import Any
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.parse
+from pathlib import Path
 
-import requests
+_TIMEOUT_SECONDS = 60
+_PAGE = '<!doctype html><meta charset="utf-8"><body>{}</body>'
+_OUTPUT = re.compile(r'<pre id="notecharts-export">(.*?)</pre>', re.S)
 
-DEFAULT_RENDERER_URL = 'http://127.0.0.1:8000/render'
-_RENDER_TIMEOUT = 20
+_EXECUTABLES = (
+    'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome',
+    'microsoft-edge', 'msedge', 'brave-browser', 'brave',
+)
 
 
-def render_to_bytes(
-    options: dict[str, Any],
-    maps: dict[str, Any],
-    theme: str,
-    device_pixel_ratio: int,
-    width: str,
-    height: str,
-    format: str,
-) -> bytes:
-    """Render the chart to PNG/JPEG/SVG bytes via the renderer at
-    ``$NOTECHARTS_RENDERER_URL`` (default: a local ``renderer.py``)."""
-    response = requests.post(
-        os.environ.get('NOTECHARTS_RENDERER_URL', DEFAULT_RENDERER_URL),
-        json={
-            'options': options,
-            'maps': maps,
-            'width': width,
-            'height': height,
-            'theme': theme,
-            'devicePixelRatio': device_pixel_ratio,
-            'format': format,
-        },
-        timeout=_RENDER_TIMEOUT,
+def _install_locations() -> list[str]:
+    """Glob patterns for browsers that are usually not on PATH, newest match wins."""
+    home = Path.home()
+    if sys.platform == 'win32':
+        roots = [os.environ.get(v, '') for v in ('PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA')]
+        apps = (
+            'Microsoft/EdgeWebView/Application/*/msedge.exe',  # WebView2 runtime, ships with Windows
+            'Microsoft/EdgeCore/*/msedge.exe',
+            'Google/Chrome/Application/chrome.exe',
+            'Microsoft/Edge/Application/msedge.exe',
+            'Chromium/Application/chrome.exe',
+            'BraveSoftware/Brave-Browser/Application/brave.exe',
+        )
+        playwright = Path(os.environ.get('LOCALAPPDATA', home), 'ms-playwright')
+        return [f'{root}/{app}' for app in apps for root in roots if root] + [
+            f'{playwright}/chromium-*/chrome-win*/chrome.exe',
+        ]
+    if sys.platform == 'darwin':
+        apps = ('Google Chrome', 'Microsoft Edge', 'Brave Browser', 'Chromium')
+        return [f'/Applications/{app}.app/Contents/MacOS/{app}' for app in apps] + [
+            f'{home}/Library/Caches/ms-playwright/chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium',
+        ]
+    cache = os.environ.get('XDG_CACHE_HOME', home / '.cache')
+    return [f'{cache}/ms-playwright/chromium-*/chrome-linux*/chrome']
+
+
+def find_browser() -> str:
+    """``$NOTECHARTS_BROWSER``, else a Chromium-based browser on PATH or in a known location."""
+    if configured := os.environ.get('NOTECHARTS_BROWSER'):
+        return configured
+    for name in _EXECUTABLES:
+        if path := shutil.which(name):
+            return path
+    for pattern in _install_locations():
+        if matches := sorted(glob.glob(pattern)):
+            return str(Path(matches[-1]))
+    raise RuntimeError(
+        'Exporting to PNG/JPEG/SVG needs a Chromium-based browser (Chrome, Edge, Brave or '
+        'Chromium), and none was found. Install one or set NOTECHARTS_BROWSER to its path. '
+        'On Colab or a bare Linux machine: '
+        '`pip install playwright && playwright install --with-deps chromium`.'
     )
-    response.raise_for_status()
-    return response.content
+
+
+def render_image(chart_html: str) -> bytes:
+    """Run *chart_html* (built for export: local libraries, image hook) headless
+    and return the image bytes."""
+    with tempfile.TemporaryDirectory() as tmp:
+        page = Path(tmp, 'chart.html')
+        page.write_text(_PAGE.format(chart_html), encoding='utf-8')
+        result = subprocess.run(
+            [
+                find_browser(), '--headless', '--disable-gpu', '--no-first-run',
+                '--no-default-browser-check', '--hide-scrollbars',
+                *(['--no-sandbox'] if _is_root() else []),
+                f'--virtual-time-budget={_TIMEOUT_SECONDS * 1000}',
+                '--dump-dom', page.as_uri(),
+            ],
+            capture_output=True, text=True, encoding='utf-8', timeout=_TIMEOUT_SECONDS,
+        )
+    if not (match := _OUTPUT.search(result.stdout)):
+        raise RuntimeError(f'The browser did not render the chart.\n{result.stderr[-2000:]}')
+    header, data = html.unescape(match.group(1)).split(',', 1)
+    if header.endswith(';base64'):
+        return base64.b64decode(data)
+    return urllib.parse.unquote_to_bytes(data)  # SVG data URLs are percent-encoded
+
+
+def _is_root() -> bool:
+    """Chromium refuses to start its sandbox as root (Colab, Docker)."""
+    return hasattr(os, 'geteuid') and os.geteuid() == 0

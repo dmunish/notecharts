@@ -161,7 +161,9 @@ Chart(options, width="700px").display()
 ```
 
 ### Saving Charts
-Use `save()` to export the chart as raw bytes in `html`, `png` (default), `jpeg`, or `svg` format. Raster and vector formats are rendered remotely at the configured resolution (`devicePixelRatio`). Pass a `path` to write directly to a file; the format is inferred from the file extension.
+Use `save()` to export the chart as raw bytes in `html`, `png` (default), `jpeg`, or `svg` format. Pass a `path` to write directly to a file; the format is inferred from the file extension. Images are scaled by `devicePixelRatio`.
+
+Image exports render the chart locally in a headless Chromium-based browser. notecharts looks for the WebView2 runtime that ships with Windows, Chrome, Edge, Brave or Chromium. To use a specific one, set the `NOTECHARTS_BROWSER` environment variable to its path. On Colab or a bare Linux machine, install Chromium once with `pip install playwright && playwright install --with-deps chromium`.
 
 ```python
 png = Chart(options, devicePixelRatio=2).save("png")   # -> bytes
@@ -172,7 +174,7 @@ Chart(options).save(path="chart.svg")                 # inferred from extension
 ## Notes
 - **Name:** Pronounced ***note-charts*** or ***not-echarts***.
 - **Security:** Use of `JSCode` allows for arbitrary JavaScript execution in the browser/notebook context. Always ensure you are passing trusted code and data to your charts.
-- **Connectivity:** This library is lightweight because it fetches the ECharts, ECharts-GL and fflate (for data decompression) minified code from `cdn.jsdelivr.net` at runtime, so an active internet connection is required to render charts for the first time. These are then cached in the browser/IDE context and subsequent renders can work offline.
+- **Connectivity:** This library is lightweight because it fetches the ECharts, ECharts-GL and fzstd (for data decompression) minified code from `cdn.jsdelivr.net` at runtime, so an active internet connection is required to render charts for the first time. These are then cached in the browser/IDE context and subsequent renders can work offline. Image exports download them once into a local cache and work offline afterwards.
 
 ## License & Attribution
 

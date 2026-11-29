@@ -12,11 +12,11 @@ notecharts/
   _serialize.py      JSCode, to_plain (copy + JSON-ready), script-safe JSON
   _codec.py          columnar binary + zstd + Z85 payload encoder (decoder lives in chart.html)
   _fonts.py          finds fontFamily values to load from Google Fonts
-  _export.py         client for the image renderer (NOTECHARTS_RENDERER_URL)
+  _export.py         PNG/JPEG/SVG export: finds a local Chromium, runs chart.html headless
+  _assets.py         ECharts/ECharts-GL/fzstd: CDN URLs, plus cached copies for exports
   option.py          GENERATED TypedDicts for ECharts options; never edit by hand
   palette.py         Palette() / PaletteBrowser() on top of palettable
   templates/         ready-made Bar, Line, Pie, Radar, Scatter (subclasses of Chart)
-renderer.py          headless-Chromium render server (Modal deploy or local FastAPI)
 tests/               pytest; render_in_node.js runs chart.html's real decoder in Node
 examples/            notebooks used by the README gallery
 ```
@@ -28,7 +28,7 @@ examples/            notebooks used by the README gallery
 - **compressed:** `extract_columnar` → `serialize_options` → `compress` (zstd + Z85)
 - **plain:** script-safe JSON
 
-The result is substituted into `chart.html`. In the browser, the script loads ECharts, ECharts-GL, and fzstd from jsDelivr (through RequireJS when it's present), decodes the payload, and calls `setOption`. `save()` returns HTML directly. Every other format is posted to `renderer.py`.
+The result is substituted into `chart.html`. In the browser, the script loads ECharts, ECharts-GL, and fzstd from jsDelivr (through RequireJS when it's present), decodes the payload, and calls `setOption`. `save()` returns HTML directly. For other formats, `_make_chart_html(export=fmt)` builds the same page, pointed at cached local copies of the libraries and with animation off. `_export.render_image` runs it with `<browser> --headless --dump-dom` and reads back the `getDataURL()` result that the page writes into the DOM.
 
 ## Architecture principles
 
@@ -45,10 +45,16 @@ The result is substituted into `chart.html`. In the browser, the script loads EC
 
 - **Codec contract:** `_codec.py` and `chart.html` are encoder and decoder of the same format, and the shape and column constants must match. A table is columnarized only when it has at least 4 rows and every column is all finite numbers or all strings. Everything else stays JSON. Integers are kept below 2**51 so that zigzagged deltas stay JS-safe. Changes must keep `tests/test_chart.py::test_options_round_trip_*` green.
 - **Header length is in bytes, not characters.** It is the UTF-8 byte length of the JSON text.
-- **JSCode** is spliced in as raw JS after JSON encoding, so the browser evaluates the payload with `new Function`, not `JSON.parse`. A chart containing JSCode can only be exported as HTML, and templates should avoid JSCode so they stay exportable.
+- **JSCode** is spliced in as raw JS after JSON encoding, so the browser evaluates the payload with `new Function`, not `JSON.parse`. JSCode works in every export format, because exports run in a real browser.
 - **Script safety:** all JSON written into the page goes through `to_json` / `serialize_options`, which escape `<`, `>` and `&`. Payloads are substituted into the template last, so their contents are never scanned for placeholders.
 - **RequireJS (Jupyter, VS Code):** UMD bundles register as anonymous AMD modules there. That's why fzstd is fetched and evaluated with `define` shadowed, and ECharts is loaded through `require`.
-- **Exporting:** raster formats must use the canvas renderer, because ECharts' SVG renderer ignores `getDataURL`'s `type`. Let `getDataURL` pick the background from the option or theme.
+- **Exporting:**
+  - Exports go through the same `chart.html` as the notebook, so there is one rendering path. Don't add a second one, such as ECharts server-side rendering in a JS engine: it can't do 3D and only estimates font metrics.
+  - PNG and JPEG must use the canvas renderer, because ECharts' SVG renderer ignores `getDataURL`'s `type`.
+  - Let `getDataURL` take the background from the option or theme, and exclude the toolbox.
+  - Exports switch animation off and capture right after `setOption`. `getDataURL` draws synchronously, while waiting for ECharts' `finished` event depends on animation frames ticking under the headless browser's virtual clock, which proved flaky.
+  - Libraries are loaded from the local cache (`_assets.py`), never from the CDN, because per-export CDN fetches proved flaky.
+- **Browser discovery (`find_browser`):** the order is `$NOTECHARTS_BROWSER`, then `PATH`, then known install locations. On Windows the WebView2 runtime comes first because it ships with the OS. Don't pass `--user-data-dir`: headless Chromium already uses a throwaway profile, and Brave hangs on a brand-new one. Pass `--no-sandbox` only when running as root (Colab, Docker).
 - **`option.py`** is generated from the ECharts option schema. To change it, fix the generator and regenerate.
 
 ## Development
@@ -56,10 +62,9 @@ The result is substituted into `chart.html`. In the browser, the script loads EC
 ```powershell
 uv sync --group dev
 .venv\Scripts\python -m pytest tests
-python renderer.py            # local render server on :8000 for save()/display("static")
 ```
 
-Tests need Node ≥ 23.8 (it has native zstd) for the browser round-trip tests; without it they're skipped. Every bug fix gets a test that fails without the fix.
+Tests need Node ≥ 23.8 (it has native zstd) for the browser round-trip tests, and a Chromium-based browser for the export tests. Each group is skipped when its tool is missing. Every bug fix gets a test that fails without the fix.
 
 ## Commits
 
