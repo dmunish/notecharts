@@ -1,10 +1,16 @@
+import datetime
+
+import numpy as np
 import pandas as pd
 import pytest
 
-from notecharts import bar, line, pie, radar, scatter
+from notecharts import bar, boxplot, heatmap, histogram, line, pie, radar, scatter
 
 FRAME = pd.DataFrame({'day': ['Mon', 'Tue', 'Wed', 'Thu'], 'sales': [1, 2, 3, 4],
                       'costs': [4, 3, 2, 1], 'team': ['w', 'x', 'y', 'z']})
+
+LONG = pd.DataFrame({'epoch': [1, 2, 3, 4] * 2, 'loss': [0.9, 0.5, 0.3, 0.2, 0.8, 0.6, 0.5, 0.4],
+                     'run': ['a'] * 4 + ['b'] * 4})
 
 BUILDERS = {
     'bar': lambda **kw: bar(FRAME, x='day', y=['sales', 'costs'], **kw),
@@ -13,6 +19,11 @@ BUILDERS = {
     'scatter3d': lambda **kw: scatter(x=[1, 2], y=[3, 4], z=[5, 6], **kw),
     'pie': lambda **kw: pie(FRAME, names='day', values='sales', **kw),
     'radar': lambda **kw: radar(FRAME[['team', 'sales', 'costs']], names='team', **kw),
+    'grouped_line': lambda **kw: line(LONG, x='epoch', y='loss', group='run', **kw),
+    'stacked_hbar': lambda **kw: bar(FRAME, x='day', y=['sales', 'costs'], stack=True, horizontal=True, **kw),
+    'histogram': lambda **kw: histogram(FRAME, x='sales', bins=3, **kw),
+    'boxplot': lambda **kw: boxplot(LONG, x='run', y='loss', **kw),
+    'heatmap': lambda **kw: heatmap(FRAME[['sales', 'costs']].corr(), **kw),
 }
 
 
@@ -38,7 +49,7 @@ def test_data_frames_and_plain_values_build_the_same_chart():
 def test_options_deep_merge_and_a_series_dict_applies_to_every_series():
     chart = bar(x=['a', 'b'], y={'A': [1, 2], 'B': [3, 4]},
                 options={'legend': {'top': 0}, 'series': {'label': {'show': True}}})
-    assert chart.options['legend'] == {'top': 0}
+    assert chart.options['legend'] == {'show': True, 'top': 0}
     assert all(s['label'] == {'show': True} and s['type'] == 'bar' for s in chart.options['series'])
 
 
@@ -52,3 +63,46 @@ def test_radar_axis_maximums():
 def test_columns_of_different_lengths_are_rejected():
     with pytest.raises(ValueError, match='differ in length'):
         line(x=['a', 'b', 'c'], y=[1, 2])
+
+
+def test_group_makes_one_series_per_value():
+    for chart in (line(LONG, x='epoch', y='loss', group='run'), scatter(LONG, x='epoch', y='loss', group='run')):
+        assert [(s['name'], len(s['data'])) for s in chart.options['series']] == [('a', 4), ('b', 4)]
+
+
+def test_line_axis_follows_the_data():
+    def axis(x):
+        return line(x=x, y=[1, 2]).options['xAxis']['type']
+    assert axis([1, 2]) == 'value'
+    assert axis([datetime.date(2024, 1, 1), datetime.date(2024, 1, 2)]) == 'time'
+    assert axis(['Mon', 'Tue']) == 'category'
+
+
+def test_horizontal_bars_put_categories_on_the_y_axis():
+    options = bar(FRAME, x='day', y='sales', horizontal=True, stack=True).options
+    assert options['yAxis'] == {'type': 'category', 'inverse': True}
+    assert options['series'][0]['encode'] == {'x': 'sales', 'y': 'day'}
+    assert options['series'][0]['stack'] == 'total'
+
+
+def test_histogram_counts_and_skips_missing_values():
+    data = histogram(x=[0, 1, 1, 2, 3, None, float('nan')], bins=3).options['series'][0]['data']
+    assert data == [[0, 1, 1], [1, 2, 2], [2, 3, 2]]  # the top edge falls in the last bin
+    data = histogram(x=[0.5, 1.5, 9], bins=[0, 1, 2]).options['series'][0]['data']
+    assert data == [[0, 1, 1], [1, 2, 1]]
+
+
+def test_boxplot_quartiles_and_outliers_match_numpy():
+    values = list(np.random.default_rng(0).normal(size=200)) + [8.0]
+    options = boxplot(y=values).options
+    low, q1, median, q3, high = options['series'][0]['data'][0]
+    assert np.allclose([q1, median, q3], np.percentile(values, [25, 50, 75]))
+    assert ['value', 8.0] in options['series'][1]['data'] and high < 8.0
+
+
+def test_heatmap_uses_a_centred_diverging_scale_only_across_zero():
+    correlation = heatmap(FRAME[['sales', 'costs']].corr()).options['visualMap']
+    counts = heatmap(x=['a', 'b'], y=['c', 'd'], value=[1, 5]).options['visualMap']
+    assert (correlation['min'], correlation['max']) == (-1, 1)
+    assert (counts['min'], counts['max']) == (1, 5)
+    assert correlation['inRange']['color'] != counts['inRange']['color']
