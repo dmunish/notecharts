@@ -37,7 +37,7 @@ Click the images above to view how to make them.
 - **Templates:** `bar`, `line`, `scatter`, `pie` and `radar` turn a DataFrame into readable ECharts options in one line.
 - **JavaScript:** `JSCode` for formatters, tooltips and custom logic.
 - **Fonts:** any `fontFamily` in your options is fetched from Google Fonts.
-- **Code completion:** annotate options as `Option` for hints and autocomplete.
+- **Editor help:** in VS Code and PyCharm, option keys autocomplete, with the ECharts reference on hover. Annotate a variable as `Option` to also check its values.
 - **Images:** export PNG, JPEG or SVG locally, using a browser you already have.
 - **Works everywhere, stays small:** Jupyter, VS Code and Colab; data is compressed so notebooks don't balloon.
 

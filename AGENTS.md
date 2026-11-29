@@ -16,8 +16,10 @@ notecharts/
   _codec.py          compact payload encoder (columnar tables + zstd + Z85); chart.js decodes it
   _assets.py         library URLs (one source of truth) and cached copies for exports
   _export.py         image export: finds a local Chromium and runs the chart headless
-  option.py          GENERATED TypedDicts for ECharts options; never edit by hand
+  option.py          Option, a plain dict at runtime
+  option.pyi         GENERATED types and docs for Option; never edit by hand
   palette/           palette()/gradient() (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
+scripts/             generate_option.py, which writes option.pyi from the ECharts docs
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node with stubs
 examples/            notebooks used by the README gallery
 ```
@@ -90,7 +92,13 @@ In the browser, `chart.js`:
   - Output is `#rrggbb`, or `rgba()` when there's alpha. These are CSS forms ECharts parses, and HSV isn't one.
   - Adjustments snap colours to 8-bit first. Interpolated greys carry float noise, which would otherwise give them an arbitrary hue once saturated.
   - `PaletteName` must list exactly the catalog's names, and a test checks it.
-- **`option.py`** is generated from the ECharts option schema. To change it, fix the generator and regenerate.
+- **Option types** (`option.pyi`) exist for editor completion and hover docs, never to reject valid options.
+  - `scripts/generate_option.py` writes them from the ECharts docs' JSON (`option.json`, `option-gl.json`), cached under `cache_dir()`. Rerun it when the ECharts version changes; to change the stub, change the generator.
+  - At runtime `Option` is `dict[str, Any]`, so importing notecharts never loads the 1 MB stub.
+  - The docs repeat shared pieces (`itemStyle`, `label`) under every series, 29 MB in all. Classes with identical fields are written once, which keeps the stub near 1 MB, so only a `type` variant's own class carries its docs link.
+  - Every class allows extra keys (`extra_items=Any`) for options newer than the stub and extension series. Enums are `Literal[...] | str`, because the docs' option lists are incomplete. Number-or-string values also take dates, `data`/`source` take anything, and `map` takes GeoJSON, as notecharts does.
+  - `Chart` and the templates take `Option | dict[str, Any]`: a dict built in a variable first is inferred as a plain dict, which a TypedDict rejects. Annotating a variable as `Option` opts in to value checks.
+  - `tests/test_option.py` runs pyright over `tests/typed_options.py`, gallery-style options that must check cleanly, plus one wrong value that must not.
 
 ## Development
 
