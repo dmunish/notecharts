@@ -111,7 +111,8 @@ setuptools stages files in `build/` and never deletes stale ones. A module delet
 Format: `[<tag>] <scope>: <one-line description>`, imperative mood, lowercase, no trailing period.
 
 - **tags:** `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `chore`
-- **scope:** the area touched, such as `chart`, `codec`, `export`, `palette`, `templates`, `themes`, `packaging`, or `docs`. Use `core` when a change spans several areas.
+- **scope:** the area touched, such as `chart`, `codec`, `export`, `palette`, `templates`, `themes`, `packaging`, or `docs`. Use `core` only when a change truly can't be split.
 - **Example:** `[fix] codec: keep nested objects out of columnar tables`
-
-Put details in the body. Keep each commit to one logical change.
+- **The description is truly one line.** Add a detail paragraph (`git commit -m "<one line>" -m "<detail>"`) only when it earns its place: the why, a non-obvious behaviour change, or a measured result. Don't restate the diff.
+- **Themed commits:** split work into one commit per theme, such as the codec, the templates or the docs, even when it was done in one sitting. When a file mixes themes, stage hunks separately. A change and its tests and docs belong in the same commit.
+- Commit straight to `main`; this project ships through releases, not branches.
