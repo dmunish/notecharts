@@ -1,5 +1,6 @@
 from typing import Union, List, Dict, Any, Optional
 from ..chart import Chart, JSCode
+from .._serialize import to_json
 from ..palette import PaletteName, Palette
 from .utils import PaletteOptions, _apply_styling
 from ..option import Option
@@ -88,7 +89,7 @@ class Radar(Chart):
                 "extraCssText": "border-radius: 12px;",
                 "formatter": JSCode(f"""
                     function(params) {{
-                        var indNames = {_indicator_names};
+                        var indNames = {to_json(_indicator_names)};
                         var html = '<div style="font-size:15px;font-weight:600;margin-bottom:4px;">' + params.marker + ' ' + params.name + '</div>';
                         if (indNames.length > 0) {{
                             html += '<hr style="margin:4px 0 8px;border:none;border-top:1px solid rgba(0,0,0,0.08);"/>';

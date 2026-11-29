@@ -8,5 +8,5 @@ from .templates.radar import Radar
 from .templates.scatter import Scatter
 from .templates.pie import Pie
 
-__version__ = "0.5.0"
+__version__ = "0.5.2"
 __all__ = ["Chart", "JSCode", "Palette", "PaletteBrowser", "Option", "Bar", "Line", "Scatter", "Radar", "Pie"]
