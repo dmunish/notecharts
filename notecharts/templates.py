@@ -41,7 +41,7 @@ class Style(TypedDict, total=False):
     """A palette name, ready colours, or ``palette()`` keywords: ``{"palette": "Viridis", "reverse": True}``."""
     font: str
     """Font family for all text, loaded from Google Fonts."""
-    options: Option
+    options: Option | dict[str, Any]
     """ECharts options deep-merged on top; a ``"series"`` dict applies to every series."""
     width: str | int
     height: str | int

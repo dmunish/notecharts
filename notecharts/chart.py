@@ -43,7 +43,7 @@ class Chart:
 
     def __init__(
         self,
-        options: Option,
+        options: Option | dict[str, Any],
         *,
         width: str | int = '100%',
         height: str | int = 500,
