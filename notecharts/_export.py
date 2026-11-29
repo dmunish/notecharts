@@ -16,7 +16,7 @@ from pathlib import Path
 
 _TIMEOUT_SECONDS = 60
 _PAGE = '<!doctype html><meta charset="utf-8"><body>{}</body>'
-_OUTPUT = re.compile(r'<pre id="notecharts-export">(.*?)</pre>', re.S)
+_RESULT = re.compile(r'<pre id="notecharts-(image|error)">(.*?)</pre>', re.S)  # written by chart.js
 
 _EXECUTABLES = (
     'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome',
@@ -69,8 +69,7 @@ def find_browser() -> str:
 
 
 def render_image(chart_html: str) -> bytes:
-    """Run *chart_html* (built for export: local libraries, image hook) headless
-    and return the image bytes."""
+    """Run an export-mode chart fragment headless and return the image it publishes."""
     with tempfile.TemporaryDirectory() as tmp:
         page = Path(tmp, 'chart.html')
         page.write_text(_PAGE.format(chart_html), encoding='utf-8')
@@ -84,9 +83,12 @@ def render_image(chart_html: str) -> bytes:
             ],
             capture_output=True, text=True, encoding='utf-8', timeout=_TIMEOUT_SECONDS,
         )
-    if not (match := _OUTPUT.search(result.stdout)):
+    if not (match := _RESULT.search(result.stdout)):
         raise RuntimeError(f'The browser did not render the chart.\n{result.stderr[-2000:]}')
-    header, data = html.unescape(match.group(1)).split(',', 1)
+    kind, text = match[1], html.unescape(match[2])
+    if kind == 'error':
+        raise RuntimeError(f'The chart failed to render: {text}')
+    header, data = text.split(',', 1)
     if header.endswith(';base64'):
         return base64.b64decode(data)
     return urllib.parse.unquote_to_bytes(data)  # SVG data URLs are percent-encoded

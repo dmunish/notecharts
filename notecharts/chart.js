@@ -1,0 +1,191 @@
+function notecharts(config, payload) {
+    'use strict';
+
+    // ── Payload decoding: inverse of notecharts/_codec.py ─────────────────
+
+    const Z85 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#';
+    const Z85_VALUE = Object.fromEntries([...Z85].map((c, i) => [c, i]));
+    const utf8 = new TextDecoder();
+
+    function fromZ85(text) {
+        const bytes = new Uint8Array(Math.floor(text.length / 5) * 4 + Math.max(text.length % 5 - 1, 0));
+        let at = 0;
+        for (let i = 0; i < text.length; i += 5) {
+            const chunk = text.slice(i, i + 5);
+            let n = 0;
+            for (const c of chunk) n = n * 85 + Z85_VALUE[c];
+            for (let j = chunk.length - 2; j >= 0; j--) bytes[at++] = Math.floor(n / 2 ** (8 * j)) % 256;
+        }
+        return bytes;
+    }
+
+    function reader(bytes) {
+        let at = 0;
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const r = {
+            byte: () => bytes[at++],
+            uvarint() {
+                let value = 0, scale = 1, b;
+                do { b = bytes[at++]; value += (b & 0x7f) * scale; scale *= 128; } while (b & 0x80);
+                return value;
+            },
+            string() { const n = r.uvarint(); at += n; return utf8.decode(bytes.subarray(at - n, at)); },
+            float64() { at += 8; return view.getFloat64(at - 8, true); },
+            uint32() { at += 4; return view.getUint32(at - 4, true); },
+            take(n) { at += n; return bytes.subarray(at - n, at); },
+        };
+        return r;
+    }
+
+    function readColumn(r, rows) {
+        const kind = r.byte(), column = new Array(rows);
+        if (kind === 0) {  // scaled integers, delta + zigzag coded
+            const scale = 10 ** r.byte();
+            for (let i = 0, value = 0; i < rows; i++) {
+                const z = r.uvarint();
+                value += z % 2 ? -(z + 1) / 2 : z / 2;
+                column[i] = value / scale;
+            }
+        } else if (kind === 1) {  // float64
+            for (let i = 0; i < rows; i++) column[i] = r.float64();
+        } else {  // dictionary-coded strings
+            const strings = Array.from({ length: r.uvarint() }, r.string);
+            for (let i = 0; i < rows; i++) column[i] = strings[r.uvarint()];
+        }
+        return column;
+    }
+
+    function readTable(r) {
+        const shape = r.byte(), width = r.uvarint();
+        const keys = shape === 2 ? Array.from({ length: width }, r.string) : null;
+        const rows = r.uvarint();
+        const columns = Array.from({ length: width }, () => readColumn(r, rows));
+        if (shape === 0) return columns[0];
+        return Array.from({ length: rows }, (_, i) => keys
+            ? Object.fromEntries(keys.map((key, c) => [key, columns[c][i]]))
+            : columns.map(column => column[i]));
+    }
+
+    function restoreTables(node, tables) {
+        for (const key of Object.keys(node)) {
+            const value = node[key];
+            const marker = typeof value === 'string' && /^@@C(\d+)@@$/.exec(value);
+            if (marker) node[key] = tables[+marker[1]];
+            else if (value && typeof value === 'object') restoreTables(value, tables);
+        }
+        return node;
+    }
+
+    function decode(text) {
+        const r = reader(window.fzstd.decompress(fromZ85(text)));
+        const tree = new Function('return ' + utf8.decode(r.take(r.uint32())))();
+        const tables = Array.from({ length: r.uvarint() }, () => readTable(r));
+        return restoreTables(tree, tables);
+    }
+
+    // ── Libraries and fonts ───────────────────────────────────────────────
+
+    const loading = (window.__notecharts = window.__notecharts || {});
+
+    function load(name) {
+        if (window[name]) return Promise.resolve();
+        const url = config.libraries[name];
+        return (loading[url] = loading[url] || fetchScript(url));
+    }
+
+    function fetchScript(url) {
+        if (window.define && window.define.amd) {
+            // Under RequireJS (classic Jupyter, VS Code) a UMD bundle registers an anonymous
+            // AMD module instead of a global, so evaluate it with the AMD/CommonJS names hidden.
+            return fetch(url)
+                .then(response => response.ok ? response.text() : Promise.reject(new Error(`could not load ${url}`)))
+                .then(code => new Function('define', 'module', 'exports', 'require', code).call(window));
+        }
+        return new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = url;
+            script.onload = resolve;
+            script.onerror = () => reject(new Error(`could not load ${url}`));
+            document.head.appendChild(script);
+        });
+    }
+
+    const GENERIC_FONTS = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui',
+        'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong',
+        'inherit', 'initial', 'unset']);
+
+    function fontFamilies(node, found = new Set()) {
+        for (const [key, value] of Object.entries(node)) {
+            if (key === 'fontFamily' && typeof value === 'string') {
+                value.split(',').map(f => f.trim().replace(/^["']|["']$/g, ''))
+                    .filter(f => f && !GENERIC_FONTS.has(f.toLowerCase()))
+                    .forEach(f => found.add(f));
+            } else if (value && typeof value === 'object') {
+                fontFamilies(value, found);
+            }
+        }
+        return found;
+    }
+
+    async function loadFonts(options) {
+        const families = [...fontFamilies(options)];
+        if (!families.length) return;
+        const href = 'https://fonts.googleapis.com/css2?display=swap&'
+            + families.map(f => 'family=' + encodeURIComponent(f)).join('&');
+        if (!document.querySelector(`link[href="${href}"]`)) {
+            await new Promise(resolve => {  // fonts Google doesn't serve fail here; they may be local
+                const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+                link.onload = link.onerror = resolve;
+                document.head.appendChild(link);
+            });
+        }
+        await Promise.all(families.map(f => document.fonts.load(`16px "${f}"`).catch(() => null)));
+    }
+
+    // ── Rendering ─────────────────────────────────────────────────────────
+
+    function element() {
+        return new Promise(resolve => (function find() {
+            const el = document.getElementById(config.id);
+            el ? resolve(el) : requestAnimationFrame(find);
+        })());
+    }
+
+    function publish(id, text) {  // read back by notecharts/_export.py from the DOM dump
+        const out = Object.assign(document.createElement('pre'), { id, textContent: text });
+        document.body.appendChild(out);
+    }
+
+    async function render() {
+        const el = await element();
+        try {
+            const compressed = typeof payload === 'string';
+            await load('echarts');
+            await Promise.all([load('echarts-gl'), compressed && load('fzstd')]);
+            const { options, maps } = compressed ? decode(payload) : payload;
+            await loadFonts(options);
+            for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
+
+            const chart = window.echarts.init(el, config.theme, {
+                renderer: config.renderer, devicePixelRatio: config.devicePixelRatio,
+            });
+            if (config.export) {
+                // getDataURL draws synchronously, so without animation it captures the final frame.
+                options.animation = false;
+                [].concat(options.series || []).forEach(series => { series.animation = false; });
+            }
+            chart.setOption(options);
+            if (config.export) {
+                publish('notecharts-image', chart.getDataURL({ type: config.export, excludeComponents: ['toolbox'] }));
+            } else {
+                new ResizeObserver(() => chart.resize()).observe(el);
+            }
+        } catch (error) {
+            el.textContent = `notecharts: ${error.message}`;
+            if (config.export) publish('notecharts-error', error.message);
+            console.error(error);
+        }
+    }
+
+    return render();
+}

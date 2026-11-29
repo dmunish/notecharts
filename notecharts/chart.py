@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 import html
 import os
-import urllib.parse
 import uuid
 from pathlib import Path
 from typing import Literal, get_args
@@ -8,204 +9,118 @@ from typing import Literal, get_args
 from IPython.display import HTML, Image, display
 
 from ._assets import LIBRARIES, local_libraries
-from ._codec import compress, extract_columnar
+from ._codec import compress as compressed
 from ._export import render_image
-from ._fonts import discover_fonts
-from ._serialize import JSCode, serialize_options, to_json, to_plain
+from .js import to_js, to_json, to_plain
 from .option import Option
-
-__all__ = ['Chart', 'JSCode', 'Renderer', 'Theme']
 
 Renderer = Literal['canvas', 'svg']
 Theme = Literal['light', 'dark']
 Format = Literal['html', 'png', 'jpeg', 'svg']
 DisplayMode = Literal['interactive', 'static']
 
-_HTML_TEMPLATE_FILE = Path(__file__).parent / 'chart.html'
-with open(_HTML_TEMPLATE_FILE, encoding='utf-8') as _f:
-    _HTML_TEMPLATE = _f.read()
-
-
-def _validate_param(value: str, allowed: type, name: str) -> str:
-    norm = value.strip().lower()
-    if norm not in get_args(allowed):
-        raise ValueError(
-            f'Invalid {name} {norm!r}. Supported: {", ".join(get_args(allowed))}.'
-        )
-    return norm
+_SCRIPT = Path(__file__).with_name('chart.js').read_text(encoding='utf-8')
 
 
 class Chart:
+    """An Apache ECharts chart, written with the options exactly as in the ECharts docs.
+
+    Shows itself when it is a cell's last expression; see also :meth:`display` and
+    :meth:`save`. ``fontFamily`` values are loaded from Google Fonts automatically.
+
+    Args:
+        options: The ECharts option dict. It is copied, never modified.
+        width: CSS width of the chart; numbers are pixels.
+        height: CSS height of the chart; numbers are pixels.
+        renderer: ``"canvas"`` or ``"svg"``.
+        theme: ``"light"`` or ``"dark"``.
+        devicePixelRatio: Pixel density of the chart and of exported images.
+        maps: Map name to GeoJSON, registered for ``geo`` and ``map`` series.
+        compress: Compress the data embedded in the notebook.
+    """
 
     def __init__(
         self,
         options: Option,
         width: str | int = '99%',
         height: str | int = '500px',
-        renderer: Literal['canvas', 'svg'] = 'canvas',
-        theme: Literal['light', 'dark'] = 'light',
+        renderer: Renderer = 'canvas',
+        theme: Theme = 'light',
         devicePixelRatio: float = 1,
         maps: dict | None = None,
         compress: bool = True,
     ):
-        """
-        Render an Apache ECharts figure in a Jupyter notebook.
-
-        Google Fonts are auto-loaded for any ``fontFamily`` value found inside
-        *options*.  GeoJSON maps can be registered via the *maps* parameter.
-
-        Args:
-            options: The ECharts option dictionary.
-            width: CSS width of the chart container; numbers are pixels.  Default ``"99%"``.
-            height: CSS height of the chart container; numbers are pixels.  Default ``"500px"``.
-            renderer: ``"canvas"`` (default) or ``"svg"``.
-            theme: ``"light"`` (default) or ``"dark"``.
-            devicePixelRatio: Pixel ratio for canvas rendering.  Default ``1``.
-            maps: Map name → GeoJSON data.  Default ``None``.
-            compress: Compress the option payload.  Default ``True``.
-
-        Raises:
-            TypeError: *options* is not a dict, or *maps* is not dict/None.
-            ValueError: *renderer* or *theme* has an invalid value.
-        """
         if not isinstance(options, dict):
-            raise TypeError(
-                f'Chart options must be a dictionary, got {type(options).__name__}.'
-            )
+            raise TypeError(f'Chart options must be a dict, got {type(options).__name__}.')
         if maps is not None and not isinstance(maps, dict):
-            raise TypeError(
-                f'Chart maps must be a dictionary or None, got {type(maps).__name__}.'
-            )
-
-        self.renderer = _validate_param(renderer, Renderer, 'renderer')
-        self.theme = _validate_param(theme, Theme, 'theme')
-        self.devicePixelRatio = devicePixelRatio
+            raise TypeError(f'Chart maps must be a dict or None, got {type(maps).__name__}.')
         self.options = to_plain(options)
         self.maps = to_plain(maps or {})
         self.width = _css_size(width)
         self.height = _css_size(height)
+        self.renderer = _choice(renderer, Renderer, 'renderer')
+        self.theme = _choice(theme, Theme, 'theme')
+        self.devicePixelRatio = devicePixelRatio
         self.compress = compress
-
         if self.theme == 'light':
             self.options.setdefault('backgroundColor', 'white')
-        self.fonts = list(discover_fonts(self.options, JSCode))
 
-    def _make_chart_html(self, export: str | None = None) -> str:
-        """Notebook HTML, or with *export* a page that publishes that image format."""
-        # The SVG renderer ignores getDataURL's type, so raster exports need canvas.
-        renderer = self.renderer if export is None else ('svg' if export == 'svg' else 'canvas')
-        if self.compress:
-            skeleton, blob = extract_columnar(self.options)
-            options_code = compress(serialize_options(skeleton), blob)
-            maps_code = compress(to_json(self.maps))
+    def display(self, mode: DisplayMode = 'interactive') -> None:
+        """Show the chart: ``"interactive"``, or ``"static"`` for a PNG made by :meth:`save`."""
+        if _choice(mode, DisplayMode, 'mode') == 'interactive':
+            display(HTML(self._html()))
         else:
-            options_code = serialize_options(self.options)
-            maps_code = to_json(self.maps)
+            display(Image(self.save('png'), width=_pixels(self.width), height=_pixels(self.height)))
 
-        return (_HTML_TEMPLATE
-            .replace('__FONT_LINK__', self._build_font_link())
-            .replace('__LIBRARIES__', to_json(LIBRARIES if export is None else local_libraries()))
-            .replace('__CHART_ID__', f'echart_{uuid.uuid4().hex}')
-            .replace('__WIDTH__', html.escape(self.width))
-            .replace('__HEIGHT__', html.escape(self.height))
-            .replace('__THEME__', self.theme)
-            .replace('__RENDERER__', renderer)
-            .replace('__EXPORT_FORMAT__', to_json(export))
-            .replace('__DEVICE_PIXEL_RATIO__', str(self.devicePixelRatio))
-            .replace('__COMPRESS_FORMAT__', 'zstd' if self.compress else 'none')
-            .replace('__HAS_MAPS__', _bool_js(self.maps))
-            .replace('__MAPS_COMPRESSED__', _bool_js(self.compress))
-            .replace('__HAS_FONTS__', _bool_js(self.fonts))
-            # Payloads last, so their content is never scanned for placeholders.
-            .replace('__MAPS_DATA__', maps_code)
-            .replace('__OPTIONS_DATA__', options_code)
-        )
+    def save(self, format: Format | None = None, path: str | os.PathLike | None = None) -> bytes | None:
+        """Export as ``"html"``, ``"png"``, ``"jpeg"`` or ``"svg"``.
 
-    def _build_font_link(self) -> str:
-        if not self.fonts:
-            return ''
-        base = 'https://fonts.googleapis.com/css2'
-        params = {'family': self.fonts, 'display': 'swap'}
-        qs = urllib.parse.urlencode(params, doseq=True)
-        return f'<link href="{base}?{qs}" rel="stylesheet">'
-
-    def save(
-        self,
-        format: Literal['html', 'png', 'jpeg', 'svg'] | None = None,
-        path: str | os.PathLike | None = None,
-    ) -> bytes | None:
-        """
-        Export the chart to raw bytes, or to a file when *path* is given.
-
-        Args:
-            format: ``"html"``, ``"png"``, ``"jpeg"``, or ``"svg"``.  Defaults to
-                ``"png"``, or is inferred from the *path* suffix when provided.
-                Images are rendered by a local headless Chromium (see
-                ``NOTECHARTS_BROWSER``).
-            path: Optional destination file path.  When given, the bytes are
-                written there and *None* is returned.
-
-        Returns:
-            The chart payload in the requested format, or *None* when *path*
-            is given.
-
-        Raises:
-            ValueError: *format* is unsupported.
-            RuntimeError: no Chromium-based browser was found for an image export.
+        The format defaults to *path*'s suffix, else PNG. Images are drawn by a local headless
+        Chromium-based browser (set ``NOTECHARTS_BROWSER`` to choose one). Returns the bytes,
+        or writes them to *path* and returns None.
         """
         if format is None:
-            format = Path(path).suffix.lstrip('.').lower() if path else 'png'
-        format = _validate_param(format, Format, 'format')
-
-        if format == 'html':
-            payload = self._make_chart_html().encode('utf-8')
-        else:
-            payload = render_image(self._make_chart_html(export=format))
-
+            format = Path(path).suffix.lstrip('.') if path else 'png'
+        format = _choice(format, Format, 'format')
+        data = self._html().encode() if format == 'html' else render_image(self._html(export=format))
         if path is None:
-            return payload
-        Path(path).write_bytes(payload)
-        return None
-
-    def display(
-        self,
-        mode: Literal['interactive', 'static'] = 'interactive',
-    ) -> None:
-        """
-        Render the chart in the notebook.
-
-        Args:
-            mode: ``"interactive"`` (default) embeds the live ECharts HTML;
-                ``"static"`` embeds a PNG exported with :meth:`save`.
-
-        Raises:
-            ValueError: *mode* is invalid.
-        """
-        if _validate_param(mode, DisplayMode, 'mode') == 'static':
-            display(
-                Image(
-                    data=self.save(format='png'),
-                    format='png',
-                    width=self._css_pixel(self.width),
-                    height=self._css_pixel(self.height),
-                )
-            )
-        else:
-            display(HTML(self._make_chart_html()))
-
-    @staticmethod
-    def _css_pixel(value: str) -> int | None:
-        if value.endswith('px'):
-            return int(float(value[:-2]))
+            return data
+        Path(path).write_bytes(data)
         return None
 
     def _repr_html_(self) -> str:
-        return self._make_chart_html()
+        return self._html()
+
+    def _html(self, export: str | None = None) -> str:
+        """The chart as an HTML fragment, or with *export* as a page that publishes that image."""
+        tree = {'options': self.options, 'maps': self.maps}
+        config = {
+            'id': f'notecharts-{uuid.uuid4().hex}',
+            'libraries': LIBRARIES if export is None else local_libraries(),
+            'theme': self.theme,
+            # The SVG renderer ignores getDataURL's type, so raster images need canvas.
+            'renderer': self.renderer if export is None else ('svg' if export == 'svg' else 'canvas'),
+            'devicePixelRatio': self.devicePixelRatio,
+            'export': export,
+        }
+        style = html.escape(f'width:{self.width};height:{self.height}')
+        return (
+            f'<div id="{config["id"]}" style="{style}"></div>\n'
+            f'<script>\n({_SCRIPT})({to_json(config)}, '
+            f'{compressed(tree) if self.compress else to_js(tree)});\n</script>'
+        )
 
 
-def _bool_js(value) -> str:
-    return 'true' if value else 'false'
+def _choice(value: str, allowed: type, name: str) -> str:
+    normalized = value.strip().lower()
+    if normalized not in get_args(allowed):
+        raise ValueError(f'Invalid {name} {value!r}. Supported: {", ".join(get_args(allowed))}.')
+    return normalized
 
 
 def _css_size(value: str | int | float) -> str:
     return f'{value}px' if isinstance(value, (int, float)) else value.strip()
+
+
+def _pixels(size: str) -> int | None:
+    return int(float(size[:-2])) if size.endswith('px') else None

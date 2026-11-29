@@ -1,12 +1,10 @@
-from .chart import Chart, JSCode
-from .palette import Palette, PaletteBrowser
-from .option import Option
+"""Apache ECharts in Jupyter, VS Code and Colab, written exactly as in the ECharts docs."""
 
-from .templates.bar import Bar
-from .templates.line import Line
-from .templates.radar import Radar
-from .templates.scatter import Scatter
-from .templates.pie import Pie
+from .chart import Chart
+from .js import JSCode
+from .option import Option
+from .palette import Palette, PaletteBrowser
+from .templates import Bar, Line, Pie, Radar, Scatter
 
 __version__ = "0.5.2"
 __all__ = ["Chart", "JSCode", "Palette", "PaletteBrowser", "Option", "Bar", "Line", "Scatter", "Radar", "Pie"]

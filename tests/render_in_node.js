@@ -1,23 +1,33 @@
-// Runs a chart's <script> (read from stdin) with stub echarts/fzstd and prints
-// what reached setOption/registerMap, so tests exercise the real JS decoder.
+// Runs a chart fragment's <script> (stdin) against stub echarts/fzstd/DOM and prints what
+// reached ECharts, so tests exercise the real chart.js. Functions print as "[function]".
 const vm = require('vm');
 const zlib = require('zlib');
 
 const html = require('fs').readFileSync(0, 'utf8');
 const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
-const result = { options: null, maps: {} };
-const ctx = {
-    console, TextDecoder, setInterval, clearInterval,
-    document: { getElementById: () => ({}) },
-    window: {
-        addEventListener() {},
-        fzstd: { decompress: (b) => new Uint8Array(zlib.zstdDecompressSync(b)) },
-        echarts: {
-            init: () => ({ setOption: (o) => { result.options = o; } }),
-            registerMap: (name, data) => { result.maps[name] = data; },
-        },
+const result = { options: null, maps: {}, error: null };
+const element = { set textContent(text) { result.error = text; } };
+const window = {
+    'echarts-gl': {},
+    fzstd: { decompress: (bytes) => new Uint8Array(zlib.zstdDecompressSync(bytes)) },
+    echarts: {
+        init: () => ({ setOption: (options) => { result.options = options; }, resize() {} }),
+        registerMap: (name, geo) => { result.maps[name] = geo; },
     },
 };
-vm.runInNewContext(script, ctx);
-process.stdout.write(JSON.stringify(result));
+const document = {
+    getElementById: () => element,
+    createElement: () => ({}),
+    querySelector: () => null,
+    head: { appendChild: (el) => el.onload && el.onload() },
+    fonts: { load: async () => [] },
+};
+const context = {
+    window, document, console, TextDecoder,
+    ResizeObserver: class { observe() {} },
+    requestAnimationFrame: setImmediate,
+};
+Promise.resolve(vm.runInNewContext(script, context)).then(() => {
+    process.stdout.write(JSON.stringify(result, (_, v) => typeof v === 'function' ? '[function]' : v));
+});
