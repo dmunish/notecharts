@@ -854,7 +854,7 @@ def PaletteBrowser(
         if _PALETTE_NAMES_LOOKUP.get(str(palette[0]).lower()):
             for item in palette:
                 canonical = _PALETTE_NAMES_LOOKUP.get(str(item).lower())
-                if canonical: targets[canonical] = Palette(canonical)
+                if canonical: targets[canonical] = Palette(canonical, n)
         else:
             try: 
                 # Keep original color count if custom array matches or exceeds target resolution steps

@@ -101,7 +101,7 @@ class BrowserPool:
 
     async def close(self) -> None:
         while not self.contexts.empty():
-            await self.contexts.get().close()
+            await self.contexts.get_nowait().close()
         if self.browser:
             await self.browser.close()
         if self.playwright:
@@ -121,7 +121,6 @@ class BrowserPool:
         height = request.get("height", f"{HEIGHT}px")
         device_pixel_ratio = request.get("devicePixelRatio", 1)
         theme = request.get("theme", "light")
-        renderer = request.get("renderer", "canvas")
         export_format = request.get("format", "png")
         async with self.checkout() as context:
             page = await context.new_page()
@@ -138,7 +137,7 @@ class BrowserPool:
                 fonts = sorted(_discover_fonts(options))
                 data_url = await page.evaluate(
                     """
-                    async ({options, maps, theme, devicePixelRatio, fonts, format, renderer}) => {
+                    async ({options, maps, theme, devicePixelRatio, fonts, format}) => {
                         await Promise.all(fonts.map(font => document.fonts.load(
                             `16px "${font}"`
                         )));
@@ -146,7 +145,8 @@ class BrowserPool:
                         const chart = echarts.init(
                             document.getElementById('chart'),
                             theme,
-                            {renderer: format === 'svg' ? 'svg' : renderer, devicePixelRatio}
+                            // The SVG renderer ignores getDataURL's type, so rasters need canvas.
+                            {renderer: format === 'svg' ? 'svg' : 'canvas', devicePixelRatio}
                         );
                         Object.entries(maps || {}).forEach(([name, data]) => {
                             echarts.registerMap(name, data);
@@ -156,11 +156,8 @@ class BrowserPool:
                         await rendered;
                         await new Promise(requestAnimationFrame);
                         chart.resize();
-                        const dataURL = chart.getDataURL({
-                            type: format,
-                            pixelRatio: devicePixelRatio,
-                            backgroundColor: options.backgroundColor || '#fff'
-                        });
+                        // Omitting backgroundColor makes ECharts use the option's or the theme's.
+                        const dataURL = chart.getDataURL({type: format, pixelRatio: devicePixelRatio});
                         chart.dispose();
                         return dataURL;
                     }

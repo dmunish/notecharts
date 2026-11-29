@@ -58,103 +58,72 @@ __FONT_LINK__
         return out;
     }
 
-    function readVarint(bytes, offset) {
-        var result = 0, factor = 1;
-        while (true) {
-            var b = bytes[offset++];
-            result += (b & 0x7f) * factor;
-            if (!(b & 0x80)) break;
-            factor *= 128;
-        }
-        var value = (result % 2 === 0) ? result / 2 : -(result + 1) / 2;
-        return { value: value, offset: offset };
+    // Mirrors notecharts/_codec.py: shapes FLAT=0, ROWS=1, OBJECTS=2;
+    // columns SCALED=0, FLOAT64=1, STRING=2; all counts are unsigned varints.
+    function Reader(bytes) {
+        var pos = 0, utf8 = new TextDecoder();
+        this.byte = function() { return bytes[pos++]; };
+        this.uvarint = function() {
+            var result = 0, factor = 1, b;
+            do {
+                b = bytes[pos++];
+                result += (b & 0x7f) * factor;
+                factor *= 128;
+            } while (b & 0x80);
+            return result;
+        };
+        this.string = function() {
+            var len = this.uvarint();
+            pos += len;
+            return utf8.decode(bytes.subarray(pos - len, pos));
+        };
+        this.float64s = function(n) {
+            var view = new DataView(bytes.buffer, bytes.byteOffset + pos, n * 8);
+            var out = new Array(n);
+            for (var i = 0; i < n; i++) out[i] = view.getFloat64(i * 8, true);
+            pos += n * 8;
+            return out;
+        };
     }
 
-    function decodeColumnarTable(bytes, offset, ncols, nrows, format, keys) {
-        var columns = [];
-        for (var c = 0; c < ncols; c++) {
-            var type = bytes[offset++];
-            var col = [];
-            if (type === 0) {
-                var r = readVarint(bytes, offset);
-                col.push(r.value); offset = r.offset;
-                for (var i = 1; i < nrows; i++) {
-                    r = readVarint(bytes, offset);
-                    col.push(col[i - 1] + r.value);
-                    offset = r.offset;
-                }
-            } else if (type === 1) {
-                var scale = Math.pow(10, bytes[offset++]);
-                var acc = 0, fr;
-                for (var i = 0; i < nrows; i++) {
-                    fr = readVarint(bytes, offset);
-                    acc += fr.value; offset = fr.offset;
-                    col.push(acc / scale);
-                }
-            } else if (type === 2) {
-                var nstrings = bytes[offset] | (bytes[offset + 1] << 8);
-                offset += 2;
-                var strings = [];
-                for (var i = 0; i < nstrings; i++) {
-                    var slen = bytes[offset] | (bytes[offset + 1] << 8);
-                    offset += 2;
-                    strings.push(new TextDecoder().decode(
-                        bytes.slice(offset, offset + slen)));
-                    offset += slen;
-                }
-                for (var i = 0; i < nrows; i++) {
-                    var rr = readVarint(bytes, offset);
-                    col.push(strings[rr.value]);
-                    offset = rr.offset;
-                }
+    function readColumn(r, nrows) {
+        var kind = r.byte(), col = new Array(nrows), i;
+        if (kind === 0) {
+            var scale = Math.pow(10, r.byte()), acc = 0, z;
+            for (i = 0; i < nrows; i++) {
+                z = r.uvarint();
+                acc += (z % 2 === 0) ? z / 2 : -(z + 1) / 2;
+                col[i] = acc / scale;
             }
-            columns.push(col);
-        }
-
-        var rows = [];
-        if (format === 2) {
-            for (var r = 0; r < nrows; r++) {
-                var row = {};
-                for (var c = 0; c < ncols; c++) row[keys[c]] = columns[c][r];
-                rows.push(row);
-            }
-        } else if (format === 0) {
-            rows = columns[0];
+        } else if (kind === 1) {
+            col = r.float64s(nrows);
         } else {
-            for (var r = 0; r < nrows; r++) {
-                var row = [];
-                for (var c = 0; c < ncols; c++) row.push(columns[c][r]);
-                rows.push(row);
-            }
+            var strings = new Array(r.uvarint());
+            for (i = 0; i < strings.length; i++) strings[i] = r.string();
+            for (i = 0; i < nrows; i++) col[i] = strings[r.uvarint()];
         }
-        return { rows: rows, offset: offset };
+        return col;
+    }
+
+    function readTable(r) {
+        var shape = r.byte(), ncols = r.uvarint(), keys = [], c, i;
+        if (shape === 2) for (c = 0; c < ncols; c++) keys.push(r.string());
+        var nrows = r.uvarint(), columns = [];
+        for (c = 0; c < ncols; c++) columns.push(readColumn(r, nrows));
+        if (shape === 0) return columns[0];
+        var rows = new Array(nrows);
+        for (i = 0; i < nrows; i++) {
+            var row = shape === 2 ? {} : new Array(ncols);
+            for (c = 0; c < ncols; c++) row[shape === 2 ? keys[c] : c] = columns[c][i];
+            rows[i] = row;
+        }
+        return rows;
     }
 
     function rehydrateColumnar(obj, blob) {
         if (!blob || blob.length === 0) return;
-        var nTables = blob[0] | (blob[1] << 8);
-        var tables = [];
-        for (var i = 0; i < nTables; i++) {
-            var off = 2 + i * 4;
-            var dataStart = blob[off] | (blob[off + 1] << 8)
-                          | (blob[off + 2] << 16) | (blob[off + 3] << 24);
-            var format = blob[dataStart];
-            var pos = dataStart + 1;
-            var ncols = blob[pos++];
-            var keys = [];
-            if (format === 2) {
-                for (var k = 0; k < ncols; k++) {
-                    var klen = blob[pos] | (blob[pos + 1] << 8);
-                    pos += 2;
-                    keys.push(new TextDecoder().decode(blob.slice(pos, pos + klen)));
-                    pos += klen;
-                }
-            }
-            var nrows = blob[pos] | (blob[pos + 1] << 8)
-                      | (blob[pos + 2] << 16) | (blob[pos + 3] << 24);
-            var result = decodeColumnarTable(blob, pos + 4, ncols, nrows, format, keys);
-            tables.push(result.rows);
-        }
+        var r = new Reader(blob), tables = [];
+        for (var n = r.uvarint(); n > 0; n--) tables.push(readTable(r));
         var re = /^@@C(\d+)@@$/;
         function walk(o) {
             if (Array.isArray(o)) {
@@ -178,33 +147,27 @@ __FONT_LINK__
         walk(obj);
     }
 
+    // Inverse of _codec.compress: Z85 -> zstd -> [u32 text length][text][columnar blob].
+    function unpack(z85, fzstd) {
+        var bytes = fzstd.decompress(decodeZ85(z85));
+        var len = new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, true);
+        return {
+            text: new TextDecoder().decode(bytes.subarray(4, 4 + len)),
+            blob: bytes.subarray(4 + len)
+        };
+    }
+
     function parseOptions(rawOptions, format, fzstd) {
         try {
             if (format === 'none') return rawOptions;
-            if (format !== 'z85' && format !== 'columnar') {
-                console.error('ECharts wrapper: unknown compress format:', format);
-                return null;
-            }
             if (!fzstd) {
                 console.error('ECharts wrapper: fzstd not available');
                 return null;
             }
-            var bytes = decodeZ85(rawOptions);
-            var decompressed = fzstd.decompress(bytes);
-            var optionsString;
-            var finalOptions;
-            if (format === 'columnar') {
-                var jsonLen = decompressed[0] | (decompressed[1] << 8)
-                            | (decompressed[2] << 16) | (decompressed[3] << 24);
-                optionsString = new TextDecoder().decode(
-                    decompressed.slice(4, 4 + jsonLen));
-                finalOptions = new Function('return ' + optionsString)();
-                rehydrateColumnar(finalOptions, decompressed.slice(4 + jsonLen));
-            } else {
-                optionsString = new TextDecoder().decode(decompressed);
-                finalOptions = new Function('return ' + optionsString)();
-            }
-            return finalOptions;
+            var packed = unpack(rawOptions, fzstd);
+            var options = new Function('return ' + packed.text)();
+            rehydrateColumnar(options, packed.blob);
+            return options;
         } catch (e) {
             console.error('ECharts wrapper: Error parsing options:', e);
             console.error('  format:', format);
@@ -226,13 +189,9 @@ __FONT_LINK__
             if (!options) return;
 
             if (__HAS_MAPS__) {
-                if (__MAPS_COMPRESSED__) {
-                    var mapBytes = decodeZ85(__MAPS_DATA__);
-                    var mapDec = fzstd.decompress(mapBytes);
-                    var maps = new Function('return ' + new TextDecoder().decode(mapDec))();
-                } else {
-                    var maps = __MAPS_DATA__;
-                }
+                var maps = __MAPS_COMPRESSED__
+                    ? JSON.parse(unpack(__MAPS_DATA__, fzstd).text)
+                    : __MAPS_DATA__;
                 Object.entries(maps).forEach(function(_a) {
                     var name = _a[0], data = _a[1];
                     ec.registerMap(name, data);
