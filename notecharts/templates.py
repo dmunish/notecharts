@@ -1,5 +1,6 @@
 """Ready-made charts: ordinary ECharts options (``dataset`` + ``encode``) built from your data and
-styled by the ``"notecharts"`` theme. ``chart.options`` shows what was built, to copy and adapt.
+styled by the ``"notecharts"`` theme, 700px wide by default. ``chart.options`` shows what was
+built, to copy and adapt.
 
 Data works the same everywhere. With *data* (a DataFrame or a dict of columns), every reference is
 a column name; without it, references are the values themselves. Where several series are allowed,
@@ -20,6 +21,7 @@ from .palette import palette as sample
 from .themes import ThemeName
 
 _TOOLBOX = {'feature': {'restore': {}, 'saveAsImage': {'pixelRatio': 3}}}
+_WIDTH = 700  # a full-width chart is awkward in a notebook; the examples use 650-700px
 
 
 class Style(TypedDict, total=False):
@@ -44,7 +46,7 @@ def bar(data: Any = None, x: Any = None, y: Any = None, **style: Unpack[Style]) 
 
 
 def line(data: Any = None, x: Any = None, y: Any = None, **style: Unpack[Style]) -> Chart:
-    """Smooth lines of one or more *y* series over the categories in *x*."""
+    """Lines of one or more *y* series over the categories in *x*."""
     return _categorical('line', data, x, y, {}, style)
 
 
@@ -127,7 +129,7 @@ def _chart(base: dict, n_colors: int, style: Style) -> Chart:
     if (spec := style.pop('palette', None)) is not None:
         base['color'] = spec if isinstance(spec, list) else (
             sample(n=n_colors, **spec) if isinstance(spec, dict) else sample(spec, n_colors))
-    return Chart(merge(base, style.pop('options', None) or {}), **{'theme': 'notecharts', **style})
+    return Chart(merge(base, style.pop('options', None) or {}), **{'theme': 'notecharts', 'width': _WIDTH, **style})
 
 
 def _series(data: Any, y: Any) -> dict[str, Any]:

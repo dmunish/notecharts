@@ -24,8 +24,7 @@ _NOTECHARTS = {
     'categoryAxis': {'axisLine': {'show': False}, 'axisTick': {'show': False},
                      'axisLabel': {'fontSize': 12, 'margin': 15}},
     'valueAxis': {'splitLine': {'lineStyle': {'type': 'dashed'}}, 'axisLabel': {'fontSize': 12, 'margin': 15}},
-    'bar': {'itemStyle': {'borderRadius': [4, 4, 0, 0]}},
-    'line': {'smooth': True, 'symbol': 'circle', 'symbolSize': 8, 'lineStyle': {'width': 3}},
+    'line': {'symbol': 'circle', 'symbolSize': 8, 'lineStyle': {'width': 3}},
     'scatter': {'symbolSize': 10},
     # Circular charts sit a little low, between a top title and a bottom legend.
     'pie': {'radius': '55%', 'center': ['50%', '53%'], 'itemStyle': {'borderRadius': 10}},
