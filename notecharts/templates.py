@@ -139,11 +139,11 @@ def boxplot(data: Any = None, x: Any = None, y: Any = None, **style: Unpack[Styl
         'tooltip': {'trigger': 'item'},
         'toolbox': _TOOLBOX,
         'series': [
-            {'type': 'boxplot', 'name': 'box', 'colorBy': 'data', 'data': boxes},
+            {'type': 'boxplot', 'name': 'box', 'data': boxes},
             {'type': 'scatter', 'name': 'outliers', 'data': outliers, 'symbolSize': 6,
              'itemStyle': {'color': '#9ca3af'}},
         ],
-    }, len(groups), style)
+    }, 1, style)
 
 
 def heatmap(data: Any = None, x: Any = None, y: Any = None, value: Any = None,
@@ -244,6 +244,9 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: Style,
     if axis['type'] != 'category':  # dense numeric or time lines read better without dots and vertical grid
         axis['splitLine'] = {'show': False}
         series = [s | {'showSymbol': False} for s in series]
+    if axis['type'] == 'value':  # x values such as years or epochs: no zero baseline, no thousands separator
+        axis |= {'scale': True, 'axisLabel': {'formatter': JSCode('function (v) { return String(v); }')},
+                 'axisPointer': {'label': {'formatter': JSCode('function (p) { return String(p.value); }')}}}
     return _chart({
         **source,
         **({'xAxis': {}, 'yAxis': axis | {'inverse': True}} if horizontal else {'xAxis': axis, 'yAxis': {}}),
@@ -265,6 +268,8 @@ def _chart(base: dict, n_colors: int | None, style: Style) -> Chart:
         base['textStyle'] = {'fontFamily': font}
     if (spec := style.pop('palette', None)) is not None and n_colors:
         base['color'] = _colors(spec, n_colors)
+    if 'legend' in base:  # ECharts reads a component's subtype from the option only, never the theme
+        base['legend']['type'] = 'scroll'
     if 'xAxis' in base and not base.get('legend', {}).get('show') and 'visualMap' not in base:
         base['grid'] = {'bottom': '12%'}  # reclaim the band the theme keeps for a legend
     return Chart(merge(base, style.pop('options', None) or {}), **{'theme': 'notecharts', 'width': _WIDTH, **style})
