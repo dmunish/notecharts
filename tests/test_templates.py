@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from notecharts import bar, boxplot, heatmap, histogram, line, pie, radar, scatter
+from notecharts.themes import THEMES
 
 FRAME = pd.DataFrame({'day': ['Mon', 'Tue', 'Wed', 'Thu'], 'sales': [1, 2, 3, 4],
                       'costs': [4, 3, 2, 1], 'team': ['w', 'x', 'y', 'z']})
@@ -49,7 +50,7 @@ def test_data_frames_and_plain_values_build_the_same_chart():
 def test_options_deep_merge_and_a_series_dict_applies_to_every_series():
     chart = bar(x=['a', 'b'], y={'A': [1, 2], 'B': [3, 4]},
                 options={'legend': {'top': 0}, 'series': {'label': {'show': True}}})
-    assert chart.options['legend'] == {'show': True, 'top': 0}
+    assert chart.options['legend'] == {'show': True, 'type': 'scroll', 'top': 0}
     assert all(s['label'] == {'show': True} and s['type'] == 'bar' for s in chart.options['series'])
 
 
@@ -106,3 +107,29 @@ def test_heatmap_uses_a_centred_diverging_scale_only_across_zero():
     assert (correlation['min'], correlation['max']) == (-1, 1)
     assert (counts['min'], counts['max']) == (1, 5)
     assert correlation['inRange']['color'] != counts['inRange']['color']
+
+
+def test_numeric_line_axes_start_at_the_data_without_thousands_separators():
+    axis = line(x=list(range(2010, 2025)), y=list(range(15))).options['xAxis']
+    assert axis['scale'] is True
+    assert axis['axisLabel']['formatter'].js == 'function (v) { return String(v); }'
+    assert axis['axisPointer']['label']['formatter'].js == 'function (p) { return String(p.value); }'
+
+
+@pytest.mark.parametrize('name', BUILDERS)
+def test_legends_scroll_on_one_row(name):
+    # ECharts takes a legend's subtype from the option, so the theme can't make it scroll.
+    options = BUILDERS[name]().options
+    assert 'legend' not in options or options['legend']['type'] == 'scroll'
+
+
+def test_boxes_share_one_colour():
+    chart = boxplot(LONG, x='run', y='loss', palette='Viridis')
+    assert 'colorBy' not in chart.options['series'][0]
+    assert len(chart.options['color']) == 1
+
+
+def test_theme_grid_uses_echarts_6_outer_bounds():
+    grid = THEMES['notecharts']['grid']
+    assert 'containLabel' not in grid  # deprecated in ECharts 6
+    assert (grid['outerBoundsMode'], grid['outerBoundsContain']) == ('same', 'axisLabel')
