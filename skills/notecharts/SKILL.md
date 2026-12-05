@@ -23,16 +23,37 @@ Templates return a `Chart` whose `.options` are plain ECharts options. Start fro
 
 ## Templates
 
+The snippets below use these small frames. Swap in your own with the same kind of columns.
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(0)
+df = pd.DataFrame({"day": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+                   "sales": [120, 135, 128, 160, 172], "costs": [80, 90, 85, 95, 110]})
+runs = pd.DataFrame({"epoch": [*range(1, 11)] * 2, "run": ["a"] * 10 + ["b"] * 10,
+                     "val_loss": [*np.linspace(1.0, 0.3, 10), *np.linspace(1.0, 0.4, 10)]})
+importances = pd.DataFrame({"feature": ["age", "income", "tenure", "region"],
+                            "importance": [0.42, 0.31, 0.18, 0.09]})
+penguins = pd.DataFrame({"species": np.repeat(["Adelie", "Gentoo"], 50),
+                         "bill_length": np.r_[rng.normal(39, 2.5, 50), rng.normal(47, 3, 50)],
+                         "body_mass": np.r_[rng.normal(3700, 450, 50), rng.normal(5100, 500, 50)]})
+prices = pd.DataFrame({"returns": rng.normal(0, 0.02, 500)})
+tips = pd.DataFrame({"day": np.repeat(["Thu", "Fri", "Sat", "Sun"], 30), "tip": rng.gamma(2, 1.5, 120)})
+teams = pd.DataFrame({"team": ["Alpha", "Beta"], "speed": [80, 65], "quality": [70, 90], "cost": [60, 75]})
+```
+
 ```python
 from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, radar
 
 line(runs, x="epoch", y="val_loss", group="run")          # one line per run
 bar(df, x="day", y=["sales", "costs"], stack=True)        # one series per y column
 bar(importances, x="feature", y="importance", horizontal=True)
-scatter(df, x="height", y="weight", group="species")      # z="depth" for 3D
-histogram(df, x="returns", bins=40)
+scatter(penguins, x="bill_length", y="body_mass", group="species")  # z="depth" for 3D
+histogram(prices, x="returns", bins=40)
 boxplot(tips, x="day", y="tip")
-heatmap(df.corr(numeric_only=True))                       # or heatmap(df, x=..., y=..., value=...)
+heatmap(penguins.corr(numeric_only=True))                 # or heatmap(df, x=..., y=..., value=...)
 pie(values={"Apples": 40, "Pears": 25})
 radar(teams, names="team", max=100)
 ```
@@ -49,8 +70,9 @@ from notecharts import Chart, JSCode, palette
 
 Chart({
     "title": {"text": "Weekly sales"},
-    "tooltip": {"trigger": "axis"},
-    "legend": {},
+    "tooltip": {"trigger": "axis", "confine": True},
+    "toolbox": {"feature": {"saveAsImage": {"pixelRatio": 3}, "dataView": {"readOnly": True}, "restore": {}}},
+    "legend": {"type": "scroll"},
     "dataset": {"source": df},                    # DataFrame rows; the index is NOT included
     "xAxis": {"type": "category"},
     "yAxis": {"axisLabel": {"formatter": JSCode("v => '$' + v.toLocaleString()")}},
@@ -74,6 +96,7 @@ The options dict is never modified. Full API, maps, images and exports: [referen
 ## Export
 
 ```python
+chart = bar(df, x="day", y="sales")
 chart.to_image("png")      # bytes; displays as an image when it's the cell's last expression
 chart.save("chart.svg")    # format from the suffix: .html, .png, .jpeg or .svg (not .jpg)
 chart.to_html()            # embeddable <div> + <script> fragment
@@ -87,7 +110,7 @@ Images render in a local headless Chromium-based browser (Windows WebView2, Chro
 - `palette("Viridis", 5)` gives colours for `"color"`; `gradient("Plasma")` gives a gradient for any single colour option such as `areaStyle.color`. `browse_palettes()` shows all 185 palettes.
 - Any `fontFamily` is loaded from Google Fonts: `"textStyle": {"fontFamily": "Inter"}`, or `font="Inter"` on templates.
 
-Choosing and pulling off a look (editorial, academic, paper, studio): [references/looks.md](references/looks.md). Palette and font APIs: [references/styling.md](references/styling.md).
+Choosing and pulling off a look (editorial, academic, paper, studio): [references/looks.md](references/looks.md). What ECharts can do beyond the templates, by goal (annotations, small multiples, flows, beeswarms, axis breaks, timelines): [references/features.md](references/features.md). Palette and font APIs: [references/styling.md](references/styling.md).
 
 ## Converting ECharts JavaScript examples
 
@@ -106,6 +129,7 @@ Worked recipes (dual axes, time series with zoom, stacked areas, mark lines, gra
 
 ## Rules of thumb
 
+- A hand-written `Chart` gets the baseline the templates add for free: a tooltip (`"trigger": "axis"` for line and bar), a toolbox (save at 3×, data view, restore), wheel zoom (`"dataZoom": [{"type": "inside"}]`) once the x axis has about 30 points, a zoom slider only for long data (hundreds of points), and a scrolling legend for two or more series. Then formatted numbers and dates, and the other finishing touches: [references/features.md](references/features.md#the-baseline).
 - Keep options declarative and as in the ECharts docs; look keys up at <https://echarts.apache.org/en/option.html> (3D: <https://echarts.apache.org/en/option-gl.html>).
 - Prefer `dataset` + `encode` for tabular data; it keeps data in one place and compresses well.
 - Large data is fine: numeric and timestamp columns are compressed (100k points ≈ 300 KB). Round floats (`df.round(2)`) to shrink it further.
