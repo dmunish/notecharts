@@ -147,11 +147,14 @@ function notecharts(config, payload) {
         return found;
     }
 
-    async function loadFonts(options) {
-        const families = [...fontFamilies(options)];
+    // Google serves the weights a family has from this list and ignores the rest.
+    const FONT_WEIGHTS = [300, 400, 500, 600, 700, 800];
+
+    async function loadFonts(...sources) {
+        const families = [...fontFamilies(sources)];
         if (!families.length) return;
-        const href = 'https://fonts.googleapis.com/css2?display=swap&'
-            + families.map(f => 'family=' + encodeURIComponent(f)).join('&');
+        const href = 'https://fonts.googleapis.com/css2?display=swap&' + families
+            .map(f => `family=${encodeURIComponent(f)}:wght@${FONT_WEIGHTS.join(';')}`).join('&');
         if (!document.querySelector(`link[href="${href}"]`)) {
             await new Promise(resolve => {  // fonts Google doesn't serve fail here; they may be local
                 const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
@@ -159,7 +162,9 @@ function notecharts(config, payload) {
                 document.head.appendChild(link);
             });
         }
-        await Promise.all(families.map(f => document.fonts.load(`16px "${f}"`).catch(() => null)));
+        // Canvas text never redraws, so every weight must be ready before the first frame.
+        await Promise.all(families.flatMap(f => FONT_WEIGHTS.map(
+            w => document.fonts.load(`${w} 16px "${f}"`).catch(() => null))));
     }
 
     // ── Rendering ─────────────────────────────────────────────────────────
@@ -182,7 +187,7 @@ function notecharts(config, payload) {
             await load('echarts');
             await Promise.all([load('echarts-gl'), load('fzstd')]);
             const { options, maps } = decode(payload);
-            await loadFonts(options);
+            await loadFonts(options, config.theme);
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 
             const chart = window.echarts.init(el, config.theme, {

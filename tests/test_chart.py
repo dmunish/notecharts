@@ -1,5 +1,6 @@
 import datetime
 import json
+import typing
 
 import numpy as np
 import pandas as pd
@@ -7,7 +8,7 @@ import pytest
 
 from notecharts import Chart, JSCode
 from notecharts._codec import _extract_tables
-from notecharts.themes import THEMES
+from notecharts.themes import THEMES, ThemeName
 
 
 def line(data):
@@ -76,6 +77,16 @@ def test_themes_reach_echarts_init(run_js):
     assert run_js(Chart({}, theme='notecharts'))['theme'] == THEMES['notecharts']
     assert run_js(Chart({}, theme='dark'))['theme'] == 'dark'
     assert run_js(Chart({}, theme={'color': ['#123456']}))['theme'] == {'color': ['#123456']}
+
+
+def test_fonts_load_from_the_options_and_the_theme_in_every_weight(run_js):
+    [href] = run_js(Chart({'title': {'textStyle': {'fontFamily': "'Source Serif 4', serif"}}}, theme='paper'))['fonts']
+    assert 'family=Source%20Serif%204:wght@300;400;500;600;700;800' in href
+    assert 'family=Inter:wght@' in href and 'serif:' not in href
+
+
+def test_every_theme_name_is_a_theme():
+    assert set(typing.get_args(ThemeName)) == set(THEMES)
 
 
 def test_jscode_becomes_a_function(run_js):

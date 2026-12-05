@@ -6,7 +6,7 @@ const zlib = require('zlib');
 const html = require('fs').readFileSync(0, 'utf8');
 const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
-const result = { options: null, maps: {}, theme: null, error: null };
+const result = { options: null, maps: {}, theme: null, error: null, fonts: [] };
 const element = { set textContent(text) { result.error = text; } };
 const window = {
     'echarts-gl': {},
@@ -23,7 +23,7 @@ const document = {
     getElementById: () => element,
     createElement: () => ({}),
     querySelector: () => null,
-    head: { appendChild: (el) => el.onload && el.onload() },
+    head: { appendChild: (el) => { result.fonts.push(el.href); el.onload && el.onload(); } },
     fonts: { load: async () => [] },
 };
 const context = {
