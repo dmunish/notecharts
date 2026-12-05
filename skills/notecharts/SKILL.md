@@ -106,13 +106,37 @@ Images render in a local headless Chromium-based browser (Chrome, Brave, Chromiu
 
 ## Live charts
 
-`chart.widget()` keeps the chart live: `update()` it from Python and ECharts animates to the new options, and `clicked` holds the last click. It needs `pip install "notecharts[widget]"`.
+Two ways to redraw a chart while its data changes. Pick by what the reader needs:
+
+| | `display_id` (IPython, built in) | `chart.widget()` |
+|---|---|---|
+| Install | nothing | `pip install "notecharts[widget]"` |
+| Each update | a new chart replaces the old one | the same chart animates to the new options |
+| Clicks back in Python | no | `w.clicked` |
+| Reopened notebook, HTML export | shows the last chart | needs the kernel running |
+| Use it for | training curves and other loops | exploring, morphing chart types, reacting to clicks |
+
+A chart that follows a loop, such as a training run:
+
+```python
+from IPython.display import display
+
+handle = display(display_id=True)   # an empty output, filled by update()
+rows = []
+for epoch in range(1, 21):
+    rows.append({"epoch": epoch, "loss": round(1 / epoch, 3)})   # one epoch of training
+    handle.update(line(pd.DataFrame(rows), x="epoch", y="loss", options={"animation": False}))
+```
+
+A chart that stays live after the cell has run:
 
 ```python
 w = bar(df, x="day", y="sales").widget()   # show w as a cell's last expression
 w.update({"series": [{"type": "pie", "data": [{"name": d, "value": v} for d, v in zip(df["day"], df["sales"])]}]})
 w.clicked                                  # {'seriesIndex', 'seriesName', 'name', 'dataIndex', 'value'} or None
 ```
+
+Details for both: [references/api.md](references/api.md#live-charts).
 
 ## Styling
 

@@ -292,7 +292,29 @@ pip install playwright && playwright install --with-deps chromium
 - The libraries and Google Fonts are downloaded once into a local cache, so exports then work offline.
 - `.html` and `to_html()` load ECharts from jsDelivr when opened.
 
-## Live widget
+## Live charts
+
+Two ways to redraw a chart while its data changes. `display_id` needs nothing beyond IPython and leaves an ordinary chart in the notebook. `chart.widget()` keeps one chart alive, so updates animate and clicks come back to Python, but it needs a running kernel to show.
+
+### Updating an output with `display_id`
+
+```python
+from IPython.display import display
+
+handle = display(display_id=True)   # an empty output, filled by update()
+rows = []
+for step in range(0, 200, 10):
+    rows.append({"step": step, "reward": round(1 - 0.9 ** (step / 10), 3)})   # one evaluation
+    handle.update(line(pd.DataFrame(rows), x="step", y="reward", title="Reward",
+                       options={"animation": False}))
+```
+
+- Each `update()` replaces the output with a new chart, drawn from scratch. `"animation": False` stops it replaying the entry animation every time.
+- Update every few steps, not every batch: each update sends the whole chart to the notebook.
+- `display(chart, display_id=True)` shows a first chart and returns the handle, when there is one to show before the loop.
+- What's left in the notebook is a normal chart, so it survives saving, reopening and HTML export.
+
+### A live widget with `chart.widget()`
 
 `chart.widget()` returns a live chart (an [anywidget](https://anywidget.dev), so it needs `pip install "notecharts[widget]"`). It draws with the same code as `Chart`.
 
@@ -307,6 +329,7 @@ w.clicked                                         # the last click, or None
 - The new options replace the old ones (`notMerge`), and ECharts animates between them. Give the series the same `id` and `"universalTransition": True` to morph one chart type into another, such as bars into a pie.
 - `clicked` is `{"seriesIndex", "seriesName", "name", "dataIndex", "value"}`. `seriesName` is `None` for a series without a `name`.
 - `w.chart` is the `Chart` shown now.
+- A widget is drawn by the kernel: a notebook reopened without running it, or exported to HTML, shows no chart there.
 
 ## Editor support
 
