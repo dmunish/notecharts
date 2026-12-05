@@ -20,7 +20,7 @@ import math
 import re
 import struct
 import zlib
-from itertools import repeat
+from itertools import chain, repeat
 from operator import eq, floordiv, itemgetter, mul, sub, truediv
 from typing import Any
 
@@ -68,6 +68,12 @@ def compress(tree: Any) -> str:
 def _extract_tables(node: Any, tables: list[bytes]) -> Any:
     """A copy of *node* with column-typed arrays moved into *tables*."""
     if isinstance(node, list):
+        # Lists of plain values, or of lists of them (a GeoJSON ring), are shared, not copied, and
+        # checked in one pass rather than a call per item.
+        if not any(map(isinstance, node, repeat((dict, list)))) or all(map(isinstance, node, repeat(list))) and not any(
+            map(isinstance, chain.from_iterable(node), repeat((dict, list)))
+        ):
+            return node
         return [_extract_tables(item, tables) if isinstance(item, (dict, list)) else item for item in node]
     if not isinstance(node, dict):
         return node
