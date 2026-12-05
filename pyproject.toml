@@ -27,8 +27,11 @@ dependencies = [
     "typing_extensions",
 ]
 
+[project.optional-dependencies]
+widget = ["anywidget"]
+
 [dependency-groups]
-dev = ["pytest", "numpy", "pandas", "pillow", "pyright"]
+dev = ["pytest", "numpy", "pandas", "pillow", "pyright", "anywidget"]
 
 [project.urls]
 Homepage = "https://github.com/dmunish/notecharts"

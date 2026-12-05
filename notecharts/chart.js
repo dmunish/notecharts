@@ -169,7 +169,8 @@ function notecharts(config, payload) {
             await fonts;
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 
-            const chart = window.echarts.init(el, config.theme, {
+            const existing = window.echarts.getInstanceByDom(el);  // a widget redrawing its chart
+            const chart = existing || window.echarts.init(el, config.theme, {
                 renderer: config.renderer, devicePixelRatio: config.devicePixelRatio,
             });
             if (config.export) {  // capture the final frame, not one mid-animation
@@ -177,15 +178,16 @@ function notecharts(config, payload) {
                 base.animation = false;
                 [].concat(base.series || []).forEach(series => { series.animation = false; });
             }
-            chart.setOption(options);
+            chart.setOption(options, { notMerge: true });
             if (config.export) {
                 // ECharts-GL draws on later frames and loads label textures asynchronously. Exports
                 // run on the headless browser's virtual clock, so this wait costs no real time.
                 await new Promise(resolve => setTimeout(resolve, 1000));
                 publish('notecharts-image', chart.getDataURL({ type: config.export, excludeComponents: ['toolbox'] }));
-            } else {
+            } else if (!existing) {
                 new ResizeObserver(() => chart.resize()).observe(el);
             }
+            return chart;
         } catch (error) {
             el.textContent = `notecharts: ${error.message}`;
             if (config.export) publish('notecharts-error', error.message);

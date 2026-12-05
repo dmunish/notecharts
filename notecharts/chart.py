@@ -5,7 +5,7 @@ import html
 import os
 import uuid
 from pathlib import Path
-from typing import Any, Literal, get_args
+from typing import TYPE_CHECKING, Any, Literal, get_args
 
 from ._assets import FONT_WEIGHTS, LIBRARIES, font_stylesheet, local_font_stylesheet, local_libraries
 from ._codec import compress
@@ -13,6 +13,9 @@ from ._export import render_image
 from .js import to_json, to_plain
 from .option import Option
 from .themes import THEMES, ThemeName
+
+if TYPE_CHECKING:
+    from .widget import ChartWidget
 
 Renderer = Literal['canvas', 'svg']
 ImageFormat = Literal['png', 'jpeg', 'svg']
@@ -99,11 +102,17 @@ class Chart:
             return name
         return {key: self._name_maps(value) for key, value in node.items()}
 
-    def _html(self, export: str | None = None) -> str:
+    def widget(self) -> ChartWidget:
+        """The chart as a live widget (needs ``pip install "notecharts[widget]"``): ``update()``
+        it with new options, which ECharts animates to, and read the last click from ``clicked``."""
+        from .widget import ChartWidget
+        return ChartWidget(self)
+
+    def _config(self, export: str | None = None) -> dict[str, Any]:
         theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
         families = _font_families(self.options, theme)
         names = [name for name in LIBRARIES if name != 'echarts-gl' or _uses_gl(self.options)]
-        config = {
+        return {
             'id': f'notecharts-{uuid.uuid4().hex}',
             'libraries': {name: LIBRARIES[name] for name in names} if export is None else local_libraries(names),
             'theme': theme,
@@ -116,10 +125,16 @@ class Chart:
             'devicePixelRatio': self.pixel_ratio,
             'export': export,
         }
+
+    def _payload(self) -> str:
+        return compress({'options': self.options, 'maps': self._maps})
+
+    def _html(self, export: str | None = None) -> str:
+        config = self._config(export)
         style = html.escape(f'width:{self.width};height:{self.height}')
         return (
             f'<div id="{config["id"]}" style="{style}"></div>\n'
-            f'<script>\n({_SCRIPT})({to_json(config)}, {compress({"options": self.options, "maps": self._maps})});\n</script>'
+            f'<script>\n({_SCRIPT})({to_json(config)}, {self._payload()});\n</script>'
         )
 
 
