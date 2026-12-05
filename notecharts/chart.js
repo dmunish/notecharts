@@ -3,19 +3,11 @@ function notecharts(config, payload) {
 
     // ── Payload decoding: inverse of notecharts/_codec.py ─────────────────
 
-    const Z85 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#';
-    const Z85_VALUE = Object.fromEntries([...Z85].map((c, i) => [c, i]));
     const utf8 = new TextDecoder();
 
-    function fromZ85(text) {
-        const bytes = new Uint8Array(Math.floor(text.length / 5) * 4 + Math.max(text.length % 5 - 1, 0));
-        let at = 0;
-        for (let i = 0; i < text.length; i += 5) {
-            const chunk = text.slice(i, i + 5);
-            let n = 0;
-            for (const c of chunk) n = n * 85 + Z85_VALUE[c];
-            for (let j = chunk.length - 2; j >= 0; j--) bytes[at++] = Math.floor(n / 2 ** (8 * j)) % 256;
-        }
+    function fromBase64(text) {
+        const binary = atob(text), bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
         return bytes;
     }
 
@@ -97,7 +89,7 @@ function notecharts(config, payload) {
     }
 
     async function decode(text) {
-        const inflated = new Blob([fromZ85(text)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        const inflated = new Blob([fromBase64(text)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
         const r = reader(new Uint8Array(await new Response(inflated).arrayBuffer()));
         const javascript = r.byte() === 1;  // only JS values need eval, which a strict CSP forbids
         const source = utf8.decode(r.take(r.uint32()));

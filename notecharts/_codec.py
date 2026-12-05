@@ -1,6 +1,6 @@
 """Compact payload encoding; ``decode`` in chart.js is the inverse.
 
-Payload: Z85(deflate([kind][u32 length][text][tables])). The text is the tree with each large,
+Payload: base64(deflate([kind][u32 length][text][tables])). The text is the tree with each large,
 column-typed ``data``/``source`` array replaced by an ``@@C<i>@@`` marker; ``tables`` is a
 uvarint count followed by those arrays, column by column. The text is JSON, or JavaScript when
 the tree holds ``JS`` values (kind ``_JAVASCRIPT``), which is the only case that needs ``eval``.
@@ -8,11 +8,13 @@ the tree holds ``JS`` values (kind ``_JAVASCRIPT``), which is the only case that
 A column is: kind byte, the positions of its nulls, then its other values. Numbers are
 delta-coded integers at the smallest exact decimal scale (else float64), strings are
 dictionary-coded, and ISO timestamps (as ``to_plain`` writes them) are delta-coded counts of
-days, seconds or microseconds, re-formatted to the identical text in the browser.
+days, seconds or microseconds, re-formatted to the identical text in the browser. Base64 is
+safe in a ``<script>`` as it is, unlike Z85, whose ``<``, ``>`` and ``&`` would each need escaping.
 """
 
 from __future__ import annotations
 
+import base64
 import datetime
 import math
 import re
@@ -21,8 +23,6 @@ import zlib
 from typing import Any
 
 from .js import to_js, to_json
-
-_Z85 = b'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#'
 
 # Text kinds, table shapes, column kinds and timestamp units, mirrored in chart.js.
 _JSON, _JAVASCRIPT = 0, 1
@@ -54,7 +54,7 @@ def compress(tree: Any) -> str:
     for table in tables:
         packed += table
     deflate = zlib.compressobj(_DEFLATE_LEVEL, zlib.DEFLATED, -15)
-    return to_json(_z85(deflate.compress(packed) + deflate.flush()))
+    return to_json(base64.b64encode(deflate.compress(packed) + deflate.flush()).decode('ascii'))
 
 
 def _extract_tables(node: Any, tables: list[bytes]) -> Any:
@@ -200,12 +200,3 @@ def _write_string(buf: bytearray, s: str) -> None:
     _write_uvarint(buf, len(encoded))
     buf += encoded
 
-
-def _z85(data: bytes) -> str:
-    """Z85 without padding: a trailing chunk of n bytes becomes n + 1 digits."""
-    digits = []
-    for i in range(0, len(data), 4):
-        chunk = data[i:i + 4]
-        n = int.from_bytes(chunk, 'big')
-        digits += (chr(_Z85[n // 85 ** j % 85]) for j in range(len(chunk), -1, -1))
-    return ''.join(digits)

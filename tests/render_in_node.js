@@ -27,7 +27,7 @@ const document = {
     fonts: { load: async () => [] },
 };
 const context = {
-    window, document, console, TextDecoder, Blob, Response, DecompressionStream,
+    window, document, console, TextDecoder, Blob, Response, DecompressionStream, atob,
     ResizeObserver: class { observe() {} },
     requestAnimationFrame: setImmediate, setTimeout,
 };
