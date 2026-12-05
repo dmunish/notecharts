@@ -102,7 +102,17 @@ chart.save("chart.svg")    # format from the suffix: .html, .png, .jpeg or .svg 
 chart.to_html()            # embeddable <div> + <script> fragment
 ```
 
-Images render in a local headless Chromium-based browser (Windows WebView2, Chrome, Edge, Brave, Chromium; `NOTECHARTS_BROWSER` picks one). On Colab or bare Linux: `pip install playwright && playwright install --with-deps chromium`.
+Images render in a local headless Chromium-based browser (Chrome, Brave, Chromium, Edge; `NOTECHARTS_BROWSER` picks one). It stays open between exports, so only the first is slow. On Colab or bare Linux: `pip install playwright && playwright install --with-deps chromium`.
+
+## Live charts
+
+`chart.widget()` keeps the chart live: `update()` it from Python and ECharts animates to the new options, and `clicked` holds the last click. It needs `pip install "notecharts[widget]"`.
+
+```python
+w = bar(df, x="day", y="sales").widget()   # show w as a cell's last expression
+w.update({"series": [{"type": "pie", "data": [{"name": d, "value": v} for d, v in zip(df["day"], df["sales"])]}]})
+w.clicked                                  # {'seriesIndex', 'seriesName', 'name', 'dataIndex', 'value'} or None
+```
 
 ## Styling
 
@@ -135,6 +145,6 @@ Finished charts that combine a pattern, a look and features (annotated lines, ma
 - Prefer `dataset` + `encode` for tabular data; it keeps data in one place and compresses well.
 - Large data is fine: numeric and timestamp columns are compressed (100k points ≈ 300 KB). Round floats (`df.round(2)`) to shrink it further.
 - `JS` runs arbitrary JavaScript in the notebook; only use trusted code.
-- First render needs internet (libraries load from jsDelivr); image exports cache them locally and then work offline.
+- First render needs internet (libraries load from jsDelivr, fonts from Google Fonts); image exports cache both locally and then work offline.
 
 Problems and their fixes: [references/api.md](references/api.md#problems).

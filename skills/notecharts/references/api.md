@@ -283,14 +283,30 @@ chart.to_image("png")                # bytes; shows as an image as a cell's last
 - Exports use `width` and `height`, so give them in pixels. PNG and JPEG are scaled by `pixel_ratio`.
 - `.jpg` isn't recognised: use `.jpeg` or `format="jpeg"`.
 - Images take the background from the option or theme, switch animation off and leave the toolbox out.
-- Exports run the chart in a local headless Chromium-based browser: `$NOTECHARTS_BROWSER`, then browsers on `PATH`, then known install locations (on Windows, the WebView2 runtime first). On Colab, Docker or bare Linux, install one once:
+- Exports run the chart in a local headless Chromium-based browser: `$NOTECHARTS_BROWSER`, then browsers on `PATH`, then known install locations, skipping any that can't render headless (Edge 158 on Windows can't). The browser stays open between exports and closes after a minute without one. On Colab, Docker or bare Linux, install one once:
 
 ```bash
 pip install playwright && playwright install --with-deps chromium
 ```
 
-- The libraries are downloaded once into a local cache, so exports then work offline; Google Fonts still need the internet.
+- The libraries and Google Fonts are downloaded once into a local cache, so exports then work offline.
 - `.html` and `to_html()` load ECharts from jsDelivr when opened.
+
+## Live widget
+
+`chart.widget()` returns a live chart (an [anywidget](https://anywidget.dev), so it needs `pip install "notecharts[widget]"`). It draws with the same code as `Chart`.
+
+```python
+w = line(prices, x="date", y="close").widget()   # show w as a cell's last expression
+w.update({**w.chart.options, "series": [{**w.chart.options["series"][0], "areaStyle": {}}]})
+w.update(bar(week, x="day", y="sales"))           # a Chart replaces size, theme and all
+w.clicked                                         # the last click, or None
+```
+
+- `update(options)` keeps the widget's size, theme and renderer; `update(chart)` takes the chart's.
+- The new options replace the old ones (`notMerge`), and ECharts animates between them. Give the series the same `id` and `"universalTransition": True` to morph one chart type into another, such as bars into a pie.
+- `clicked` is `{"seriesIndex", "seriesName", "name", "dataIndex", "value"}`. `seriesName` is `None` for a series without a `name`.
+- `w.chart` is the `Chart` shown now.
 
 ## Editor support
 
@@ -323,10 +339,11 @@ Unknown keys are always allowed (newer options, extension series), so valid ECha
 | The font doesn't show | Not on Google Fonts under that exact name (`"Source Sans 3"`, not `"Source Sans Pro"`), or a name with a digit isn't quoted. |
 | A palette name fails | `ValueError` names the problem; `browse_palettes()` shows every name. |
 | A qualitative palette repeats | It has fewer colours than series: fewer series, or [highlight one](patterns.md#highlight-one-grey-the-rest). |
+| `ImportError: Chart.widget() needs anywidget` | `pip install "notecharts[widget]"`. |
 | `RuntimeError: ... needs a Chromium-based browser` | Install Chrome, Edge, Brave or Chromium, or Playwright's Chromium (above), or set `NOTECHARTS_BROWSER`. |
 | `RuntimeError: The chart failed to render: ...` | The JavaScript error: an invalid option or a typo inside `JS(...)`. |
-| `RuntimeError: The browser did not render the chart.` | The browser didn't start. Try another with `NOTECHARTS_BROWSER`. |
+| `RuntimeError: ... did not render the chart.` or `... did not start headless.` | That browser can't run headless. Try another with `NOTECHARTS_BROWSER`. |
 | The image is the wrong size or blurry | Give `width` and `height` in pixels and `pixel_ratio=2`. |
-| The first export is slow | It downloads the libraries into the cache once. |
+| The first export is slow | It starts the browser, and downloads the libraries and fonts into the cache once. Later exports reuse both. |
 | A template is almost right | `options={...}` for small changes; else edit `chart.options` into a `Chart`. |
 | A valid `Option` value is flagged | Remove the annotation, and report it as a notecharts bug. |
