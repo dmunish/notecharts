@@ -1,4 +1,5 @@
-"""The browser libraries and fonts a chart needs: CDN URLs for notebooks, cached copies for exports."""
+"""The browser libraries and fonts a chart needs: CDN URLs for notebooks, cached
+copies for exports and offline pages."""
 
 from __future__ import annotations
 
@@ -7,9 +8,13 @@ import hashlib
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import Literal
+
+Source = Literal['cdn', 'cache', 'inline']
 
 LIBRARIES = {
     'echarts': 'https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js',
@@ -21,25 +26,23 @@ LIBRARIES = {
 FONT_WEIGHTS = (300, 400, 500, 600, 700, 800)
 
 
-def local_libraries(names: list[str]) -> dict[str, str]:
-    """``file://`` URLs of the named libraries, downloading each version once."""
-    return {name: _cached(LIBRARIES[name], LIBRARIES[name].split('/npm/', 1)[1].replace('/', '_')).as_uri()
-            for name in names}
+def library_urls(names: list[str], source: Source = 'cdn') -> dict[str, str]:
+    """URLs of the named libraries on the CDN, or of local copies (``'cache'``: ``file://``,
+    ``'inline'``: ``data:``) downloaded once per version."""
+    return {name: _url(LIBRARIES[name], LIBRARIES[name].split('/npm/', 1)[1].replace('/', '_'), source,
+                       'text/javascript') for name in names}
 
 
-def font_stylesheet(families: list[str]) -> str:
-    """The Google Fonts stylesheet for *families* in every weight of ``FONT_WEIGHTS``."""
+def font_stylesheet(families: list[str], source: Source = 'cdn') -> str | None:
+    """The Google Fonts stylesheet for *families* in every weight of ``FONT_WEIGHTS``. A local copy
+    has the fonts inlined, and is ``None`` when it can't be downloaded (the fonts may still be
+    installed locally)."""
     weights = ';'.join(map(str, FONT_WEIGHTS))
-    return 'https://fonts.googleapis.com/css2?display=swap&' + '&'.join(
+    url = 'https://fonts.googleapis.com/css2?display=swap&' + '&'.join(
         f'family={urllib.parse.quote(family)}:wght@{weights}' for family in families)
-
-
-def local_font_stylesheet(families: list[str]) -> str | None:
-    """A cached copy of ``font_stylesheet(families)`` with the fonts inlined, or ``None`` when
-    it can't be downloaded (the fonts may still be installed locally)."""
-    url = font_stylesheet(families)
     try:
-        return _cached(url, f'fonts_{hashlib.sha1(url.encode()).hexdigest()[:16]}.css', _inline_fonts).as_uri()
+        return _url(url, f'fonts_{hashlib.sha1(url.encode()).hexdigest()[:16]}.css', source, 'text/css',
+                    _inline_fonts)
     except OSError:
         return None
 
@@ -60,10 +63,21 @@ def _inline_fonts(css: bytes) -> bytes:
                   lambda m: b'url(data:font/ttf;base64,' + base64.b64encode(_fetch(m[1].decode())) + b')', css)
 
 
+def _url(url: str, name: str, source: Source, mime: str, transform=lambda data: data) -> str:
+    if source == 'cdn':
+        return url
+    path = _cached(url, name, transform)
+    return path.as_uri() if source == 'cache' else f'data:{mime};base64,' + base64.b64encode(path.read_bytes()).decode()
+
+
 def _cached(url: str, name: str, transform=lambda data: data) -> Path:
     path = cache_dir() / name
     if not path.exists():
-        data = transform(_fetch(url))
+        try:
+            data = transform(_fetch(url))
+        except urllib.error.URLError as error:
+            raise OSError(f'Could not download {url}, which notecharts keeps in {path.parent} once it has '
+                          f'been downloaded: {error.reason}') from error
         path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix('.part')
         partial.write_bytes(data)
