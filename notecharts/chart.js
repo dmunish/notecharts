@@ -121,7 +121,7 @@ function notecharts(config, payload) {
         const source = utf8.decode(r.take(r.uint32()));
         const tree = javascript ? new Function('return ' + source)() : JSON.parse(source);
         const tables = Array.from({ length: r.uvarint() }, () => readTable(r));
-        return restoreTables(tree, tables);
+        return tables.length ? restoreTables(tree, tables) : tree;
     }
 
     // ── Libraries and fonts ───────────────────────────────────────────────
