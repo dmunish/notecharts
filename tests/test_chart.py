@@ -8,6 +8,7 @@ import pytest
 
 from notecharts import Chart, JS
 from notecharts._codec import _extract_tables
+from notecharts.js import to_plain
 from notecharts.themes import THEMES, ThemeName
 
 
@@ -150,3 +151,26 @@ def test_size_numbers_are_pixels_and_attributes_escaped():
 def test_invalid_choices_are_rejected(kwargs):
     with pytest.raises(ValueError, match='Supported'):
         Chart({}, **kwargs)
+
+
+def test_dataframes_convert_column_by_column_exactly_as_row_by_row():
+    n = 6
+    seconds = pd.Series(pd.date_range('1999-12-31 23:59:58', periods=n, freq='s'))
+    seconds[2] = pd.NaT
+    frame = pd.DataFrame({
+        'int': range(n), 'uint': np.arange(n, dtype='uint8'), 'bool': [True, False] * 3,
+        'float': [0.5, np.nan, np.inf, -np.inf, 1e300, -0.0], 'float32': np.arange(n, dtype='float32') / 3,
+        'str': list('abcdef'), 'object': [None, 'x', 1, 2.5, [1, np.nan], {'k': pd.Timestamp('2024-01-01')}],
+        'category': pd.Categorical(list('xyxyxy')), 'Int64': pd.array(range(n), dtype='Int64'),
+        'seconds': seconds, 'second_units': seconds.astype('datetime64[s]'),
+        'microseconds': pd.date_range('2024-01-01', periods=n, freq='250ms'),
+        'nanoseconds': pd.date_range('2024-01-01', periods=n, freq='1ns'),
+        'tz': pd.date_range('2024-01-01', periods=n, freq='h', tz='Asia/Kolkata'),
+        'dates': [datetime.date(2024, 1, i + 1) for i in range(n)],
+        7: range(n),
+    })
+    rows = to_plain(frame.to_dict('records'))
+    assert to_plain(frame) == rows
+    assert [type(v) for v in to_plain(frame)[0].values()] == [type(v) for v in rows[0].values()]
+    duplicated = frame[['int', 'str']].set_axis(['a', 'a'], axis=1)
+    assert to_plain(duplicated) == to_plain(duplicated.to_dict('records'))

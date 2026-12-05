@@ -133,3 +133,9 @@ def test_theme_grid_uses_echarts_6_outer_bounds():
     grid = THEMES['notecharts']['grid']
     assert 'containLabel' not in grid  # deprecated in ECharts 6
     assert (grid['outerBoundsMode'], grid['outerBoundsContain']) == ('same', 'axisLabel')
+
+
+def test_line_reads_generators_once_for_both_rows_and_axis():
+    chart = line(x=(i for i in range(4)), y=(v / 2 for v in range(4)))
+    assert chart.options['xAxis']['type'] == 'value'
+    assert chart.options['dataset']['source'] == [{'x': i, 'value': i / 2} for i in range(4)]

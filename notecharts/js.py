@@ -9,6 +9,9 @@ import re
 import uuid
 from typing import Any
 
+# Values already plain, by exact type: subclasses such as numpy's float64 and str_ are converted.
+_PLAIN = {str, int, bool, type(None)}
+
 
 class JS:
     """Raw JavaScript (e.g. a formatter function) placed unquoted into the chart options."""
@@ -24,10 +27,11 @@ def to_plain(obj: Any) -> Any:
     """A deep copy of *obj* made of JSON types: ``__geo_interface__`` objects as GeoJSON,
     DataFrames as row objects (ECharts' ``dataset.source`` format), numpy/pandas values via
     ``tolist()``, dates as ISO strings, NaN/inf as ``None`` (an ECharts gap). ``JS`` is kept."""
+    # Plain values skip the call, which makes large row lists several times faster.
     if isinstance(obj, dict):
-        return {k: to_plain(v) for k, v in obj.items()}
+        return {k: v if type(v) in _PLAIN else to_plain(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
-        return [to_plain(v) for v in obj]
+        return [v if type(v) in _PLAIN else to_plain(v) for v in obj]
     if isinstance(obj, float):
         return obj if math.isfinite(obj) else None
     if isinstance(obj, (datetime.date, datetime.time)):
@@ -35,10 +39,27 @@ def to_plain(obj: Any) -> Any:
     if hasattr(obj, '__geo_interface__'):  # GeoDataFrames, shapely geometries
         return to_plain(obj.__geo_interface__)
     if hasattr(obj, 'columns') and hasattr(obj, 'to_dict'):
-        return to_plain(obj.to_dict('records'))
+        if not obj.columns.is_unique:  # rows keep the last of each name, as to_dict does
+            return to_plain(obj.to_dict('records'))
+        names = list(obj.columns)  # iterating a pandas Index is slow
+        return [dict(zip(names, row)) for row in zip(*(_plain_column(obj[name]) for name in names))]
+    if hasattr(obj, 'to_frame') and hasattr(obj, 'index'):  # a pandas Series (an Index has no .index)
+        return _plain_column(obj)
     if hasattr(obj, 'tolist'):
         return to_plain(obj.tolist())
     return obj
+
+
+def _plain_column(column: Any) -> list:
+    """``to_plain`` of each value of a pandas Series, done by pandas where the dtype allows."""
+    if column.dtype.kind in 'iub' and not column.hasnans:
+        return column.tolist()
+    if str(column.dtype).startswith('float'):  # numpy floats; pandas' nullable Float64 can hold NA
+        return [value if math.isfinite(value) else None for value in column.tolist()]
+    if column.dtype.kind == 'M' and column.dt.tz is None and (column.isna() | (column.dt.floor('s') == column)).all():
+        # Whole seconds, which isoformat() writes without a fraction, as numpy does here.
+        return [None if text == 'NaT' else text for text in column.to_numpy().astype('datetime64[s]').astype(str).tolist()]
+    return [to_plain(value) for value in column.tolist()]
 
 
 def to_json(obj: Any) -> str:
