@@ -10,7 +10,7 @@ Chart(options, *, width="100%", height=500, theme="light", renderer="canvas", pi
 |---|---|
 | `options` | the ECharts option dict, as in <https://echarts.apache.org/en/option.html>. Copied, never modified. |
 | `width`, `height` | CSS sizes; numbers are pixels (`700` → `700px`), strings pass through (`"100%"`, `"60vh"`). |
-| `theme` | `"light"`, `"dark"`, `"notecharts"`, `"notecharts-dark"`, or an ECharts theme dict. |
+| `theme` | `"light"`, `"dark"`, a look (`"notecharts"` and `"notecharts-dark"` (clean web, the template default), `"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`; see [looks.md](looks.md)), or an ECharts theme dict. |
 | `renderer` | `"canvas"` (default, fastest for large data) or `"svg"` (crisper text, smaller for simple charts). |
 | `pixel_ratio` | pixel density of the canvas and of exported PNG/JPEG images; `2` or `3` for sharp images. |
 

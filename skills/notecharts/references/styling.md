@@ -88,8 +88,8 @@ Keep series count low (≤ 8) for qualitative palettes; past that, group or face
 |---|---|
 | `"light"` | stock ECharts (the `Chart` default) |
 | `"dark"` | stock ECharts dark |
-| `"notecharts"` | the templates' default: Tableau 10 colours, centred bold title, bottom legend with round icons, dashed value grid lines, axes at the plot edges, soft tooltips |
-| `"notecharts-dark"` | the same on `#0b0f19` |
+| `"notecharts"`, `"notecharts-dark"` | the templates' default: Josefin Sans, Tableau 10, centred title, bottom legend with round icons, dashed value grid lines, soft tooltips |
+| `"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"` | the other looks; when to use each, and how: [looks.md](looks.md) |
 | a dict | any ECharts theme object, e.g. JSON exported from the [Theme Builder](https://echarts.apache.org/en/theme-builder.html) |
 
 ```python
@@ -111,7 +111,7 @@ For a one-off, set the option itself instead (`"backgroundColor": "transparent"`
 
 ## Fonts
 
-Every `fontFamily` value in the options or theme is loaded from Google Fonts automatically. Names Google doesn't serve fall back quietly to locally installed fonts.
+Every `fontFamily` value in the options or theme is loaded from Google Fonts automatically, in weights 300–800. Names Google doesn't serve fall back quietly to locally installed fonts. Quote names containing digits: `"'Source Serif 4', serif"`.
 
 ```python
 Chart({"textStyle": {"fontFamily": "Inter"}, "title": {"text": "Sales", "textStyle": {"fontFamily": "Playfair Display"}}, ...})
@@ -123,6 +123,6 @@ Good choices: `Inter`, `Poppins`, `Roboto`, `IBM Plex Sans`, `Source Sans 3`, `J
 ## Polished defaults worth knowing
 
 - Templates use `theme="notecharts"` and `width=700`; `Chart` uses stock `"light"` and `width="100%"`. Pass `theme="notecharts"` to `Chart` for the same look.
-- For dark notebooks, `theme="notecharts-dark"`; heatmaps adapt their scale automatically.
-- `"grid": {"containLabel": True}` (set by the notecharts theme) keeps long axis labels inside the chart.
+- For dark notebooks, `theme="notecharts-dark"`. Each theme sets its own sequential scale (`gradientColor`), which heatmaps and `visualMap` use; dark themes run it dark to bright.
+- The themes' `grid` (`outerBoundsMode: "same"`) keeps long axis labels inside the chart.
 - Transparent background for slides: `"backgroundColor": "transparent"`, then export PNG.

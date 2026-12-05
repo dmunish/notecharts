@@ -147,7 +147,7 @@ heatmap(data=None, x=None, y=None, value=None, **style)
 Coloured cells: `value` at each (`x`, `y`) pair, or a whole matrix when only `data` is given (columns across, index down), such as `df.corr()` or a confusion matrix DataFrame.
 
 - Values on both sides of zero get a **diverging** scale (`RdBu`, reversed) centred on zero, symmetric (−1…1 for correlations).
-- Otherwise a **sequential** scale (`Teal`); on dark themes it runs dark to bright.
+- Otherwise the theme's **sequential** scale (`gradientColor`: Teal in `"notecharts"`, ink in `"paper"`); dark themes run it dark to bright.
 - Cells are labelled (2 decimals, no `-0`) up to 200 cells; more than 8 columns rotate the labels 45°.
 - `palette=` overrides the scale.
 
