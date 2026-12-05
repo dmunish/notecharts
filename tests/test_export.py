@@ -139,13 +139,24 @@ def test_echarts_gl_loads_only_for_charts_that_use_it(options, gl):
 
 def test_exports_load_fonts_from_disk_with_the_fonts_inlined(monkeypatch, tmp_path):
     monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
-    css = b"@font-face { font-family: 'Inter'; src: url(https://fonts.gstatic.com/inter.ttf) format('truetype'); }"
+    css = b"@font-face { font-family: 'Inter'; font-weight: 400; src: url(https://fonts.gstatic.com/inter.woff2); }"
     monkeypatch.setattr(_assets, '_fetch', lambda url: css if 'googleapis' in url else b'font bytes')
     exported = Chart(OPTIONS, theme='paper')._html(export='png')
     assert 'fonts.googleapis' not in exported and 'fonts.gstatic' not in exported
     [cached] = tmp_path.glob('fonts_*.css')
     assert cached.as_uri() in exported
-    assert b'url(data:font/ttf;base64,Zm9udCBieXRlcw==)' in cached.read_bytes()
+    assert b'url(data:font/woff2;base64,Zm9udCBieXRlcw==)' in cached.read_bytes()
+
+
+def test_a_variable_font_is_embedded_once_for_all_its_weights(monkeypatch):
+    def face(weight, file):
+        return b"@font-face { font-family: 'Inter'; font-weight: %d; src: url(https://fonts.gstatic.com/%b); }" % (weight, file)
+
+    fetched = []
+    monkeypatch.setattr(_assets, '_fetch', lambda url: fetched.append(url) or b'font')
+    css = _assets._inline_fonts(face(300, b'v.woff2') + face(400, b'v.woff2') + face(800, b'v.woff2') + face(400, b's.woff2'))
+    assert css.count(b'@font-face') == 2 and len(fetched) == 2
+    assert b'font-weight: 300 800;' in css and b'font-weight: 400 400;' in css
 
 
 def test_offline_exports_still_use_installed_fonts(monkeypatch, tmp_path, run_js):
@@ -166,6 +177,15 @@ def test_exported_text_uses_the_named_font():
         return Chart({'title': {'text': 'Hamburgefonstiv', 'textStyle': {'fontFamily': font, 'fontSize': 40}}},
                      width=600, height=100).to_image()
     assert title('Josefin Sans') != title('sans-serif')
+
+
+@needs_browser
+def test_exported_text_uses_each_weight_of_a_font():
+    def title(weight):
+        return Chart({'title': {'text': 'Hamburgefonstiv', 'textStyle': {'fontFamily': 'Inter', 'fontSize': 40,
+                                                                          'fontWeight': weight}}},
+                     width=600, height=100).to_image()
+    assert len({title(300), title(500), title(800)}) == 3
 
 
 @needs_browser
