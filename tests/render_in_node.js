@@ -17,6 +17,7 @@ const window = {
             return { setOption: (options) => { result.options = options; }, resize() {}, getDataURL: () => '' };
         },
         registerMap: (name, geo) => { result.maps[name] = geo; },
+        getInstanceByDom: () => null,
     },
 };
 const document = {
