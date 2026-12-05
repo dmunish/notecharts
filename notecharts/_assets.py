@@ -25,6 +25,9 @@ LIBRARIES = {
 # Google serves the weights a family has from this list and ignores the rest.
 FONT_WEIGHTS = (300, 400, 500, 600, 700, 800)
 
+# Google Fonts serves compressed woff2 files, a ninth the size of its default TTF, only to browsers.
+_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+
 
 def library_urls(names: list[str], source: Source = 'cdn') -> dict[str, str]:
     """URLs of the named libraries on the CDN, or of local copies (``'cache'``: ``file://``,
@@ -41,7 +44,7 @@ def font_stylesheet(families: list[str], source: Source = 'cdn') -> str | None:
     url = 'https://fonts.googleapis.com/css2?display=swap&' + '&'.join(
         f'family={urllib.parse.quote(family)}:wght@{weights}' for family in families)
     try:
-        return _url(url, f'fonts_{hashlib.sha1(url.encode()).hexdigest()[:16]}.css', source, 'text/css',
+        return _url(url, f'fonts_{hashlib.sha1(url.encode()).hexdigest()[:16]}.woff2.css', source, 'text/css',
                     _inline_fonts)
     except OSError:
         return None
@@ -58,9 +61,17 @@ def cache_dir() -> Path:
 
 
 def _inline_fonts(css: bytes) -> bytes:
-    """Chromium refuses fonts from ``file://`` URLs (CORS), so a cached stylesheet embeds them."""
-    return re.sub(rb'url\((https://[^)]+)\)',
-                  lambda m: b'url(data:font/ttf;base64,' + base64.b64encode(_fetch(m[1].decode())) + b')', css)
+    """Chromium refuses fonts from ``file://`` URLs (CORS), so a cached stylesheet embeds them.
+    Google lists a variable font's file once per weight, so faces sharing a file become one face
+    spanning those weights, and each file is embedded once."""
+    faces: dict[bytes, list[int]] = {}
+    for face in re.findall(rb'@font-face \{(.*?)\}', css, re.S):
+        weights = faces.setdefault(re.sub(rb'\s*font-weight: \d+;', b'', face), [])
+        weights += map(int, re.findall(rb'font-weight: (\d+);', face))
+    return b''.join(b'@font-face {font-weight: %d %d;%b}\n' % (min(weights), max(weights), re.sub(
+        rb'url\((https://[^)]+)\)',
+        lambda m: b'url(data:font/woff2;base64,' + base64.b64encode(_fetch(m[1].decode())) + b')', face))
+        for face, weights in faces.items())
 
 
 def _url(url: str, name: str, source: Source, mime: str, transform=lambda data: data) -> str:
@@ -86,5 +97,6 @@ def _cached(url: str, name: str, transform=lambda data: data) -> Path:
 
 
 def _fetch(url: str) -> bytes:
-    with urllib.request.urlopen(url, timeout=30) as response:
+    request = urllib.request.Request(url, headers={'User-Agent': _USER_AGENT})
+    with urllib.request.urlopen(request, timeout=30) as response:
         return response.read()
