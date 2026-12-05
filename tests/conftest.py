@@ -14,9 +14,10 @@ def run_js():
     if NODE is None:
         pytest.skip('node is not installed')
 
-    def run(chart, export: str | None = None) -> dict:
+    def run(chart, export: str | None = None, eval: bool = True) -> dict:
         proc = subprocess.run(
-            [NODE, str(Path(__file__).with_name('render_in_node.js'))], input=chart._html(export),
+            [NODE, str(Path(__file__).with_name('render_in_node.js')), *([] if eval else ['no-eval'])],
+            input=chart._html(export),
             capture_output=True, text=True, encoding='utf-8', check=True,
         )
         return json.loads(proc.stdout)

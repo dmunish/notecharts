@@ -1,8 +1,9 @@
 """Compact payload encoding; ``decode`` in chart.js is the inverse.
 
-Payload: Z85(zstd([u32 length][JS text][tables])). The JS text is the tree with each large,
+Payload: Z85(zstd([kind][u32 length][text][tables])). The text is the tree with each large,
 column-typed ``data``/``source`` array replaced by an ``@@C<i>@@`` marker; ``tables`` is a
-uvarint count followed by those arrays, column by column.
+uvarint count followed by those arrays, column by column. The text is JSON, or JavaScript when
+the tree holds ``JS`` values (kind ``_JAVASCRIPT``), which is the only case that needs ``eval``.
 
 A column is: kind byte, the positions of its nulls, then its other values. Numbers are
 delta-coded integers at the smallest exact decimal scale (else float64), strings are
@@ -24,7 +25,8 @@ from .js import to_js, to_json
 
 _Z85 = b'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#'
 
-# Table shapes, column kinds and timestamp units, mirrored in chart.js.
+# Text kinds, table shapes, column kinds and timestamp units, mirrored in chart.js.
+_JSON, _JAVASCRIPT = 0, 1
 _FLAT, _ROWS, _OBJECTS = 0, 1, 2
 _SCALED, _FLOAT64, _STRING, _TIME = 0, 1, 2, 3
 _DAYS, _SECONDS, _MICROSECONDS = 0, 1, 2
@@ -39,8 +41,13 @@ _ISO = re.compile(r'\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d{6})?)?([+-]\d{2}:\
 def compress(tree: Any) -> str:
     """*tree* as a JS string literal holding the compressed payload."""
     tables: list[bytes] = []
-    text = to_js(_extract_tables(tree, tables)).encode('utf-8')
-    packed = bytearray(struct.pack('<I', len(text)) + text)
+    tree = _extract_tables(tree, tables)
+    try:
+        kind, text = _JSON, to_json(tree)
+    except TypeError:  # a JS value
+        kind, text = _JAVASCRIPT, to_js(tree)
+    encoded = text.encode('utf-8')
+    packed = bytearray(struct.pack('<BI', kind, len(encoded)) + encoded)
     _write_uvarint(packed, len(tables))
     for table in tables:
         packed += table
