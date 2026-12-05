@@ -83,11 +83,11 @@ Images render in a local headless Chromium-based browser (Windows WebView2, Chro
 
 ## Styling
 
-- `theme=`: `"light"` (Chart default), `"dark"`, `"notecharts"` (template default), `"notecharts-dark"`, or an ECharts theme dict.
+- `theme=`: a look, `"notecharts"` and `"notecharts-dark"` (clean web, the template default), `"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`; stock `"light"` (the Chart default) or `"dark"`; or an ECharts theme dict. Each look brings its own Google Font.
 - `palette("Viridis", 5)` gives colours for `"color"`; `gradient("Plasma")` gives a gradient for any single colour option such as `areaStyle.color`. `browse_palettes()` shows all 185 palettes.
 - Any `fontFamily` is loaded from Google Fonts: `"textStyle": {"fontFamily": "Inter"}`, or `font="Inter"` on templates.
 
-Palettes, themes and fonts: [references/styling.md](references/styling.md).
+Choosing and pulling off a look (editorial, academic, paper, studio): [references/looks.md](references/looks.md). Palette and font APIs: [references/styling.md](references/styling.md).
 
 ## Converting ECharts JavaScript examples
 
