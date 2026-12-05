@@ -28,7 +28,7 @@ BUILDERS = {
 }
 
 
-@pytest.mark.parametrize('theme', ['notecharts', 'notecharts-dark'])
+@pytest.mark.parametrize('theme', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
 @pytest.mark.parametrize('name', BUILDERS)
 def test_templates_render_with_style_keywords(run_js, name, theme):
     result = run_js(BUILDERS[name](title='T', palette={'palette': 'Viridis', 'reverse': True},
@@ -106,7 +106,7 @@ def test_heatmap_uses_a_centred_diverging_scale_only_across_zero():
     counts = heatmap(x=['a', 'b'], y=['c', 'd'], value=[1, 5]).options['visualMap']
     assert (correlation['min'], correlation['max']) == (-1, 1)
     assert (counts['min'], counts['max']) == (1, 5)
-    assert correlation['inRange']['color'] != counts['inRange']['color']
+    assert correlation['inRange']['color'] and 'inRange' not in counts  # the theme's gradientColor
 
 
 def test_numeric_line_axes_start_at_the_data_without_thousands_separators():
