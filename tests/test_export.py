@@ -1,5 +1,6 @@
 import io
 import struct
+import subprocess
 
 import pytest
 
@@ -36,6 +37,21 @@ def test_missing_browser_explains_how_to_install(monkeypatch):
     monkeypatch.setattr(_export, '_install_locations', lambda: [])
     with pytest.raises(RuntimeError, match='NOTECHARTS_BROWSER'):
         _export.find_browser()
+
+
+def test_browsers_that_do_not_render_are_skipped(monkeypatch):
+    monkeypatch.delenv('NOTECHARTS_BROWSER', raising=False)
+    found = {'google-chrome': '/stub/chrome', 'chromium': '/real/chromium'}
+    monkeypatch.setattr(_export.shutil, 'which', found.get)
+    monkeypatch.setattr(_export, '_install_locations', lambda: [])
+
+    def run(args, **kwargs):  # a launcher stub exits at once and prints nothing
+        dom = '' if args[0] == '/stub/chrome' else '<html><body><p>ok</p></body></html>'
+        return subprocess.CompletedProcess(args, 0, stdout=dom, stderr='')
+
+    monkeypatch.setattr(_export.subprocess, 'run', run)
+    _export._renders.cache_clear()
+    assert _export.find_browser() == '/real/chromium'
 
 
 def test_notebooks_load_libraries_from_cdn_and_exports_from_disk():
