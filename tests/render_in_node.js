@@ -33,6 +33,7 @@ const context = {
     ResizeObserver: class { observe() {} },
     requestAnimationFrame: setImmediate, setTimeout,
 };
-Promise.resolve(vm.runInNewContext(script, context)).then(() => {
+const codeGeneration = { strings: process.argv[2] !== 'no-eval' };  // as a strict Content Security Policy
+Promise.resolve(vm.runInNewContext(script, vm.createContext(context, { codeGeneration }))).then(() => {
     process.stdout.write(JSON.stringify(result, (_, v) => typeof v === 'function' ? '[function]' : v));
 });

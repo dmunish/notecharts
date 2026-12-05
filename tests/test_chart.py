@@ -102,6 +102,13 @@ def test_jscode_becomes_a_function(run_js):
     assert run_js(chart)['options']['tooltip'] == {'formatter': '[function]'}
 
 
+def test_options_without_jscode_render_where_eval_is_forbidden(run_js):
+    options = {'title': {'text': '</script> & <b>'}, 'series': [{'type': 'bar', 'data': [1.5, None, 3, 4]}]}
+    assert run_js(Chart(options), eval=False)['options'] == options
+    jscode = Chart({'tooltip': {'formatter': JS('function (p) { return p.name; }')}})
+    assert 'Code generation from strings disallowed' in run_js(jscode, eval=False)['error']
+
+
 def test_strings_cannot_close_the_script_tag(run_js):
     options = {'title': {'text': '</script><script>alert(1)</script> & <b>'}}
     chart = Chart(options)

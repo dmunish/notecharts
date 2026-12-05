@@ -98,7 +98,9 @@ function notecharts(config, payload) {
 
     function decode(text) {
         const r = reader(window.fzstd.decompress(fromZ85(text)));
-        const tree = new Function('return ' + utf8.decode(r.take(r.uint32())))();
+        const javascript = r.byte() === 1;  // only JS values need eval, which a strict CSP forbids
+        const source = utf8.decode(r.take(r.uint32()));
+        const tree = javascript ? new Function('return ' + source)() : JSON.parse(source);
         const tables = Array.from({ length: r.uvarint() }, () => readTable(r));
         return restoreTables(tree, tables);
     }
