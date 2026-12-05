@@ -104,7 +104,8 @@ class Chart:
         return self.to_html()
 
     def _name_maps(self, node: Any) -> Any:
-        """Replace GeoJSON values by names, as ECharts expects, keeping each map once."""
+        """Replace GeoJSON values by names, as ECharts expects, keeping each map once. ``data`` and
+        ``source`` hold data, not options, so they are left as they are."""
         if isinstance(node, list):
             return [self._name_maps(item) if isinstance(item, (dict, list)) else item for item in node]
         if not isinstance(node, dict):
@@ -113,8 +114,8 @@ class Chart:
             name = 'geojson-' + hashlib.sha1(to_json(node).encode()).hexdigest()[:12]
             self._maps[name] = node
             return name
-        return {key: self._name_maps(value) if isinstance(value, (dict, list)) else value
-                for key, value in node.items()}
+        return {key: self._name_maps(value) if isinstance(value, (dict, list)) and key not in ('data', 'source')
+                else value for key, value in node.items()}
 
     def widget(self) -> ChartWidget:
         """The chart as a live widget (needs ``pip install "notecharts[widget]"``): ``update()``

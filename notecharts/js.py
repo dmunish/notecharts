@@ -10,6 +10,7 @@ import uuid
 from typing import Any
 
 # Values already plain, by exact type: subclasses such as numpy's float64 and str_ are converted.
+# A float is plain when finite, which `v - v == 0` tests inline (inf - inf and NaN aren't 0).
 _PLAIN = {str, int, bool, type(None)}
 
 
@@ -29,9 +30,9 @@ def to_plain(obj: Any) -> Any:
     ``tolist()``, dates as ISO strings, NaN/inf as ``None`` (an ECharts gap). ``JS`` is kept."""
     # Plain values skip the call, which makes large row lists several times faster.
     if isinstance(obj, dict):
-        return {k: v if type(v) in _PLAIN else to_plain(v) for k, v in obj.items()}
+        return {k: v if type(v) in _PLAIN or type(v) is float and v - v == 0 else to_plain(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
-        return [v if type(v) in _PLAIN else to_plain(v) for v in obj]
+        return [v if type(v) in _PLAIN or type(v) is float and v - v == 0 else to_plain(v) for v in obj]
     if isinstance(obj, float):
         return obj if math.isfinite(obj) else None
     if isinstance(obj, (datetime.date, datetime.time)):
