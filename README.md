@@ -132,6 +132,7 @@ w.clicked                     # the last clicked item, e.g. {'name': 'Tue', 'val
 ```python
 chart.to_image("png")          # PNG bytes; as a cell's last line, shows the image
 chart.save("chart.svg")        # html, png, jpeg or svg, from the file extension
+chart.save("chart.html")       # a whole page with ECharts and the fonts inside: opens offline
 chart.to_html()                # an embeddable HTML fragment
 ```
 
@@ -140,7 +141,7 @@ Images are scaled by `pixel_ratio` and rendered locally in a headless Chromium-b
 ## Notes
 - **Name:** Pronounced ***note-charts*** or ***not-echarts***.
 - **Security:** Use of `JS` allows for arbitrary JavaScript execution in the browser/notebook context. Always ensure you are passing trusted code and data to your charts.
-- **Connectivity:** This library is lightweight because it fetches the ECharts, ECharts-GL and fzstd (for data decompression) minified code from `cdn.jsdelivr.net` at runtime, so an active internet connection is required to render charts for the first time. These are then cached in the browser/IDE context and subsequent renders can work offline. Image exports download them, and any Google Fonts, once into a local cache and work offline afterwards.
+- **Connectivity:** This library is lightweight because charts in a notebook load ECharts (and ECharts-GL for 3D) from `cdn.jsdelivr.net` and fonts from Google Fonts, so the first render needs an internet connection. Image exports and saved HTML pages download them once into a local cache and work offline afterwards. To make notebook charts work offline too, set `NOTECHARTS_OFFLINE=1` (for example `%env NOTECHARTS_OFFLINE=1`): each chart then embeds ECharts and its fonts, about 1.5–2.5 MB per chart.
 
 ## License & Attribution
 

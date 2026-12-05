@@ -6,15 +6,15 @@
 
 ```
 notecharts/
-  __init__.py        public API and __version__ (the only place the version is defined)
+  __init__.py        public API; __version__ comes from the installed metadata (pyproject.toml holds it)
   chart.py           Chart (to_html / to_image / save), Image, GeoJSON map naming
   chart.js           everything that runs in the browser: decode, load libraries and fonts, render
   js.py              JS, to_plain (JSON-ready copy), script-safe to_json / to_js
   themes.py          built-in ECharts theme objects, including the notecharts look
   templates.py       bar, line, scatter, histogram, boxplot, heatmap, pie, radar: data -> plain options
   _merge.py          deep merge used by themes and template overrides
-  _codec.py          compact payload encoder (columnar tables + zstd + Z85); chart.js decodes it
-  _assets.py         library and Google Fonts URLs (one source of truth) and cached copies for exports
+  _codec.py          compact payload encoder (columnar tables + deflate + base64); chart.js decodes it
+  _assets.py         library and Google Fonts URLs (one source of truth) and cached copies for exports and offline pages
   _export.py         image export: finds a local Chromium and drives it headless over the DevTools protocol
   widget.py          Chart.widget(): an anywidget around chart.js, updated from Python (optional extra)
   option.py          Option, a plain dict at runtime
@@ -35,12 +35,14 @@ examples/            notebooks used by the README gallery
 
 In the browser, `chart.js`:
 
-1. starts loading the fonts, and loads ECharts, then the other libraries (fzstd, and ECharts-GL when used), once per page;
-2. decodes the payload;
+1. starts loading the fonts, and loads ECharts, then ECharts-GL when used, once per page;
+2. decodes the payload (base64, then the browser's own `DecompressionStream`);
 3. waits for the fonts;
 4. registers maps and renders with the theme. It resizes with its container, and shows any error in the chart's place.
 
-`to_image` builds the same fragment in export mode, pointed at cached local copies of the libraries and fonts. `_export.render_image` loads it in a headless browser that stays open between exports and reads back the image (or the error) that `chart.js` writes into the DOM.
+Libraries and fonts come from one of three sources (`_assets.Source`): the CDN and Google in notebooks, cached `file://` copies for exports, or `data:` URLs of those copies for `save("x.html")` and `NOTECHARTS_OFFLINE`, which then need no internet.
+
+`to_image` builds the same fragment in export mode, inside the same page template (`_PAGE`) that `save` writes. `_export.render_image` loads it in a headless browser that stays open between exports and reads back the image (or the error) that `chart.js` writes into the DOM.
 
 `Chart.widget()` sends the same `config` and payload to an anywidget whose ESM is `chart.js` plus a `render` that calls it again on every `update()`.
 
@@ -65,19 +67,22 @@ In the browser, `chart.js`:
 - **Codec contract:** `_codec.py` encodes and `chart.js`'s `decode` reverses it, so their shape and column constants must match.
   - A table is columnarized only when it has at least 4 rows and each column's non-null values are all finite numbers or all strings. Everything else stays JSON.
   - Nulls are stored as a list of positions, so one gap (a NaN) doesn't disable packing for a whole table.
-  - Strings that are ISO timestamps of one shape (as `to_plain` writes them) are stored as delta-coded days, seconds or microseconds since 1970. `chart.js` must rebuild the *identical* text, because ECharts reads a timestamp without a timezone as local time. The encoder formats every value back and falls back to plain strings unless all of them match.
+  - Strings that are ISO timestamps of one shape (as `to_plain` writes them) are stored as delta-coded days, seconds or microseconds since 1970. `chart.js` must rebuild the *identical* text, because ECharts reads a timestamp without a timezone as local time. The pattern fixes every field's width, so any real date or time in it comes back unchanged. The one exception, a zero fraction (`.000000`), which `isoformat()` leaves out, keeps the column as strings, and so does a date that doesn't exist. Formatting each value back to check cost 0.4 s per 100k values.
   - Integers stay below 2**51, so zigzagged deltas stay JS-safe.
   - The header length is in UTF-8 bytes, not characters.
+  - The text is JSON unless the tree holds `JS` values; a flag byte says which.
+  - Deflate (level 4) and base64, measured on real charts: after the columnar tables, zstd compressed no smaller, and needed a C extension plus fzstd in the browser. Plain JSON with any compressor came out 1.3–4× larger on tables and time series, so the tables stay. Z85 ran in Python and needed escaping in a `<script>`; base64 is C and needs none.
   - `tests/test_chart.py::test_options_reach_echarts_unchanged` guards all of this.
 - **No template placeholders.** `chart.js` is a plain function. Python passes it a JSON `config` and a `payload`, so data is never scanned or substituted as text.
-- **`JS` values** are spliced in as raw JavaScript after JSON encoding (`to_js`), so the payload is evaluated with `new Function`, not `JSON.parse`. It works in every export format, because exports run in a real browser.
-- **Script safety:** everything written into a `<script>` goes through `to_json` / `to_js`, which escape `<`, `>` and `&`. That includes the compressed string, since Z85 contains `<`, `/` and `>`.
+- **`JS` values** are spliced in as raw JavaScript after JSON encoding (`to_js`), so a payload holding one is evaluated with `new Function`. Every other payload is read with `JSON.parse`, so it also renders where a Content Security Policy forbids eval. `JS` works in every export format, because exports run in a real browser.
+- **Script safety:** everything written into a `<script>` goes through `to_json` / `to_js`, which escape `<`, `>` and `&`. Base64 never contains them, so the compressed string needs no escaping.
 - **Maps:** any dict whose `type` is a GeoJSON type (`FeatureCollection`, `Feature` or a geometry) is lifted into the payload's maps, under a content-hash name, and replaced by that name. No ECharts option uses those capitalised types, and a map used twice is embedded once. SVG maps (`{"svg": ...}`) don't identify themselves this way, so they aren't supported until someone needs them.
 - **Libraries load once per page.** `window.__notecharts` holds a promise per URL, and a library whose global already exists is skipped.
 - **ECharts-GL loads only when used**, because it's 640 KB. `_uses_gl` looks for a `type` ending in `3D` or `GL` or equal to `surface`, or a `globe`, `geo3D`, `mapbox3D` or `grid3D` key, anywhere but inside `data` and `source`, which are data, not options.
 - **RequireJS (classic Jupyter, VS Code):** a UMD bundle registers an anonymous AMD module there instead of a global. So when `define.amd` exists, libraries are fetched and run with `define`, `module`, `exports` and `require` hidden. Otherwise a `<script>` tag is used, which also works for exports' `file://` URLs.
 - **Fonts:** Python finds the families in the options' and the theme's `fontFamily` values (`_font_families`), and `chart.js` loads the stylesheet `config` names and waits for each family and weight. Names Google doesn't serve fail quietly and may still be installed locally.
-  - Notebooks use Google's stylesheet. Exports use a cached copy (`local_font_stylesheet`) with the fonts inlined as `data:` URIs, because Chromium blocks fonts from `file://` URLs (CORS). When it can't be downloaded, exports fall back to installed fonts.
+  - Notebooks use Google's stylesheet. Exports and offline pages use a cached copy (`font_stylesheet(families, source)`) with the fonts inlined as `data:` URIs, because Chromium blocks fonts from `file://` URLs (CORS). When it can't be downloaded, they fall back to installed fonts.
+  - The cached copy asks for woff2 with a browser's User-Agent (Google sends TTF to anything else, 9× larger), and merges faces that share a file into one spanning their weights, because Google lists a variable font once per weight. A saved page with the paper look went from 4.9 MB to 1.9 MB.
   - It requests and preloads weights 300–800: Google serves the ones a family has and ignores the rest, and canvas text drawn before a weight arrives is never redrawn in it.
   - A family name containing a digit must be quoted (`"'Source Serif 4', serif"`). Unquoted, the canvas font declaration is invalid and the text falls back to 10 px sans.
 - **Exporting:**
@@ -85,7 +90,7 @@ In the browser, `chart.js`:
   - PNG and JPEG must use the canvas renderer, because ECharts' SVG renderer ignores `getDataURL`'s `type`.
   - Let `getDataURL` take the background from the option or theme, and exclude the toolbox.
   - Exports switch animation off (under `baseOption` for a timeline), then capture one second after `setOption`, measured on the headless browser's virtual clock, which advances only when the page is idle. The wait costs no real time. ECharts-GL draws on later frames and loads its label textures asynchronously, so an immediate capture showed 3D charts with the camera inside the data. ECharts' `finished` event can't be used for this: it fires before GL draws.
-  - Libraries and fonts come from the local cache (`_assets.py`), never the network, because per-export fetches proved flaky.
+  - Libraries and fonts come from the local cache (`_assets.py`), never the network, because per-export fetches proved flaky. A library that isn't cached and can't be downloaded raises an `OSError` naming the cache folder.
   - One browser serves every export. It is driven over the DevTools protocol (`websocket-client`, since the standard library has no WebSocket client), each export in a new tab, and it closes after `_IDLE_SECONDS` without one. A dead browser is replaced once per export. The virtual clock comes from `Emulation.setVirtualTimePolicy` (`pauseIfNetworkFetchesPending` with a budget), the mechanism behind `--virtual-time-budget`. Reusing the browser took exports from 2.0 s to 0.7 s (2D) and 2.4 s to 1.1 s (3D) on Windows.
 - **Browser discovery (`find_browser`):** the order is `$NOTECHARTS_BROWSER`, then `PATH`, then known install locations, newest version first. On Windows the WebView2 runtime comes first because it ships with the OS.
   - A candidate counts only if it starts headless and renders a test page (checked once per process). An executable can exist and still do nothing: since Edge 158 the WebView2 runtime ships no `msedge.exe`, and EdgeCore's `msedge.exe` is a launcher stub that exits at once with no output. `$NOTECHARTS_BROWSER` is trusted as given. Don't pass `--user-data-dir`: headless Chromium already uses a throwaway profile, and Brave hangs on a brand-new one. Pass `--no-sandbox` only when running as root (Colab, Docker).
@@ -119,15 +124,9 @@ uv sync --group dev
 .venv\Scripts\python -m pytest tests
 ```
 
-Tests need Node ≥ 23.8 (it has native zstd) for the tests that run `chart.js`, a Chromium-based browser for the export tests, and anywidget (in the dev group) for the widget tests. Each group is skipped when its tool is missing. Every bug fix gets a test that fails without the fix.
+Tests need Node ≥ 22 (for `DecompressionStream('deflate-raw')`) for the tests that run `chart.js`, a Chromium-based browser for the export tests, and anywidget (in the dev group) for the widget tests. Each group is skipped when its tool is missing. `run_js(chart, eval=False)` runs `chart.js` as a strict Content Security Policy would. Every bug fix gets a test that fails without the fix.
 
-To build a wheel, always start clean:
-
-```powershell
-Remove-Item -Recurse -Force build, dist, notecharts.egg-info -ErrorAction SilentlyContinue; uv build --wheel
-```
-
-setuptools stages files in `build/` and never deletes stale ones. A module deleted or turned into a package still ships otherwise, and a stale package shadows a module of the same name. (A wheel once shipped the deleted `templates/` package beside `templates.py`.)
+To build, run `uv build`. The backend is `uv_build`, which packs the source tree as it is. setuptools staged files in `build/` and never deleted stale ones, so a wheel once shipped the deleted `templates/` package beside `templates.py`. `uv_build` needs a static version, so bump it in `pyproject.toml` (`uv version --bump minor`).
 
 ## Commits
 

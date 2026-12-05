@@ -275,6 +275,7 @@ Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D point
 chart = bar(week, x="day", y="sales", width=600, height=360, pixel_ratio=2)
 chart.save("sales.png")              # format from the suffix: .png, .jpeg, .svg or .html
 chart.save("sales.svg")              # vector, for papers (best with renderer="svg")
+chart.save("sales.html")             # a whole page, ECharts and fonts inside: opens offline
 chart.save("figure", format="png")   # explicit format
 html = chart.to_html()               # <div> + <script>, for embedding in a page
 chart.to_image("png")                # bytes; shows as an image as a cell's last expression
@@ -290,7 +291,8 @@ pip install playwright && playwright install --with-deps chromium
 ```
 
 - The libraries and Google Fonts are downloaded once into a local cache, so exports then work offline.
-- `.html` and `to_html()` load ECharts from jsDelivr when opened.
+- A saved `.html` is a complete page with ECharts and the fonts embedded (1.5–2.5 MB), so it opens anywhere without internet. `to_html()` is a fragment that loads them from jsDelivr and Google Fonts.
+- `NOTECHARTS_OFFLINE=1` (in a notebook: `%env NOTECHARTS_OFFLINE=1`) makes `to_html()` and notebook charts embed them too, for machines without internet. Each chart then carries 1.5–2.5 MB.
 
 ## Live charts
 
