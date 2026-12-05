@@ -208,7 +208,7 @@ Chart({
 - **Scatter:** `"large": True` draws above `largeThreshold` (2000) points in one pass. Fade the points with `itemStyle.opacity` so density shows.
 - **Lines:** `"sampling": "lttb"` keeps a long line's shape while drawing a fraction of its points.
 - **Rendering:** `"progressive"` draws in chunks, so the page stays responsive.
-- **Payload:** notecharts compresses the data (see [chart.md](chart.md#size-and-performance)), but a million rows still makes a heavy notebook. Aggregate first when the reader needs the shape, not the points.
+- **Payload:** notecharts compresses the data (see [api.md](api.md#size-and-speed)), but a million rows still makes a heavy notebook. Aggregate first when the reader needs the shape, not the points.
 
 ## Span huge ranges
 
@@ -365,7 +365,7 @@ ECharts 6's published custom series (violin, contour, bar range, line range, seg
 | `"canvas"` (default) | large data, effects, PNG and JPEG exports (always canvas) |
 | `"svg"` | crisp vector figures (`chart.save("fig.svg")`), small charts, many charts on one page (less memory) |
 
-ECharts-GL (3D, `scatterGL`) always draws with WebGL; see [chart.md](chart.md#3d-echarts-gl).
+ECharts-GL (3D, `scatterGL`) always draws with WebGL; see [api.md](api.md#3d-echarts-gl).
 
 ## Not available from Python
 
