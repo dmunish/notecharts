@@ -99,6 +99,7 @@ The options dict is never modified. Full API, maps, 3D, exports and editor types
 chart = bar(df, x="day", y="sales")
 chart.to_image("png")      # bytes; displays as an image when it's the cell's last expression
 chart.save("chart.svg")    # format from the suffix: .html, .png, .jpeg or .svg (not .jpg)
+chart.save("chart.html")   # a whole page that embeds ECharts and the fonts, so it opens offline
 chart.to_html()            # embeddable <div> + <script> fragment
 ```
 
@@ -169,6 +170,6 @@ Finished charts that combine a pattern, a look and features (annotated lines, ma
 - Prefer `dataset` + `encode` for tabular data; it keeps data in one place and compresses well.
 - Large data is fine: numeric and timestamp columns are compressed (100k points ≈ 300 KB). Round floats (`df.round(2)`) to shrink it further.
 - `JS` runs arbitrary JavaScript in the notebook; only use trusted code.
-- First render needs internet (libraries load from jsDelivr, fonts from Google Fonts); image exports cache both locally and then work offline.
+- First render needs internet (libraries load from jsDelivr, fonts from Google Fonts); image exports and saved `.html` pages cache both locally and then work offline. `NOTECHARTS_OFFLINE=1` makes notebook charts embed them too (1.5–2.5 MB each).
 
 Problems and their fixes: [references/api.md](references/api.md#problems).
