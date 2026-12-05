@@ -31,6 +31,9 @@ ROUND_TRIPS = {
     'timezones': [datetime.datetime(2024, 1, 1, i, tzinfo=datetime.timezone(datetime.timedelta(hours=5, minutes=30)))
                   for i in range(4)],
     'before_1970': [datetime.datetime(1900 + i, 6, 1, 12, 30) for i in range(4)],
+    'zero_fractions': ['2024-01-01T00:00:00.000000', '2024-01-01T00:00:01.500000', '2024-01-01T00:00:02',
+                       '2024-01-01T00:00:03'],  # isoformat() never writes .000000, so it can't be rebuilt
+    'impossible_dates': ['2024-02-28', '2024-02-29', '2024-02-30', '2024-03-01'],
     'not_quite_iso': ['2024-01-01 10:00', '2024-01-01 11:00', '2024-01-01 12:00', '2024-01-01 13:00'],
     'not_columnar': [[1, '-'], [2, None], [True, 3], [{'a': 1}, 4]],
     'many_strings': [f's{i}' for i in range(70_000)],

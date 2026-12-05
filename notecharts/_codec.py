@@ -151,33 +151,27 @@ def _encode_values(values: list) -> tuple[int, bytearray] | None:
 
 def _as_times(values: list[str]) -> tuple[int, str, list[int]] | None:
     """(unit, timezone suffix, counts since 1970) if every value is an ISO timestamp of one
-    shape that formats back to exactly the same text, else None."""
+    shape that chart.js rebuilds to exactly the same text, else None.
+
+    The pattern fixes every field's width, so a real date or time in it formats back unchanged.
+    The one exception is a zero fraction, which isoformat() and chart.js leave out."""
     first = _ISO.fullmatch(values[0])
     if not first:
         return None
-    suffix = first[3] or ''
-    unit = _DAYS if not first[1] else _MICROSECONDS if any('.' in v for v in values) else _SECONDS
+    suffix, timed = first[3] or '', bool(first[1])
+    unit = _DAYS if not timed else _MICROSECONDS if any('.' in v for v in values) else _SECONDS
     step = {_DAYS: datetime.timedelta(days=1), _SECONDS: datetime.timedelta(seconds=1),
             _MICROSECONDS: datetime.timedelta(microseconds=1)}[unit]
     counts = []
     for value in values:
         match = _ISO.fullmatch(value)
-        if not match or (match[3] or '') != suffix or bool(match[1]) != (unit != _DAYS):
+        if not match or (match[3] or '') != suffix or bool(match[1]) != timed or match[2] == '.000000':
             return None
-        counts.append((datetime.datetime.fromisoformat(value[:len(value) - len(suffix)]) - _EPOCH) // step)
-    if all(abs(c) < _SAFE_INT for c in counts) and all(
-        _time_text(c, unit) + suffix == v for c, v in zip(counts, values)
-    ):
-        return unit, suffix, counts
-    return None
-
-
-def _time_text(count: int, unit: int) -> str:
-    """The text chart.js writes back for *count* units since 1970."""
-    if unit == _DAYS:
-        return (_EPOCH + datetime.timedelta(days=count)).date().isoformat()
-    step = datetime.timedelta(seconds=1) if unit == _SECONDS else datetime.timedelta(microseconds=1)
-    return (_EPOCH + count * step).isoformat()
+        try:
+            counts.append((datetime.datetime.fromisoformat(value[:len(value) - len(suffix)]) - _EPOCH) // step)
+        except ValueError:  # not a real date or time, such as February 30th
+            return None
+    return (unit, suffix, counts) if all(abs(c) < _SAFE_INT for c in counts) else None
 
 
 def _write_deltas(buf: bytearray, ints: list[int]) -> None:
