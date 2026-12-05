@@ -14,8 +14,9 @@ notecharts/
   templates.py       bar, line, scatter, histogram, boxplot, heatmap, pie, radar: data -> plain options
   _merge.py          deep merge used by themes and template overrides
   _codec.py          compact payload encoder (columnar tables + zstd + Z85); chart.js decodes it
-  _assets.py         library URLs (one source of truth) and cached copies for exports
-  _export.py         image export: finds a local Chromium and runs the chart headless
+  _assets.py         library and Google Fonts URLs (one source of truth) and cached copies for exports
+  _export.py         image export: finds a local Chromium and drives it headless over the DevTools protocol
+  widget.py          Chart.widget(): an anywidget around chart.js, updated from Python (optional extra)
   option.py          Option, a plain dict at runtime
   option.pyi         GENERATED types and docs for Option; never edit by hand
   palette/           palette()/gradient() (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
@@ -29,17 +30,19 @@ examples/            notebooks used by the README gallery
 
 `Chart(options)` copies the options with `to_plain`: DataFrames become row objects, numpy/pandas values become lists, dates become ISO strings, and NaN becomes `None`. `Chart._html()` then writes one HTML fragment: a `<div>` and a `<script>` that calls `chart.js`'s function with two arguments:
 
-- **`config`:** JSON with the element id, library URLs, theme object, renderer, pixel ratio and export format.
+- **`config`:** JSON with the element id, the URLs of the libraries this chart needs, theme object, fonts (stylesheet, families, weights), renderer, pixel ratio and export format.
 - **`payload`:** `{options, maps}`, compressed by `_codec.compress`. `maps` holds the GeoJSON values lifted out of the options.
 
 In the browser, `chart.js`:
 
-1. loads ECharts, then ECharts-GL and fzstd, once per page;
+1. starts loading the fonts, and loads ECharts, then the other libraries (fzstd, and ECharts-GL when used), once per page;
 2. decodes the payload;
-3. loads any Google Fonts named in `fontFamily` values;
+3. waits for the fonts;
 4. registers maps and renders with the theme. It resizes with its container, and shows any error in the chart's place.
 
-`to_image` builds the same fragment in export mode, pointed at cached local copies of the libraries. `_export.render_image` runs it with `<browser> --headless --dump-dom` and reads back the image (or the error) that `chart.js` writes into the DOM.
+`to_image` builds the same fragment in export mode, pointed at cached local copies of the libraries and fonts. `_export.render_image` loads it in a headless browser that stays open between exports and reads back the image (or the error) that `chart.js` writes into the DOM.
+
+`Chart.widget()` sends the same `config` and payload to an anywidget whose ESM is `chart.js` plus a `render` that calls it again on every `update()`.
 
 ## Architecture principles
 
@@ -71,8 +74,10 @@ In the browser, `chart.js`:
 - **Script safety:** everything written into a `<script>` goes through `to_json` / `to_js`, which escape `<`, `>` and `&`. That includes the compressed string, since Z85 contains `<`, `/` and `>`.
 - **Maps:** any dict whose `type` is a GeoJSON type (`FeatureCollection`, `Feature` or a geometry) is lifted into the payload's maps, under a content-hash name, and replaced by that name. No ECharts option uses those capitalised types, and a map used twice is embedded once. SVG maps (`{"svg": ...}`) don't identify themselves this way, so they aren't supported until someone needs them.
 - **Libraries load once per page.** `window.__notecharts` holds a promise per URL, and a library whose global already exists is skipped.
+- **ECharts-GL loads only when used**, because it's 640 KB. `_uses_gl` looks for a `type` ending in `3D` or `GL` or equal to `surface`, or a `globe`, `geo3D`, `mapbox3D` or `grid3D` key, anywhere but inside `data` and `source`, which are data, not options.
 - **RequireJS (classic Jupyter, VS Code):** a UMD bundle registers an anonymous AMD module there instead of a global. So when `define.amd` exists, libraries are fetched and run with `define`, `module`, `exports` and `require` hidden. Otherwise a `<script>` tag is used, which also works for exports' `file://` URLs.
-- **Fonts are a browser concern.** `chart.js` finds `fontFamily` values in the options and the theme and loads them from Google Fonts. Names Google doesn't serve fail quietly and may still be installed locally.
+- **Fonts:** Python finds the families in the options' and the theme's `fontFamily` values (`_font_families`), and `chart.js` loads the stylesheet `config` names and waits for each family and weight. Names Google doesn't serve fail quietly and may still be installed locally.
+  - Notebooks use Google's stylesheet. Exports use a cached copy (`local_font_stylesheet`) with the fonts inlined as `data:` URIs, because Chromium blocks fonts from `file://` URLs (CORS). When it can't be downloaded, exports fall back to installed fonts.
   - It requests and preloads weights 300–800: Google serves the ones a family has and ignores the rest, and canvas text drawn before a weight arrives is never redrawn in it.
   - A family name containing a digit must be quoted (`"'Source Serif 4', serif"`). Unquoted, the canvas font declaration is invalid and the text falls back to 10 px sans.
 - **Exporting:**
@@ -80,9 +85,11 @@ In the browser, `chart.js`:
   - PNG and JPEG must use the canvas renderer, because ECharts' SVG renderer ignores `getDataURL`'s `type`.
   - Let `getDataURL` take the background from the option or theme, and exclude the toolbox.
   - Exports switch animation off (under `baseOption` for a timeline), then capture one second after `setOption`, measured on the headless browser's virtual clock, which advances only when the page is idle. The wait costs no real time. ECharts-GL draws on later frames and loads its label textures asynchronously, so an immediate capture showed 3D charts with the camera inside the data. ECharts' `finished` event can't be used for this: it fires before GL draws.
-  - Libraries come from the local cache (`_assets.py`), never the CDN, because per-export CDN fetches proved flaky.
+  - Libraries and fonts come from the local cache (`_assets.py`), never the network, because per-export fetches proved flaky.
+  - One browser serves every export. It is driven over the DevTools protocol (`websocket-client`, since the standard library has no WebSocket client), each export in a new tab, and it closes after `_IDLE_SECONDS` without one. A dead browser is replaced once per export. The virtual clock comes from `Emulation.setVirtualTimePolicy` (`pauseIfNetworkFetchesPending` with a budget), the mechanism behind `--virtual-time-budget`. Reusing the browser took exports from 2.0 s to 0.7 s (2D) and 2.4 s to 1.1 s (3D) on Windows.
 - **Browser discovery (`find_browser`):** the order is `$NOTECHARTS_BROWSER`, then `PATH`, then known install locations, newest version first. On Windows the WebView2 runtime comes first because it ships with the OS.
-  - A candidate counts only if it renders a test page headless (checked once per process). An executable can exist and still do nothing: since Edge 158 the WebView2 runtime ships no `msedge.exe`, and EdgeCore's `msedge.exe` is a launcher stub that exits at once with no output. `$NOTECHARTS_BROWSER` is trusted as given. Don't pass `--user-data-dir`: headless Chromium already uses a throwaway profile, and Brave hangs on a brand-new one. Pass `--no-sandbox` only when running as root (Colab, Docker).
+  - A candidate counts only if it starts headless and renders a test page (checked once per process). An executable can exist and still do nothing: since Edge 158 the WebView2 runtime ships no `msedge.exe`, and EdgeCore's `msedge.exe` is a launcher stub that exits at once with no output. `$NOTECHARTS_BROWSER` is trusted as given. Don't pass `--user-data-dir`: headless Chromium already uses a throwaway profile, and Brave hangs on a brand-new one. Pass `--no-sandbox` only when running as root (Colab, Docker).
+- **Widget (`widget.py`):** the ESM is `chart.js` plus a small `render`, so there is still one rendering path. On an update `chart.js` finds the element's existing instance (`getInstanceByDom`) and calls `setOption` with `notMerge`, so `universalTransition` animates from the old options. Each view draws into its own element id, so a widget shown twice works. `clicked` reports `seriesName` only for named series, because ECharts names the rest `series\0<index>`.
 - **Templates** are functions that emit plain, readable options: `dataset` + `encode` where ECharts supports it, plain `data` elsewhere (scatter, because of ECharts-GL; grouped series; radar; boxplot; heatmap).
   - Templates are for what notebook users plot every day (exploratory data analysis, ML, the social sciences, coursework). Add one only when turning a DataFrame into the options is the hard part, such as binning or quartiles. Prefer a keyword on an existing template (`group=`, `stack=`, `horizontal=`) to a new function.
   - Statistics are computed in Python, with no numpy dependency: histogram bins, and quartiles by linear interpolation (numpy's default) with whiskers at 1.5 IQR. The histogram is a `custom` series whose `renderItem` draws each bin edge to edge, because ECharts has no histogram series.
@@ -112,7 +119,7 @@ uv sync --group dev
 .venv\Scripts\python -m pytest tests
 ```
 
-Tests need Node ≥ 23.8 (it has native zstd) for the tests that run `chart.js`, and a Chromium-based browser for the export tests. Each group is skipped when its tool is missing. Every bug fix gets a test that fails without the fix.
+Tests need Node ≥ 23.8 (it has native zstd) for the tests that run `chart.js`, a Chromium-based browser for the export tests, and anywidget (in the dev group) for the widget tests. Each group is skipped when its tool is missing. Every bug fix gets a test that fails without the fix.
 
 To build a wheel, always start clean:
 
