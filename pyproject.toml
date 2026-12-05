@@ -25,6 +25,7 @@ dependencies = [
     "palettable",
     "zstandard",
     "typing_extensions",
+    "websocket-client",
 ]
 
 [project.optional-dependencies]

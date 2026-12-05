@@ -1,6 +1,6 @@
 import io
 import struct
-import subprocess
+import sys
 import urllib.error
 
 import pytest
@@ -47,13 +47,44 @@ def test_browsers_that_do_not_render_are_skipped(monkeypatch):
     monkeypatch.setattr(_export.shutil, 'which', found.get)
     monkeypatch.setattr(_export, '_install_locations', lambda: [])
 
-    def run(args, **kwargs):  # a launcher stub exits at once and prints nothing
-        dom = '' if args[0] == '/stub/chrome' else '<html><body><p>ok</p></body></html>'
-        return subprocess.CompletedProcess(args, 0, stdout=dom, stderr='')
+    class Browser:
+        def __init__(self, path):
+            if path == '/stub/chrome':  # a launcher stub exits at once and prints nothing
+                raise RuntimeError(f'{path} did not start headless.')
 
-    monkeypatch.setattr(_export.subprocess, 'run', run)
+        def load(self, url):
+            return '<html><body><p>ok</p></body></html>'
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(_export, '_Browser', Browser)
     _export._renders.cache_clear()
     assert _export.find_browser() == '/real/chromium'
+
+
+def test_a_program_that_exits_at_once_is_not_a_browser():
+    with pytest.raises(RuntimeError, match='did not start headless'):
+        _export._Browser(sys.executable)  # rejects the headless flags and exits, like a launcher stub
+
+
+@needs_browser
+def test_exports_reuse_one_browser_until_it_has_been_idle(monkeypatch):
+    monkeypatch.setattr(_export, '_IDLE_SECONDS', 0.5)
+    Chart(OPTIONS).to_image()
+    first = _export._shared
+    Chart(OPTIONS).to_image()
+    assert _export._shared is first and first.process.poll() is None
+    _export._idle.join(timeout=10)
+    assert _export._shared is None and first.process.poll() is not None
+
+
+@needs_browser
+def test_a_dead_browser_is_replaced(monkeypatch):
+    Chart(OPTIONS).to_image()
+    _export._shared.process.kill()
+    _export._shared.process.wait()
+    assert Chart(OPTIONS).to_image().startswith(b'\x89PNG')
 
 
 def test_notebooks_load_libraries_from_cdn_and_exports_from_disk():
