@@ -38,6 +38,7 @@ Click the images above to view how to make them.
 - **Agent skill:** [`skills/notecharts`](skills/notecharts/SKILL.md) teaches AI agents to make charts with notecharts.
 - **JavaScript:** `JS` for formatters, tooltips and custom logic.
 - **Fonts:** any `fontFamily` in your options is fetched from Google Fonts.
+- **Live charts:** `chart.widget()` updates in place from Python, animating to the new options, and reports clicks back.
 - **Editor help:** in VS Code and PyCharm, option keys autocomplete, with the ECharts reference on hover. Annotate a variable as `Option` to also check its values.
 - **Images:** export PNG, JPEG or SVG locally, using a browser you already have.
 - **Works everywhere, stays small:** Jupyter, VS Code and Colab; data is compressed so notebooks don't balloon.
@@ -46,6 +47,7 @@ Click the images above to view how to make them.
 
 ```bash
 pip install notecharts
+pip install "notecharts[widget]"   # for chart.widget()
 ```
 
 ## Usage
@@ -119,6 +121,13 @@ Chart({"series": [{"type": "map", "map": hk_geojson}]})
 Chart({"geo": {"map": countries_gdf}, "series": [...]})
 ```
 
+### Live charts
+```python
+w = Chart(options).widget()   # needs notecharts[widget]; show w as a cell's last expression
+w.update(new_options)         # ECharts animates to the new options
+w.clicked                     # the last clicked item, e.g. {'name': 'Tue', 'value': 200, ...}
+```
+
 ### Images and files
 ```python
 chart.to_image("png")          # PNG bytes; as a cell's last line, shows the image
@@ -126,12 +135,12 @@ chart.save("chart.svg")        # html, png, jpeg or svg, from the file extension
 chart.to_html()                # an embeddable HTML fragment
 ```
 
-Images are scaled by `pixel_ratio` and rendered locally in a headless Chromium-based browser. notecharts looks for the WebView2 runtime that ships with Windows, Chrome, Edge, Brave or Chromium. To use a specific one, set the `NOTECHARTS_BROWSER` environment variable to its path. On Colab or a bare Linux machine, install Chromium once with `pip install playwright && playwright install --with-deps chromium`.
+Images are scaled by `pixel_ratio` and rendered locally in a headless Chromium-based browser: Chrome, Brave, Chromium or Edge (Edge 158 can't run headless on Windows, so it is skipped). The browser stays open between exports, so only the first one is slow. To use a specific one, set the `NOTECHARTS_BROWSER` environment variable to its path. On Colab or a bare Linux machine, install Chromium once with `pip install playwright && playwright install --with-deps chromium`.
 
 ## Notes
 - **Name:** Pronounced ***note-charts*** or ***not-echarts***.
 - **Security:** Use of `JS` allows for arbitrary JavaScript execution in the browser/notebook context. Always ensure you are passing trusted code and data to your charts.
-- **Connectivity:** This library is lightweight because it fetches the ECharts, ECharts-GL and fzstd (for data decompression) minified code from `cdn.jsdelivr.net` at runtime, so an active internet connection is required to render charts for the first time. These are then cached in the browser/IDE context and subsequent renders can work offline. Image exports download them once into a local cache and work offline afterwards.
+- **Connectivity:** This library is lightweight because it fetches the ECharts, ECharts-GL and fzstd (for data decompression) minified code from `cdn.jsdelivr.net` at runtime, so an active internet connection is required to render charts for the first time. These are then cached in the browser/IDE context and subsequent renders can work offline. Image exports download them, and any Google Fonts, once into a local cache and work offline afterwards.
 
 ## License & Attribution
 
