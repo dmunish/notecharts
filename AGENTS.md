@@ -19,7 +19,7 @@ notecharts/
   option.py          Option, a plain dict at runtime
   option.pyi         GENERATED types and docs for Option; never edit by hand
   palette/           palette()/gradient() (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
-skills/notecharts/   agent skill for using notecharts: SKILL.md (overview) and references/ (details, recipes)
+skills/notecharts/   agent skill: SKILL.md (workflow, API overview); references/ patterns, looks, features, recipes, api
 scripts/             generate_option.py, which writes option.pyi from the ECharts docs
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node with stubs
 examples/            notebooks used by the README gallery
