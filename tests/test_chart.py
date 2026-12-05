@@ -85,6 +85,13 @@ def test_geojson_goes_where_the_map_name_goes(run_js):
     assert received['maps'] == {name: GEO}
 
 
+def test_data_that_looks_like_geojson_stays_data():
+    rows = [{'type': 'Point', 'value': i} for i in range(5)]
+    chart = Chart({'dataset': {'source': rows}, 'series': [{'type': 'bar', 'data': [{'type': 'Feature'}]}]})
+    assert chart.options['dataset']['source'] == rows and chart.options['series'][0]['data'] == [{'type': 'Feature'}]
+    assert chart._maps == {}
+
+
 def test_themes_reach_echarts_init(run_js):
     assert run_js(Chart({}, theme='notecharts'))['theme'] == THEMES['notecharts']
     assert run_js(Chart({}, theme='dark'))['theme'] == 'dark'
