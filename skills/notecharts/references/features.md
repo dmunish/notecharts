@@ -34,7 +34,7 @@ What to draw comes from [patterns.md](patterns.md); how it looks comes from [loo
 ```python
 import random
 import pandas as pd
-from notecharts import Chart, JSCode, palette, line, scatter
+from notecharts import Chart, JS, palette, line, scatter
 
 LOOK = {"width": 640, "height": 400, "theme": "notecharts"}
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -49,8 +49,8 @@ random.seed(1)
 Templates add a tooltip, a toolbox and wheel zoom on their own. A hand-written `Chart` starts with none of them, and that is the commonest gap between a chart an agent writes and a finished one. Define these once and use them in every chart:
 
 ```python
-NUMBER = JSCode("v => v == null ? '–' : v.toLocaleString(undefined, {maximumFractionDigits: 2})")
-COMPACT = JSCode("v => new Intl.NumberFormat('en', {notation: 'compact'}).format(v)")  # 1.2k, 3.4M
+NUMBER = JS("v => v == null ? '–' : v.toLocaleString(undefined, {maximumFractionDigits: 2})")
+COMPACT = JS("v => new Intl.NumberFormat('en', {notation: 'compact'}).format(v)")  # 1.2k, 3.4M
 
 TOOLTIP = {"confine": True, "valueFormatter": NUMBER}   # + "trigger": "axis" for line and bar
 TOOLBOX = {"feature": {"saveAsImage": {"pixelRatio": 3}, "dataView": {"readOnly": True}, "restore": {}}}
@@ -97,7 +97,7 @@ Small options that separate a finished chart from a default one. Each is cheap; 
 - **Values:** `"label": {"show": True, "position": "top", "formatter": ...}` with compact numbers; with many bars, label only the extremes or the one that matters.
 - **Corners:** round only the outer end: `[4, 4, 0, 0]` on vertical bars, `[0, 4, 4, 0]` on horizontal ones.
 - **Order:** horizontal bars read top-down, so `"yAxis": {"inverse": True}` puts the first (largest, after sorting) on top.
-- **Entrance:** `"animationDelay": JSCode("i => i * 40")` raises bars one after another.
+- **Entrance:** `"animationDelay": JS("i => i * 40")` raises bars one after another.
 
 ### Pies and donuts
 
@@ -143,9 +143,9 @@ Chart({
               "axisLabel": {"width": 130, "overflow": "truncate"}},
     "series": [{"type": "bar", "data": list(teams.values()), "barMaxWidth": 28,
                 "itemStyle": {"borderRadius": [0, 4, 4, 0]},
-                "label": {"show": True, "position": "right", "formatter": JSCode(
+                "label": {"show": True, "position": "right", "formatter": JS(
                     "p => new Intl.NumberFormat('en', {notation: 'compact'}).format(p.value)")},
-                "animationDelay": JSCode("i => i * 60")}],
+                "animationDelay": JS("i => i * 60")}],
 }, **LOOK)
 ```
 
@@ -348,10 +348,10 @@ Chart({
 ## Draw anything
 
 - **`pictorialBar`:** bars drawn with a symbol: repeated (`"symbolRepeat": True`) for unit charts, or a custom path (`"symbol": "path://..."`) for icons ([paper look](looks.md#paper)).
-- **`custom` series:** `renderItem` is a JavaScript function, written with `JSCode`. It receives each data item and returns shapes (rect, circle, polygon, text, or a group of them) in pixel space via `api.coord`. The histogram template is one. See [recipes.md](recipes.md#custom-series).
+- **`custom` series:** `renderItem` is a JavaScript function, written with `JS`. It receives each data item and returns shapes (rect, circle, polygon, text, or a group of them) in pixel space via `api.coord`. The histogram template is one. See [recipes.md](recipes.md#custom-series).
 - **`graphic`:** free shapes and text at fixed positions, outside the data.
 
-ECharts 6's published custom series (violin, contour, bar range, line range, segmented doughnut, stage) are separate JavaScript packages that register themselves with ECharts. notecharts doesn't load them, so `renderItem: "violin"` fails. Draw the shape with a `custom` series and a `JSCode` `renderItem` instead, or use the `boxplot` template for distributions.
+ECharts 6's published custom series (violin, contour, bar range, line range, segmented doughnut, stage) are separate JavaScript packages that register themselves with ECharts. notecharts doesn't load them, so `renderItem: "violin"` fails. Draw the shape with a `custom` series and a `JS` `renderItem` instead, or use the `boxplot` template for distributions.
 
 ## Make it accessible
 

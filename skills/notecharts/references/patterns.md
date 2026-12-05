@@ -12,7 +12,7 @@ Every snippet assumes this block. A look may redefine the colour roles.
 import calendar
 import numpy as np
 import pandas as pd
-from notecharts import Chart, JSCode, palette, bar, boxplot, line, pie, scatter
+from notecharts import Chart, JS, palette, bar, boxplot, line, pie, scatter
 
 LOOK = {"width": 640, "height": 400, "theme": "notecharts"}
 
@@ -46,7 +46,7 @@ No example needed. Each fixes a silent way charts mislead or slow readers.
 | Hue must mean something | a different hue per bar implies a difference that isn't there | one series, one hue (`"colorBy": "data"` only when colour encodes a variable); gradients and glow within it are style, and fine |
 | Same thing, same colour | readers carry colour meaning from chart to chart | fix each category's colour across all charts; never reuse it for something else |
 | Sequential runs light to dark; diverging needs a real centre | hue order doesn't read as quantity; rainbows draw false boundaries | `palette("Viridis", n)`; `palette("RdBu", n)` centred on 0 or the average |
-| Scale bubbles by area | `symbolSize` is a diameter: double it, quadruple the area | `"symbolSize": JSCode("v => Math.sqrt(v[2]) * 4")` |
+| Scale bubbles by area | `symbolSize` is a diameter: double it, quadruple the area | `"symbolSize": JS("v => Math.sqrt(v[2]) * 4")` |
 | Fade dense scatters | overlap hides where points pile up | from ~1k points `"symbolSize": 4, "itemStyle": {"opacity": 0.3}`; past ~5k [hexbin](#show-the-density) |
 | Try two or three bin widths | one width can hide or invent peaks | `histogram(df, x="price", bins=10)`, then 30, then 60 |
 | No 3D for 2D data | perspective distorts every value | 3D only for a real third dimension the reader can rotate |
@@ -222,7 +222,7 @@ half = survey["Neutral"] / 2
 colors = dict(zip(levels, palette("RdBu", 5))) | {"Neutral": "#d4d4d4"}
 parts = [("Neutral", -half), ("Disagree", -survey["Disagree"]), ("Strongly disagree", -survey["Strongly disagree"]),
          ("Neutral", half), ("Agree", survey["Agree"]), ("Strongly agree", survey["Strongly agree"])]
-percent = JSCode("v => Math.abs(v) + '%'")
+percent = JS("v => Math.abs(v) + '%'")
 Chart({
     "tooltip": {"valueFormatter": percent},
     "legend": {"data": levels},
@@ -644,14 +644,14 @@ def hexbin(x, y, size):
 
 size = 0.35
 cells = hexbin(x, y, size)
-hexagon = JSCode(f"""(params, api) => {{
+hexagon = JS(f"""(params, api) => {{
     const [x, y] = [api.value(0), api.value(1)];
     const points = [30, 90, 150, 210, 270, 330].map(d => api.coord(
         [x + {size} * Math.cos(d * Math.PI / 180), y + {size} * Math.sin(d * Math.PI / 180)]));
     return {{type: 'polygon', shape: {{points}}, style: {{fill: api.visual('color')}}}};
 }}""")
 Chart({
-    "tooltip": {"formatter": JSCode("p => p.value[2] + ' points'")},
+    "tooltip": {"formatter": JS("p => p.value[2] + ' points'")},
     "xAxis": {"type": "value", "min": 0, "max": 10},
     "yAxis": {"type": "value", "min": 0, "max": 10},
     "grid": {"left": 70, "right": 50, "top": 30, "bottom": 90},          # a square plot area
@@ -740,12 +740,12 @@ line(orders, x="month", y="orders", **LOOK)
 # But this: every value written on its point as 38.2k; the tooltip adds the exact figure
 compact = "new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1}).format"
 Chart({
-    "tooltip": {"trigger": "axis", "valueFormatter": JSCode("v => v.toLocaleString('en') + ' orders'")},
+    "tooltip": {"trigger": "axis", "valueFormatter": JS("v => v.toLocaleString('en') + ' orders'")},
     "xAxis": {"type": "category", "data": orders["month"]},
-    "yAxis": {"axisLabel": {"formatter": JSCode(f"v => {compact}(v).toLowerCase()")}},
+    "yAxis": {"axisLabel": {"formatter": JS(f"v => {compact}(v).toLowerCase()")}},
     "series": [{"type": "line", "name": "Orders", "data": orders["orders"], "color": ACCENT, "symbolSize": 9,
                 "label": {"show": True, "position": "top", "fontSize": 13, "fontWeight": 600,
-                          "formatter": JSCode(f"p => {compact}(p.value).toLowerCase()")}}],
+                          "formatter": JS(f"p => {compact}(p.value).toLowerCase()")}}],
 }, **LOOK)
 ```
 
@@ -770,7 +770,7 @@ bar(visitors, x="site", y=["new", "returning"], stack=True, horizontal=True, pal
 ```python
 # But this: the second series hatched over a pale fill: differs in pattern and lightness, not just hue
 Chart({
-    "tooltip": {"trigger": "axis", "valueFormatter": JSCode("v => v + '%'")},
+    "tooltip": {"trigger": "axis", "valueFormatter": JS("v => v + '%'")},
     "legend": {"data": ["New", "Returning"]},
     "yAxis": {"type": "category", "data": visitors["site"], "inverse": True},
     "xAxis": {"type": "value", "max": 100, "axisLabel": {"formatter": "{value}%"}},
@@ -808,7 +808,7 @@ top = sources.sort_values(ascending=False)
 top = pd.concat([top[:5], pd.Series({"Other": top[5:].sum()})])
 share = (top / top.sum() * 100).round(1)
 Chart({
-    "tooltip": {"valueFormatter": JSCode("v => v + '% of visits'")},
+    "tooltip": {"valueFormatter": JS("v => v + '% of visits'")},
     "yAxis": {"type": "category", "data": share.index, "inverse": True, "axisLabel": {"fontSize": 13}},
     "xAxis": {"type": "value", "show": False},
     "grid": {"left": 90, "right": 70},

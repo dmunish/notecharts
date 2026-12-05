@@ -24,11 +24,11 @@ Titles come in two kinds, and the recipes use both ([patterns.md](patterns.md#sa
 ```python
 import numpy as np
 import pandas as pd
-from notecharts import Chart, JSCode, palette
+from notecharts import Chart, JS, palette
 
 rng = np.random.default_rng(7)
-NUMBER = JSCode("v => v == null ? '–' : v.toLocaleString(undefined, {maximumFractionDigits: 2})")
-COMPACT = JSCode("v => new Intl.NumberFormat('en', {notation: 'compact'}).format(v)")
+NUMBER = JS("v => v == null ? '–' : v.toLocaleString(undefined, {maximumFractionDigits: 2})")
+COMPACT = JS("v => new Intl.NumberFormat('en', {notation: 'compact'}).format(v)")
 TOOLTIP = {"confine": True, "valueFormatter": NUMBER}
 TOOLBOX = {"feature": {"saveAsImage": {"pixelRatio": 3}, "dataView": {"readOnly": True}, "restore": {}}}
 ZOOM = [{"type": "inside"}]
@@ -67,7 +67,7 @@ peaks = [[{"xAxis": f"{y}-11-20", "name": "Holiday\npeak" if y == 2023 else ""},
 Chart({
     "title": {"text": "Deliveries got twice as fast, in two steps",
               "subtext": "Average days from order to doorstep"},
-    "tooltip": TOOLTIP | {"trigger": "axis", "valueFormatter": JSCode("v => v.toFixed(1) + ' days'")},
+    "tooltip": TOOLTIP | {"trigger": "axis", "valueFormatter": JS("v => v.toFixed(1) + ' days'")},
     "toolbox": TOOLBOX | {"right": 20, "top": 20},
     "grid": {"top": 120, "right": 40, "bottom": 56},
     "xAxis": {"type": "time", "axisLabel": {"formatter": {"year": "{yyyy}", "month": "{MMM}"}, "hideOverlap": True}},
@@ -252,7 +252,7 @@ data = [[i, *r, s, 0] for i, (r, s) in enumerate(zip(studies[["or", "lo", "hi"]]
 data.append([len(studies), round(pooled, 3), round(pooled_lo, 3), round(pooled_hi, 3), 0, 1])
 
 Chart({
-    "tooltip": TOOLTIP | {"trigger": "item", "formatter": JSCode(
+    "tooltip": TOOLTIP | {"trigger": "item", "formatter": JS(
         "p => p.marker + p.name + ': ' + p.value[1].toFixed(2) + ' [' + p.value[2].toFixed(2) + ', ' + p.value[3].toFixed(2) + ']'")},
     "grid": {"left": 190, "right": 190, "top": 64, "bottom": 84, "show": False, "outerBoundsMode": "none"},
     "xAxis": {"type": "log", "logBase": 2, "min": 0.25, "max": 4, "name": "Odds ratio (log scale)",
@@ -268,7 +268,7 @@ Chart({
     "series": [{
         "type": "custom", "data": [{"name": n, "value": v} for n, v in zip(rows, data)],
         "encode": {"x": [1, 2, 3], "y": 0}, "color": "#000000",
-        "renderItem": JSCode("""(params, api) => {
+        "renderItem": JS("""(params, api) => {
             const [x, y] = api.coord([api.value(1), api.value(0)]);
             const lo = api.coord([api.value(2), api.value(0)])[0], hi = api.coord([api.value(3), api.value(0)])[0];
             const ink = {fill: '#000', stroke: '#000'};
@@ -319,7 +319,7 @@ Chart({
     "series": [{
         "type": "line", "name": label, "xAxisIndex": i, "yAxisIndex": i, "symbol": "none",
         "color": INK, "lineStyle": {"width": 2},
-        "tooltip": {"valueFormatter": JSCode("v => v.toFixed(1)")},
+        "tooltip": {"valueFormatter": JS("v => v.toFixed(1)")},
         "data": [*values[:-1].round(2), {"value": round(values[-1], 2), "symbol": "circle", "symbolSize": 8,
                                          "itemStyle": {"color": ACCENT if bad else INK}}],
     } for i, (label, _, _, values, bad) in enumerate(kpis)],
@@ -381,7 +381,7 @@ p95 = (p50 + 90 + 40 * daily.clip(0) + 170 * incident + rng.gamma(2, 8, len(hour
 errors = rng.poisson(2, len(hours)) + incident * rng.poisson(30, len(hours))
 deploys = {"2025-11-07 14:00": "v2.14", "2025-11-18 10:00": "v2.15", "2025-11-24 16:00": "v2.16"}
 TEAL, ORANGE, RED, MUTED = "#76b7b2", "#f28e2b", "#e15759", "#9ca3af"
-ms = JSCode("v => v == null ? '–' : v + ' ms'")
+ms = JS("v => v == null ? '–' : v + ' ms'")
 
 Chart({
     "title": {"text": "Checkout API latency", "left": 24, "top": 18},
@@ -409,7 +409,7 @@ Chart({
                                 {"xAxis": "2025-11-19 09:00"}]]}},
         {"type": "line", "name": "p95", "data": list(zip(hours, p95 - p50)), "stack": "band", "color": ORANGE,
          "showSymbol": False, "lineStyle": {"width": 1.5}, "areaStyle": {"color": ORANGE, "opacity": 0.12},
-         "tooltip": {"valueFormatter": JSCode("v => v == null ? '–' : '+' + v + ' ms over p50'")},
+         "tooltip": {"valueFormatter": JS("v => v == null ? '–' : '+' + v + ' ms over p50'")},
          "markLine": {"silent": True, "symbol": "none", "lineStyle": {"color": RED, "type": "dashed"},
                       "label": {"formatter": "SLO 400 ms", "position": "insideEndTop", "color": RED, "fontSize": 12},
                       "data": [{"yAxis": 400}]}},
@@ -449,7 +449,7 @@ dependents = {p: sum(p in v for v in needs.values()) for p in names}
 
 Chart({
     "title": {"text": "Dependencies of the Python data stack"},
-    "tooltip": TOOLTIP | {"formatter": JSCode("p => p.dataType === 'edge' ? p.data.source + ' needs ' + p.data.target"
+    "tooltip": TOOLTIP | {"formatter": JS("p => p.dataType === 'edge' ? p.data.source + ' needs ' + p.data.target"
                                               " : p.name + ': ' + p.value + ' dependents'")},
     "toolbox": TOOLBOX | {"right": 20, "top": 20},
     "legend": {"data": [*families, "Utilities"], "bottom": 16},
@@ -491,12 +491,12 @@ Chart({
               {"text": f"{{n|{(peak - 1) % 12 + 1} {'am' if peak < 12 else 'pm'}}}\n{{c|busiest hour}}", "left": "center", "top": H * 0.56 - 34,
                "textStyle": {"rich": {"n": {"fontSize": 34, "fontWeight": 700, "color": "#ffffff"},
                                       "c": {"fontSize": 13, "color": "#8c92ad", "padding": [6, 0, 0, 0]}}}}],
-    "tooltip": TOOLTIP | {"formatter": JSCode("p => p.name + ':00 · ' + p.value + 'k streams'")},
+    "tooltip": TOOLTIP | {"formatter": JS("p => p.name + ':00 · ' + p.value + 'k streams'")},
     "polar": {"center": ["50%", "56%"], "radius": ["24%", "72%"]},
     "angleAxis": {"type": "category", "data": [str(h) for h in hour], "startAngle": 90 + 360 / 48, "clockwise": True,
                   "axisLine": {"show": False}, "axisTick": {"show": False}, "splitLine": {"show": False},
                   "axisLabel": {"interval": 0, "color": "#8c92ad", "fontSize": 12, "margin": 10,
-                                "formatter": JSCode(f"v => ({CLOCK})[v] || ''".replace("'", '"'))}},
+                                "formatter": JS(f"v => ({CLOCK})[v] || ''".replace("'", '"'))}},
     "radiusAxis": {"show": False, "max": streams.max() * 1.02},
     "visualMap": {"show": False, "dimension": 0, "min": 0, "max": float(streams.max())},
     "series": [{"type": "bar", "coordinateSystem": "polar", "roundCap": True, "barCategoryGap": "28%",
@@ -576,7 +576,7 @@ rate = np.where(days.dayofweek < 5, 5, 0.8) * np.where((days.month == 8) & (days
 commits = rng.poisson(rate * rng.gamma(2, 0.6, len(days)))
 Chart({
     "title": {"text": f"{commits.sum():,} commits in 2025"},
-    "tooltip": {"formatter": JSCode("p => p.value[0] + '  ' + p.value[1] + ' commits'")},
+    "tooltip": {"formatter": JS("p => p.value[0] + '  ' + p.value[1] + ' commits'")},
     "visualMap": {"type": "piecewise", "orient": "horizontal", "right": 32, "top": 34, "left": "auto",
                   "itemWidth": 13, "itemHeight": 13, "itemGap": 3, "itemSymbol": "rect", "showLabel": False,
                   "text": ["more", "less"], "textStyle": {"color": DIM, "fontSize": 12}, "textGap": 8,
