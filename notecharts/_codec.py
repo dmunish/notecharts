@@ -1,6 +1,6 @@
 """Compact payload encoding; ``decode`` in chart.js is the inverse.
 
-Payload: Z85(zstd([kind][u32 length][text][tables])). The text is the tree with each large,
+Payload: Z85(deflate([kind][u32 length][text][tables])). The text is the tree with each large,
 column-typed ``data``/``source`` array replaced by an ``@@C<i>@@`` marker; ``tables`` is a
 uvarint count followed by those arrays, column by column. The text is JSON, or JavaScript when
 the tree holds ``JS`` values (kind ``_JAVASCRIPT``), which is the only case that needs ``eval``.
@@ -17,9 +17,8 @@ import datetime
 import math
 import re
 import struct
+import zlib
 from typing import Any
-
-import zstandard as zstd
 
 from .js import to_js, to_json
 
@@ -31,6 +30,9 @@ _FLAT, _ROWS, _OBJECTS = 0, 1, 2
 _SCALED, _FLOAT64, _STRING, _TIME = 0, 1, 2, 3
 _DAYS, _SECONDS, _MICROSECONDS = 0, 1, 2
 
+# Raw deflate, which browsers decompress natively. At level 4 payloads come within 5% of zstd's size
+# and take as long to compress; higher levels are much slower on large payloads.
+_DEFLATE_LEVEL = 4
 _MIN_ROWS = 4
 _MAX_DECIMALS = 6
 _SAFE_INT = 2 ** 51  # deltas < 2**52, so zigzagged values stay JS-safe (< 2**53)
@@ -51,7 +53,8 @@ def compress(tree: Any) -> str:
     _write_uvarint(packed, len(tables))
     for table in tables:
         packed += table
-    return to_json(_z85(zstd.compress(bytes(packed), 6)))
+    deflate = zlib.compressobj(_DEFLATE_LEVEL, zlib.DEFLATED, -15)
+    return to_json(_z85(deflate.compress(packed) + deflate.flush()))
 
 
 def _extract_tables(node: Any, tables: list[bytes]) -> Any:

@@ -1,7 +1,6 @@
-// Runs a chart fragment's <script> (stdin) against stub echarts/fzstd/DOM and prints what
+// Runs a chart fragment's <script> (stdin) against stub echarts/DOM and prints what
 // reached ECharts, so tests exercise the real chart.js. Functions print as "[function]".
 const vm = require('vm');
-const zlib = require('zlib');
 
 const html = require('fs').readFileSync(0, 'utf8');
 const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
@@ -10,7 +9,6 @@ const result = { options: null, maps: {}, theme: null, error: null, fonts: [] };
 const element = { set textContent(text) { result.error = text; } };
 const window = {
     'echarts-gl': {},
-    fzstd: { decompress: (bytes) => new Uint8Array(zlib.zstdDecompressSync(bytes)) },
     echarts: {
         init: (el, theme) => {
             result.theme = theme;
@@ -29,7 +27,7 @@ const document = {
     fonts: { load: async () => [] },
 };
 const context = {
-    window, document, console, TextDecoder,
+    window, document, console, TextDecoder, Blob, Response, DecompressionStream,
     ResizeObserver: class { observe() {} },
     requestAnimationFrame: setImmediate, setTimeout,
 };

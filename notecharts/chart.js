@@ -96,8 +96,9 @@ function notecharts(config, payload) {
         return node;
     }
 
-    function decode(text) {
-        const r = reader(window.fzstd.decompress(fromZ85(text)));
+    async function decode(text) {
+        const inflated = new Blob([fromZ85(text)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        const r = reader(new Uint8Array(await new Response(inflated).arrayBuffer()));
         const javascript = r.byte() === 1;  // only JS values need eval, which a strict CSP forbids
         const source = utf8.decode(r.take(r.uint32()));
         const tree = javascript ? new Function('return ' + source)() : JSON.parse(source);
@@ -167,7 +168,7 @@ function notecharts(config, payload) {
             const fonts = loadFonts(config.fonts);
             await load('echarts');
             await Promise.all(Object.keys(config.libraries).filter(name => name !== 'echarts').map(load));
-            const { options, maps } = decode(payload);
+            const { options, maps } = await decode(payload);
             await fonts;
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 
