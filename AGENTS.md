@@ -9,7 +9,7 @@ notecharts/
   __init__.py        public API and __version__ (the only place the version is defined)
   chart.py           Chart (to_html / to_image / save), Image, GeoJSON map naming
   chart.js           everything that runs in the browser: decode, load libraries and fonts, render
-  js.py              JSCode, to_plain (JSON-ready copy), script-safe to_json / to_js
+  js.py              JS, to_plain (JSON-ready copy), script-safe to_json / to_js
   themes.py          built-in ECharts theme objects, including the notecharts look
   templates.py       bar, line, scatter, histogram, boxplot, heatmap, pie, radar: data -> plain options
   _merge.py          deep merge used by themes and template overrides
@@ -47,7 +47,7 @@ In the browser, `chart.js`:
   - Mirror ECharts' option *schema* exactly. Never rename keys, reshape values, or resolve a value by where it sits.
   - Python values may stand in for the JSON ECharts expects, **recognised by their type**: DataFrames as rows, arrays as lists, dates as strings, GeoJSON and `__geo_interface__` objects as maps (named for ECharts automatically).
   - Translate JavaScript runtime mechanics into Python idioms instead of copying them. There's no `registerMap` global state, and themes go to `theme=`.
-  - Beyond that, Python adds helper functions that return plain values (`palette()`, `gradient()`, the templates), and `JSCode`, the one marker object, because functions can't be JSON.
+  - Beyond that, Python adds helper functions that return plain values (`palette()`, `gradient()`, the templates), and `JS`, the one marker object, because functions can't be JSON.
 - **Minimal code.** Prefer a few clear lines and the standard library over hand-written helpers. Delete dead code; don't keep it "just in case".
 - **One source of truth.** Each fact lives in one place: versions, CDN URLs, codec constants, style tokens. Duplicating it causes drift, as when the exporter and the notebook rendered different backgrounds.
 - **No special cases.** If something needs a workaround, fix the abstraction it comes from instead. If the workaround really can't be avoided, record the reason below, not in comments scattered through the code.
@@ -67,7 +67,7 @@ In the browser, `chart.js`:
   - The header length is in UTF-8 bytes, not characters.
   - `tests/test_chart.py::test_options_reach_echarts_unchanged` guards all of this.
 - **No template placeholders.** `chart.js` is a plain function. Python passes it a JSON `config` and a `payload`, so data is never scanned or substituted as text.
-- **JSCode** is spliced in as raw JS after JSON encoding (`to_js`), so the payload is evaluated with `new Function`, not `JSON.parse`. It works in every export format, because exports run in a real browser.
+- **`JS` values** are spliced in as raw JavaScript after JSON encoding (`to_js`), so the payload is evaluated with `new Function`, not `JSON.parse`. It works in every export format, because exports run in a real browser.
 - **Script safety:** everything written into a `<script>` goes through `to_json` / `to_js`, which escape `<`, `>` and `&`. That includes the compressed string, since Z85 contains `<`, `/` and `>`.
 - **Maps:** any dict whose `type` is a GeoJSON type (`FeatureCollection`, `Feature` or a geometry) is lifted into the payload's maps, under a content-hash name, and replaced by that name. No ECharts option uses those capitalised types, and a map used twice is embedded once. SVG maps (`{"svg": ...}`) don't identify themselves this way, so they aren't supported until someone needs them.
 - **Libraries load once per page.** `window.__notecharts` holds a promise per URL, and a library whose global already exists is skipped.
