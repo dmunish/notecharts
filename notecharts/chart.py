@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
-from ._assets import FONT_WEIGHTS, LIBRARIES, font_stylesheet, local_font_stylesheet, local_libraries
+from ._assets import FONT_WEIGHTS, LIBRARIES, Source, font_stylesheet, library_urls
 from ._codec import compress
 from ._export import render_image
 from .js import to_json, to_plain
@@ -21,6 +21,17 @@ Renderer = Literal['canvas', 'svg']
 ImageFormat = Literal['png', 'jpeg', 'svg']
 
 _SCRIPT = Path(__file__).with_name('chart.js').read_text(encoding='utf-8')
+_PAGE = '''<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+{}
+</body>
+</html>
+'''
 _GENERIC_FONTS = {'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif',
                   'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong',
                   'inherit', 'initial', 'unset'}
@@ -72,19 +83,21 @@ class Chart:
         self.pixel_ratio = pixel_ratio
 
     def to_html(self) -> str:
-        """The chart as an HTML fragment (a ``<div>`` and a ``<script>``)."""
+        """The chart as an HTML fragment (a ``<div>`` and a ``<script>``). It loads ECharts and the
+        fonts from the internet, unless ``NOTECHARTS_OFFLINE`` is set: then it embeds them."""
         return self._html()
 
     def to_image(self, format: ImageFormat = 'png') -> Image:
         """Render with a local headless Chromium-based browser (``NOTECHARTS_BROWSER`` picks
         one). Returns the image bytes, which also show the image as a cell's last expression."""
         format = _choice(format, ImageFormat, 'format')
-        return Image(render_image(self._html(export=format)), format, self.width, self.height)
+        return Image(render_image(_PAGE.format(self._html(export=format))), format, self.width, self.height)
 
     def save(self, path: str | os.PathLike, format: Literal['html'] | ImageFormat | None = None) -> None:
-        """Write the chart to *path* as HTML or an image; the format defaults to its suffix."""
+        """Write the chart to *path* as an image, or as an HTML page that embeds ECharts and the
+        fonts, so it opens offline. The format defaults to *path*'s suffix."""
         format = format or Path(path).suffix.lstrip('.').lower()
-        data = self.to_html().encode() if format == 'html' else self.to_image(format)
+        data = _PAGE.format(self._html(source='inline')).encode() if format == 'html' else self.to_image(format)
         Path(path).write_bytes(data)
 
     def _repr_html_(self) -> str:
@@ -108,16 +121,17 @@ class Chart:
         from .widget import ChartWidget
         return ChartWidget(self)
 
-    def _config(self, export: str | None = None) -> dict[str, Any]:
+    def _config(self, export: str | None = None, source: Source | None = None) -> dict[str, Any]:
+        source = source or ('cache' if export else 'inline' if _offline() else 'cdn')
         theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
         families = _font_families(self.options, theme)
         names = [name for name in LIBRARIES if name != 'echarts-gl' or _uses_gl(self.options)]
         return {
             'id': f'notecharts-{uuid.uuid4().hex}',
-            'libraries': {name: LIBRARIES[name] for name in names} if export is None else local_libraries(names),
+            'libraries': library_urls(names, source),
             'theme': theme,
             'fonts': {
-                'stylesheet': font_stylesheet(families) if export is None else local_font_stylesheet(families),
+                'stylesheet': font_stylesheet(families, source),
                 'families': families, 'weights': FONT_WEIGHTS,
             } if families else None,
             # The SVG renderer ignores getDataURL's type, so raster images need canvas.
@@ -129,8 +143,8 @@ class Chart:
     def _payload(self) -> str:
         return compress({'options': self.options, 'maps': self._maps})
 
-    def _html(self, export: str | None = None) -> str:
-        config = self._config(export)
+    def _html(self, export: str | None = None, source: Source | None = None) -> str:
+        config = self._config(export, source)
         style = html.escape(f'width:{self.width};height:{self.height}')
         return (
             f'<div id="{config["id"]}" style="{style}"></div>\n'
@@ -189,6 +203,10 @@ def _font_families(*sources: Any) -> list[str]:
     for source in sources:
         walk(source)
     return list(found)
+
+
+def _offline() -> bool:
+    return os.environ.get('NOTECHARTS_OFFLINE', '') not in ('', '0')
 
 
 def _choice(value: str, allowed: Any, name: str) -> str:

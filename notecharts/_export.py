@@ -26,7 +26,6 @@ import websocket
 
 _TIMEOUT_SECONDS = 60
 _IDLE_SECONDS = 60
-_PAGE = '<!doctype html><meta charset="utf-8"><body>{}</body>'
 _RESULT = re.compile(r'<pre id="notecharts-(image|error)">(.*?)</pre>', re.S)  # written by chart.js
 
 _EXECUTABLES = (
@@ -94,12 +93,12 @@ def _renders(path: str) -> bool:
         browser.close()
 
 
-def render_image(chart_html: str) -> bytes:
-    """Run an export-mode chart fragment headless and return the image it publishes."""
+def render_image(page: str) -> bytes:
+    """Run a page holding an export-mode chart headless and return the image it publishes."""
     with tempfile.TemporaryDirectory() as tmp:
-        page = Path(tmp, 'chart.html')
-        page.write_text(_PAGE.format(chart_html), encoding='utf-8')
-        browser, dom = _with_browser(lambda browser: (browser.path, browser.load(page.as_uri())))
+        file = Path(tmp, 'chart.html')
+        file.write_text(page, encoding='utf-8')
+        browser, dom = _with_browser(lambda browser: (browser.path, browser.load(file.as_uri())))
     if not (match := _RESULT.search(dom)):
         raise RuntimeError(f'{browser} did not render the chart.')
     kind, text = match[1], html.unescape(match[2])

@@ -1,4 +1,5 @@
 import io
+import re
 import struct
 import sys
 import urllib.error
@@ -94,6 +95,34 @@ def test_notebooks_load_libraries_from_cdn_and_exports_from_disk():
     assert 'cdn.jsdelivr' not in exported and 'file://' in exported
 
 
+def test_offline_charts_embed_the_libraries_and_fonts(monkeypatch, run_js):
+    monkeypatch.setenv('NOTECHARTS_OFFLINE', '1')
+    html = Chart(OPTIONS, theme='paper').to_html()
+    assert 'https://' not in html and 'data:text/javascript;base64,' in html and 'data:text/css;base64,' in html
+    assert run_js(Chart(OPTIONS))['error'] is None
+
+
+def test_a_library_that_cannot_be_downloaded_says_where_it_is_cached(monkeypatch, tmp_path):
+    monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
+
+    def offline(url):
+        raise urllib.error.URLError('offline')
+
+    monkeypatch.setattr(_assets, '_fetch', offline)
+    with pytest.raises(OSError, match=f'Could not download .*echarts.min.js.* {re.escape(str(tmp_path))}'):
+        Chart(OPTIONS)._html(source='inline')
+
+
+@needs_browser
+def test_saved_html_is_a_whole_page_that_needs_no_internet(tmp_path):
+    path = tmp_path / 'chart.html'
+    Chart(OPTIONS, theme='paper').save(path)
+    page = path.read_text(encoding='utf-8')
+    assert page.startswith('<!DOCTYPE html>') and 'https://' not in page
+    dom = _export._with_browser(lambda browser: browser.load(path.as_uri()))
+    assert '<canvas' in dom and '">notecharts: ' not in dom  # chart.js shows an error in the chart's place
+
+
 @pytest.mark.parametrize('options, gl', [
     (OPTIONS, False),
     ({'series': [{'type': 'scatter', 'data': [{'type': 'surface'}]}]}, False),  # data is never an option
@@ -121,7 +150,7 @@ def test_exports_load_fonts_from_disk_with_the_fonts_inlined(monkeypatch, tmp_pa
 
 def test_offline_exports_still_use_installed_fonts(monkeypatch, tmp_path, run_js):
     monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
-    monkeypatch.setattr(chart_module, 'local_libraries', lambda names: {})  # stubbed in Node
+    monkeypatch.setattr(chart_module, 'library_urls', lambda names, source: {})  # stubbed in Node
 
     def offline(url):
         raise urllib.error.URLError('offline')
