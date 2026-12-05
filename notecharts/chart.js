@@ -164,7 +164,7 @@ function notecharts(config, payload) {
         try {
             const fonts = loadFonts(config.fonts);
             await load('echarts');
-            await Promise.all([load('echarts-gl'), load('fzstd')]);
+            await Promise.all(Object.keys(config.libraries).filter(name => name !== 'echarts').map(load));
             const { options, maps } = decode(payload);
             await fonts;
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);

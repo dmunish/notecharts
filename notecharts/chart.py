@@ -21,6 +21,7 @@ _SCRIPT = Path(__file__).with_name('chart.js').read_text(encoding='utf-8')
 _GENERIC_FONTS = {'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif',
                   'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong',
                   'inherit', 'initial', 'unset'}
+_GL_COMPONENTS = {'globe', 'geo3D', 'mapbox3D', 'grid3D'}
 _GEOJSON_TYPES = {'FeatureCollection', 'Feature', 'GeometryCollection', 'Point', 'MultiPoint',
                   'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'}
 
@@ -101,9 +102,10 @@ class Chart:
     def _html(self, export: str | None = None) -> str:
         theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
         families = _font_families(self.options, theme)
+        names = [name for name in LIBRARIES if name != 'echarts-gl' or _uses_gl(self.options)]
         config = {
             'id': f'notecharts-{uuid.uuid4().hex}',
-            'libraries': LIBRARIES if export is None else local_libraries(),
+            'libraries': {name: LIBRARIES[name] for name in names} if export is None else local_libraries(names),
             'theme': theme,
             'fonts': {
                 'stylesheet': font_stylesheet(families) if export is None else local_font_stylesheet(families),
@@ -138,6 +140,18 @@ class Image(bytes):
 
     def _repr_svg_(self):
         return self.decode() if self.format == 'svg' else None
+
+
+def _uses_gl(node: Any) -> bool:
+    """Whether the options use an ECharts-GL component or series (``*3D``, ``*GL``, ``surface``)."""
+    if isinstance(node, list):
+        return any(_uses_gl(item) for item in node)
+    if not isinstance(node, dict):
+        return False
+    return any(key in _GL_COMPONENTS
+               or key == 'type' and isinstance(value, str) and (value.endswith(('3D', 'GL')) or value == 'surface')
+               or key not in ('data', 'source') and _uses_gl(value)
+               for key, value in node.items())
 
 
 def _font_families(*sources: Any) -> list[str]:

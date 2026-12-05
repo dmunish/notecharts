@@ -63,6 +63,20 @@ def test_notebooks_load_libraries_from_cdn_and_exports_from_disk():
     assert 'cdn.jsdelivr' not in exported and 'file://' in exported
 
 
+@pytest.mark.parametrize('options, gl', [
+    (OPTIONS, False),
+    ({'series': [{'type': 'scatter', 'data': [{'type': 'surface'}]}]}, False),  # data is never an option
+    ({'grid3D': {}, 'series': [{'type': 'scatter3D', 'data': [[1, 2, 3]]}]}, True),
+    ({'globe': {}}, True),
+    ({'series': [{'type': 'surface', 'data': [[0, 0, 1]]}]}, True),
+    ({'baseOption': {'timeline': {}}, 'options': [{'series': [{'type': 'scatterGL'}]}]}, True),
+])
+def test_echarts_gl_loads_only_for_charts_that_use_it(options, gl):
+    chart = Chart(options)
+    assert (LIBRARIES['echarts-gl'] in chart.to_html()) is gl
+    assert ('echarts-gl' in chart._html(export='png')) is gl
+
+
 def test_exports_load_fonts_from_disk_with_the_fonts_inlined(monkeypatch, tmp_path):
     monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
     css = b"@font-face { font-family: 'Inter'; src: url(https://fonts.gstatic.com/inter.ttf) format('truetype'); }"
@@ -76,7 +90,7 @@ def test_exports_load_fonts_from_disk_with_the_fonts_inlined(monkeypatch, tmp_pa
 
 def test_offline_exports_still_use_installed_fonts(monkeypatch, tmp_path, run_js):
     monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
-    monkeypatch.setattr(chart_module, 'local_libraries', lambda: {})  # stubbed in Node
+    monkeypatch.setattr(chart_module, 'local_libraries', lambda names: {})  # stubbed in Node
 
     def offline(url):
         raise urllib.error.URLError('offline')

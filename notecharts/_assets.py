@@ -21,10 +21,10 @@ LIBRARIES = {
 FONT_WEIGHTS = (300, 400, 500, 600, 700, 800)
 
 
-def local_libraries() -> dict[str, str]:
-    """``file://`` URLs of the libraries, downloading each version once."""
-    return {name: _cached(url, url.split('/npm/', 1)[1].replace('/', '_')).as_uri()
-            for name, url in LIBRARIES.items()}
+def local_libraries(names: list[str]) -> dict[str, str]:
+    """``file://`` URLs of the named libraries, downloading each version once."""
+    return {name: _cached(LIBRARIES[name], LIBRARIES[name].split('/npm/', 1)[1].replace('/', '_')).as_uri()
+            for name in names}
 
 
 def font_stylesheet(families: list[str]) -> str:
