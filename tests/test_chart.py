@@ -85,6 +85,14 @@ def test_fonts_load_from_the_options_and_the_theme_in_every_weight(run_js):
     assert 'family=Inter:wght@' in href and 'serif:' not in href
 
 
+def test_exports_switch_animation_off_for_timelines_too(run_js):
+    plain = run_js(Chart({'series': [{'type': 'bar', 'data': [1]}]}), export='png')['options']
+    timeline = run_js(Chart({'baseOption': {'timeline': {'data': ['a', 'b']}, 'series': [{'type': 'bar'}]},
+                             'options': [{'series': [{'data': [1]}]}, {'series': [{'data': [2]}]}]}), export='png')['options']
+    assert plain['animation'] is False and plain['series'][0]['animation'] is False
+    assert timeline['baseOption']['animation'] is False and timeline['baseOption']['series'][0]['animation'] is False
+
+
 def test_every_theme_name_is_a_theme():
     assert set(typing.get_args(ThemeName)) == set(THEMES)
 

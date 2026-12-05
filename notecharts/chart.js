@@ -194,8 +194,9 @@ function notecharts(config, payload) {
                 renderer: config.renderer, devicePixelRatio: config.devicePixelRatio,
             });
             if (config.export) {  // capture the final frame, not one mid-animation
-                options.animation = false;
-                [].concat(options.series || []).forEach(series => { series.animation = false; });
+                const base = options.baseOption || options;  // a timeline's options sit under baseOption
+                base.animation = false;
+                [].concat(base.series || []).forEach(series => { series.animation = false; });
             }
             chart.setOption(options);
             if (config.export) {

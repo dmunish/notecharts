@@ -14,7 +14,7 @@ const window = {
     echarts: {
         init: (el, theme) => {
             result.theme = theme;
-            return { setOption: (options) => { result.options = options; }, resize() {} };
+            return { setOption: (options) => { result.options = options; }, resize() {}, getDataURL: () => '' };
         },
         registerMap: (name, geo) => { result.maps[name] = geo; },
     },
@@ -24,12 +24,13 @@ const document = {
     createElement: () => ({}),
     querySelector: () => null,
     head: { appendChild: (el) => { result.fonts.push(el.href); el.onload && el.onload(); } },
+    body: { appendChild() {} },
     fonts: { load: async () => [] },
 };
 const context = {
     window, document, console, TextDecoder,
     ResizeObserver: class { observe() {} },
-    requestAnimationFrame: setImmediate,
+    requestAnimationFrame: setImmediate, setTimeout,
 };
 Promise.resolve(vm.runInNewContext(script, context)).then(() => {
     process.stdout.write(JSON.stringify(result, (_, v) => typeof v === 'function' ? '[function]' : v));
