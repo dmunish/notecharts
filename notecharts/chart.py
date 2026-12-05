@@ -35,8 +35,9 @@ class Chart:
             JavaScript functions.
         width: CSS width; numbers are pixels.
         height: CSS height; numbers are pixels.
-        theme: ``"light"``, ``"dark"``, ``"notecharts"``, ``"notecharts-dark"``, or an ECharts
-            theme object (e.g. from the ECharts Theme Builder).
+        theme: a built-in theme name (``ThemeName``: ``"light"``, ``"dark"``, or one of notecharts'
+            looks such as ``"notecharts"``, ``"editorial"`` or ``"paper"``), or an ECharts theme
+            object (e.g. from the ECharts Theme Builder).
         renderer: ``"canvas"`` or ``"svg"``.
         pixel_ratio: Pixel density of the chart and of exported images.
     """

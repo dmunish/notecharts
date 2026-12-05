@@ -27,7 +27,7 @@ from .themes import ThemeName
 
 _TOOLBOX = {'feature': {'restore': {}, 'saveAsImage': {'pixelRatio': 3}}}
 _WIDTH = 700  # a full-width chart is awkward in a notebook; the examples use 650-700px
-_SEQUENTIAL, _DIVERGING = 'Teal', {'palette': 'RdBu', 'reverse': True}
+_DIVERGING = {'palette': 'RdBu', 'reverse': True}
 _MAX_LABELLED_CELLS = 200
 
 # Rounds to 2 decimals; adding 0 turns the -0 that rounding leaves on tiny negatives into 0.
@@ -164,14 +164,13 @@ def heatmap(data: Any = None, x: Any = None, y: Any = None, value: Any = None,
     diverging = low < 0 < high
     if diverging:
         low, high = -max(-low, high), max(-low, high)
-    # On dark backgrounds the sequential scale runs dark to bright, so low values recede.
-    dark = style.get('theme') in ('dark', 'notecharts-dark')
-    default = _DIVERGING if diverging else {'palette': _SEQUENTIAL, 'reverse': dark}
-    colors = _colors(style.pop('palette', None) or default, 7)
+    # A sequential scale comes from the theme's gradientColor; a diverging one depends on the data.
+    spec = style.pop('palette', None) or (_DIVERGING if diverging else None)
+    scale = {'inRange': {'color': _colors(spec, 7)}} if spec else {}
     return _chart({
         'xAxis': {'type': 'category', 'data': xs, 'axisLabel': {'interval': 0, 'rotate': 45 if len(xs) > 8 else 0}},
         'yAxis': {'type': 'category', 'data': ys, 'inverse': True, 'axisLabel': {'interval': 0}},
-        'visualMap': {'min': low, 'max': high, 'inRange': {'color': colors}},
+        'visualMap': {'min': low, 'max': high, **scale},
         'tooltip': {'trigger': 'item', 'formatter': JSCode(
             "function (p) { return p.value[1] + ' · ' + p.value[0] + '<br><b>'"
             " + (p.value[2] == null ? '–' : p.value[2].toLocaleString(undefined, {maximumFractionDigits: 3})) + '</b>'; }")},
