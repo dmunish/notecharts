@@ -19,7 +19,6 @@ Source = Literal['cdn', 'cache', 'inline']
 LIBRARIES = {
     'echarts': 'https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js',
     'echarts-gl': 'https://cdn.jsdelivr.net/npm/echarts-gl@2.1.0/dist/echarts-gl.min.js',
-    'fzstd': 'https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js',
 }
 
 # Google serves the weights a family has from this list and ignores the rest.

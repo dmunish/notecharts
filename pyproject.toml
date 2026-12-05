@@ -24,7 +24,6 @@ requires-python = ">=3.10"
 dependencies = [
     "ipython",
     "palettable",
-    "zstandard",
     "typing_extensions",
     "websocket-client",
 ]
