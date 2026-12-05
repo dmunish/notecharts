@@ -1,10 +1,12 @@
 import io
 import struct
 import subprocess
+import urllib.error
 
 import pytest
 
-from notecharts import Chart, JS, _export, scatter
+from notecharts import Chart, JS, _assets, _export, scatter
+from notecharts import chart as chart_module
 from notecharts._assets import LIBRARIES
 
 OPTIONS = {
@@ -59,6 +61,37 @@ def test_notebooks_load_libraries_from_cdn_and_exports_from_disk():
     assert LIBRARIES['echarts'] in chart.to_html()
     exported = chart._html(export='png')
     assert 'cdn.jsdelivr' not in exported and 'file://' in exported
+
+
+def test_exports_load_fonts_from_disk_with_the_fonts_inlined(monkeypatch, tmp_path):
+    monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
+    css = b"@font-face { font-family: 'Inter'; src: url(https://fonts.gstatic.com/inter.ttf) format('truetype'); }"
+    monkeypatch.setattr(_assets, '_fetch', lambda url: css if 'googleapis' in url else b'font bytes')
+    exported = Chart(OPTIONS, theme='paper')._html(export='png')
+    assert 'fonts.googleapis' not in exported and 'fonts.gstatic' not in exported
+    [cached] = tmp_path.glob('fonts_*.css')
+    assert cached.as_uri() in exported
+    assert b'url(data:font/ttf;base64,Zm9udCBieXRlcw==)' in cached.read_bytes()
+
+
+def test_offline_exports_still_use_installed_fonts(monkeypatch, tmp_path, run_js):
+    monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
+    monkeypatch.setattr(chart_module, 'local_libraries', lambda: {})  # stubbed in Node
+
+    def offline(url):
+        raise urllib.error.URLError('offline')
+
+    monkeypatch.setattr(_assets, '_fetch', offline)
+    received = run_js(Chart(OPTIONS, theme='paper'), export='png')
+    assert received['error'] is None and received['fonts'] == []
+
+
+@needs_browser
+def test_exported_text_uses_the_named_font():
+    def title(font):
+        return Chart({'title': {'text': 'Hamburgefonstiv', 'textStyle': {'fontFamily': font, 'fontSize': 40}}},
+                     width=600, height=100).to_image()
+    assert title('Josefin Sans') != title('sans-serif')
 
 
 @needs_browser
