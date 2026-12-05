@@ -61,7 +61,7 @@ radar(teams, names="team", max=100)
 - **Data rule:** with `data` (a DataFrame or dict of columns), `x`/`y`/… are column names; without it, they are the values themselves. A list of `y` columns makes one series each; a dict `{"Label": "column"}` names them.
 - **Shared keywords:** `title`, `palette`, `font`, `options`, plus every `Chart` keyword (`width`, `height`, `theme`, …). Templates default to `theme="notecharts"` and `width=700`.
 
-Details and every signature: [references/templates.md](references/templates.md).
+Every signature, and how to adjust a template: [references/api.md](references/api.md#templates).
 
 ## Chart
 
@@ -91,7 +91,7 @@ Python values are accepted wherever ECharts expects JSON, **recognised by type**
 - GeoJSON dicts, GeoDataFrames and shapely shapes go **where the map name goes**: `"map": gdf`. There is no `registerMap`.
 - `JSCode("...")` is raw JavaScript, for formatters, `renderItem`, and other function options.
 
-The options dict is never modified. Full API, maps, images and exports: [references/chart.md](references/chart.md).
+The options dict is never modified. Full API, maps, 3D, exports and editor types: [references/api.md](references/api.md).
 
 ## Export
 
@@ -110,7 +110,7 @@ Images render in a local headless Chromium-based browser (Windows WebView2, Chro
 - `palette("Viridis", 5)` gives colours for `"color"`; `gradient("Plasma")` gives a gradient for any single colour option such as `areaStyle.color`. `browse_palettes()` shows all 185 palettes.
 - Any `fontFamily` is loaded from Google Fonts: `"textStyle": {"fontFamily": "Inter"}`, or `font="Inter"` on templates.
 
-Choosing and pulling off a look (editorial, academic, paper, studio): [references/looks.md](references/looks.md). What ECharts can do beyond the templates, by goal (annotations, small multiples, flows, beeswarms, axis breaks, timelines): [references/features.md](references/features.md). Palette and font APIs: [references/styling.md](references/styling.md).
+Choosing and pulling off a look (editorial, academic, paper, studio): [references/looks.md](references/looks.md). What ECharts can do beyond the templates, by goal (annotations, small multiples, flows, beeswarms, axis breaks, timelines): [references/features.md](references/features.md). Palette, theme and font APIs: [references/api.md](references/api.md#colour).
 
 ## Converting ECharts JavaScript examples
 
@@ -137,4 +137,4 @@ Finished charts that combine a pattern, a look and features (annotated lines, ma
 - `JSCode` runs arbitrary JavaScript in the notebook; only use trusted code.
 - First render needs internet (libraries load from jsDelivr); image exports cache them locally and then work offline.
 
-Problems and their fixes: [references/troubleshooting.md](references/troubleshooting.md).
+Problems and their fixes: [references/api.md](references/api.md#problems).
