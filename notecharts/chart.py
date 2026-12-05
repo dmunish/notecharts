@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Literal, get_args
 
-from ._assets import LIBRARIES, local_libraries
+from ._assets import FONT_WEIGHTS, LIBRARIES, font_stylesheet, local_font_stylesheet, local_libraries
 from ._codec import compress
 from ._export import render_image
 from .js import to_json, to_plain
@@ -18,6 +18,9 @@ Renderer = Literal['canvas', 'svg']
 ImageFormat = Literal['png', 'jpeg', 'svg']
 
 _SCRIPT = Path(__file__).with_name('chart.js').read_text(encoding='utf-8')
+_GENERIC_FONTS = {'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif',
+                  'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong',
+                  'inherit', 'initial', 'unset'}
 _GEOJSON_TYPES = {'FeatureCollection', 'Feature', 'GeometryCollection', 'Point', 'MultiPoint',
                   'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'}
 
@@ -96,10 +99,16 @@ class Chart:
         return {key: self._name_maps(value) for key, value in node.items()}
 
     def _html(self, export: str | None = None) -> str:
+        theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
+        families = _font_families(self.options, theme)
         config = {
             'id': f'notecharts-{uuid.uuid4().hex}',
             'libraries': LIBRARIES if export is None else local_libraries(),
-            'theme': THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme),
+            'theme': theme,
+            'fonts': {
+                'stylesheet': font_stylesheet(families) if export is None else local_font_stylesheet(families),
+                'families': families, 'weights': FONT_WEIGHTS,
+            } if families else None,
             # The SVG renderer ignores getDataURL's type, so raster images need canvas.
             'renderer': self.renderer if export is None else ('svg' if export == 'svg' else 'canvas'),
             'devicePixelRatio': self.pixel_ratio,
@@ -129,6 +138,28 @@ class Image(bytes):
 
     def _repr_svg_(self):
         return self.decode() if self.format == 'svg' else None
+
+
+def _font_families(*sources: Any) -> list[str]:
+    """The non-generic font families named in ``fontFamily`` values, in order of appearance."""
+    found: dict[str, None] = {}
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == 'fontFamily' and isinstance(value, str):
+                    found.update(dict.fromkeys(
+                        family for part in value.split(',')
+                        if (family := part.strip().strip('\'"')) and family.lower() not in _GENERIC_FONTS))
+                else:
+                    walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    for source in sources:
+        walk(source)
+    return list(found)
 
 
 def _choice(value: str, allowed: Any, name: str) -> str:

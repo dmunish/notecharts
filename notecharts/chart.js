@@ -130,32 +130,10 @@ function notecharts(config, payload) {
         });
     }
 
-    const GENERIC_FONTS = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui',
-        'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong',
-        'inherit', 'initial', 'unset']);
-
-    function fontFamilies(node, found = new Set()) {
-        for (const [key, value] of Object.entries(node)) {
-            if (key === 'fontFamily' && typeof value === 'string') {
-                value.split(',').map(f => f.trim().replace(/^["']|["']$/g, ''))
-                    .filter(f => f && !GENERIC_FONTS.has(f.toLowerCase()))
-                    .forEach(f => found.add(f));
-            } else if (value && typeof value === 'object') {
-                fontFamilies(value, found);
-            }
-        }
-        return found;
-    }
-
-    // Google serves the weights a family has from this list and ignores the rest.
-    const FONT_WEIGHTS = [300, 400, 500, 600, 700, 800];
-
-    async function loadFonts(...sources) {
-        const families = [...fontFamilies(sources)];
-        if (!families.length) return;
-        const href = 'https://fonts.googleapis.com/css2?display=swap&' + families
-            .map(f => `family=${encodeURIComponent(f)}:wght@${FONT_WEIGHTS.join(';')}`).join('&');
-        if (!document.querySelector(`link[href="${href}"]`)) {
+    async function loadFonts(fonts) {
+        if (!fonts) return;
+        const href = fonts.stylesheet;
+        if (href && !document.querySelector(`link[href="${href}"]`)) {
             await new Promise(resolve => {  // fonts Google doesn't serve fail here; they may be local
                 const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
                 link.onload = link.onerror = resolve;
@@ -163,7 +141,7 @@ function notecharts(config, payload) {
             });
         }
         // Canvas text never redraws, so every weight must be ready before the first frame.
-        await Promise.all(families.flatMap(f => FONT_WEIGHTS.map(
+        await Promise.all(fonts.families.flatMap(f => fonts.weights.map(
             w => document.fonts.load(`${w} 16px "${f}"`).catch(() => null))));
     }
 
@@ -184,10 +162,11 @@ function notecharts(config, payload) {
     async function render() {
         const el = await element();
         try {
+            const fonts = loadFonts(config.fonts);
             await load('echarts');
             await Promise.all([load('echarts-gl'), load('fzstd')]);
             const { options, maps } = decode(payload);
-            await loadFonts(options, config.theme);
+            await fonts;
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 
             const chart = window.echarts.init(el, config.theme, {
