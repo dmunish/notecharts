@@ -9,7 +9,7 @@ The examples use these frames.
 ```python
 import numpy as np
 import pandas as pd
-from notecharts import Chart, JSCode, Option, palette, gradient, browse_palettes
+from notecharts import Chart, JS, Option, palette, gradient, browse_palettes
 from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, radar
 
 rng = np.random.default_rng(0)
@@ -64,7 +64,7 @@ Values are converted **by their type**, anywhere in the options:
 | `NaN`, `inf`, `NaT` | `null`: a gap in a line, an empty cell elsewhere |
 | tuples | lists |
 | GeoJSON dicts, GeoDataFrames, shapely shapes | a map, named automatically: see [maps](#maps) |
-| `JSCode("...")` | raw JavaScript: see [JSCode](#jscode) |
+| `JS("...")` | raw JavaScript: see [JS](#js) |
 
 **`dataset` + `encode`** is the way to chart a DataFrame: the data sits in one place, series pick columns by name, and numeric and date columns are stored compactly.
 
@@ -92,23 +92,23 @@ Chart({
 }, width=500, height=340, theme="notecharts")
 ```
 
-## JSCode
+## JS
 
-`JSCode` puts raw JavaScript, unquoted, wherever the ECharts docs accept a function: `formatter`, `valueFormatter`, `renderItem`, `symbolSize`, `itemStyle.color`, `animationDelay`.
+`JS` puts raw JavaScript, unquoted, wherever the ECharts docs accept a function: `formatter`, `valueFormatter`, `renderItem`, `symbolSize`, `itemStyle.color`, `animationDelay`.
 
 ```python
 Chart({
-    "tooltip": {"trigger": "axis", "valueFormatter": JSCode("v => v == null ? '–' : '$' + v.toLocaleString()")},
+    "tooltip": {"trigger": "axis", "valueFormatter": JS("v => v == null ? '–' : '$' + v.toLocaleString()")},
     "xAxis": {"type": "category", "data": week["day"]},
-    "yAxis": {"axisLabel": {"formatter": JSCode("v => '$' + v")}},
+    "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v")}},
     "series": [{"type": "bar", "data": week["sales"] - week["costs"],
-                "itemStyle": {"color": JSCode("p => p.value < 40 ? '#e15759' : '#59a14f'")}}],
+                "itemStyle": {"color": JS("p => p.value < 40 ? '#e15759' : '#59a14f'")}}],
 }, width=500, height=300, theme="notecharts")
 ```
 
 - String templates often do the job without JavaScript: `"{b}: {c} ({d}%)"`, `"{value} °C"`.
 - The `echarts` global is available inside functions: `echarts.format.addCommas(v)`, `echarts.time.format(v, '{yyyy}-{MM}-{dd}')`.
-- JSCode works in image exports, which run in a real browser.
+- JS works in image exports, which run in a real browser.
 - It runs arbitrary JavaScript in the notebook page: use only trusted code.
 
 ## Templates
@@ -249,7 +249,7 @@ Chart({
 Chart({
     "geo": {"map": regions, "aspectScale": 1, "itemStyle": {"areaColor": "#eef1f4", "borderColor": "#ffffff"}},
     "tooltip": {},
-    "series": [{"type": "scatter", "coordinateSystem": "geo", "symbolSize": JSCode("v => 6 + v[2] / 10"),
+    "series": [{"type": "scatter", "coordinateSystem": "geo", "symbolSize": JS("v => 6 + v[2] / 10"),
                 "data": [[0.5, 1.5, 90], [1.4, 0.3, 40], [0.2, 0.6, 25]]}],
 }, width=500, height=360, theme="notecharts")
 ```
@@ -312,7 +312,7 @@ Unknown keys are always allowed (newer options, extension series), so valid ECha
 
 | Symptom | Cause and fix |
 |---|---|
-| An error in the chart's place | ECharts rejected an option or a `JSCode` threw. Check the key at <https://echarts.apache.org/en/option.html>. |
+| An error in the chart's place | ECharts rejected an option or a `JS` function threw. Check the key at <https://echarts.apache.org/en/option.html>. |
 | Nothing at all | The first render loads libraries from `cdn.jsdelivr.net`: the notebook needs internet. |
 | The chart is 0 px tall | A percentage `height` needs a sized parent. Use pixels. |
 | A series is missing with `dataset` | Without `encode`, columns map to series in order. Add `encode` per series. |
@@ -324,7 +324,7 @@ Unknown keys are always allowed (newer options, extension series), so valid ECha
 | A palette name fails | `ValueError` names the problem; `browse_palettes()` shows every name. |
 | A qualitative palette repeats | It has fewer colours than series: fewer series, or [highlight one](patterns.md#highlight-one-grey-the-rest). |
 | `RuntimeError: ... needs a Chromium-based browser` | Install Chrome, Edge, Brave or Chromium, or Playwright's Chromium (above), or set `NOTECHARTS_BROWSER`. |
-| `RuntimeError: The chart failed to render: ...` | The JavaScript error: an invalid option or a `JSCode` typo. |
+| `RuntimeError: The chart failed to render: ...` | The JavaScript error: an invalid option or a typo inside `JS(...)`. |
 | `RuntimeError: The browser did not render the chart.` | The browser didn't start. Try another with `NOTECHARTS_BROWSER`. |
 | The image is the wrong size or blurry | Give `width` and `height` in pixels and `pixel_ratio=2`. |
 | The first export is slow | It downloads the libraries into the cache once. |

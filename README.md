@@ -36,7 +36,7 @@ Click the images above to view how to make them.
 - **Themes:** the polished `"notecharts"` and `"notecharts-dark"` looks, stock ECharts `"light"` and `"dark"`, or any theme from the ECharts Theme Builder.
 - **Templates:** `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar` turn a DataFrame into readable ECharts options in one line.
 - **Agent skill:** [`skills/notecharts`](skills/notecharts/SKILL.md) teaches AI agents to make charts with notecharts.
-- **JavaScript:** `JSCode` for formatters, tooltips and custom logic.
+- **JavaScript:** `JS` for formatters, tooltips and custom logic.
 - **Fonts:** any `fontFamily` in your options is fetched from Google Fonts.
 - **Editor help:** in VS Code and PyCharm, option keys autocomplete, with the ECharts reference on hover. Annotate a variable as `Option` to also check its values.
 - **Images:** export PNG, JPEG or SVG locally, using a browser you already have.
@@ -54,7 +54,7 @@ pip install notecharts
 If you can find an example in the [ECharts Gallery](https://echarts.apache.org/examples/en/index.html), you can run it here: write its options as a dict.
 
 ```python
-from notecharts import Chart, JSCode, Option, palette
+from notecharts import Chart, JS, Option, palette
 
 options: Option = {
     "title": {"text": "Weekly Sales"},
@@ -63,7 +63,7 @@ options: Option = {
     "legend": {},
     "dataset": {"source": df},                            # a DataFrame with day, sales, costs columns
     "xAxis": {"type": "category"},
-    "yAxis": {"axisLabel": {"formatter": JSCode("v => '$' + v.toLocaleString()")}},
+    "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v.toLocaleString()")}},
     "series": [{"type": "bar"}, {"type": "bar"}],
     "color": palette("Bamako", 2),                        # plain colours from any palette
 }
@@ -130,7 +130,7 @@ Images are scaled by `pixel_ratio` and rendered locally in a headless Chromium-b
 
 ## Notes
 - **Name:** Pronounced ***note-charts*** or ***not-echarts***.
-- **Security:** Use of `JSCode` allows for arbitrary JavaScript execution in the browser/notebook context. Always ensure you are passing trusted code and data to your charts.
+- **Security:** Use of `JS` allows for arbitrary JavaScript execution in the browser/notebook context. Always ensure you are passing trusted code and data to your charts.
 - **Connectivity:** This library is lightweight because it fetches the ECharts, ECharts-GL and fzstd (for data decompression) minified code from `cdn.jsdelivr.net` at runtime, so an active internet connection is required to render charts for the first time. These are then cached in the browser/IDE context and subsequent renders can work offline. Image exports download them once into a local cache and work offline afterwards.
 
 ## License & Attribution

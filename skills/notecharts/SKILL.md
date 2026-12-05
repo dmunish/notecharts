@@ -66,7 +66,7 @@ Every signature, and how to adjust a template: [references/api.md](references/ap
 ## Chart
 
 ```python
-from notecharts import Chart, JSCode, palette
+from notecharts import Chart, JS, palette
 
 Chart({
     "title": {"text": "Weekly sales"},
@@ -75,7 +75,7 @@ Chart({
     "legend": {"type": "scroll"},
     "dataset": {"source": df},                    # DataFrame rows; the index is NOT included
     "xAxis": {"type": "category"},
-    "yAxis": {"axisLabel": {"formatter": JSCode("v => '$' + v.toLocaleString()")}},
+    "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v.toLocaleString()")}},
     "series": [{"type": "bar"}, {"type": "bar"}], # one per remaining column
     "color": palette("Set2", 2),
 }, width=700, height=400, theme="notecharts")
@@ -89,7 +89,7 @@ Python values are accepted wherever ECharts expects JSON, **recognised by type**
 - numpy arrays and pandas Series become lists; numpy scalars become numbers.
 - dates and timestamps become ISO strings; NaN, inf and NaT become `null` (a gap in a line).
 - GeoJSON dicts, GeoDataFrames and shapely shapes go **where the map name goes**: `"map": gdf`. There is no `registerMap`.
-- `JSCode("...")` is raw JavaScript, for formatters, `renderItem`, and other function options.
+- `JS("...")` is raw JavaScript, for formatters, `renderItem`, and other function options.
 
 The options dict is never modified. Full API, maps, 3D, exports and editor types: [references/api.md](references/api.md).
 
@@ -119,7 +119,7 @@ Copy the `option = {...}` object and translate the JavaScript syntax only; never
 | JavaScript | Python |
 |---|---|
 | `true` / `false` / `null` | `True` / `False` / `None` |
-| `function (p) { ... }`, `p => ...` | `JSCode("function (p) { ... }")` |
+| `function (p) { ... }`, `p => ...` | `JS("function (p) { ... }")` |
 | `new echarts.graphic.LinearGradient(0, 0, 0, 1, [...])` | `{"type": "linear", "x": 0, "y": 0, "x2": 0, "y2": 1, "colorStops": [...]}` or `gradient(...)` |
 | `echarts.registerMap('HK', geoJson)` + `map: 'HK'` | `"map": geo_json` |
 | `myChart.setOption(option)` | `Chart(option)` |
@@ -134,7 +134,7 @@ Finished charts that combine a pattern, a look and features (annotated lines, ma
 - Keep options declarative and as in the ECharts docs; look keys up at <https://echarts.apache.org/en/option.html> (3D: <https://echarts.apache.org/en/option-gl.html>).
 - Prefer `dataset` + `encode` for tabular data; it keeps data in one place and compresses well.
 - Large data is fine: numeric and timestamp columns are compressed (100k points ≈ 300 KB). Round floats (`df.round(2)`) to shrink it further.
-- `JSCode` runs arbitrary JavaScript in the notebook; only use trusted code.
+- `JS` runs arbitrary JavaScript in the notebook; only use trusted code.
 - First render needs internet (libraries load from jsDelivr); image exports cache them locally and then work offline.
 
 Problems and their fixes: [references/api.md](references/api.md#problems).

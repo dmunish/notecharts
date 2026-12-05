@@ -40,7 +40,7 @@ Every snippet assumes this block. Each look's own block then sets `LOOK` and the
 
 ```python
 import pandas as pd
-from notecharts import Chart, JSCode, palette, bar, line, pie, scatter
+from notecharts import Chart, JS, palette, bar, line, pie, scatter
 from notecharts.themes import THEMES
 
 months = pd.date_range("2025-01-01", periods=12, freq="MS")
