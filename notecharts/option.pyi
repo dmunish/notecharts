@@ -5,7 +5,7 @@ from typing import Any, Literal, Protocol, Sequence, SupportsFloat
 
 from typing_extensions import TypedDict
 
-from .js import JSCode
+from .js import JS
 
 Number = SupportsFloat
 Color = str | dict[str, Any]
@@ -1332,7 +1332,7 @@ Default: `14`"""
     """Rotation of the symbol, which can be `number | 'inherit'`. If it's `'inherit'`, `symbolRotate` of the series will be used.
 
 Default: `'inherit'`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter is used to format label of legend, which supports string template and callback function."""
     selectedMode: str | bool
     """Selected mode of legend, which controls whether series can be toggled displaying by clicking legends. It is enabled by default, and you may set it to be `false` to disable it.
@@ -1402,7 +1402,7 @@ Default: `5`"""
     """It works when legend.type is `'scroll'`.
 
 Default: `'end'`"""
-    pageFormatter: str | JSCode
+    pageFormatter: str | JS
     """It works when legend.type is `'scroll'`.
 
 Default: `'{current}/{total}'`"""
@@ -1492,7 +1492,7 @@ Default: `false`"""
     """The precision of value in label. It is auto determined by default. You can also set it as `'2'`, which indicates that two decimal fractions are reserved.
 
 Default: `'auto'`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """The formatter of label."""
     margin: Number
     """Distance between label and axis.
@@ -1736,7 +1736,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -1744,11 +1744,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `200`"""
@@ -1756,7 +1756,7 @@ Default: `200`"""
     """Easing method used for animation.
 
 Default: `exponentialOut`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -1842,7 +1842,7 @@ Default: `'item'`"""
     """Configuration item for axisPointer."""
     position: Any
     """The position of the tooltip's floating layer, which would follow the position of mouse by default."""
-    formatter: str | JSCode
+    formatter: str | JS
     """The content formatter of tooltip's floating layer which supports string template and callback function."""
     valueFormatter: str
     """Since v5.3.0. Callback function for formatting the value section in tooltip."""
@@ -2256,7 +2256,7 @@ Default: `true`"""
     """Align axis tick with label, which is available only when `boundaryGap` is set to be `true` in category axis. See the following picture:
 
 Default: `false`"""
-    interval: Number | JSCode
+    interval: Number | JS
     """Interval of axisTick, which is available in category axis. is set to be the same as axisLabel.interval by default.
 
 Default: `'auto'`"""
@@ -2342,7 +2342,7 @@ class XAxisAxisLabel(TypedDict, total=False, extra_items=Any):
     """Set this to `false` to prevent the axis label from appearing.
 
 Default: `true`"""
-    interval: Number | JSCode
+    interval: Number | JS
     """Interval of Axis label, which is available in category axis.
 
 Default: `'auto'`"""
@@ -2358,7 +2358,7 @@ Default: `0`"""
     """The margin between the axis label and the axis line.
 
 Default: `8`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter of axis label, which supports string template and callback function."""
     showMinLabel: bool
     """Whether to show the label of the min tick. Optional values: `true`, `false`, `null`. It is auto determined by default, that is, if labels are overlapped, the label of the min tick will not be displayed."""
@@ -2372,7 +2372,7 @@ Default: `8`"""
     """Since v5.2.0. Whether to hide overlapped labels."""
     customValues: Any
     """Since v5.5.1. To customize label positions. For example,"""
-    color: Color | JSCode
+    color: Color | JS
     """Color of axis label is set to be axisLine.lineStyle.color by default. Callback function is supported, in the following format: Parameter is the text of label, and return value is the color. See the following example:"""
     fontStyle: Literal['normal', 'italic', 'oblique'] | str
     """font style.
@@ -2546,7 +2546,7 @@ Default: `true`"""
     """Since v5.6.0. Whether to show the splitLine of the max tick. Defaults to `true`.
 
 Default: `true`"""
-    interval: Number | JSCode
+    interval: Number | JS
     """Interval of Axis splitLine, which is available in category axis. is set to be the same as axisLabel.interval by default.
 
 Default: `'auto'`"""
@@ -2634,7 +2634,7 @@ Default: `0`"""
 
 class XAxisSplitArea(TypedDict, total=False, extra_items=Any):
     """Split area of axis in grid area, not shown by default."""
-    interval: Number | JSCode
+    interval: Number | JS
     """Interval of Axis splitArea, which is available in category axis. is set to be the same as axisLabel.interval by default.
 
 Default: `'auto'`"""
@@ -2858,7 +2858,7 @@ class XAxisTooltip(TypedDict, total=False, extra_items=Any):
 Default: `false`"""
     position: Any
     """The position of the tooltip's floating layer, which would follow the position of mouse by default."""
-    formatter: str | JSCode
+    formatter: str | JS
     """The content formatter of tooltip's floating layer which supports string template and callback function."""
     backgroundColor: Color
     """The background color of tooltip's floating layer.
@@ -2938,9 +2938,9 @@ Default: `false`"""
     """Since v6.1.0. Whether series shapes should be prevented from overflowing the coordinate system by adding extra margin at the axes edges.
 
 Default: `true`"""
-    min: Number | str | JSCode | date
+    min: Number | str | JS | date
     """The minimum value of axis."""
-    max: Number | str | JSCode | date
+    max: Number | str | JS | date
     """The maximum value of axis."""
     dataMin: Number
     """Since v6.1.0. Specify the data minimum value to extend the axis range while preserving the nice scale algorithm."""
@@ -3024,7 +3024,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -3032,11 +3032,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -3044,7 +3044,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -3064,7 +3064,7 @@ class YAxisAxisLabel(TypedDict, total=False, extra_items=Any):
     """Set this to `false` to prevent the axis label from appearing.
 
 Default: `true`"""
-    interval: Number | JSCode
+    interval: Number | JS
     """Interval of Axis label, which is available in category axis.
 
 Default: `'auto'`"""
@@ -3080,7 +3080,7 @@ Default: `0`"""
     """The margin between the axis label and the axis line.
 
 Default: `8`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter of axis label, which supports string template and callback function."""
     showMinLabel: bool
     """Whether to show the label of the min tick. Optional values: `true`, `false`, `null`. It is auto determined by default, that is, if labels are overlapped, the label of the min tick will not be displayed."""
@@ -3094,7 +3094,7 @@ Default: `8`"""
     """Since v5.2.0. Whether to hide overlapped labels."""
     customValues: Any
     """Since v5.5.1. To customize label positions. For example,"""
-    color: Color | JSCode
+    color: Color | JS
     """Color of axis label is set to be axisLine.lineStyle.color by default. Callback function is supported, in the following format: Parameter is the text of label, and return value is the color. See the following example:"""
     fontStyle: Literal['normal', 'italic', 'oblique'] | str
     """font style.
@@ -3216,7 +3216,7 @@ class YAxisTooltip(TypedDict, total=False, extra_items=Any):
 Default: `false`"""
     position: Any
     """The position of the tooltip's floating layer, which would follow the position of mouse by default."""
-    formatter: str | JSCode
+    formatter: str | JS
     """The content formatter of tooltip's floating layer which supports string template and callback function."""
     backgroundColor: Color
     """The background color of tooltip's floating layer.
@@ -3296,9 +3296,9 @@ Default: `false`"""
     """Since v6.1.0. Whether series shapes should be prevented from overflowing the coordinate system by adding extra margin at the axes edges.
 
 Default: `true`"""
-    min: Number | str | JSCode | date
+    min: Number | str | JS | date
     """The minimum value of axis."""
-    max: Number | str | JSCode | date
+    max: Number | str | JS | date
     """The maximum value of axis."""
     dataMin: Number
     """Since v6.1.0. Specify the data minimum value to extend the axis range while preserving the nice scale algorithm."""
@@ -3382,7 +3382,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -3390,11 +3390,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -3402,7 +3402,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -3492,7 +3492,7 @@ class RadiusAxisAxisLabel(TypedDict, total=False, extra_items=Any):
     """Set this to `false` to prevent the axis label from appearing.
 
 Default: `true`"""
-    interval: Number | JSCode
+    interval: Number | JS
     """Interval of Axis label, which is available in category axis.
 
 Default: `'auto'`"""
@@ -3508,7 +3508,7 @@ Default: `0`"""
     """The margin between the axis label and the axis line.
 
 Default: `8`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter of axis label, which supports string template and callback function."""
     showMinLabel: bool
     """Whether to show the label of the min tick. Optional values: `true`, `false`, `null`. It is auto determined by default, that is, if labels are overlapped, the label of the min tick will not be displayed."""
@@ -3518,7 +3518,7 @@ Default: `8`"""
     """Since v5.2.0. Whether to hide overlapped labels."""
     customValues: Any
     """Since v5.5.1. To customize label positions. For example,"""
-    color: Color | JSCode
+    color: Color | JS
     """Color of axis label is set to be axisLine.lineStyle.color by default. Callback function is supported, in the following format: Parameter is the text of label, and return value is the color. See the following example:"""
     fontStyle: Literal['normal', 'italic', 'oblique'] | str
     """font style.
@@ -3640,7 +3640,7 @@ class RadiusAxisTooltip(TypedDict, total=False, extra_items=Any):
 Default: `false`"""
     position: Any
     """The position of the tooltip's floating layer, which would follow the position of mouse by default."""
-    formatter: str | JSCode
+    formatter: str | JS
     """The content formatter of tooltip's floating layer which supports string template and callback function."""
     backgroundColor: Color
     """The background color of tooltip's floating layer.
@@ -3702,9 +3702,9 @@ Default: `false`"""
     """Since v6.1.0. Whether series shapes should be prevented from overflowing the coordinate system by adding extra margin at the axes edges.
 
 Default: `true`"""
-    min: Number | str | JSCode | date
+    min: Number | str | JS | date
     """The minimum value of axis."""
-    max: Number | str | JSCode | date
+    max: Number | str | JS | date
     """The maximum value of axis."""
     dataMin: Number
     """Since v6.1.0. Specify the data minimum value to extend the axis range while preserving the nice scale algorithm."""
@@ -3770,7 +3770,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -3778,11 +3778,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -3790,7 +3790,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -3810,7 +3810,7 @@ class AngleAxisAxisLabel(TypedDict, total=False, extra_items=Any):
     """Set this to `false` to prevent the axis label from appearing.
 
 Default: `true`"""
-    interval: Number | JSCode
+    interval: Number | JS
     """Interval of Axis label, which is available in category axis.
 
 Default: `'auto'`"""
@@ -3822,7 +3822,7 @@ Default: `false`"""
     """The margin between the axis label and the axis line.
 
 Default: `8`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter of axis label, which supports string template and callback function."""
     showMinLabel: bool
     """Whether to show the label of the min tick. Optional values: `true`, `false`, `null`. It is auto determined by default, that is, if labels are overlapped, the label of the min tick will not be displayed."""
@@ -3832,7 +3832,7 @@ Default: `8`"""
     """Since v5.2.0. Whether to hide overlapped labels."""
     customValues: Any
     """Since v5.5.1. To customize label positions. For example,"""
-    color: Color | JSCode
+    color: Color | JS
     """Color of axis label is set to be axisLine.lineStyle.color by default. Callback function is supported, in the following format: Parameter is the text of label, and return value is the color. See the following example:"""
     fontStyle: Literal['normal', 'italic', 'oblique'] | str
     """font style.
@@ -3954,7 +3954,7 @@ class AngleAxisTooltip(TypedDict, total=False, extra_items=Any):
 Default: `false`"""
     position: Any
     """The position of the tooltip's floating layer, which would follow the position of mouse by default."""
-    formatter: str | JSCode
+    formatter: str | JS
     """The content formatter of tooltip's floating layer which supports string template and callback function."""
     backgroundColor: Color
     """The background color of tooltip's floating layer.
@@ -4006,9 +4006,9 @@ Default: `'category'`"""
     """Since v6.1.0. Whether series shapes should be prevented from overflowing the coordinate system by adding extra margin at the axes edges.
 
 Default: `true`"""
-    min: Number | str | JSCode | date
+    min: Number | str | JS | date
     """The minimum value of axis."""
-    max: Number | str | JSCode | date
+    max: Number | str | JS | date
     """The maximum value of axis."""
     dataMin: Number
     """Since v6.1.0. Specify the data minimum value to extend the axis range while preserving the nice scale algorithm."""
@@ -4074,7 +4074,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -4082,11 +4082,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -4094,7 +4094,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -4114,7 +4114,7 @@ class RadarAxisName(TypedDict, total=False, extra_items=Any):
     """Whether to display the indicator's name.
 
 Default: `true`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """The formatter of indicator's name, in which the string and callback function are supported. See the following example:"""
     color: Color
     """text color.
@@ -4258,7 +4258,7 @@ Default: `0`"""
     """The margin between the axis label and the axis line.
 
 Default: `8`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter of axis label, which supports string template and callback function."""
     showMinLabel: bool
     """Whether to show the label of the min tick. Optional values: `true`, `false`, `null`. It is auto determined by default, that is, if labels are overlapped, the label of the min tick will not be displayed."""
@@ -4268,7 +4268,7 @@ Default: `8`"""
     """Since v5.2.0. Whether to hide overlapped labels."""
     customValues: Any
     """Since v5.5.1. To customize label positions. For example,"""
-    color: Color | JSCode
+    color: Color | JS
     """Color of axis label is set to be axisLine.lineStyle.color by default. Callback function is supported, in the following format: Parameter is the text of label, and return value is the color. See the following example:"""
     fontStyle: Literal['normal', 'italic', 'oblique'] | str
     """font style.
@@ -5026,7 +5026,7 @@ Default: `7`"""
     """Precision of label if in number form. By default, it is decided based on the number of data.
 
 Default: `'auto'`"""
-    labelFormatter: str | JSCode
+    labelFormatter: str | JS
     """The formatter tool for the label."""
     showDetail: bool
     """Whether to show detail, that is, show the detailed data information when dragging.
@@ -5410,7 +5410,7 @@ Default: `0`"""
 Default: `['#bf444c', '#d88273', '#f6efa6']`"""
     textStyle: Any
     """"""
-    formatter: str | JSCode
+    formatter: str | JS
     """the formatter tool for label."""
     handleIcon: str
     """Since v5.0.0. Icon of drag handle."""
@@ -5594,7 +5594,7 @@ Default: `0`"""
 Default: `['#bf444c', '#d88273', '#f6efa6']`"""
     textStyle: Any
     """"""
-    formatter: str | JSCode
+    formatter: str | JS
     """the formatter tool for label."""
 
 
@@ -5660,7 +5660,7 @@ Default: `0.4`"""
 Default: `true`"""
     position: Any
     """The position of the tooltip's floating layer, which would follow the position of mouse by default."""
-    formatter: str | JSCode
+    formatter: str | JS
     """The content formatter of tooltip's floating layer which supports string template and callback function."""
     valueFormatter: str
     """Since v5.3.0. Callback function for formatting the value section in tooltip."""
@@ -6032,9 +6032,9 @@ Default: `'data view'`"""
     """Whether it is read-only.
 
 Default: `false`"""
-    optionToContent: JSCode
+    optionToContent: JS
     """Define a function to present dataView. It is used to replace default textarea for richer data editing. It can return a DOM object, or an HTML string."""
-    contentToOption: JSCode
+    contentToOption: JS
     """When optionToContent is used, if you want to support refreshing chart after data changes, you need to implement the logic to merge options in this function."""
     lang: Any
     """There are 3 names in data view, which are `['data view', 'turn off' and 'refresh']`.
@@ -6596,11 +6596,11 @@ Default: `10000`"""
 
 class GeoProjection(TypedDict, total=False, extra_items=Any):
     """Since v5.3.0. For custom map projection, at least two methods `project`, `unproject` should be provided to calculate the coordinates after projection and before projection respectively."""
-    project: JSCode
+    project: JS
     """Projection of latitude and longitude coordinates to other coordinates."""
-    unproject: JSCode
+    unproject: JS
     """Calculate the raw latitude and longitude coordinates from the projected coordinates"""
-    stream: JSCode
+    stream: JS
     """This property is mainly used to adapt the stream interface used in d3-geo. After introducing stream, you can introduce both the Antimeridian Clipping and Adaptive Sampling algorithms implemented in d3-geo."""
 
 
@@ -6628,7 +6628,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -6814,7 +6814,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -7152,7 +7152,7 @@ class GeoRegionsItemTooltip(TypedDict, total=False, extra_items=Any):
 Default: `true`"""
     position: Any
     """The position of the tooltip's floating layer, which would follow the position of mouse by default."""
-    formatter: str | JSCode
+    formatter: str | JS
     """The content formatter of tooltip's floating layer which supports string template and callback function."""
     valueFormatter: str
     """Since v5.3.0. Callback function for formatting the value section in tooltip."""
@@ -7212,7 +7212,7 @@ class GeoTooltip(TypedDict, total=False, extra_items=Any):
 Default: `true`"""
     position: Any
     """The position of the tooltip's floating layer, which would follow the position of mouse by default."""
-    formatter: str | JSCode
+    formatter: str | JS
     """The content formatter of tooltip's floating layer which supports string template and callback function."""
     valueFormatter: str
     """Since v5.3.0. Callback function for formatting the value section in tooltip."""
@@ -7390,7 +7390,7 @@ class ParallelParallelAxisDefaultTooltip(TypedDict, total=False, extra_items=Any
 Default: `false`"""
     position: Any
     """The position of the tooltip's floating layer, which would follow the position of mouse by default."""
-    formatter: str | JSCode
+    formatter: str | JS
     """The content formatter of tooltip's floating layer which supports string template and callback function."""
     backgroundColor: Color
     """The background color of tooltip's floating layer.
@@ -7446,9 +7446,9 @@ Default: `false`"""
     """Since v6.1.0. Whether series shapes should be prevented from overflowing the coordinate system by adding extra margin at the axes edges.
 
 Default: `true`"""
-    min: Number | str | JSCode | date
+    min: Number | str | JS | date
     """The minimum value of axis."""
-    max: Number | str | JSCode | date
+    max: Number | str | JS | date
     """The maximum value of axis."""
     dataMin: Number
     """Since v6.1.0. Specify the data minimum value to extend the axis range while preserving the nice scale algorithm."""
@@ -7506,7 +7506,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -7514,11 +7514,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -7526,7 +7526,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -7690,9 +7690,9 @@ Default: `false`"""
     """Since v6.1.0. Whether series shapes should be prevented from overflowing the coordinate system by adding extra margin at the axes edges.
 
 Default: `true`"""
-    min: Number | str | JSCode | date
+    min: Number | str | JS | date
     """The minimum value of axis."""
-    max: Number | str | JSCode | date
+    max: Number | str | JS | date
     """The maximum value of axis."""
     dataMin: Number
     """Since v6.1.0. Specify the data minimum value to extend the axis range while preserving the nice scale algorithm."""
@@ -7750,7 +7750,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -7758,11 +7758,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -7770,7 +7770,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -7846,9 +7846,9 @@ Default: `false`"""
     """Since v6.1.0. Whether series shapes should be prevented from overflowing the coordinate system by adding extra margin at the axes edges.
 
 Default: `true`"""
-    min: Number | str | JSCode | date
+    min: Number | str | JS | date
     """The minimum value of axis."""
-    max: Number | str | JSCode | date
+    max: Number | str | JS | date
     """The maximum value of axis."""
     dataMin: Number
     """Since v6.1.0. Specify the data minimum value to extend the axis range while preserving the nice scale algorithm."""
@@ -7914,7 +7914,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -7922,11 +7922,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -7934,7 +7934,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -8008,7 +8008,7 @@ Default: `'auto'`"""
     """Rotation angle of `label`, in which positive values refer to counter clockwise rotation.
 
 Default: `0`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter of axis label, which supports string template and callback function."""
     color: Color
     """timeline.label text color.
@@ -8456,7 +8456,7 @@ Default: `'auto'`"""
     """Rotation angle of `label`, in which positive values refer to counter clockwise rotation.
 
 Default: `0`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter of axis label, which supports string template and callback function."""
     color: Color
     """timeline.label text color.
@@ -8598,7 +8598,7 @@ Default: `'auto'`"""
     """Rotation angle of `label`, in which positive values refer to counter clockwise rotation.
 
 Default: `0`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter of axis label, which supports string template and callback function."""
     color: Color
     """timeline.label.emphasis text color.
@@ -9186,7 +9186,7 @@ Default: `5`"""
 Default: `'start'`"""
     nameMap: Any
     """Month text content, defaults to 'en'. Since `v5.2.2`, it defaults to the specified `locale` name when initializing charts. If not specified, it defaults to the auto-detected locale by the browser language."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter of month text label, which supports string template and callback function."""
     color: Color
     """text color.
@@ -9318,7 +9318,7 @@ Default: `true`"""
 Default: `30`"""
     position: Literal['top', 'bottom', 'left', 'right'] | str
     """Position of year."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Formatter of year text label, which supports string template and callback function."""
     color: Color
     """text color.
@@ -9528,7 +9528,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -9804,7 +9804,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -10030,7 +10030,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -10232,7 +10232,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -10782,7 +10782,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -10918,7 +10918,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -11178,7 +11178,7 @@ Default: `512`"""
 
 class LineSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """The style of the symbol point of broken line."""
-    color: Color | JSCode
+    color: Color | JS
     """color. Color is taken from option.color Palette by default."""
     borderColor: Color
     """border color, whose format is similar to that of `color`.
@@ -11434,7 +11434,7 @@ Default: `false`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -11640,7 +11640,7 @@ Default: `false`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -12226,7 +12226,7 @@ class LineSeriesDataItemTooltip(TypedDict, total=False, extra_items=Any):
 Default: `true`"""
     position: Any
     """Notice：series.data.tooltip only works when tooltip.trigger is `'item'`."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Notice：series.data.tooltip only works when tooltip.trigger is `'item'`."""
     valueFormatter: str
     """Since v5.3.0. Callback function for formatting the value section in tooltip."""
@@ -12314,7 +12314,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -12498,7 +12498,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -12694,7 +12694,7 @@ Default: `[0, 0]`"""
 
 class LineSeriesMarkPoint(TypedDict, total=False, extra_items=Any):
     """Mark point in a chart."""
-    symbol: str | JSCode
+    symbol: str | JS
     """Symbol of .
 
 Default: `'pin'`"""
@@ -12702,7 +12702,7 @@ Default: `'pin'`"""
     """symbol size. It can be set to single numbers like `10`, or use an array to represent width and height. For example, `[20, 10]` means symbol width is `20`, and height is`10`.
 
 Default: `50`"""
-    symbolRotate: Number | JSCode
+    symbolRotate: Number | JS
     """Rotate degree of symbol. The negative value represents clockwise. Note that when `symbol` is set to be `'arrow'` in `markLine`, `symbolRotate` value will be ignored, and compulsively use tangent angle."""
     symbolKeepAspect: bool
     """Whether to keep aspect for symbols in the form of `path://`.
@@ -12738,7 +12738,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -12746,11 +12746,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -12758,7 +12758,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -12776,7 +12776,7 @@ Default: `true`"""
 Default: `'end'`"""
     distance: Any
     """The distance between labels and mark lines. If it's an array, then the first element is the horizontal distance, and the second element is the vertical distance. If it's a number, then the horizontal and vertical distances are the same."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -12952,7 +12952,7 @@ Default: `true`"""
 Default: `'end'`"""
     distance: Any
     """The distance between labels and mark lines. If it's an array, then the first element is the horizontal distance, and the second element is the vertical distance. If it's a number, then the horizontal and vertical distances are the same."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -13124,7 +13124,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -13132,11 +13132,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -13144,7 +13144,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -13168,7 +13168,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -13352,7 +13352,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -13518,7 +13518,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -13526,11 +13526,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -13538,7 +13538,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -13554,7 +13554,7 @@ Default: `false`"""
     """The `seriesKey` determines how the series to be animated is associated, it defaults to the `id` of the series when not configured."""
     divideShape: str
     """`divideShape` determines how the elements in the current series will split into multiple elements in a one-to-many or many-to-one animation. Currently supports"""
-    delay: JSCode
+    delay: JS
     """Configure the animation delay for each shape in a one-to-many or many-to-one animation. Setting different animation delays can bring a more instereting animation. For example, the following code creates a staggered effect with a random delay for each shape."""
 
 
@@ -13636,7 +13636,7 @@ Default: `true`"""
 Default: `'item'`"""
     position: Any
     """Notice：series.tooltip only works when tooltip.trigger is `'item'`."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Notice：series.tooltip only works when tooltip.trigger is `'item'`."""
     valueFormatter: str
     """Since v5.3.0. Callback function for formatting the value section in tooltip."""
@@ -13718,7 +13718,7 @@ Default: `0`"""
     """The id of the singleAxis coordinate system to base on. When mutiple `singleAxis` exist within an ECharts instance, use this to specify the corresponding `singleAxis`.
 
 Default: `undefined`"""
-    symbol: str | JSCode
+    symbol: str | JS
     """Symbol of .
 
 Default: `'emptyCircle'`"""
@@ -13726,7 +13726,7 @@ Default: `'emptyCircle'`"""
     """symbol size. It can be set to single numbers like `10`, or use an array to represent width and height. For example, `[20, 10]` means symbol width is `20`, and height is`10`.
 
 Default: `4`"""
-    symbolRotate: Number | JSCode
+    symbolRotate: Number | JS
     """Rotate degree of symbol. The negative value represents clockwise. Note that when `symbol` is set to be `'arrow'` in `markLine`, `symbolRotate` value will be ignored, and compulsively use tangent angle."""
     symbolKeepAspect: bool
     """Whether to keep aspect for symbols in the form of `path://`.
@@ -13788,7 +13788,7 @@ Default: `false`"""
     """Since v5.0.0. Label on the end of line."""
     labelLine: LineSeriesLabelLine
     """Since v5.0.0. Configuration of label guide line."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     itemStyle: LineSeriesItemStyle
     """The style of the symbol point of broken line."""
@@ -13858,7 +13858,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -13866,11 +13866,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `linear`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -13878,7 +13878,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -13944,7 +13944,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -14068,7 +14068,7 @@ Default: `'inside'`"""
 
 class BarSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
-    color: Color | JSCode
+    color: Color | JS
     """Bar color. By default, colors from global palette option.color is used.
 
 Default: `'auto'`"""
@@ -14120,7 +14120,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -14886,7 +14886,7 @@ Default: `false`"""
     """Since v5.0.0. Configuration of label guide line."""
     itemStyle: BarSeriesItemStyle
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     emphasis: BarSeriesEmphasis
     """Configurations of emphasis state."""
@@ -15002,7 +15002,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -15010,11 +15010,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -15022,7 +15022,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -15098,7 +15098,7 @@ Default: `'outside'`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     rotate: bool | Number | str | date
     """Label rotation."""
@@ -15256,7 +15256,7 @@ Default: `90`"""
 
 class PieSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
-    color: Color | JSCode
+    color: Color | JS
     """color. Color is taken from option.color Palette by default."""
     borderColor: Color
     """border color, whose format is similar to that of `color`.
@@ -15310,7 +15310,7 @@ class PieSeriesEmphasisLabel(TypedDict, total=False, extra_items=Any):
     """"""
     show: bool
     """Default: `false`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     rotate: bool | Number | str | date
     """Label rotation."""
@@ -16006,7 +16006,7 @@ Default: `[0, 0]`"""
 
 class PieSeriesMarkPoint(TypedDict, total=False, extra_items=Any):
     """Mark point in a chart."""
-    symbol: str | JSCode
+    symbol: str | JS
     """Symbol of .
 
 Default: `'pin'`"""
@@ -16014,7 +16014,7 @@ Default: `'pin'`"""
     """symbol size. It can be set to single numbers like `10`, or use an array to represent width and height. For example, `[20, 10]` means symbol width is `20`, and height is`10`.
 
 Default: `50`"""
-    symbolRotate: Number | JSCode
+    symbolRotate: Number | JS
     """Rotate degree of symbol. The negative value represents clockwise. Note that when `symbol` is set to be `'arrow'` in `markLine`, `symbolRotate` value will be ignored, and compulsively use tangent angle."""
     symbolKeepAspect: bool
     """Whether to keep aspect for symbols in the form of `path://`.
@@ -16050,7 +16050,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -16058,11 +16058,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -16070,7 +16070,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -16104,7 +16104,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -16112,11 +16112,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -16124,7 +16124,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -16276,7 +16276,7 @@ Default: `true`"""
     """Text label of pie chart, to explain some data information about graphic item like value, name and so on. `label` is placed under `itemStyle` in ECharts 2.x. In ECharts 3, to make the configuration structure flatter, `label`is taken to be at the same level with `itemStyle`, and has `emphasis` as `itemStyle` does."""
     labelLine: PieSeriesLabelLine
     """The style of visual guide line. Will show when label position is set as `'outside'`."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     itemStyle: PieSeriesItemStyle
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
@@ -16338,7 +16338,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -16346,11 +16346,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -16358,7 +16358,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -16390,7 +16390,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -16510,7 +16510,7 @@ Default: `true`"""
 
 class ScatterSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
-    color: Color | JSCode
+    color: Color | JS
     """color. Color is taken from option.color Palette by default."""
     borderColor: Color
     """border color, whose format is similar to that of `color`.
@@ -16956,7 +16956,7 @@ Default: `undefined`"""
     """Whether to enable highlighting chart when legend is being hovered.
 
 Default: `true`"""
-    symbol: str | JSCode
+    symbol: str | JS
     """Symbol of .
 
 Default: `'circle'`"""
@@ -16964,7 +16964,7 @@ Default: `'circle'`"""
     """symbol size. It can be set to single numbers like `10`, or use an array to represent width and height. For example, `[20, 10]` means symbol width is `20`, and height is`10`.
 
 Default: `10`"""
-    symbolRotate: Number | JSCode
+    symbolRotate: Number | JS
     """Rotate degree of symbol. The negative value represents clockwise. Note that when `symbol` is set to be `'arrow'` in `markLine`, `symbolRotate` value will be ignored, and compulsively use tangent angle."""
     symbolKeepAspect: bool
     """Whether to keep aspect for symbols in the form of `path://`.
@@ -16990,7 +16990,7 @@ Default: `pointer`"""
     """Text label of , to explain some data information about graphic item like value, name and so on. `label` is placed under `itemStyle` in ECharts 2.x. In ECharts 3, to make the configuration structure flatter, `label`is taken to be at the same level with `itemStyle`, and has `emphasis` as `itemStyle` does."""
     labelLine: LineSeriesLabelLine
     """Since v5.0.0. Configuration of label guide line."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     itemStyle: ScatterSeriesItemStyle
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
@@ -17060,7 +17060,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -17068,11 +17068,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -17080,7 +17080,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -17114,7 +17114,7 @@ Default: `'fill'`"""
 
 class EffectScatterSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
-    color: Color | JSCode
+    color: Color | JS
     """color. Color is taken from option.color Palette by default."""
     borderColor: Color
     """border color, whose format is similar to that of `color`.
@@ -17354,7 +17354,7 @@ Default: `0`"""
     """The id of the matrix coordinate system to base on. When mutiple `matrix` exist within an ECharts instance, use this to specify the corresponding `matrix`.
 
 Default: `undefined`"""
-    symbol: str | JSCode
+    symbol: str | JS
     """Symbol of .
 
 Default: `'circle'`"""
@@ -17362,7 +17362,7 @@ Default: `'circle'`"""
     """symbol size. It can be set to single numbers like `10`, or use an array to represent width and height. For example, `[20, 10]` means symbol width is `20`, and height is`10`.
 
 Default: `10`"""
-    symbolRotate: Number | JSCode
+    symbolRotate: Number | JS
     """Rotate degree of symbol. The negative value represents clockwise. Note that when `symbol` is set to be `'arrow'` in `markLine`, `symbolRotate` value will be ignored, and compulsively use tangent angle."""
     symbolKeepAspect: bool
     """Whether to keep aspect for symbols in the form of `path://`.
@@ -17380,7 +17380,7 @@ Default: `pointer`"""
     """Text label of , to explain some data information about graphic item like value, name and so on. `label` is placed under `itemStyle` in ECharts 2.x. In ECharts 3, to make the configuration structure flatter, `label`is taken to be at the same level with `itemStyle`, and has `emphasis` as `itemStyle` does."""
     labelLine: LineSeriesLabelLine
     """Since v5.0.0. Configuration of label guide line."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     itemStyle: EffectScatterSeriesItemStyle
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
@@ -17440,7 +17440,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -17448,11 +17448,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -17460,7 +17460,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -17470,7 +17470,7 @@ Default: `0`"""
 
 class RadarSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """Item style of the inflection point of the lines."""
-    color: Color | JSCode
+    color: Color | JS
     """color. Color is taken from option.color Palette by default."""
     borderColor: Color
     """border color, whose format is similar to that of `color`.
@@ -18090,7 +18090,7 @@ https://echarts.apache.org/en/option.html#series-radar"""
 Default: `'data'`"""
     radarIndex: Number
     """Index of radar (coordinate system) component that radar chart uses."""
-    symbol: str | JSCode
+    symbol: str | JS
     """Symbol of .
 
 Default: `'circle'`"""
@@ -18098,7 +18098,7 @@ Default: `'circle'`"""
     """symbol size. It can be set to single numbers like `10`, or use an array to represent width and height. For example, `[20, 10]` means symbol width is `20`, and height is`10`.
 
 Default: `4`"""
-    symbolRotate: Number | JSCode
+    symbolRotate: Number | JS
     """Rotate degree of symbol. The negative value represents clockwise. Note that when `symbol` is set to be `'arrow'` in `markLine`, `symbolRotate` value will be ignored, and compulsively use tangent angle."""
     symbolKeepAspect: bool
     """Whether to keep aspect for symbols in the form of `path://`.
@@ -18110,7 +18110,7 @@ Default: `false`"""
 Default: `[0, 0]`"""
     label: LineSeriesLabel
     """Text label of , to explain some data information about graphic item like value, name and so on. `label` is placed under `itemStyle` in ECharts 2.x. In ECharts 3, to make the configuration structure flatter, `label`is taken to be at the same level with `itemStyle`, and has `emphasis` as `itemStyle` does."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     itemStyle: RadarSeriesItemStyle
     """Item style of the inflection point of the lines."""
@@ -18152,7 +18152,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -18160,11 +18160,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -18172,7 +18172,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -18250,7 +18250,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -18554,7 +18554,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -19026,7 +19026,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -19034,11 +19034,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'linear'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -19046,7 +19046,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -19140,7 +19140,7 @@ Default: `'orthogonal'`"""
     """The direction of the `orthogonal` layout in the tree diagram. That means this configuration takes effect only if `layout = 'orthogonal'`. The corresponding directions are `from left to right`, `from right to left`, `from top to bottom`, `from bottom to top`, with shorthand values `'LR'`, `'RL'`, `'TB'`, `'BT'`. Note: The previous configuration value `'horizontal'` is equivalent to `'LR'`, …
 
 Default: `'LR'`"""
-    symbol: str | JSCode
+    symbol: str | JS
     """Symbol of .
 
 Default: `'emptyCircle'`"""
@@ -19148,7 +19148,7 @@ Default: `'emptyCircle'`"""
     """symbol size. It can be set to single numbers like `10`, or use an array to represent width and height. For example, `[20, 10]` means symbol width is `20`, and height is`10`.
 
 Default: `7`"""
-    symbolRotate: Number | JSCode
+    symbolRotate: Number | JS
     """Rotate degree of symbol. The negative value represents clockwise. Note that when `symbol` is set to be `'arrow'` in `markLine`, `symbolRotate` value will be ignored, and compulsively use tangent angle."""
     symbolKeepAspect: bool
     """Whether to keep aspect for symbols in the form of `path://`.
@@ -19178,7 +19178,7 @@ Default: `2`"""
     """The style of each node in the tree."""
     label: TreeSeriesLabel
     """`label` describes the style of the text corresponding to each node."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     lineStyle: TreeSeriesLineStyle
     """Defines the style of the tree edge."""
@@ -19230,7 +19230,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -19366,7 +19366,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -19544,7 +19544,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -20232,7 +20232,7 @@ Default: `false`"""
     """To show the path of the current node."""
     labelLine: LineSeriesLabelLine
     """Since v5.0.0. Configuration of label guide line."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     levels: Sequence[TreemapSeriesLevelsItem | Any]
     """Multiple Levels Configuration"""
@@ -20242,7 +20242,7 @@ Default: `false`"""
     """Whether to ignore user interactions (typically, mouse or touch events).
 
 Default: `false`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1500`"""
@@ -20250,7 +20250,7 @@ Default: `1500`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `quinticInOut`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
@@ -20292,7 +20292,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -20518,7 +20518,7 @@ Default: `'inside'`"""
 Default: `5`"""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -20762,7 +20762,7 @@ Default: `undefined`"""
     """The action of clicking a sector, which can be: `false`: nothing happens; `'rootToNode'`: use the clicked sector as root; `'link'`：if link is set, the page will redirect to it
 
 Default: `'rootToNode'`"""
-    sort: Literal['desc', 'asc'] | str | JSCode
+    sort: Literal['desc', 'asc'] | str | JS
     """Sorting method that sectors use based on `value`, which is the sum of children when not set. The default value `'desc'` states for descending order, while it can also be set to be `'asc'` for ascending order, or `null` for not sorting, or callback function like:
 
 Default: `'desc'`"""
@@ -20782,7 +20782,7 @@ Default: `90`"""
     """To specify the style of the label of the sector."""
     labelLine: LineSeriesLabelLine
     """Since v5.0.0. Configuration of label guide line."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     itemStyle: SunburstSeriesDataItemItemStyle
     """To specify the style of the sector of the sunburst chart."""
@@ -20808,7 +20808,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -20816,11 +20816,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `500`"""
@@ -20828,7 +20828,7 @@ Default: `500`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -21260,7 +21260,7 @@ Default: `2`"""
     """Whether to ignore user interactions (typically, mouse or touch events).
 
 Default: `false`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `800`"""
@@ -21268,7 +21268,7 @@ Default: `800`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `elasticOut`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
@@ -21636,7 +21636,7 @@ Default: `2`"""
     """Whether to ignore user interactions (typically, mouse or touch events).
 
 Default: `false`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -21644,7 +21644,7 @@ Default: `300`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `linear`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
@@ -22328,7 +22328,7 @@ Default: `400`"""
 Default: `3000`"""
     label: HeatmapSeriesLabel
     """Work for coordinateSystem: 'cartesian2d'."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     itemStyle: HeatmapSeriesItemStyle
     """Work for coordinateSystem: 'cartesian2d'."""
@@ -22404,7 +22404,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -22606,7 +22606,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -22786,7 +22786,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -23004,7 +23004,7 @@ Default: `[0, 0]`"""
 
 class MapSeriesMarkPoint(TypedDict, total=False, extra_items=Any):
     """Mark point in a chart."""
-    symbol: str | JSCode
+    symbol: str | JS
     """Symbol of .
 
 Default: `'pin'`"""
@@ -23012,7 +23012,7 @@ Default: `'pin'`"""
     """symbol size. It can be set to single numbers like `10`, or use an array to represent width and height. For example, `[20, 10]` means symbol width is `20`, and height is`10`.
 
 Default: `50`"""
-    symbolRotate: Number | JSCode
+    symbolRotate: Number | JS
     """Rotate degree of symbol. The negative value represents clockwise. Note that when `symbol` is set to be `'arrow'` in `markLine`, `symbolRotate` value will be ignored, and compulsively use tangent angle."""
     symbolKeepAspect: bool
     """Whether to keep aspect for symbols in the form of `path://`.
@@ -23048,7 +23048,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -23056,11 +23056,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -23068,7 +23068,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -23222,7 +23222,7 @@ Default: `0`"""
     """If series.data is not specified, and dataset exists, the series will use `dataset`. `datasetId` specifies which dataset will be used by the `id` of the dataset."""
     dataGroupId: str
     """A group ID assigned to all data items in the series."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     labelLine: LineSeriesLabelLine
     """Since v5.0.0. Configuration of label guide line."""
@@ -23448,7 +23448,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -23456,11 +23456,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `linear`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -23468,7 +23468,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -23484,7 +23484,7 @@ Default: `false`"""
     """The duration of special effect, which unit is second.
 
 Default: `4`"""
-    delay: Number | JSCode
+    delay: Number | JS
     """Effect animation delay. Can be number or callback function."""
     constantSpeed: Number
     """If symbol movement of special effect has a constant speed, which unit is pixel per second. period will be ignored if `constantSpeed` is larger than 0.
@@ -23580,7 +23580,7 @@ Default: `'end'`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -23754,7 +23754,7 @@ Default: `false`"""
     """the position of label, options: `'start'`; `'middle'`; `'end'`
 
 Default: `'end'`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -23976,7 +23976,7 @@ Default: `'end'`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -24232,7 +24232,7 @@ Default: `10`"""
     """"""
     label: LinesSeriesLabel
     """Label settings. Does not work when polyline is `true`."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     emphasis: LinesSeriesEmphasis
     """Emphasis state."""
@@ -24286,7 +24286,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -24294,11 +24294,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -24306,7 +24306,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -24412,7 +24412,7 @@ Default: `false`"""
     """Label position, options：
 
 Default: `'middle'`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -24702,7 +24702,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -25448,7 +25448,7 @@ Default: `pointer`"""
     """Text label of , to explain some data information about graphic item like value, name and so on. `label` is placed under `itemStyle` in ECharts 2.x. In ECharts 3, to make the configuration structure flatter, `label`is taken to be at the same level with `itemStyle`, and has `emphasis` as `itemStyle` does."""
     edgeLabel: GraphSeriesEdgeLabel
     """"""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     emphasis: GraphSeriesEmphasis
     """Configurations of emphasis state."""
@@ -25536,7 +25536,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -25544,11 +25544,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -25556,7 +25556,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -25578,7 +25578,7 @@ Default: `5`"""
     """Rotate label, from -90 degree to 90, positive value represents rotate anti-clockwise."""
     offset: Any
     """Whether to move text slightly. For example: `[30, 40]` means move `30` horizontally and move `40` vertically."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -25954,7 +25954,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -26280,7 +26280,7 @@ Default: `5`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -26794,7 +26794,7 @@ Default: `'global'`"""
     """The setting of each layer of Sankey diagram. Can be set layer by layer, as follows: You can also only set a certain layer:"""
     label: SankeySeriesLabel
     """`label` describes the text label style in each rectangular node."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     itemStyle: SankeySeriesItemStyle
     """The style of node rectangle in Sankey diagram."""
@@ -26830,7 +26830,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -26838,11 +26838,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'linear'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -26850,7 +26850,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -26870,7 +26870,7 @@ Default: `'outside'`"""
     """Since v6.0.0. The space around the label to escape from overlapping. The unit is px."""
     minMargin: Number
     """Since v5.0.0. Minimal margin between labels. Used when label has layout."""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -27000,7 +27000,7 @@ class FunnelSeriesLabelLine(TypedDict, total=False, extra_items=Any):
 
 class FunnelSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
-    color: Color | JSCode
+    color: Color | JS
     """color. Color is taken from option.color Palette by default."""
     borderColor: Color
     """border color, whose format is similar to that of `color`.
@@ -27052,7 +27052,7 @@ class FunnelSeriesEmphasisLabel(TypedDict, total=False, extra_items=Any):
     """"""
     show: bool
     """Default: `false`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """Data label formatter, which supports string template and callback function. In either form, `\\n` is supported to represent a new line."""
     color: Color
     """text color.
@@ -27534,7 +27534,7 @@ Default: `'100%'`"""
     """Orient of funnel，Can be `'vertical'` or `'horizontal'`.
 
 Default: `'vertical'`"""
-    sort: Literal['none', 'descending', 'ascending'] | str | JSCode
+    sort: Literal['none', 'descending', 'ascending'] | str | JS
     """Data sorting, which can be whether `'ascending'`, `'descending'`, `'none'`(in data order) or a function, which is the same as `Array.prototype.sort(function (a, b) { ... })`;
 
 Default: `'descending'`"""
@@ -27556,7 +27556,7 @@ Default: `'center'`"""
     """The visual guide line style of label. When label position is set as `'left'`or`'right'`, the visual guide line will show."""
     itemStyle: FunnelSeriesItemStyle
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     emphasis: FunnelSeriesEmphasis
     """Configurations of emphasis state."""
@@ -27636,7 +27636,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -27644,11 +27644,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -27656,7 +27656,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -27924,7 +27924,7 @@ Default: `true`"""
     """The offset position relative to the center of gauge chart. The first item of array is the horizontal offset; the second item of array is the vertical offset. It could be absolute value and also the percentage relative to the radius of gauge chart.
 
 Default: `[0, '40%']`"""
-    formatter: JSCode | str
+    formatter: JS | str
     """Formatter is used to format detail, which supports string template and callback function."""
 
 
@@ -28250,7 +28250,7 @@ Default: `true`"""
 Default: `15`"""
     rotate: str | Number | date
     """Since v5.4.0. If it is `number` type, then is stands for rotation, from -90 degrees to 90 degrees, and positive values stand for counterclockwise."""
-    formatter: str | JSCode
+    formatter: str | JS
     """The content formatter of scale label, which supports both string template and callback function. Example:"""
     color: Color
     """text color.
@@ -28712,7 +28712,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -28720,11 +28720,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -28732,7 +28732,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -29110,7 +29110,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -29118,7 +29118,7 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -29126,11 +29126,11 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Specify the delay time before animation start. Callback function can be used, where different delay time can be used on different element.
 
 Default: `0`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Specify the delay time before update animation. Callback function can be used, where different delay time can be used on different element.
 
 Default: `0`"""
@@ -29202,7 +29202,7 @@ Default: `pointer`"""
     """Text label of , to explain some data information about graphic item like value, name and so on. `label` is placed under `itemStyle` in ECharts 2.x. In ECharts 3, to make the configuration structure flatter, `label`is taken to be at the same level with `itemStyle`, and has `emphasis` as `itemStyle` does."""
     labelLine: LineSeriesLabelLine
     """Since v5.0.0. Configuration of label guide line."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     itemStyle: PictorialBarSeriesItemStyle
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
@@ -29280,7 +29280,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -29288,7 +29288,7 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -29296,11 +29296,11 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Specify the delay time before animation start. Callback function can be used, where different delay time can be used on different element.
 
 Default: `0`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Specify the delay time before update animation. Callback function can be used, where different delay time can be used on different element.
 
 Default: `0`"""
@@ -29778,7 +29778,7 @@ Default: `["10%", "10%"]`"""
     """`label` describes style of text labels with which each ribbon-shape river branch corresponds in theme river."""
     labelLine: LineSeriesLabelLine
     """Since v5.0.0. Configuration of label guide line."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     itemStyle: ThemeRiverSeriesItemStyle
     """style of each ribbon-shape river branch in theme river."""
@@ -29800,7 +29800,7 @@ Default: `false`"""
 
 class ChordSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
-    color: Color | JSCode
+    color: Color | JS
     """color. Color is taken from option.color Palette by default."""
     borderColor: Color
     """border color, whose format is similar to that of `color`.
@@ -30326,13 +30326,13 @@ Default: `0`"""
     """The id of the matrix coordinate system to base on. When mutiple `matrix` exist within an ECharts instance, use this to specify the corresponding `matrix`.
 
 Default: `undefined`"""
-    renderItem: JSCode | str
+    renderItem: JS | str
     """`custom series` requires developers to write a rendering logic by themselves in the form of `Function`, or use a registered rendering logic in the form of `string` (since `v6.0.0`; See echarts.registerCustomSeries for more information). This render logic is called renderItem."""
     itemStyle: PictorialBarSeriesItemStyle
     """Graphic style of , `emphasis` is the style when it is highlighted, like being hovered by mouse, or highlighted via legend connect."""
     labelLine: LineSeriesLabelLine
     """Since v5.0.0. Configuration of label guide line."""
-    labelLayout: LineSeriesLabelLayout | JSCode
+    labelLayout: LineSeriesLabelLayout | JS
     """Since v5.0.0. Unified layout configuration of labels."""
     selectedMode: bool | Literal['false', 'true', 'single', 'multiple', 'series'] | str
     """Since v5.0.0. Selected mode. It is disabled by default, and you may set it to be `true` to enable it.
@@ -30380,7 +30380,7 @@ Default: `true`"""
     """Whether to set graphic number threshold to animation. Animation will be disabled when graphic number is larger than threshold.
 
 Default: `2000`"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`"""
@@ -30388,11 +30388,11 @@ Default: `1000`"""
     """Easing method used for the first animation. Varied easing effects can be found at easing effect example.
 
 Default: `'cubicOut'`"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`"""
@@ -30400,7 +30400,7 @@ Default: `300`"""
     """Easing method used for animation.
 
 Default: `'cubicOut'`"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`"""
@@ -30472,7 +30472,7 @@ Default: `5`"""
     """The location of the label.
 
 Default: `right`"""
-    formatter: JSCode | str
+    formatter: JS | str
     """The formatter of the label content, which supports the string template and the callback function. In either form, `\\n` is supported to represent a new line."""
     textStyle: Scatter3DSeriesLabelTextStyle
     """The font style of the label."""
@@ -30512,7 +30512,7 @@ Default: `5`"""
     """The location of the label.
 
 Default: `right`"""
-    formatter: JSCode | str
+    formatter: JS | str
     """The formatter of the label content, which supports the string template and the callback function. In either form, `\\n` is supported to represent a new line."""
     textStyle: Scatter3DSeriesLabelTextStyle
     """The font style of the label."""
@@ -30592,7 +30592,7 @@ Default: `cubicOut`"""
 
 class Bar3DSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """The style of the bar, including color and opacity."""
-    color: str | JSCode
+    color: str | JS
     """The color of the graphic.
 
 Default: `adaptive`"""
@@ -30640,7 +30640,7 @@ Default: `false`"""
     """Distance to the host graphic element.
 
 Default: `2`"""
-    formatter: JSCode | str
+    formatter: JS | str
     """The formatter of the label content, which supports the string template and the callback function. In either form, `\\n` is supported to represent a new line."""
     textStyle: Bar3DSeriesLabelTextStyle
     """The font style of the label."""
@@ -30668,7 +30668,7 @@ Default: `true`"""
     """Distance to the host graphic element.
 
 Default: `2`"""
-    formatter: JSCode | str
+    formatter: JS | str
     """The formatter of the label content, which supports the string template and the callback function. In either form, `\\n` is supported to represent a new line."""
     textStyle: Bar3DSeriesLabelTextStyle
     """The font style of the label."""
@@ -30704,7 +30704,7 @@ Default: `false`"""
     """Distance to the host graphic element.
 
 Default: `2`"""
-    formatter: JSCode | str
+    formatter: JS | str
     """The formatter of the label content, which supports the string template and the callback function. In either form, `\\n` is supported to represent a new line."""
     textStyle: Bar3DSeriesLabelTextStyle
     """The font style of the label."""
@@ -31136,7 +31136,7 @@ class Map3DSeriesLabel(TypedDict, total=False, extra_items=Any):
 Default: `false`"""
     distance: Number
     """Distance to the host graphic element."""
-    formatter: JSCode | str
+    formatter: JS | str
     """The formatter of the label content, which supports the string template and the callback function. In either form, `\\n` is supported to represent a new line."""
     textStyle: Map3DSeriesLabelTextStyle
     """The font style of the label."""
@@ -31144,7 +31144,7 @@ Default: `false`"""
 
 class Map3DSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """Visual properties of 3D graphics in 3D map, including color, transparency, strokes, etc."""
-    color: str | JSCode
+    color: str | JS
     """The color of the graphic.
 
 Default: `adaptive`"""
@@ -31200,7 +31200,7 @@ Default: `false`"""
     """Distance to the host graphic element.
 
 Default: `2`"""
-    formatter: JSCode | str
+    formatter: JS | str
     """The formatter of the label content, which supports the string template and the callback function. In either form, `\\n` is supported to represent a new line."""
     textStyle: Map3DSeriesEmphasisLabelTextStyle
     """The font style of the label."""
@@ -31244,7 +31244,7 @@ Default: `false`"""
     """Distance to the host graphic element.
 
 Default: `2`"""
-    formatter: JSCode | str
+    formatter: JS | str
     """The formatter of the label content, which supports the string template and the callback function. In either form, `\\n` is supported to represent a new line."""
     textStyle: Map3DSeriesEmphasisLabelTextStyle
     """The font style of the label."""
@@ -31728,7 +31728,7 @@ class SurfaceSeriesEquation(TypedDict, total=False, extra_items=Any):
     """Independent variable x."""
     y: SurfaceSeriesEquationY
     """The independent variable y."""
-    z: JSCode
+    z: JS
     """The dependent variable z."""
 
 
@@ -31758,11 +31758,11 @@ class SurfaceSeriesParametricEquation(TypedDict, total=False, extra_items=Any):
     """The argument u."""
     v: SurfaceSeriesParametricEquationV
     """Independent variable v."""
-    x: JSCode
+    x: JS
     """x is a function for u, v."""
-    y: JSCode
+    y: JS
     """y is a function for u, v."""
-    z: JSCode
+    z: JS
     """z is a function for u, v."""
 
 
@@ -31862,7 +31862,7 @@ Default: `cubicOut`"""
 
 class Polygons3DSeriesItemStyle(TypedDict, total=False, extra_items=Any):
     """Graphic styles, including color, transparency, strokes, and etc."""
-    color: str | JSCode
+    color: str | JS
     """The color of the graphic.
 
 Default: `adaptive`"""
@@ -32624,7 +32624,7 @@ Default: `'medium'`"""
 
 class Geo3DItemStyle(TypedDict, total=False, extra_items=Any):
     """Visual properties of 3D graphics in A 3D geographic coordinate system component, including color, transparency, strokes, etc."""
-    color: str | JSCode
+    color: str | JS
     """The color of the graphic.
 
 Default: `adaptive`"""
@@ -32802,7 +32802,7 @@ class Grid3DAxisLine(TypedDict, total=False, extra_items=Any):
     """Set this to be `false` to prevent the axis line from showing.
 
 Default: `true`"""
-    interval: Number | JSCode
+    interval: Number | JS
     """axis scale label is valid in the category axis.
 
 Default: `'auto'`"""
@@ -32812,7 +32812,7 @@ Default: `'auto'`"""
 
 class Grid3DAxisLabelTextStyle(TypedDict, total=False, extra_items=Any):
     """"""
-    color: Color | JSCode
+    color: Color | JS
     """Color of axis label is set to be axisLine.lineStyle.color by default. Callback function is supported, in the following format: Parameter is the text of label, and return value is the color. See the following example:"""
     borderWidth: Number
     """The border width of the text.
@@ -32846,11 +32846,11 @@ Default: `true`"""
     """The margin between the axis label and the axis line.
 
 Default: `8`"""
-    interval: Number | JSCode
+    interval: Number | JS
     """axis scale label is valid in the category axis.
 
 Default: `'auto'`"""
-    formatter: str | JSCode
+    formatter: str | JS
     """"""
     textStyle: Grid3DAxisLabelTextStyle
     """"""
@@ -32876,7 +32876,7 @@ class Grid3DAxisTick(TypedDict, total=False, extra_items=Any):
     """Set this to be `false` to prevent the axis tick from showing.
 
 Default: `true`"""
-    interval: Number | JSCode
+    interval: Number | JS
     """axis scale label is valid in the category axis. Defaults to the same as axisLabel.interval.
 
 Default: `'auto'`"""
@@ -32902,7 +32902,7 @@ class Grid3DSplitArea(TypedDict, total=False, extra_items=Any):
     """Set this to be `true` to show the splitArea.
 
 Default: `false`"""
-    interval: Number | JSCode
+    interval: Number | JS
     """Axis splitArea is valid in the category axis. Defaults to the same as axisLabel.interval.
 
 Default: `'auto'`"""
@@ -32960,7 +32960,7 @@ class Grid3DAxisPointerLabel(TypedDict, total=False, extra_items=Any):
     """Whether to display the label of axisPointer. Value axes are displayed by default, while category axes are not.
 
 Default: `true`"""
-    formatter: JSCode
+    formatter: JS
     """The formatter of the label. . The first parameter to the function is the value of the current axis. The second parameter to the function is an array of values for all axes."""
     margin: Number
     """Distance between label and axis. Like the scale label, this distance is a 3D space rather than a screen pixel."""
@@ -33575,7 +33575,7 @@ https://echarts.apache.org/en/option.html#animation"""
 Default: `2000`
 
 https://echarts.apache.org/en/option.html#animationThreshold"""
-    animationDuration: Number | JSCode
+    animationDuration: Number | JS
     """Duration of the first animation, which supports callback function for different data to have different animation effect:
 
 Default: `1000`
@@ -33587,13 +33587,13 @@ https://echarts.apache.org/en/option.html#animationDuration"""
 Default: `'cubicOut'`
 
 https://echarts.apache.org/en/option.html#animationEasing"""
-    animationDelay: Number | JSCode
+    animationDelay: Number | JS
     """Delay before updating the first animation, which supports callback function for different data to have different animation effect.
 
 Default: `0`
 
 https://echarts.apache.org/en/option.html#animationDelay"""
-    animationDurationUpdate: Number | JSCode
+    animationDurationUpdate: Number | JS
     """Time for animation to complete, which supports callback function for different data to have different animation effect:
 
 Default: `300`
@@ -33605,7 +33605,7 @@ https://echarts.apache.org/en/option.html#animationDurationUpdate"""
 Default: `'cubicOut'`
 
 https://echarts.apache.org/en/option.html#animationEasingUpdate"""
-    animationDelayUpdate: Number | JSCode
+    animationDelayUpdate: Number | JS
     """Delay before updating animation, which supports callback function for different data to have different animation effects.
 
 Default: `0`

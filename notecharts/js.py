@@ -10,20 +10,20 @@ import uuid
 from typing import Any
 
 
-class JSCode:
+class JS:
     """Raw JavaScript (e.g. a formatter function) placed unquoted into the chart options."""
 
     def __init__(self, js: str) -> None:
         self.js = js
 
     def __repr__(self) -> str:
-        return f'JSCode({self.js!r})'
+        return f'JS({self.js!r})'
 
 
 def to_plain(obj: Any) -> Any:
     """A deep copy of *obj* made of JSON types: ``__geo_interface__`` objects as GeoJSON,
     DataFrames as row objects (ECharts' ``dataset.source`` format), numpy/pandas values via
-    ``tolist()``, dates as ISO strings, NaN/inf as ``None`` (an ECharts gap). ``JSCode`` is kept."""
+    ``tolist()``, dates as ISO strings, NaN/inf as ``None`` (an ECharts gap). ``JS`` is kept."""
     if isinstance(obj, dict):
         return {k: to_plain(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
@@ -47,12 +47,12 @@ def to_json(obj: Any) -> str:
 
 
 def to_js(obj: Any) -> str:
-    """Script-safe JSON with every ``JSCode`` spliced in as raw JavaScript."""
+    """Script-safe JSON with every ``JS`` spliced in as raw JavaScript."""
     token = uuid.uuid4().hex
     snippets: list[str] = []
 
     def placeholder(value: Any) -> str:
-        if not isinstance(value, JSCode):
+        if not isinstance(value, JS):
             raise TypeError(f'{type(value).__name__} is not JSON serializable')
         snippets.append(value.js)
         return f'{token}:{len(snippets) - 1}'

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from notecharts import Chart, JSCode
+from notecharts import Chart, JS
 from notecharts._codec import _extract_tables
 from notecharts.themes import THEMES, ThemeName
 
@@ -98,7 +98,7 @@ def test_every_theme_name_is_a_theme():
 
 
 def test_jscode_becomes_a_function(run_js):
-    chart = Chart({'tooltip': {'formatter': JSCode('function (p) { return p.name; }')}})
+    chart = Chart({'tooltip': {'formatter': JS('function (p) { return p.name; }')}})
     assert run_js(chart)['options']['tooltip'] == {'formatter': '[function]'}
 
 
