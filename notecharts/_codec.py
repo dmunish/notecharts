@@ -20,6 +20,8 @@ import math
 import re
 import struct
 import zlib
+from itertools import repeat
+from operator import eq, floordiv, itemgetter, mul, sub, truediv
 from typing import Any
 
 from .js import to_js, to_json
@@ -36,8 +38,14 @@ _DEFLATE_LEVEL = 4
 _MIN_ROWS = 4
 _MAX_DECIMALS = 6
 _SAFE_INT = 2 ** 51  # deltas < 2**52, so zigzagged values stay JS-safe (< 2**53)
-_EPOCH = datetime.datetime(1970, 1, 1)
-_ISO = re.compile(r'\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d{6})?)?([+-]\d{2}:\d{2})?')
+# Timestamp shapes as to_plain writes them (isoformat()), digits as 0, by unit; an offset may follow.
+_DIGITS = str.maketrans('123456789', '000000000')
+_SHAPES = {_DAYS: {'0000-00-00'}, _SECONDS: {'0000-00-00T00:00:00'},
+           _MICROSECONDS: {'0000-00-00T00:00:00', '0000-00-00T00:00:00.000000'}}
+_STEPS = {_DAYS: datetime.timedelta(days=1), _SECONDS: datetime.timedelta(seconds=1),
+          _MICROSECONDS: datetime.timedelta(microseconds=1)}
+_OFFSET = re.compile(r'[+-]\d{2}:\d{2}', re.ASCII)
+_SAMPLE = 64
 
 
 def compress(tree: Any) -> str:
@@ -60,14 +68,14 @@ def compress(tree: Any) -> str:
 def _extract_tables(node: Any, tables: list[bytes]) -> Any:
     """A copy of *node* with column-typed arrays moved into *tables*."""
     if isinstance(node, list):
-        return [_extract_tables(item, tables) for item in node]
+        return [_extract_tables(item, tables) if isinstance(item, (dict, list)) else item for item in node]
     if not isinstance(node, dict):
         return node
     out = {}
     for key, value in node.items():
         table = _encode_table(value) if key in ('data', 'source') else None
         if table is None:
-            out[key] = _extract_tables(value, tables)
+            out[key] = _extract_tables(value, tables) if isinstance(value, (dict, list)) else value
         else:
             out[key] = f'@@C{len(tables)}@@'
             tables.append(table)
@@ -81,16 +89,19 @@ def _encode_table(data: Any) -> bytes | None:
         return None
     first, keys = data[0], []
     if isinstance(first, list):
-        if not all(isinstance(row, list) and len(row) == len(first) for row in data):
+        if not all(map(isinstance, data, repeat(list))) or len(set(map(len, data))) != 1:
             return None
         shape, columns = _ROWS, [list(column) for column in zip(*data)]
     elif isinstance(first, dict):
         keys = list(first)
-        if not all(isinstance(k, str) for k in keys) or not all(
-            isinstance(row, dict) and row.keys() == first.keys() for row in data
-        ):
+        if not all(isinstance(k, str) for k in keys) or not all(map(isinstance, data, repeat(dict))) or len(
+            set(map(len, data))
+        ) != 1:
             return None
-        shape, columns = _OBJECTS, [[row[k] for row in data] for k in keys]
+        try:  # rows of one length that all hold the first row's keys have the same keys
+            shape, columns = _OBJECTS, [list(map(itemgetter(k), data)) for k in keys]
+        except KeyError:
+            return None
     else:
         shape, columns = _FLAT, [data]
     if not columns:
@@ -108,13 +119,13 @@ def _encode_table(data: Any) -> bytes | None:
 
 
 def _write_column(buf: bytearray, column: list) -> bool:
-    values = [v for v in column if v is not None]
-    encoded = _encode_values(values)
+    nulls = [i for i, v in enumerate(column) if v is None] if None in column else []
+    encoded = _encode_values([v for v in column if v is not None] if nulls else column)
     if encoded is None:
         return False
     kind, body = encoded
     buf.append(kind)
-    _write_deltas(buf, [i for i, v in enumerate(column) if v is None])
+    _write_deltas(buf, nulls)
     buf += body
     return True
 
@@ -122,7 +133,8 @@ def _write_column(buf: bytearray, column: list) -> bool:
 def _encode_values(values: list) -> tuple[int, bytearray] | None:
     """(kind, bytes) for a column's non-null values, or None if they mix types."""
     body = bytearray()
-    if values and all(isinstance(v, str) for v in values):
+    types = set(map(type, values))
+    if types and all(issubclass(t, str) for t in types):
         if times := _as_times(values):
             unit, suffix, counts = times
             body.append(unit)
@@ -133,60 +145,79 @@ def _encode_values(values: list) -> tuple[int, bytearray] | None:
         _write_uvarint(body, len(index))
         for s in index:
             _write_string(body, s)
-        for v in values:
-            _write_uvarint(body, index[v])
+        _write_uvarints(body, list(map(index.__getitem__, values)))
         return _STRING, body
-    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in values):
+    if not all(issubclass(t, (int, float)) and not issubclass(t, bool) for t in types) or not (
+        math.isfinite(sum(values)) or all(map(math.isfinite, values))  # a sum can overflow
+    ):
         return None
-    # The smallest decimal scale that reproduces every value exactly, else raw float64.
+    # The smallest decimal scale that reproduces every value exactly, else raw float64. A scale
+    # that fits the column fits any sample of it, so a sample rules out the others cheaply.
+    sample = values[::max(1, len(values) // _SAMPLE)]
     for decimals in range(_MAX_DECIMALS + 1):
-        scale = 10 ** decimals
-        ints = [round(v * scale) for v in values]
-        if all(abs(i) < _SAFE_INT and i / scale == v for i, v in zip(ints, values)):
+        if (ints := _scaled(sample, decimals)) is not None and (ints := _scaled(values, decimals)) is not None:
             body.append(decimals)
             _write_deltas(body, ints)
             return _SCALED, body
     return _FLOAT64, bytearray(struct.pack(f'<{len(values)}d', *values))
 
 
+def _scaled(values: list, decimals: int) -> list[int] | None:
+    """*values* as integers at *decimals* decimal places, if that is exact and JS-safe."""
+    scale = 10 ** decimals
+    try:
+        ints = list(map(round, map(mul, values, repeat(scale))))
+    except OverflowError:  # scaled past the largest float
+        return None
+    exact = all(map(eq, map(truediv, ints, repeat(scale)), values))
+    return ints if exact and (not ints or -_SAFE_INT < min(ints) and max(ints) < _SAFE_INT) else None
+
+
 def _as_times(values: list[str]) -> tuple[int, str, list[int]] | None:
     """(unit, timezone suffix, counts since 1970) if every value is an ISO timestamp of one
     shape that chart.js rebuilds to exactly the same text, else None.
 
-    The pattern fixes every field's width, so a real date or time in it formats back unchanged.
-    The one exception is a zero fraction, which isoformat() and chart.js leave out."""
-    first = _ISO.fullmatch(values[0])
-    if not first:
+    The values' shapes are checked all at once, by translating every digit to 0, and
+    fromisoformat parses them: both run in C. The shape fixes every field's width, so a real date
+    or time in it formats back unchanged. The exceptions are a zero fraction, which isoformat() and
+    chart.js leave out, and hour 24, which a newer fromisoformat may read as the next midnight."""
+    first, text = values[0], '\n'.join(values)
+    suffix = first[-6:] if len(first) in (25, 32) else ''
+    unit = _DAYS if len(first) == 10 else _MICROSECONDS if '.' in text else _SECONDS
+    shapes = {shape + suffix.translate(_DIGITS) for shape in _SHAPES[unit]}
+    if suffix and not (_OFFSET.fullmatch(suffix) and text.count(suffix) == len(values)) or not (
+        set(text.translate(_DIGITS).split('\n')) <= shapes
+    ) or '.000000' in text or 'T24' in text:
         return None
-    suffix, timed = first[3] or '', bool(first[1])
-    unit = _DAYS if not timed else _MICROSECONDS if any('.' in v for v in values) else _SECONDS
-    step = {_DAYS: datetime.timedelta(days=1), _SECONDS: datetime.timedelta(seconds=1),
-            _MICROSECONDS: datetime.timedelta(microseconds=1)}[unit]
-    counts = []
-    for value in values:
-        match = _ISO.fullmatch(value)
-        if not match or (match[3] or '') != suffix or bool(match[1]) != timed or match[2] == '.000000':
-            return None
-        try:
-            counts.append((datetime.datetime.fromisoformat(value[:len(value) - len(suffix)]) - _EPOCH) // step)
-        except ValueError:  # not a real date or time, such as February 30th
-            return None
-    return (unit, suffix, counts) if all(abs(c) < _SAFE_INT for c in counts) else None
+    parse = datetime.date.fromisoformat if unit == _DAYS else datetime.datetime.fromisoformat
+    try:
+        epoch = parse('1970-01-01' if unit == _DAYS else '1970-01-01T00:00:00' + suffix)
+        counts = list(map(floordiv, map(sub, map(parse, values), repeat(epoch)), repeat(_STEPS[unit])))
+    except ValueError:  # not a real date or time, such as February 30th
+        return None
+    return (unit, suffix, counts) if -_SAFE_INT < min(counts) and max(counts) < _SAFE_INT else None
 
 
 def _write_deltas(buf: bytearray, ints: list[int]) -> None:
     """A count, then zigzag-coded differences between consecutive integers."""
     _write_uvarint(buf, len(ints))
-    for previous, current in zip([0, *ints], ints):
-        delta = current - previous
-        _write_uvarint(buf, delta * 2 if delta >= 0 else -delta * 2 - 1)
+    _write_uvarints(buf, [d * 2 if d >= 0 else -d * 2 - 1 for d in map(sub, ints, [0, *ints])])
+
+
+def _write_uvarints(buf: bytearray, values: list[int]) -> None:
+    if not values or max(values) < 0x80:  # one byte each, as in most regular series
+        buf += bytes(values)
+        return
+    append = buf.append
+    for value in values:
+        while value > 0x7F:
+            append((value & 0x7F) | 0x80)
+            value >>= 7
+        append(value)
 
 
 def _write_uvarint(buf: bytearray, value: int) -> None:
-    while value > 0x7F:
-        buf.append((value & 0x7F) | 0x80)
-        value >>= 7
-    buf.append(value)
+    _write_uvarints(buf, [value])
 
 
 def _write_string(buf: bytearray, s: str) -> None:

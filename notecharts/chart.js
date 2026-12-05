@@ -38,11 +38,27 @@ function notecharts(config, payload) {
         return ints;
     }
 
-    function timeText(count, unit) {  // as Python's isoformat() wrote it
-        if (unit === 0) return new Date(count * 864e5).toISOString().slice(0, 10);
-        const text = new Date(unit === 1 ? count * 1000 : Math.floor(count / 1000)).toISOString().slice(0, 19);
-        const micro = unit === 2 ? ((count % 1e6) + 1e6) % 1e6 : 0;
-        return micro ? `${text}.${String(micro).padStart(6, '0')}` : text;
+    const twoDigits = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+
+    function dateText(days) {  // YYYY-MM-DD of a day count since 1970 (H. Hinnant's civil_from_days)
+        const z = days + 719468, era = Math.floor(z / 146097), doe = z - era * 146097;
+        const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+        const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100)), mp = Math.floor((5 * doy + 2) / 153);
+        const month = mp < 10 ? mp + 3 : mp - 9, year = yoe + era * 400 + (month <= 2);
+        return `${String(year).padStart(4, '0')}-${twoDigits[month]}-${twoDigits[doy - Math.floor((153 * mp + 2) / 5) + 1]}`;
+    }
+
+    function timeTexts(counts, unit, suffix) {  // as Python's isoformat() wrote them
+        let lastDay = NaN, date = '';
+        return counts.map(count => {
+            const seconds = unit === 0 ? count * 86400 : unit === 1 ? count : Math.floor(count / 1e6);
+            const day = Math.floor(seconds / 86400), s = seconds - day * 86400;
+            if (day !== lastDay) { lastDay = day; date = dateText(day); }
+            if (unit === 0) return date + suffix;
+            const micro = unit === 2 ? count - seconds * 1e6 : 0;
+            const text = `${date}T${twoDigits[Math.floor(s / 3600)]}:${twoDigits[Math.floor(s / 60) % 60]}:${twoDigits[s % 60]}`;
+            return (micro ? `${text}.${String(micro).padStart(6, '0')}` : text) + suffix;
+        });
     }
 
     function readValues(r, kind, n) {
@@ -56,7 +72,7 @@ function notecharts(config, payload) {
             return Array.from({ length: n }, () => strings[r.uvarint()]);
         }
         const unit = r.byte(), suffix = r.string();  // ISO timestamps
-        return readDeltas(r).map(count => timeText(count, unit) + suffix);
+        return timeTexts(readDeltas(r), unit, suffix);
     }
 
     function readColumn(r, rows) {
@@ -73,9 +89,19 @@ function notecharts(config, payload) {
         const rows = r.uvarint();
         const columns = Array.from({ length: width }, () => readColumn(r, rows));
         if (shape === 0) return columns[0];
-        return Array.from({ length: rows }, (_, i) => keys
-            ? Object.fromEntries(keys.map((key, c) => [key, columns[c][i]]))
-            : columns.map(column => column[i]));
+        // Assigning a "__proto__" key would set the prototype instead, so only fromEntries is safe there.
+        if (!keys || keys.includes('__proto__')) {
+            return Array.from({ length: rows }, (_, i) => keys
+                ? Object.fromEntries(keys.map((key, c) => [key, columns[c][i]]))
+                : columns.map(column => column[i]));
+        }
+        const table = new Array(rows);
+        for (let i = 0; i < rows; i++) {
+            const row = {};
+            for (let c = 0; c < width; c++) row[keys[c]] = columns[c][i];
+            table[i] = row;
+        }
+        return table;
     }
 
     function restoreTables(node, tables) {
