@@ -19,7 +19,7 @@ from typing_extensions import Unpack
 
 from ._merge import merge
 from .chart import Chart, Renderer
-from .js import JS
+from .js import JS, to_plain
 from .option import Option
 from .palette import PaletteName
 from .palette import palette as sample
@@ -230,8 +230,10 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: Style,
     if group is None:
         x_name = x if data is not None and isinstance(x, str) else 'x'
         refs = _series(data, y)
-        columns = _columns(data, {x_name: x, **refs})
-        xs, source = columns[x_name], {'dataset': {'source': _rows(columns)}}
+        xs = _resolve(data, x)
+        xs = xs if hasattr(xs, 'dtype') else list(xs)  # read twice: as given for the axis type, and plain
+        columns = _columns(data, {x_name: xs, **refs}, plain=True)
+        source = {'dataset': {'source': _rows(columns)}}
         series = [{'name': name, 'encode': dict(zip('xy', flip(x_name, name)))} for name in refs]
     else:
         columns = _columns(data, {'x': x, 'y': y, 'group': group})
@@ -281,7 +283,10 @@ def _colors(spec: Any, n: int) -> list[str]:
     return sample(n=n, **spec) if isinstance(spec, dict) else sample(spec, n)
 
 
-def _axis_type(values: list) -> str:
+def _axis_type(values: Any) -> str:
+    if getattr(getattr(values, 'dtype', None), 'kind', None) == 'M':  # spares boxing every timestamp
+        return 'time'
+    values = list(values)
     if values and all(_is_number(v) for v in values):
         return 'value'
     if values and all(isinstance(v, datetime.date) for v in values):
@@ -321,13 +326,18 @@ def _series(data: Any, y: Any) -> dict[str, Any]:
     return {'value': y}
 
 
-def _columns(data: Any, refs: dict[str, Any]) -> dict[str, list]:
-    """Each reference resolved to a list: a column of *data*, or the given values."""
-    columns = {name: list(data[ref] if data is not None and isinstance(ref, str) else ref)
-               for name, ref in refs.items() if ref is not None}
+def _columns(data: Any, refs: dict[str, Any], plain: bool = False) -> dict[str, list]:
+    """Each reference resolved to a list: a column of *data*, or the given values. *plain* gives
+    the values as ``Chart`` sends them, which is much faster for large DataFrame columns."""
+    convert = (lambda v: to_plain(v if hasattr(v, 'tolist') else list(v))) if plain else list
+    columns = {name: convert(_resolve(data, ref)) for name, ref in refs.items() if ref is not None}
     if len({len(c) for c in columns.values()}) > 1:
         raise ValueError(f'Columns differ in length: { {name: len(c) for name, c in columns.items()} }')
     return columns
+
+
+def _resolve(data: Any, ref: Any) -> Any:
+    return data[ref] if data is not None and isinstance(ref, str) else ref
 
 
 def _rows(columns: dict[str, list]) -> list[dict]:
