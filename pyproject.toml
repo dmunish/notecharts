@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.11.26,<0.12"]
+build-backend = "uv_build"
 
 [project]
 name = "notecharts"
-dynamic = ["version"]
+version = "0.6.0"
 description = "Modern, interactive charts for Jupyter notebooks"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
 authors = [
     {name = "Danish Munib", email = "danishmunibcontact@gmail.com"},
 ]
@@ -39,11 +40,5 @@ Homepage = "https://github.com/dmunish/notecharts"
 Repository = "https://github.com/dmunish/notecharts.git"
 Issues = "https://github.com/dmunish/notecharts/issues"
 
-[tool.setuptools.packages.find]
-include = ["notecharts*"]
-
-[tool.setuptools.dynamic]
-version = {attr = "notecharts.__version__"}
-
-[tool.setuptools.package-data]
-notecharts = ["*.js", "*.pyi", "py.typed"]
+[tool.uv.build-backend]
+module-root = ""
