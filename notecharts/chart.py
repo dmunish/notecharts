@@ -31,7 +31,7 @@ class Chart:
         options: The ECharts option dict. It is copied, never modified. Python values may stand
             in for the JSON ECharts expects: DataFrames as rows (for ``dataset.source``),
             numpy/pandas arrays as lists, dates as ISO strings, NaN as ``null``, and GeoJSON or a
-            GeoDataFrame wherever a map name goes (``"map": geojson``). Use ``JSCode`` for
+            GeoDataFrame wherever a map name goes (``"map": geojson``). Use ``JS`` for
             JavaScript functions.
         width: CSS width; numbers are pixels.
         height: CSS height; numbers are pixels.

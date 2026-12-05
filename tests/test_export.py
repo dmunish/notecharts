@@ -3,12 +3,12 @@ import struct
 
 import pytest
 
-from notecharts import Chart, JSCode, _export, scatter
+from notecharts import Chart, JS, _export, scatter
 from notecharts._assets import LIBRARIES
 
 OPTIONS = {
     'title': {'text': 'Température'},
-    'tooltip': {'formatter': JSCode('function (p) { return p.name; }')},
+    'tooltip': {'formatter': JS('function (p) { return p.name; }')},
     'xAxis': {'type': 'category', 'data': list('abcde')},
     'yAxis': {},
     'series': [{'type': 'bar', 'data': [3, 1, 4, 1, 5]}],
@@ -63,7 +63,7 @@ def test_saved_png_is_scaled_by_pixel_ratio(tmp_path):
 
 @needs_browser
 def test_browser_errors_reach_python():
-    broken = {'series': JSCode('(function () { throw new Error("boom"); })()')}
+    broken = {'series': JS('(function () { throw new Error("boom"); })()')}
     with pytest.raises(RuntimeError, match='failed to render: boom'):
         Chart(broken).to_image()
 

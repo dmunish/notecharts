@@ -5,7 +5,7 @@ import datetime
 import numpy as np
 import pandas as pd
 
-from notecharts import Chart, JSCode, Option, bar, gradient, palette
+from notecharts import Chart, JS, Option, bar, gradient, palette
 
 frame = pd.DataFrame({'day': ['Mon', 'Tue'], 'sales': [1, 2]})
 
@@ -26,7 +26,7 @@ examples: list[Option] = [
                   {'type': 'value', 'name': 'Temp', 'interval': 5, 'axisLabel': {'formatter': '{value} °C'}}],
         'series': [
             {'name': 'Evaporation', 'type': 'bar', 'data': [2.0, 4.9, 7.0],
-             'tooltip': {'valueFormatter': JSCode('v => v + " ml"')}},
+             'tooltip': {'valueFormatter': JS('v => v + " ml"')}},
             {'name': 'Temperature', 'type': 'line', 'yAxisIndex': 1, 'data': [2.0, 2.2, 3.3], 'smooth': True,
              'markLine': {'data': [{'type': 'average', 'name': 'Avg'}]},
              'areaStyle': {'color': {'type': 'linear', 'x': 0, 'y': 0, 'x2': 0, 'y2': 1,

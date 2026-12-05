@@ -19,7 +19,7 @@ from typing_extensions import Unpack
 
 from ._merge import merge
 from .chart import Chart, Renderer
-from .js import JSCode
+from .js import JS
 from .option import Option
 from .palette import PaletteName
 from .palette import palette as sample
@@ -31,7 +31,7 @@ _DIVERGING = {'palette': 'RdBu', 'reverse': True}
 _MAX_LABELLED_CELLS = 200
 
 # Rounds to 2 decimals; adding 0 turns the -0 that rounding leaves on tiny negatives into 0.
-_NUMBER = JSCode("function (v) { return v == null ? '' : (Math.round(v * 100) / 100 + 0).toLocaleString(); }")
+_NUMBER = JS("function (v) { return v == null ? '' : (Math.round(v * 100) / 100 + 0).toLocaleString(); }")
 
 
 class Style(TypedDict, total=False):
@@ -96,7 +96,7 @@ def histogram(data: Any = None, x: Any = None, *, bins: int | list = 20, **style
         'xAxis': {'type': 'value', 'min': edges[0], 'max': edges[-1], 'splitLine': {'show': False}}
                  | ({'name': name, 'nameLocation': 'middle', 'nameGap': 36} if name else {}),
         'yAxis': {'type': 'value'},
-        'tooltip': {'trigger': 'item', 'formatter': JSCode(
+        'tooltip': {'trigger': 'item', 'formatter': JS(
             "function (p) { var f = function (v) { return v.toLocaleString(undefined, {maximumFractionDigits: 3}); };"
             " return f(p.value[0]) + ' – ' + f(p.value[1]) + '<br><b>' + p.value[2].toLocaleString() + '</b>'; }")},
         'toolbox': _TOOLBOX,
@@ -105,7 +105,7 @@ def histogram(data: Any = None, x: Any = None, *, bins: int | list = 20, **style
             'data': [[lo, hi, n] for lo, hi, n in zip(edges, edges[1:], counts)],
             'encode': {'x': [0, 1], 'y': 2},
             # Bars span their bin exactly, with a 1px gap; ECharts has no histogram series.
-            'renderItem': JSCode(
+            'renderItem': JS(
                 "function (params, api) {"
                 " var a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), 0]);"
                 " return {type: 'rect', shape: {x: a[0] + 0.5, y: a[1], width: Math.max(b[0] - a[0] - 1, 0),"
@@ -171,13 +171,13 @@ def heatmap(data: Any = None, x: Any = None, y: Any = None, value: Any = None,
         'xAxis': {'type': 'category', 'data': xs, 'axisLabel': {'interval': 0, 'rotate': 45 if len(xs) > 8 else 0}},
         'yAxis': {'type': 'category', 'data': ys, 'inverse': True, 'axisLabel': {'interval': 0}},
         'visualMap': {'min': low, 'max': high, **scale},
-        'tooltip': {'trigger': 'item', 'formatter': JSCode(
+        'tooltip': {'trigger': 'item', 'formatter': JS(
             "function (p) { return p.value[1] + ' · ' + p.value[0] + '<br><b>'"
             " + (p.value[2] == null ? '–' : p.value[2].toLocaleString(undefined, {maximumFractionDigits: 3})) + '</b>'; }")},
         'toolbox': _TOOLBOX,
         'series': [{'type': 'heatmap', 'data': cells,
                     'label': {'show': len(cells) <= _MAX_LABELLED_CELLS,
-                              'formatter': JSCode(f'function (p) {{ return ({_NUMBER.js})(p.value[2]); }}')}}],
+                              'formatter': JS(f'function (p) {{ return ({_NUMBER.js})(p.value[2]); }}')}}],
     }, None, style)
 
 
@@ -244,8 +244,8 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: Style,
         axis['splitLine'] = {'show': False}
         series = [s | {'showSymbol': False} for s in series]
     if axis['type'] == 'value':  # x values such as years or epochs: no zero baseline, no thousands separator
-        axis |= {'scale': True, 'axisLabel': {'formatter': JSCode('function (v) { return String(v); }')},
-                 'axisPointer': {'label': {'formatter': JSCode('function (p) { return String(p.value); }')}}}
+        axis |= {'scale': True, 'axisLabel': {'formatter': JS('function (v) { return String(v); }')},
+                 'axisPointer': {'label': {'formatter': JS('function (p) { return String(p.value); }')}}}
     return _chart({
         **source,
         **({'xAxis': {}, 'yAxis': axis | {'inverse': True}} if horizontal else {'xAxis': axis, 'yAxis': {}}),
