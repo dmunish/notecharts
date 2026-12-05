@@ -575,7 +575,7 @@ Chart({"title": titles, "grid": grids, "xAxis": xaxes, "yAxis": yaxes, "series":
 ### Say the point in the title
 
 **Title = first thing read, so make it the takeaway.** "Subscribers by plan" names the data; "Annual plans overtook monthly plans in July" says what to see, and key words coloured like their lines say where.
-**When:** any chart made for someone else.
+**When:** a chart made to make one point for someone else: a story, a report, a slide.
 
 ```python
 monthly = [52, 51, 50, 48, 47, 45, 43, 42, 40, 39, 37, 36]
@@ -586,12 +586,12 @@ line(x=MONTHS, y={"Monthly": monthly, "Annual": annual}, title="Subscribers by p
 ```
 
 ```python
-# But this: the takeaway as the title, key words in the series colours, units and source below
+# But this: the takeaway as the title, key words in the series colours, the measure and source below
 ends = {"show": True, "formatter": "{a}", "fontWeight": 600, "color": "inherit"}
 Chart({
     "title": [
         {"text": "{a|Annual} plans overtook {m|monthly} plans in July",
-         "subtext": "Active subscribers by plan, thousands, 2025",
+         "subtext": "Active subscribers, thousands",
          "textStyle": {"rich": {"a": {"color": ACCENT}, "m": {"color": ACCENT2}}}},
         {"text": "Source: billing records", "left": 16, "bottom": 10,
          "textStyle": {"fontSize": 12, "fontWeight": "normal", "color": "#888"}},
@@ -609,8 +609,9 @@ Chart({
 
 - Title: short statement, sentence case, one line. Never a question.
 - Check the claim against the chart: it must describe what's literally drawn ("91% never used it" over bars of 9% = rewrite).
-- Subtitle: what's measured, units. Source and caveats: small, grey, bottom.
-- Exploring, or a paper whose caption carries the point: a descriptive title is fine.
+- **A descriptive title** says plainly what the data is, in a few exact words: "Checkout API latency", "Streams by hour of day", "Commits in 2025". Use one when the point isn't fixed: dashboards and live data (the trend changes, the title mustn't lie tomorrow), charts the reader explores, figures whose caption carries the point. Plain, not vague: "Data overview" and "Chart 1" are not titles.
+- **Subtitle: usually none.** Add one only when it says something important the chart can't: the measure behind a finding title, what 100 means on an index, what a band is, a scale that differs. One short line. Never the axis names again, the legend in words, or instructions ("hover for details").
+- Source and caveats: small, grey, bottom.
 
 ---
 

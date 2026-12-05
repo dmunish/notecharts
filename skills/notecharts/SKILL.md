@@ -125,11 +125,12 @@ Copy the `option = {...}` object and translate the JavaScript syntax only; never
 | `myChart.setOption(option)` | `Chart(option)` |
 | data computed in JS loops | compute it in Python, pass lists, arrays or DataFrames |
 
-Worked recipes (dual axes, time series with zoom, stacked areas, mark lines, graphs, maps, 3D, custom series, dashboards): [references/recipes.md](references/recipes.md).
+Finished charts that combine a pattern, a look and features (annotated lines, maps, a parliament, a regression figure, a forest plot, KPI cards, radar, a dashboard, a network, a radial clock, a 3D surface, a calendar): [references/recipes.md](references/recipes.md).
 
 ## Rules of thumb
 
 - A hand-written `Chart` gets the baseline the templates add for free: a tooltip (`"trigger": "axis"` for line and bar), a toolbox (save at 3×, data view, restore), wheel zoom (`"dataZoom": [{"type": "inside"}]`) once the x axis has about 30 points, a zoom slider only for long data (hundreds of points), and a scrolling legend for two or more series. Then formatted numbers and dates, and the other finishing touches: [references/features.md](references/features.md#the-baseline).
+- Titles: state the finding when the chart makes one point for someone else; say plainly what the data is for dashboards, live data and exploration. Skip the subtitle unless it carries something important the title can't, such as the measure behind a finding, and then keep it to a few words.
 - Keep options declarative and as in the ECharts docs; look keys up at <https://echarts.apache.org/en/option.html> (3D: <https://echarts.apache.org/en/option-gl.html>).
 - Prefer `dataset` + `encode` for tabular data; it keeps data in one place and compresses well.
 - Large data is fine: numeric and timestamp columns are compressed (100k points ≈ 300 KB). Round floats (`df.round(2)`) to shrink it further.

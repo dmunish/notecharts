@@ -29,7 +29,7 @@ Seven decisions make a look. Name them to describe a reference image, to design 
 | **Type** | one sans · serif headline over sans · one serif · monospace · display face |
 | **Finish** | flat · rounded · outlined · translucent · gradient · glow · hatched |
 | **Furniture** | full axes, legend, grid → baseline and direct labels only |
-| **Frame** | none (caption outside) · title + subtitle · kicker, headline, dek, source · big number |
+| **Frame** | none (caption outside) · title only · headline + short subtitle + source · big number |
 | **Density** | glance (one point, few marks, big type) · close reading (many marks, thin strokes, small multiples) |
 
 The theme carries surface, type, finish, furniture, the default palette and the sequential scale (`gradientColor`). Options carry the rest: frame text, direct labels, which mark is the point, glow and hatching. A theme can't tell one series from another, so emphasis is always an option.
@@ -81,7 +81,7 @@ Decide in this order. Each step constrains the next, and each has a check.
    Brand colours: one becomes a ramp; two become the point and the context, not two equal categories. A diverging scale gets two hues meeting at a neutral midpoint. Coloured lines need 2–3 px; a 1 px pastel line vanishes. *Check:* data marks ≥ 3:1 against the surface; the categories still differ in greyscale.
 4. **Type.** One family, or two with distinct jobs (a serif or display headline over a sans). Fix four roles and keep them: title (18–26 px, 600–800), secondary and axis text (12–13 px, 400–500), numbers on marks (bold), source line (12 px, muted). Nothing below 12 px. Monospace reads technical; geometric sans reads product; serif reads print.
 5. **Finish and furniture, from the destination.** Print and close reading: thin strokes, a frame or baseline, no animation. Screens and glances: fewer gridlines, direct labels, rounded or flat marks. Pick one finish and apply it to every mark type: a look with rounded bars and square heatmap cells looks unfinished.
-6. **Frame.** Decide what sits around the plot (title only, kicker and source, a big number) and where the legend goes, if anywhere. Place the legend where the frame leaves room: under a left-aligned subtitle, or at the bottom under a centred title.
+6. **Frame.** Decide what sits around the plot (title only, kicker and source, a big number) and where the legend goes, if anywhere. Place the legend where the frame leaves room: under a left-aligned title, or at the bottom under a centred one. A subtitle is the exception, not part of the frame: add it only for something important the title can't carry ([patterns.md](patterns.md#say-the-point-in-the-title)).
 7. **Write it as a theme.** Start from the built-in look whose layout is closest, and replace its tokens. Dict union replaces whole top-level keys, so restate every key you change.
 
 ### Worked example: hatched monochrome
@@ -173,7 +173,7 @@ chart
 
 **Why it looks this way:**
 - **Serif headline over a sans:** the newspaper convention. The headline voice states a finding, and the plain sans carries the data.
-- **Left-aligned title:** text reads from the left, so the eye goes headline, dek, chart.
+- **Left-aligned title:** text reads from the left, so the eye goes headline, then chart.
 - **Dark baseline, faint horizontal rules, no vertical ones:** values are read against the rules, and the baseline anchors the bars.
 - **Off-white surface:** separates the graphic from the page.
 - **Navy first, then muted hues:** the story gets the strongest colour, and the rest of the palette steps back.
@@ -184,7 +184,7 @@ ACCENT, ACCENT2, GREY, DOWN = "#1f4e79", "#e0a458", "#bdbab3", "#c8553d"
 ```
 
 **Build:**
-- **Frame:** the headline states the finding, the subtext the measure and units, and a `graphic` text at the bottom left the source. Write kickers as uppercase text (`"SALES · 2025"`).
+- **Frame:** the headline states the finding; a short subtext names the measure only when the headline needs it; a `graphic` text at the bottom left gives the source. Write kickers as uppercase text (`"SALES · 2025"`).
 - **Labels on the rules:** `yAxis.axisLabel: {"inside": True, "verticalAlign": "bottom", "margin": 0}` puts numbers on their gridlines, so the plot runs full width.
 - **Direct labels:** `"endLabel": {"show": True, "formatter": "{a}"}` replaces the legend; leave room with `grid.right`.
 
@@ -194,7 +194,7 @@ ACCENT, ACCENT2, GREY, DOWN = "#1f4e79", "#e0a458", "#bdbab3", "#c8553d"
 chart = line(sales, x="month", y=["North", "South", "West"], **LOOK)
 chart.options |= {
     "title": {"text": "North pulled ahead in the second half",
-              "subtext": "Monthly sales by region, $ thousands"},
+              "subtext": "Monthly sales, $ thousands"},
     "legend": {"show": False},
     "grid": {"top": 96, "right": 64, "bottom": 56},
     "yAxis": {"axisLabel": {"inside": True, "verticalAlign": "bottom", "margin": 0}},
@@ -265,7 +265,7 @@ Chart({
 **Why it looks this way:**
 - **Ink on warm paper, with a grey ladder:** lightness ranks importance, so the darkest mark is the point without any colour.
 - **Inter in fixed roles:** a bold title, heavy numbers, medium small axis labels. One neutral family keeps the page calm.
-- **Legend under the subtitle, at the left:** the frame reads as one block of text, title to encoding.
+- **Legend under the title, at the left:** the frame reads as one block of text, title to encoding.
 - **Flat finish, a dark tooltip:** nothing competes with the ink, and the tooltip inverts the page so it reads as a layer above it.
 
 ```python
@@ -276,7 +276,7 @@ ACCENT, ACCENT2, GREY, DOWN = "#22201c", "#e4572e", "#c4c1b8", "#e4572e"
 
 **Build:**
 - **One colour:** `ACCENT2` marks at most one thing per chart. A second coloured mark means neither is the point. A brand colour replaces the ink.
-- **The subtitle is the legend:** state the encoding in the subtext ("● 2025 · ○ 2024 · dashed = target") and hide the legend.
+- **Few keys:** name series on the marks (end labels, a word beside the bar) and hide the legend; otherwise use the theme's small legend under the title.
 - **Units for sparse data:** with a handful of values, draw them as units. Bars become rungs (`pictorialBar`, `"symbolRepeat": True`), a share becomes 100 gauge ticks, a day becomes one hairline bar. Bare marks on a baseline look unfinished at this size.
 - **Big numbers:** a rich-text title, the number at 48–64 px weight 800 with a small unit beside it, over a one-line caption.
 - **Landmarks only:** label the maximum, the latest value and the target, never every point.
