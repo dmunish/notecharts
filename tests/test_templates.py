@@ -200,6 +200,20 @@ def test_looks_colour_the_toolbox_and_zoom_slider(name):
     assert [p for p in paths if not has(p)] == []
 
 
+def _lab(color: str) -> tuple[float, float, float]:
+    r, g, b = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+               for x in (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))]
+    xyz = ((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b,
+           (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
+    fx, fy, fz = [t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116 for t in xyz]
+    return 116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)
+
+
+def _delta_e(a: str, b: str) -> float:
+    """CIELAB ΔE76: rough, but enough to tell colours that run together from ones that don't."""
+    return sum((x - y) ** 2 for x, y in zip(_lab(a), _lab(b))) ** 0.5
+
+
 def _contrast(a: str, b: str) -> float:
     def luminance(color):
         c = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -221,18 +235,16 @@ def test_looks_draw_gauge_text_readable_on_their_surface(name):
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
 def test_looks_keep_their_first_four_series_apart(name):
     # Paper's grey ladder once ran together from the third series (CIELAB ΔE 16).
-    def lab(color):
-        r, g, b = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
-                   for x in (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))]
-        xyz = ((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b,
-               (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
-        fx, fy, fz = [t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116 for t in xyz]
-        return 116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)
-
-    def delta_e(a, b):
-        return sum((x - y) ** 2 for x, y in zip(lab(a), lab(b))) ** 0.5
     colors = THEMES[name]['color'][:4]
-    assert min(delta_e(a, b) for i, a in enumerate(colors) for b in colors[i + 1:]) >= 24
+    assert min(_delta_e(a, b) for i, a in enumerate(colors) for b in colors[i + 1:]) >= 24
+
+
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'gradientColor' in theme])
+def test_looks_run_their_sequential_scale_one_way_in_lightness(name):
+    # Two stops of equal lightness read as categories, not as more or less.
+    lightness = [_lab(c)[0] for c in THEMES[name]['gradientColor']]
+    steps = [b - a for a, b in zip(lightness, lightness[1:])]
+    assert all(d > 2 for d in steps) or all(d < -2 for d in steps)
 
 
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items()
