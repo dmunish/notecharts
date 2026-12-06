@@ -572,7 +572,7 @@ terminal = THEMES["notecharts-dark"] | {
 }
 
 days = pd.date_range("2025-01-01", "2025-12-31")
-rate = np.where(days.dayofweek < 5, 5, 0.8) * np.where((days.month == 8) & (days.day < 22), 0.05, 1)
+rate = np.where(days.day_of_week < 5, 5, 0.8) * np.where((days.month == 8) & (days.day < 22), 0.05, 1)
 commits = rng.poisson(rate * rng.gamma(2, 0.6, len(days)))
 Chart({
     "title": {"text": f"{commits.sum():,} commits in 2025"},
