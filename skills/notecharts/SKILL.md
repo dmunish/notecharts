@@ -1,155 +1,169 @@
 ---
 name: notecharts
-description: Make interactive Apache ECharts charts in Jupyter, VS Code notebooks and Colab with the notecharts Python library, and export them as PNG, JPEG, SVG or HTML. Use when a notebook needs a chart (bar, line, scatter, histogram, boxplot, heatmap, pie, radar, maps, graphs, 3D, or anything in the ECharts gallery), when converting an ECharts JavaScript example to Python, or when styling charts with palettes, themes and fonts.
+description: Plots, charts and visualises data in Jupyter, VS Code notebooks and Colab with the notecharts Python library (Apache ECharts), and exports them as PNG, JPEG, SVG or HTML. Use when a notebook needs a chart or dashboard (bar, line, scatter, histogram, boxplot, heatmap, pie, radar, maps, networks, 3D, anything in the ECharts gallery), when a chart should be clearer, publication-ready or styled with palettes, themes and fonts, or when converting an ECharts JavaScript example to Python.
 ---
 
 # notecharts
 
-notecharts renders [Apache ECharts](https://echarts.apache.org) in notebooks. An ECharts option is written as a Python dict, **exactly as in the ECharts docs**, and `Chart(options)` displays it. Templates (`bar`, `line`, …) build those options from a DataFrame in one line.
+notecharts renders [Apache ECharts](https://echarts.apache.org) in notebooks. An ECharts option is written as a Python dict, **exactly as in the ECharts docs**, and `Chart(options)` displays it. Templates (`bar`, `line`, …) build those options from a DataFrame in one line. Install with `pip install notecharts`.
 
-```bash
-pip install notecharts
-```
+## Workflow
 
-## Choose the approach
+Copy this list into your notes and work through it for every chart someone else will see:
 
-| Need | Use |
-|---|---|
-| A common chart from a DataFrame, fast | a **template**: `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie`, `radar` |
-| A template, slightly adjusted | the template with `options={...}` (deep-merged on top) |
-| Anything else, or a gallery example | `Chart({...})` with ECharts options |
+1. **Explore or explain?** Exploring alone: a template, its defaults and tooltips are enough, and the [rules](#rules) still apply. Explaining: one point per chart, and as many charts as there are conclusions.
+2. **Choose the chart** by the relationship the point is about ([below](#choose-the-chart)).
+3. **Find the pattern.** If the situation is in [patterns.md](references/patterns.md) (movers, gaps to a target, Likert scales, growth, forecasts, highlight one, small multiples, …), adapt its "but this" code.
+4. **Choose the look** by where the chart ends up ([looks.md](references/looks.md#choose-a-look)); `"notecharts"` when nothing is said.
+5. **Build it.** A template when one fits; otherwise `Chart({...})` with [the baseline](references/features.md#the-baseline) and the [features](references/features.md) the point needs.
+6. **Render it and look at the image:** `chart.save("check.png")`, then open the PNG. Code that looks right still collides, hides the point or falls back to the wrong font ([what to check](references/looks.md#check-it-by-looking)).
+7. **Before you show it**, answer the [six questions](#before-you-show-it). Fix and render again until each is yes.
 
-Templates return a `Chart` whose `.options` are plain ECharts options. Start from a template, print `chart.options`, then copy and extend them into `Chart(...)` when a template can't express what's needed.
+## Choose the chart
+
+Readers judge position most accurately, then length, then angle and area, then colour. Put the comparison the point is about on a shared axis.
+
+| The point is about | Chart | In notecharts |
+|---|---|---|
+| change over time | line; bars for a few periods | `line(...)`; [difference](references/patterns.md#show-the-difference), [growth](references/patterns.md#compare-growth-on-one-scale), [seasons](references/patterns.md#show-the-seasons) |
+| ranking | sorted horizontal bars, dot plot | `bar(..., horizontal=True)` on sorted data |
+| magnitude | bars from zero; dots when the values are far from zero | `bar(...)`, `scatter` series on a category axis |
+| deviation from a reference | diverging bars, a target line | [gap to a target](references/patterns.md#show-the-gap-to-a-target), [balance](references/patterns.md#show-the-balance) |
+| part of a whole | sorted bars; a pie for 2–5 parts; a 100% bar per whole | [rank the parts](references/patterns.md#rank-the-parts); `treemap`, `sunburst` when nested |
+| distribution | histogram, boxes with their points, beeswarm | `histogram`, `boxplot`, [points behind the summary](references/patterns.md#show-the-points-behind-the-summary) |
+| correlation | scatter; heatmap for a matrix | `scatter(...)`, `heatmap(df.corr())`, [density](references/patterns.md#show-the-density) |
+| change between two states | slope chart, dumbbell | [movers](references/patterns.md#show-the-movers), [span](references/patterns.md#show-the-span) |
+| where | choropleth of rates, tile map | `map` series ([tile map](references/recipes.md#tile-map--editorial)) |
+| flow or connection | sankey, chord, network | [flows and networks](references/features.md#show-flows-and-networks) |
+
+## Rules
+
+Each rule fixes a silent way charts mislead or slow readers. They hold in every look and every pattern; this table is their only statement.
+
+| Rule | Why | How |
+|---|---|---|
+| Bars and areas start at zero | length or area is the value | no `min` on a bar's value axis; lines and dots may zoom (`"scale": True`); small differences far from zero: dots, not bars |
+| Up means more | a reversed value axis reads as the opposite trend | no `inverse` on value axes (`inverse` on a category axis, to put the first item on top, is fine) |
+| Dates on a time axis | category axes space irregular dates evenly | `"xAxis": {"type": "time"}` with `[date, value]` pairs or a date column |
+| Ordered x gets a line; categories never do | a line between categories invents a trend | lines for time and ordered bins; bars or dots for categories |
+| Lines wider than tall | slopes are what's read | about 2:1 for long time series |
+| Sort unordered categories by value | the ranking shows at a glance | keep natural orders (months, ratings, age bands); sort boxes by median |
+| Missing is not zero | `fillna(0)` invents values | leave NaN in; it becomes a gap ([pattern](references/patterns.md#show-whats-missing)) |
+| Normalise before comparing groups | totals mostly show which group is bigger | per capita, per 1,000, share; maps show rates, never raw counts |
+| Plot the quantity the point is about | readers won't subtract two lines or sum a stack in their heads | plot the difference, share or change itself |
+| Stack only what adds up | sums of rates mean nothing; only the bottom layer has a flat baseline | stack counts and money; otherwise lines or small multiples |
+| Grouped bars: few series, tight groups | past about 3 series the clusters blur | `"barGap": "10%"`; more series: small multiples |
+| One y-axis | two scales make any two lines look related | [index to a common start](references/patterns.md#compare-growth-on-one-scale) |
+| Log axis for skew and ratios | a few giants flatten the rest | `"type": "log"` when values span 100× or more; dots or lines, not bars |
+| Scale bubbles by area | `symbolSize` is a diameter: double it, quadruple the area | `"symbolSize": JS("v => Math.sqrt(v[2]) * 4")`; never `visualMap` `inRange.symbolSize` |
+| Fade dense scatters | overlap hides where points pile up | from ~1k points `"symbolSize": 4, "itemStyle": {"opacity": 0.3}`; past ~5k [hexbin](references/patterns.md#show-the-density) |
+| Try two or three bin widths | one width can hide or invent peaks | `histogram(df, x="price", bins=10)`, then 30, then 60 |
+| No 3D for 2D data | perspective distorts every value | 3D only for a real third dimension the reader can rotate |
+| Smooth only monotonically | plain smoothing overshoots, drawing peaks that never happened | `"smooth": True` always with `"smoothMonotone": "x"`, or don't smooth |
+| At most about 7 colours | past that, readers keep checking the key | [highlight one, grey the rest](references/patterns.md#highlight-one-grey-the-rest), fold into "Other", or facet |
+| Hue must mean something | a hue per bar implies a difference that isn't there | one series, one hue; `"colorBy": "data"` only when colour encodes a variable |
+| Same thing, same colour | readers carry colour meaning between charts | fix each category's colour across all charts; never reuse it for something else |
+| Sequential runs light to dark; diverging needs a real centre | hue order doesn't read as quantity; rainbows draw false boundaries | `palette("Viridis", n)`; `palette("RdBu", n)` centred on 0 or the average |
+| Never colour alone | 1 in 12 men confuse some hues; printers go grey | a second cue: label, pattern, shape; never red against green ([pattern](references/patterns.md#dont-rely-on-colour-alone)) |
+| Name series on the chart | a legend makes readers match colours back and forth | lines: `endLabel` (up to ~5, then highlight or facet); a legend only where labels can't sit (bars, areas, scatter groups) or for exploring |
+| Bar values at the bar end | mid-bar text breaks the length | inside the end (`"insideTop"`/`"insideRight"`, in a colour that contrasts with the bar) when every bar holds its label; just outside (`"top"`/`"right"`) otherwise; every bar labelled: hide the value axis |
+| Text ≥ 12 px, horizontal | small or rotated text gets skipped | [wrap, shorten or flip the axis](references/patterns.md#make-labels-easy-to-read); the heatmap template rotates column labels only when they can't fit |
+| Labels over lines get a halo | gridlines and other series cut through text | `"textBorderColor"`: the background, `"textBorderWidth": 3` |
+| Gridlines faint, across the value axis only | the eye reads values along them, nothing else | the looks do this; none at all when every value is labelled |
+| Round for people | extra digits are noise | 2–3 significant digits, `27%` not `27.03%`; units in the axis name or tooltip |
+
+## Before you show it
+
+1. **One point?** Could a reader say it after five seconds, without hovering?
+2. **Does the title say it**, and does the chart literally show what the title claims? A finding as the title when the chart makes one point for someone; plain words for what the data is on dashboards, live data and exploration ([titles](references/patterns.md#say-the-point-in-the-title)).
+3. **Does the eye land on the point?** Its context is quieter: grey, thinner or fainter. If every series matters, colour them all and name them on the chart.
+4. **Is every label direct, horizontal and at least 12 px**, with no legend an end label could replace?
+5. **Is anything misleading?** A bar axis not at zero, gaps drawn through, dates on a category axis, two y-axes, stacked rates, raw totals where rates belong.
+6. **Does it survive export and greyscale?** Key values written on, a second cue besides colour, and alt text for an exported image: the point in one sentence, then what is plotted.
 
 ## Templates
-
-The snippets below use these small frames. Swap in your own with the same kind of columns.
 
 ```python
 import numpy as np
 import pandas as pd
+from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, radar
 
 rng = np.random.default_rng(0)
 df = pd.DataFrame({"day": ["Mon", "Tue", "Wed", "Thu", "Fri"],
                    "sales": [120, 135, 128, 160, 172], "costs": [80, 90, 85, 95, 110]})
 runs = pd.DataFrame({"epoch": [*range(1, 11)] * 2, "run": ["a"] * 10 + ["b"] * 10,
                      "val_loss": [*np.linspace(1.0, 0.3, 10), *np.linspace(1.0, 0.4, 10)]})
-importances = pd.DataFrame({"feature": ["age", "income", "tenure", "region"],
-                            "importance": [0.42, 0.31, 0.18, 0.09]})
 penguins = pd.DataFrame({"species": np.repeat(["Adelie", "Gentoo"], 50),
                          "bill_length": np.r_[rng.normal(39, 2.5, 50), rng.normal(47, 3, 50)],
                          "body_mass": np.r_[rng.normal(3700, 450, 50), rng.normal(5100, 500, 50)]})
-prices = pd.DataFrame({"returns": rng.normal(0, 0.02, 500)})
-tips = pd.DataFrame({"day": np.repeat(["Thu", "Fri", "Sat", "Sun"], 30), "tip": rng.gamma(2, 1.5, 120)})
-teams = pd.DataFrame({"team": ["Alpha", "Beta"], "speed": [80, 65], "quality": [70, 90], "cost": [60, 75]})
 ```
 
 ```python
-from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, radar
-
 line(runs, x="epoch", y="val_loss", group="run")          # one line per run
 bar(df, x="day", y=["sales", "costs"], stack=True)        # one series per y column
-bar(importances, x="feature", y="importance", horizontal=True)
+bar(df.sort_values("sales"), x="day", y="sales", horizontal=True)
 scatter(penguins, x="bill_length", y="body_mass", group="species")  # z="depth" for 3D
-histogram(prices, x="returns", bins=40)
-boxplot(tips, x="day", y="tip")
+histogram(penguins, x="body_mass", bins=20)
+boxplot(penguins, x="species", y="body_mass")
 heatmap(penguins.corr(numeric_only=True))                 # or heatmap(df, x=..., y=..., value=...)
 pie(values={"Apples": 40, "Pears": 25})
-radar(teams, names="team", max=100)
+radar(axes=["speed", "quality", "cost"], values={"Alpha": [80, 70, 60], "Beta": [65, 90, 75]}, max=100)
 ```
 
 - **Data rule:** with `data` (a DataFrame or dict of columns), `x`/`y`/… are column names; without it, they are the values themselves. A list of `y` columns makes one series each; a dict `{"Label": "column"}` names them.
-- **Shared keywords:** `title`, `palette`, `font`, `options`, plus every `Chart` keyword (`width`, `height`, `theme`, …). Templates default to `theme="notecharts"` and `width=700`.
+- **Shared keywords:** `title`, `palette`, `font`, `options` (deep-merged on top), plus every `Chart` keyword (`width`, `height`, `theme`, …). Templates default to `theme="notecharts"` and `width=700`.
+- **Beyond a template:** its `.options` are plain ECharts options. Print them, then extend them into `Chart(...)`.
 
-Every signature, and how to adjust a template: [references/api.md](references/api.md#templates).
+Every signature: [api.md](references/api.md#templates).
 
 ## Chart
 
 ```python
-from notecharts import Chart, JS, palette
+from notecharts import Chart, JS
 
 Chart({
-    "title": {"text": "Weekly sales"},
+    "title": {"text": "Sales passed costs every day"},
     "tooltip": {"trigger": "axis", "confine": True},
     "toolbox": {"feature": {"saveAsImage": {"pixelRatio": 3}, "dataView": {"readOnly": True}, "restore": {}}},
-    "legend": {"type": "scroll"},
     "dataset": {"source": df},                    # DataFrame rows; the index is NOT included
     "xAxis": {"type": "category"},
     "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v.toLocaleString()")}},
-    "series": [{"type": "bar"}, {"type": "bar"}], # one per remaining column
-    "color": palette("Set2", 2),
+    "series": [{"type": "bar", "encode": {"x": "day", "y": "sales"}, "name": "Sales"},
+               {"type": "bar", "encode": {"x": "day", "y": "costs"}, "name": "Costs"}],
 }, width=700, height=400, theme="notecharts")
 ```
 
-`Chart(options, *, width="100%", height=500, theme="light", renderer="canvas", pixel_ratio=1)`. Numbers are pixels. The chart displays as a cell's last expression or with `display(chart)`.
+`Chart(options, *, width="100%", height=500, theme="light", renderer="canvas", pixel_ratio=1)`. Numbers are pixels. The chart displays as a cell's last expression or with `display(chart)`, and the options dict is never modified. Python values stand in for JSON, **recognised by type**:
 
-Python values are accepted wherever ECharts expects JSON, **recognised by type**:
+- DataFrames become row objects (for `dataset.source`, with `encode` picking columns by name); `df.reset_index()` keeps the index.
+- numpy arrays and Series become lists; dates become ISO strings; NaN, inf and NaT become `null` (a gap).
+- GeoJSON, GeoDataFrames and shapely shapes go **where the map name goes**: `"map": gdf`. There is no `registerMap`.
+- `JS("...")` is raw JavaScript for formatters, `renderItem` and other functions. It runs in the notebook: only trusted code.
 
-- DataFrames become row objects (for `dataset.source`); call `df.reset_index()` first to keep the index.
-- numpy arrays and pandas Series become lists; numpy scalars become numbers.
-- dates and timestamps become ISO strings; NaN, inf and NaT become `null` (a gap in a line).
-- GeoJSON dicts, GeoDataFrames and shapely shapes go **where the map name goes**: `"map": gdf`. There is no `registerMap`.
-- `JS("...")` is raw JavaScript, for formatters, `renderItem`, and other function options.
+Prefer `dataset` + `encode` for DataFrames; plain `data` lists when items need their own style or label. Look keys up at <https://echarts.apache.org/en/option.html> (3D: <https://echarts.apache.org/en/option-gl.html>). Full API, maps, 3D and editor types: [api.md](references/api.md).
 
-The options dict is never modified. Full API, maps, 3D, exports and editor types: [references/api.md](references/api.md).
-
-## Export
+## Export and live charts
 
 ```python
 chart = bar(df, x="day", y="sales")
 chart.to_image("png")      # bytes; displays as an image when it's the cell's last expression
 chart.save("chart.svg")    # format from the suffix: .html, .png, .jpeg or .svg (not .jpg)
 chart.save("chart.html")   # a whole page that embeds ECharts and the fonts, so it opens offline
-chart.to_html()            # embeddable <div> + <script> fragment
 ```
 
-Images render in a local headless Chromium-based browser (Chrome, Brave, Chromium, Edge; `NOTECHARTS_BROWSER` picks one). It stays open between exports, so only the first is slow. On Colab or bare Linux: `pip install playwright && playwright install --with-deps chromium`.
-
-## Live charts
-
-Two ways to redraw a chart while its data changes. Pick by what the reader needs:
-
-| | `display_id` (IPython, built in) | `chart.widget()` |
-|---|---|---|
-| Install | nothing | `pip install "notecharts[widget]"` |
-| Each update | a new chart replaces the old one | the same chart animates to the new options |
-| Clicks back in Python | no | `w.clicked` |
-| Reopened notebook, HTML export | shows the last chart | needs the kernel running |
-| Use it for | training curves and other loops | exploring, morphing chart types, reacting to clicks |
-
-A chart that follows a loop, such as a training run:
-
-```python
-from IPython.display import display
-
-handle = display(display_id=True)   # an empty output, filled by update()
-rows = []
-for epoch in range(1, 21):
-    rows.append({"epoch": epoch, "loss": round(1 / epoch, 3)})   # one epoch of training
-    handle.update(line(pd.DataFrame(rows), x="epoch", y="loss", options={"animation": False}))
-```
-
-A chart that stays live after the cell has run:
-
-```python
-w = bar(df, x="day", y="sales").widget()   # show w as a cell's last expression
-w.update({"series": [{"type": "pie", "data": [{"name": d, "value": v} for d, v in zip(df["day"], df["sales"])]}]})
-w.clicked                                  # {'seriesIndex', 'seriesName', 'name', 'dataIndex', 'value'} or None
-```
-
-Details for both: [references/api.md](references/api.md#live-charts).
+- Images render in a local headless Chromium-based browser (`NOTECHARTS_BROWSER` picks one). On Colab or bare Linux: `pip install playwright && playwright install --with-deps chromium`.
+- The first render in a notebook needs internet (jsDelivr, Google Fonts); exports and saved pages cache both and then work offline.
+- A chart that follows a loop: `handle = display(display_id=True)`, then `handle.update(chart)` each step. A chart that animates between updates and reports clicks: `chart.widget()` (`pip install "notecharts[widget]"`). Details: [api.md](references/api.md#live-charts).
 
 ## Styling
 
-- `theme=`: a look, `"notecharts"` and `"notecharts-dark"` (clean web, the template default), `"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`; stock `"light"` (the Chart default) or `"dark"`; or an ECharts theme dict. Each look brings its own Google Font.
-- `palette("Viridis", 5)` gives colours for `"color"`; `gradient("Plasma")` gives a gradient for any single colour option such as `areaStyle.color`. `browse_palettes()` shows all 185 palettes.
-- Any `fontFamily` is loaded from Google Fonts: `"textStyle": {"fontFamily": "Inter"}`, or `font="Inter"` on templates.
-
-Choosing and pulling off a look (editorial, academic, paper, studio): [references/looks.md](references/looks.md). What ECharts can do beyond the templates, by goal (annotations, small multiples, flows, beeswarms, axis breaks, timelines): [references/features.md](references/features.md). Palette, theme and font APIs: [references/api.md](references/api.md#colour).
+- `theme=`: a look, `"notecharts"` and `"notecharts-dark"` (the template default), `"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`; stock `"light"` (the `Chart` default) or `"dark"`; or a theme dict. Each look brings its own Google Font. Choosing, adapting and designing looks: [looks.md](references/looks.md).
+- `palette("Viridis", 5)` gives colours for `"color"`; `gradient("Plasma")` a gradient for any single colour option. `browse_palettes()` shows all 185.
+- Any `fontFamily` loads from Google Fonts: `"textStyle": {"fontFamily": "Inter"}`, or `font="Inter"` on templates.
 
 ## Converting ECharts JavaScript examples
 
-Copy the `option = {...}` object and translate the JavaScript syntax only; never rename keys:
+Copy the `option = {...}` object and translate the JavaScript syntax only; never rename current keys:
 
 | JavaScript | Python |
 |---|---|
@@ -159,17 +173,17 @@ Copy the `option = {...}` object and translate the JavaScript syntax only; never
 | `echarts.registerMap('HK', geoJson)` + `map: 'HK'` | `"map": geo_json` |
 | `myChart.setOption(option)` | `Chart(option)` |
 | data computed in JS loops | compute it in Python, pass lists, arrays or DataFrames |
+| `myChart.on(...)`, `setInterval`, `dispatchAction` | no equivalent; keep the declarative part ([what's not available](references/features.md#not-available-from-python)) |
 
-Finished charts that combine a pattern, a look and features (annotated lines, maps, a parliament, a regression figure, a forest plot, KPI cards, radar, a dashboard, a network, a radial clock, a 3D surface, a calendar): [references/recipes.md](references/recipes.md).
+Examples written before ECharts 5 carry keys that are deprecated now. Update them while converting:
 
-## Rules of thumb
+| Old | Now |
+|---|---|
+| `itemStyle: {normal: {...}, emphasis: {...}}` | `itemStyle: {...}` and a separate `emphasis: {itemStyle: {...}}` (same for `label`, `lineStyle`) |
+| `barBorderRadius` | `itemStyle.borderRadius` |
+| `grid.containLabel: true` | `grid.outerBoundsMode: "same"` (the looks set it) |
+| a grey bar series behind the data, for a track | `"showBackground": True` on the bar series |
+| `textStyle` inside `label`, `axisLabel` | the text keys directly on `label`, `axisLabel` |
+| `hoverAnimation` | `emphasis.scale` |
 
-- A hand-written `Chart` gets the baseline the templates add for free: a tooltip (`"trigger": "axis"` for line and bar), a toolbox (save at 3×, data view, restore), wheel zoom (`"dataZoom": [{"type": "inside"}]`) once the x axis has about 30 points, a zoom slider only for long data (hundreds of points), and a scrolling legend for two or more series. Then formatted numbers and dates, and the other finishing touches: [references/features.md](references/features.md#the-baseline).
-- Titles: state the finding when the chart makes one point for someone else; say plainly what the data is for dashboards, live data and exploration. Skip the subtitle unless it carries something important the title can't, such as the measure behind a finding, and then keep it to a few words.
-- Keep options declarative and as in the ECharts docs; look keys up at <https://echarts.apache.org/en/option.html> (3D: <https://echarts.apache.org/en/option-gl.html>).
-- Prefer `dataset` + `encode` for tabular data; it keeps data in one place and compresses well.
-- Large data is fine: numeric and timestamp columns are compressed (100k points ≈ 300 KB). Round floats (`df.round(2)`) to shrink it further.
-- `JS` runs arbitrary JavaScript in the notebook; only use trusted code.
-- First render needs internet (libraries load from jsDelivr, fonts from Google Fonts); image exports and saved `.html` pages cache both locally and then work offline. `NOTECHARTS_OFFLINE=1` makes notebook charts embed them too (1.5–2.5 MB each).
-
-Problems and their fixes: [references/api.md](references/api.md#problems).
+Finished charts that combine a pattern, a look and features: [recipes.md](references/recipes.md). Problems and their fixes: [api.md](references/api.md#problems).
