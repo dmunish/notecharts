@@ -65,7 +65,7 @@ Each rule fixes a silent way charts mislead or slow readers. They hold in every 
 | Same thing, same colour | readers carry colour meaning between charts | fix each category's colour across all charts; never reuse it for something else |
 | Sequential runs light to dark; diverging needs a real centre | hue order doesn't read as quantity; rainbows draw false boundaries | `palette("Viridis", n)`; `palette("RdBu", n)` centred on 0 or the average |
 | Never colour alone | 1 in 12 men confuse some hues; printers go grey | a second cue: label, pattern, shape; never red against green ([pattern](references/patterns.md#dont-rely-on-colour-alone)) |
-| Name series on the chart | a legend makes readers match colours back and forth | lines: `endLabel` (up to ~5, then highlight or facet); a legend only where labels can't sit (bars, areas, scatter groups) or for exploring |
+| Name series on the chart | a legend makes readers match colours back and forth | lines: `endLabel` up to ~5; past that, [highlight one, grey the rest](references/patterns.md#highlight-one-grey-the-rest) or facet, even when exploring; a legend only where labels can't sit (bars, areas, scatter groups) |
 | Bar values at the bar end | mid-bar text breaks the length | inside the end (`"insideTop"`/`"insideRight"`) when every bar holds its label in a colour that contrasts with the bar; just outside (`"top"`/`"right"`) otherwise; every bar labelled: hide the value axis |
 | Text ≥ 12 px, horizontal | small or rotated text gets skipped | [wrap, shorten or flip the axis](references/patterns.md#make-labels-easy-to-read); the heatmap template rotates column labels only when they can't fit |
 | Labels over lines get a halo | gridlines and other series cut through text | `"textBorderColor"`: the background, `"textBorderWidth": 3` |
@@ -151,6 +151,7 @@ chart.save("chart.svg")    # format from the suffix: .html, .png, .jpeg or .svg 
 chart.save("chart.html")   # a whole page that embeds ECharts and the fonts, so it opens offline
 ```
 
+- **A social post** is `theme="studio"` laid out at half size with double the pixels: `width=540, height=675, pixel_ratio=2` saves 1080 × 1350 (4:5, the feed's largest format); `540 × 540` for a square. Type sizes: [looks.md](references/looks.md#studio).
 - Images render in a local headless Chromium-based browser (`NOTECHARTS_BROWSER` picks one). On Colab or bare Linux: `pip install playwright && playwright install --with-deps chromium`.
 - The first render in a notebook needs internet (jsDelivr, Google Fonts); exports and saved pages cache both and then work offline.
 - A chart that follows a loop: `handle = display(display_id=True)`, then `handle.update(chart)` each step. A chart that animates between updates and reports clicks: `chart.widget()` (`pip install "notecharts[widget]"`). Details: [api.md](references/api.md#live-charts).

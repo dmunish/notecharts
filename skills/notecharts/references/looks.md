@@ -355,7 +355,7 @@ INK, MUTED = "#e8eaf6", "#8c92ad"
 - **Glow is per series:** a theme can't give a shadow its series' colour, so set `lineStyle: {"shadowBlur": 16, "shadowColor": <the series colour>}` on the hero series.
 - **Gradients:** a fade from the series colour to transparent under the hero line.
 - **Donuts with a centre:** `"radius": ["45%", "72%"]`, with the headline number as a centred rich-text title and every slice named at its edge.
-- **Social posts:** lay the chart out at half size and double the pixels: `width=540, height=675, pixel_ratio=2` exports 1080 × 1350 (4:5, the feed's largest format) with type at its usual sizes; `540 × 540` for square. Raise the title to about 28 px and labels to 14–16 px, since it is read on a phone.
+- **Social posts:** size them as [SKILL.md](../SKILL.md#export-and-live-charts) says, then raise the title to about 28 px and labels to 14–16 px, since it is read on a phone.
 
 **Avoid:** glow on more than one or two series, five or more saturated hues, and 3D unless the third dimension is data (ECharts-GL `bar3D` and `surface` for real x, y, z). Glow and gradients are style, and fine. A 3D bar that hides its value is not.
 
