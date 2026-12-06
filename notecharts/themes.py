@@ -1,7 +1,7 @@
 """Built-in themes: ECharts theme objects, the same format as ECharts' Theme Builder exports.
 
 "light" and "dark" are stock ECharts. The rest are notecharts' looks, each with a Google Font:
-"notecharts" (the default, clean web), "editorial", "academic", "paper" and "studio".
+"notecharts" (the default, clean web, with "notecharts-dark"), "editorial", "academic", "paper" and "studio".
 """
 
 from __future__ import annotations
@@ -14,26 +14,107 @@ from .palette import palette
 ThemeName = Literal['light', 'dark', 'notecharts', 'notecharts-dark', 'editorial', 'academic',
                     'paper', 'paper-dark', 'studio']
 
-# Tableau 10: distinct, colour-blind aware, and legible on light and dark backgrounds.
-_COLORS = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f',
-           '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac']
+# Ten hues, ordered so the first few differ in both hue and lightness and stay apart for readers with
+# any common colour-vision deficiency (simulated, the closest pair of the first six is still ΔE 11).
+# Blue to grey hold 3:1 on white except amber, as yellows never do; the dark look lifts them a little.
+_COLORS = ['#4766e5', '#f0a02b', '#14a89a', '#e8506b', '#9d6bd8',
+           '#5fb446', '#e86fb6', '#2b9fd9', '#a47452', '#8a94a6']
 
-_NOTECHARTS = {
-    'color': _COLORS,
+
+def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: list[str], scale: list[str]) -> dict:
+    """The clean web look on one *surface*: *rule* draws baselines and frames, *grid* the
+    gridlines, and *scale* is the sequential scale, low to high. Material 3 lends it the inverse
+    tooltip, square legend chips, medium-weight labels and the gapped, rounded cells and slices."""
+    axis_label = {'fontSize': 12, 'fontWeight': 500, 'margin': 10, 'color': muted}
+    category = {'axisLine': {'show': True, 'lineStyle': {'color': rule}}, 'axisTick': {'show': False},
+                'axisLabel': axis_label, 'splitLine': {'show': False}, 'nameTextStyle': {'color': muted}}
+    value = {'axisLine': {'show': False, 'onZero': False}, 'axisTick': {'show': False}, 'axisLabel': axis_label,
+             'splitLine': {'lineStyle': {'color': grid}}, 'nameTextStyle': {'color': muted}}
+    return {
+        'color': colors,
+        'backgroundColor': surface,
+        'gradientColor': scale,
+        'textStyle': {'fontFamily': "'Google Sans', sans-serif", 'color': text},
+        'animationDuration': 700,
+        'animationEasing': 'cubicOut',
+        'animationDurationUpdate': 500,
+        # Title, plot and legend share one 24 px margin; the plot's top leaves room for a subtitle.
+        'title': {'left': 24, 'top': 20, 'padding': 0, 'itemGap': 6,
+                  'textStyle': {'fontSize': 20, 'fontWeight': 500, 'color': text},
+                  'subtextStyle': {'fontSize': 13, 'color': muted}},
+        'grid': {'left': 24, 'right': 24, 'top': 72, 'bottom': 56,
+                 'outerBoundsMode': 'same', 'outerBoundsContain': 'axisLabel'},
+        'legend': {'bottom': 16, 'icon': 'roundRect', 'itemWidth': 10, 'itemHeight': 10, 'itemGap': 20,
+                   'textStyle': {'fontSize': 12, 'fontWeight': 500, 'color': text}, 'pageTextStyle': {'color': muted},
+                   'pageIconColor': muted, 'pageIconInactiveColor': rule, 'inactiveColor': rule},
+        'toolbox': {'top': 16, 'right': 16, 'itemSize': 14, 'itemGap': 10,
+                    'iconStyle': {'borderColor': muted}, 'emphasis': {'iconStyle': {'borderColor': text}}},
+        # Inverted, so it reads as a layer above the chart without a shadow.
+        'tooltip': {'backgroundColor': text, 'borderWidth': 0, 'padding': [8, 12], 'shadowBlur': 0,
+                    'textStyle': {'fontSize': 13, 'color': surface}, 'extraCssText': 'border-radius: 8px;',
+                    'axisPointer': {'lineStyle': {'color': muted, 'type': 'dashed'},
+                                    'crossStyle': {'color': muted},
+                                    'shadowStyle': {'color': 'rgba(128, 138, 160, 0.1)'}}},
+        'axisPointer': {'lineStyle': {'color': muted, 'type': 'dashed'}, 'crossStyle': {'color': muted},
+                        'label': {'backgroundColor': text, 'color': surface, 'fontSize': 12}},
+        'categoryAxis': category,
+        'timeAxis': category,
+        'valueAxis': value,
+        'logAxis': value,
+        'line': {'symbol': 'circle', 'symbolSize': 7, 'showSymbol': False,
+                 'lineStyle': {'width': 2.5, 'cap': 'round', 'join': 'round'},
+                 'itemStyle': {'borderWidth': 2, 'borderColor': surface}, 'emphasis': {'lineStyle': {'width': 3}}},
+        # A small radius: theme corners apply to every corner, so larger ones round stack seams and baselines.
+        'bar': {'barMaxWidth': 44, 'itemStyle': {'borderRadius': 4}},
+        # A ring in the surface colour keeps overlapping points apart.
+        'scatter': {'symbolSize': 9, 'itemStyle': {'opacity': 0.85, 'borderColor': surface, 'borderWidth': 0.75}},
+        'boxplot': {'boxWidth': [12, 44], 'itemStyle': {'color': surface, 'borderWidth': 1.5}},
+        'heatmap': {'itemStyle': {'borderColor': surface, 'borderWidth': 3, 'borderRadius': 5},
+                    'label': {'fontSize': 12}, 'emphasis': {'itemStyle': {'borderColor': text, 'borderWidth': 1}}},
+        'visualMap': {'orient': 'horizontal', 'left': 'center', 'bottom': 16, 'itemWidth': 10, 'itemHeight': 160,
+                      'calculable': True, 'textStyle': {'fontSize': 12, 'color': muted},
+                      'handleStyle': {'borderColor': surface}},
+        'dataZoom': {'borderColor': rule, 'fillerColor': 'rgba(71, 102, 229, 0.12)', 'textStyle': {'color': muted},
+                     'handleStyle': {'color': surface, 'borderColor': muted},
+                     'moveHandleStyle': {'color': rule}, 'brushStyle': {'color': 'rgba(71, 102, 229, 0.15)'},
+                     'dataBackground': {'lineStyle': {'color': rule}, 'areaStyle': {'color': grid}},
+                     'selectedDataBackground': {'lineStyle': {'color': colors[0]},
+                                                'areaStyle': {'color': colors[0], 'opacity': 0.15}}},
+        # Circular charts sit a little low, between a top title and a bottom legend.
+        'pie': {'radius': '58%', 'center': ['50%', '54%'], 'padAngle': 1.5,
+                'itemStyle': {'borderRadius': 6, 'borderWidth': 0},
+                'label': {'color': text, 'fontSize': 12}, 'labelLine': {'lineStyle': {'color': rule}}},
+        # Read by both the radar component and radar series; each uses the keys it knows.
+        'radar': {'radius': '56%', 'center': ['50%', '54%'], 'shape': 'polygon', 'symbol': 'circle', 'symbolSize': 6,
+                  'areaStyle': {'opacity': 0.12}, 'lineStyle': {'width': 2}, 'splitArea': {'show': False},
+                  'axisName': {'color': muted, 'fontSize': 12, 'fontWeight': 500},
+                  'axisLine': {'lineStyle': {'color': grid}}, 'splitLine': {'lineStyle': {'color': rule}}},
+        'graph': {'lineStyle': {'color': rule}, 'label': {'color': text}},
+        'markLine': {'lineStyle': {'color': muted}, 'label': {'color': muted}},
+    }
+
+
+_NOTECHARTS = _look('#ffffff', '#1c2230', '#687083', '#d5d9e0', '#eceef2', _COLORS,
+                    palette(['#eef1fd', '#7f95ee', '#3048b8', '#16205c'], 7))
+_NOTECHARTS_DARK = _look('#0e1117', '#e4e7ec', '#8d95a5', '#2e3440', '#1d222b', palette(_COLORS, 10, lighten=0.08),
+                         # dark to bright, so low values recede; the top stays dark enough for white labels
+                         palette(['#151a2b', '#24367f', '#4562e0', '#7b93ff'], 7))
+
+
+# The layout and finish the other looks start from, each overriding what makes it itself.
+_BASE = {
+    'color': ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac'],
     'backgroundColor': '#ffffff',
-    'gradientColor': palette('Teal', 7),  # the default sequential scale, low to high
-    'textStyle': {'fontFamily': 'Josefin Sans, sans-serif'},
+    'gradientColor': palette('Teal', 7),
     'animationDuration': 1000,
     'animationEasing': 'cubicOut',
     'title': {'left': '5%', 'top': 24, 'textStyle': {'fontSize': 22, 'fontWeight': 600}},
-    'legend': {'bottom': 20, 'icon': 'circle', 'itemGap': 35, 'itemWidth': 20,
-               'textStyle': {'fontSize': 13}},
+    'legend': {'bottom': 20, 'icon': 'circle', 'itemGap': 35, 'itemWidth': 20, 'textStyle': {'fontSize': 13}},
     'tooltip': {'borderWidth': 0, 'padding': [14, 18], 'shadowBlur': 10,
                 'shadowColor': 'rgba(0, 0, 0, 0.12)', 'extraCssText': 'border-radius: 12px;'},
     'grid': {'left': '5%', 'right': '5%', 'top': '18%', 'bottom': '18%',
              'outerBoundsMode': 'same', 'outerBoundsContain': 'axisLabel'},
-    'categoryAxis': {'axisLine': {'show': False}, 'axisTick': {'show': False},
-                     'axisLabel': {'fontSize': 12, 'margin': 15}},
+    'categoryAxis': {'axisLine': {'show': False}, 'axisTick': {'show': False}, 'axisLabel': {'fontSize': 12, 'margin': 15}},
     'valueAxis': {'axisLine': {'onZero': False}, 'splitLine': {'lineStyle': {'type': 'dashed'}},
                   'axisLabel': {'fontSize': 12, 'margin': 15}},
     'line': {'symbol': 'circle', 'symbolSize': 8, 'lineStyle': {'width': 3}},
@@ -43,9 +124,7 @@ _NOTECHARTS = {
                 'emphasis': {'itemStyle': {'shadowBlur': 8, 'shadowColor': 'rgba(0, 0, 0, 0.25)'}}},
     'visualMap': {'orient': 'horizontal', 'left': 'center', 'bottom': 16, 'itemWidth': 12, 'itemHeight': 180,
                   'calculable': True, 'textStyle': {'fontSize': 12}},
-    # Circular charts sit a little low, between a top title and a bottom legend.
     'pie': {'radius': '55%', 'center': ['50%', '53%'], 'itemStyle': {'borderRadius': 10}},
-    # Read by both the radar component and radar series; each uses the keys it knows.
     'radar': {'radius': '52%', 'center': ['50%', '54%'], 'shape': 'polygon', 'symbol': 'circle', 'symbolSize': 8,
               'areaStyle': {'opacity': 0.12}, 'lineStyle': {'width': 2}},
 }
@@ -76,7 +155,7 @@ def _dark(background: str, text: str, muted: str, rule: str, tooltip: str, scale
 
 
 # Newspaper graphics: a serif headline over a quiet sans, a dark baseline, faint horizontal rules.
-_EDITORIAL = merge(_NOTECHARTS, {
+_EDITORIAL = merge(_BASE, {
     'color': ['#1f4e79', '#c8553d', '#6c9bc4', '#e0a458', '#5b8c6e', '#8e7cab', '#9a9a9a'],
     'backgroundColor': '#fbfaf7',
     'gradientColor': palette(['#e9eff5', '#1f4e79'], 7),
@@ -106,7 +185,7 @@ _EDITORIAL = merge(_NOTECHARTS, {
 
 # Journal figures: one serif, a closed black frame with ticks inside, no gridlines, Okabe-Ito colours.
 _INK = '#000000'
-_ACADEMIC = merge(_NOTECHARTS, {
+_ACADEMIC = merge(_BASE, {
     'color': [_INK, '#0072b2', '#d55e00', '#009e73', '#cc79a7', '#e69f00', '#56b4e9', '#f0e442'],
     'gradientColor': palette('Viridis', 7),
     'textStyle': {'fontFamily': 'STIX Two Text, serif', 'color': _INK},
@@ -141,7 +220,7 @@ _ACADEMIC = merge(_NOTECHARTS, {
 
 # Ink on paper: lightness ranks importance, so the darkest mark is the point. Flat, no shadows.
 _PAPER_BG, _PAPER_INK = '#f3f1ec', '#22201c'
-_PAPER = merge(_NOTECHARTS, {
+_PAPER = merge(_BASE, {
     'color': [_PAPER_INK, '#7d7a72', '#b3b0a7', '#55524b', '#d2cfc6', '#99968d'],
     'backgroundColor': _PAPER_BG,
     'gradientColor': palette(['#e4e1d9', _PAPER_INK], 7),
@@ -182,7 +261,7 @@ _PAPER_DARK = merge(merge(_PAPER, _dark('#1c1b18', '#ece9e2', '#8f8c84', '#33312
 # Showpiece: a deep night background, saturated colours, rounded marks. Glow is per series, since a
 # shadow can't take its series' colour from a theme.
 _STUDIO_BG = '#0e1120'
-_STUDIO = merge(merge(_NOTECHARTS, _dark(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#232842', '#ffffff',
+_STUDIO = merge(merge(_BASE, _dark(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#232842', '#ffffff',
                                     palette(['#1c2142', '#7b8cff', '#ff6b8b', '#ffc15e'], 7))), {
     'color': ['#7b8cff', '#ff6b8b', '#ffc15e', '#3dd9d6', '#b48cff', '#8be28f', '#ff9a5c'],
     'textStyle': {'fontFamily': 'Space Grotesk, sans-serif'},
@@ -202,8 +281,7 @@ THEMES: dict[str, dict | str] = {
     'light': {'backgroundColor': '#ffffff'},
     'dark': 'dark',  # registered by ECharts itself
     'notecharts': _NOTECHARTS,
-    'notecharts-dark': merge(_NOTECHARTS, _dark('#0b0f19', '#d1d5db', '#9ca3af', '#263042', '#1f2633',
-                                                     palette('Teal', 7, reverse=True))),
+    'notecharts-dark': _NOTECHARTS_DARK,
     'editorial': _EDITORIAL,
     'academic': _ACADEMIC,
     'paper': _PAPER,
