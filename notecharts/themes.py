@@ -234,6 +234,8 @@ _ACADEMIC = merge(_BASE, {
 } | _furniture('#ffffff', _INK, '#555555', '#999999', '#e6e6e6', '#0072b2'))
 
 # Ink on paper: lightness ranks importance, so the darkest mark is the point. Flat, no shadows.
+# Oswald, condensed, reads as a slide or poster and keeps long legends on one row; at 12 px its
+# medium weight looks heavy, so labels stay at 400.
 # Three evenly spaced steps from the ink keep three series apart even as thin lines and small points;
 # past three, paper highlights one series and greys the rest rather than adding steps.
 _PAPER_BG, _PAPER_INK = '#f3f1ec', '#22201c'
@@ -241,7 +243,7 @@ _PAPER = merge(_BASE, {
     'color': [_PAPER_INK, '#64625d', '#a7a5a0', '#45433f', '#86847f', '#c6c4bf'],
     'backgroundColor': _PAPER_BG,
     'gradientColor': palette(['#e4e1d9', _PAPER_INK], 7),
-    'textStyle': {'fontFamily': 'Inter, sans-serif', 'color': _PAPER_INK},
+    'textStyle': {'fontFamily': 'Oswald, sans-serif', 'color': _PAPER_INK},
     'animationDuration': 900,
     'animationEasing': 'quarticOut',
     'title': {'left': 28, 'top': 24, 'itemGap': 6,
@@ -253,9 +255,9 @@ _PAPER = merge(_BASE, {
                 'textStyle': {'color': _PAPER_BG, 'fontSize': 12}, 'extraCssText': 'border-radius: 10px;'},
     'grid': {'left': 28, 'right': 28, 'top': 112, 'bottom': 40},
     'categoryAxis': {'axisLine': {'show': True, 'lineStyle': {'color': '#c9c6bd'}},
-                     'axisLabel': {'fontSize': 12, 'fontWeight': 500, 'margin': 12, 'color': '#6f6c64'}, 'nameGap': 8},
+                     'axisLabel': {'fontSize': 12, 'fontWeight': 400, 'margin': 12, 'color': '#6f6c64'}, 'nameGap': 8},
     'valueAxis': {'axisLine': {'show': False}, 'splitLine': {'lineStyle': {'type': 'solid', 'color': '#e3e0d8'}},
-                  'axisLabel': {'fontSize': 12, 'fontWeight': 500, 'margin': 12, 'color': '#6f6c64'}, 'nameGap': 8},
+                  'axisLabel': {'fontSize': 12, 'fontWeight': 400, 'margin': 12, 'color': '#6f6c64'}, 'nameGap': 8},
     'line': {'symbol': 'circle', 'symbolSize': 6, 'lineStyle': {'width': 2}},
     'scatter': {'symbolSize': 8},
     'bar': {'barCategoryGap': '45%', 'itemStyle': {'borderRadius': 3}},
