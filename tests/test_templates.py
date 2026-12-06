@@ -218,6 +218,17 @@ def test_looks_draw_gauge_text_readable_on_their_surface(name):
         assert _contrast(gauge.get(part, {}).get('color', '#464646'), theme['backgroundColor']) >= 4.5, part
 
 
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items()
+                                  if isinstance(theme, dict) and isinstance(theme.get('legend', {}).get('top'), int)])
+def test_looks_with_a_top_legend_keep_axis_names_clear_of_it(name):
+    # A y-axis name sits nameGap above the plot; too close to the legend, it reads as a second legend row.
+    theme = THEMES[name]
+    legend = theme['legend']
+    legend_bottom = legend['top'] + max(legend.get('itemHeight', 14), legend['textStyle'].get('fontSize', 12))
+    name_top = theme['grid']['top'] - theme['valueAxis'].get('nameGap', 15) - 12
+    assert name_top - legend_bottom >= 6
+
+
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
 def test_looks_that_outline_bars_keep_the_outline_off_legend_chips(name):
     # A legend chip inherits its series' border, which fills a thin chip and hides the series colour.
