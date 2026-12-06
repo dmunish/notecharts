@@ -21,6 +21,22 @@ _COLORS = ['#4766e5', '#f0a02b', '#14a89a', '#e8506b', '#9d6bd8',
            '#5fb446', '#e86fb6', '#2b9fd9', '#a47452', '#8a94a6']
 
 
+def _controls(surface: str, text: str, muted: str, rule: str, grid: str, accent: str) -> dict:
+    """The toolbox and zoom slider in a look's own greys: furniture, so muted at rest and *text* on
+    hover, with *accent* only for the selected range. Left out, ECharts draws them in its own blue."""
+    tint = palette([accent], 1, alpha=0.12)[0]
+    return {
+        'toolbox': {'iconStyle': {'borderColor': muted}, 'emphasis': {'iconStyle': {'borderColor': text}}},
+        'dataZoom': {'borderColor': rule, 'fillerColor': tint, 'textStyle': {'color': muted},
+                     'handleStyle': {'color': surface, 'borderColor': muted}, 'moveHandleStyle': {'color': rule},
+                     'brushStyle': {'color': tint},
+                     'dataBackground': {'lineStyle': {'color': rule}, 'areaStyle': {'color': grid}},
+                     'selectedDataBackground': {'lineStyle': {'color': accent},
+                                                'areaStyle': {'color': accent, 'opacity': 0.15}},
+                     'emphasis': {'handleStyle': {'borderColor': text}, 'moveHandleStyle': {'color': muted}}},
+    }
+
+
 def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: list[str], scale: list[str]) -> dict:
     """The clean web look on one *surface*: *rule* draws baselines and frames, *grid* the
     gridlines, and *scale* is the sequential scale, low to high. Material 3 lends it the inverse
@@ -30,7 +46,7 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
                 'axisLabel': axis_label, 'splitLine': {'show': False}, 'nameTextStyle': {'color': muted}}
     value = {'axisLine': {'show': False, 'onZero': False}, 'axisTick': {'show': False}, 'axisLabel': axis_label,
              'splitLine': {'lineStyle': {'color': grid}}, 'nameTextStyle': {'color': muted}}
-    return {
+    return merge({
         'color': colors,
         'backgroundColor': surface,
         'gradientColor': scale,
@@ -47,8 +63,7 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
         'legend': {'bottom': 16, 'icon': 'roundRect', 'itemWidth': 10, 'itemHeight': 10, 'itemGap': 20,
                    'textStyle': {'fontSize': 12, 'fontWeight': 500, 'color': text}, 'pageTextStyle': {'color': muted},
                    'pageIconColor': muted, 'pageIconInactiveColor': rule, 'inactiveColor': rule},
-        'toolbox': {'top': 16, 'right': 16, 'itemSize': 14, 'itemGap': 10,
-                    'iconStyle': {'borderColor': muted}, 'emphasis': {'iconStyle': {'borderColor': text}}},
+        'toolbox': {'top': 16, 'right': 16, 'itemSize': 14, 'itemGap': 10},
         # Inverted, so it reads as a layer above the chart without a shadow.
         'tooltip': {'backgroundColor': text, 'borderWidth': 0, 'padding': [8, 12], 'shadowBlur': 0,
                     'textStyle': {'fontSize': 13, 'color': surface}, 'extraCssText': 'border-radius: 8px;',
@@ -74,12 +89,6 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
         'visualMap': {'orient': 'horizontal', 'left': 'center', 'bottom': 16, 'itemWidth': 10, 'itemHeight': 160,
                       'calculable': True, 'textStyle': {'fontSize': 12, 'color': muted},
                       'handleStyle': {'borderColor': surface}},
-        'dataZoom': {'borderColor': rule, 'fillerColor': 'rgba(71, 102, 229, 0.12)', 'textStyle': {'color': muted},
-                     'handleStyle': {'color': surface, 'borderColor': muted},
-                     'moveHandleStyle': {'color': rule}, 'brushStyle': {'color': 'rgba(71, 102, 229, 0.15)'},
-                     'dataBackground': {'lineStyle': {'color': rule}, 'areaStyle': {'color': grid}},
-                     'selectedDataBackground': {'lineStyle': {'color': colors[0]},
-                                                'areaStyle': {'color': colors[0], 'opacity': 0.15}}},
         # Circular charts sit a little low, between a top title and a bottom legend.
         'pie': {'radius': '58%', 'center': ['50%', '54%'], 'padAngle': 1.5,
                 'itemStyle': {'borderRadius': 6, 'borderWidth': 0},
@@ -91,7 +100,7 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
                   'axisLine': {'lineStyle': {'color': grid}}, 'splitLine': {'lineStyle': {'color': rule}}},
         'graph': {'lineStyle': {'color': rule}, 'label': {'color': text}},
         'markLine': {'lineStyle': {'color': muted}, 'label': {'color': muted}},
-    }
+    }, _controls(surface, text, muted, rule, grid, colors[0]))
 
 
 _NOTECHARTS = _look('#ffffff', '#1c2230', '#687083', '#d5d9e0', '#eceef2', _COLORS,
@@ -147,7 +156,6 @@ def _dark(background: str, text: str, muted: str, rule: str, tooltip: str, scale
         'radar': {'axisName': {'color': muted}, 'axisLine': {'lineStyle': {'color': rule}},
                   'splitLine': {'lineStyle': {'color': rule}}, 'splitArea': {'show': False},
                   'areaStyle': {'opacity': 0.25}},
-        'toolbox': {'iconStyle': {'borderColor': muted}},
         'heatmap': {'itemStyle': {'borderColor': background}},
         'pie': {'itemStyle': {'borderColor': background}},
         'visualMap': {'textStyle': {'color': text}},
@@ -181,7 +189,7 @@ _EDITORIAL = merge(_BASE, {
     'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
     'heatmap': {'itemStyle': {'borderColor': '#fbfaf7', 'borderWidth': 1}},
     'pie': {'radius': '50%', 'center': ['50%', '60%'], 'itemStyle': {'borderRadius': 0, 'borderColor': '#fbfaf7', 'borderWidth': 1.5}},
-})
+} | _controls('#fbfaf7', '#121212', '#666666', '#cccccc', '#e2e0db', '#1f4e79'))
 
 # Journal figures: one serif, a closed black frame with ticks inside, no gridlines, Okabe-Ito colours.
 _INK = '#000000'
@@ -216,7 +224,7 @@ _ACADEMIC = merge(_BASE, {
     'radar': {'shape': 'circle', 'areaStyle': {'opacity': 0}, 'lineStyle': {'width': 1.5},
               'axisLine': {'lineStyle': {'color': '#999999'}}, 'splitLine': {'lineStyle': {'color': '#cccccc'}},
               'splitArea': {'show': False}, 'axisName': {'color': _INK}},
-})
+} | _controls('#ffffff', _INK, '#555555', '#999999', '#e6e6e6', '#0072b2'))
 
 # Ink on paper: lightness ranks importance, so the darkest mark is the point. Flat, no shadows.
 _PAPER_BG, _PAPER_INK = '#f3f1ec', '#22201c'
@@ -250,13 +258,13 @@ _PAPER = merge(_BASE, {
     'radar': {'areaStyle': {'opacity': 0.08}, 'splitArea': {'show': False},
               'splitLine': {'lineStyle': {'color': '#dcd9d0'}}, 'axisLine': {'lineStyle': {'color': '#dcd9d0'}},
               'axisName': {'color': '#6f6c64'}},
-})
+} | _controls(_PAPER_BG, _PAPER_INK, '#6f6c64', '#c9c6bd', '#e3e0d8', _PAPER_INK))
 
 _PAPER_DARK = merge(merge(_PAPER, _dark('#1c1b18', '#ece9e2', '#8f8c84', '#33312c', '#ece9e2',
                                        palette(['#2c2a26', '#ece9e2'], 7))), {
     'color': ['#ece9e2', '#8f8c84', '#5c5a54', '#bdbab2', '#46443f', '#a6a39b'],
     'tooltip': {'textStyle': {'color': '#1c1b18'}},
-})
+} | _controls('#1c1b18', '#ece9e2', '#8f8c84', '#46443f', '#33312c', '#ece9e2'))
 
 # Showpiece: a deep night background, saturated colours, rounded marks. Glow is per series, since a
 # shadow can't take its series' colour from a theme.
@@ -275,7 +283,7 @@ _STUDIO = merge(merge(_BASE, _dark(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#232842', 
     'pie': {'radius': '50%', 'center': ['50%', '60%'], 'padAngle': 2, 'itemStyle': {'borderRadius': 12, 'borderWidth': 0}},
     'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
     'heatmap': {'itemStyle': {'borderWidth': 2, 'borderRadius': 4}},
-})
+} | _controls(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#3a4060', '#232842', '#7b8cff'))
 
 THEMES: dict[str, dict | str] = {
     'light': {'backgroundColor': '#ffffff'},
