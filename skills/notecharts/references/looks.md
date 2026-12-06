@@ -389,7 +389,7 @@ Chart({
 
 Each look loads its font from Google Fonts, and any `fontFamily` in options or a theme loads the same way, in weights 300–800.
 
-- **Change the font:** `font="IBM Plex Sans"` on a template, or `"textStyle": {"fontFamily": "IBM Plex Sans"}` in options. Change only the title with `"title": {"textStyle": {"fontFamily": "Fraunces"}}`.
+- **Change only the title's font:** `"title": {"textStyle": {"fontFamily": "Fraunces"}}`; the whole chart's: `font=` on a template or `textStyle.fontFamily`.
 - **Pairings that work:** Fraunces or Source Serif 4 over Inter (editorial); IBM Plex Sans with IBM Plex Mono (technical); DM Sans or Outfit (product); Bebas Neue titles over Inter (posters, titles only).
 
 A custom look reused across a project is defined once, in a module, and imported everywhere.

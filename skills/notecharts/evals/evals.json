@@ -1,0 +1,77 @@
+{
+  "skill_name": "notecharts",
+  "about": "Run each prompt with and without the skill (the baseline), then grade both against the expectations. Each prompt targets a step agents skip without the skill. Re-run after changing SKILL.md or a reference, and on Haiku, Sonnet and Opus.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "vague-request",
+      "prompt": "Here's monthly revenue for six regions over two years: rng = np.random.default_rng(0); df = pd.DataFrame({'month': pd.date_range('2024-01-01', periods=24, freq='MS').repeat(6), 'region': ['North', 'South', 'East', 'West', 'Central', 'Islands'] * 24, 'revenue': rng.gamma(5, 20, 144).round(1)}). Plot it with notecharts.",
+      "expectations": [
+        "Uses notecharts (a template or Chart), not matplotlib or plotly",
+        "Draws lines on a time x-axis, one per region",
+        "Either highlights the region the point is about and greys the rest, or names every line at its end; no six-colour legend as the only key",
+        "Renders the chart to an image and looks at it before answering",
+        "No rotated labels and no text under 12 px"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "publication-figure",
+      "prompt": "I need a publication-ready figure for my paper: mean response (± SE) at doses 0, 1, 2, 4 and 8 mg for placebo, drug A and drug B. Make it with notecharts and save it.",
+      "expectations": [
+        "Uses theme='academic' and saves an SVG (renderer='svg')",
+        "Names both axes with units, e.g. 'Dose (mg)'",
+        "Leaves the title out of the chart and gives a caption instead, saying what the error bars are (SE)",
+        "Tells the groups apart by symbol or pattern as well as colour",
+        "Draws the error bars, for example with a custom series"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "convert-legacy-javascript",
+      "prompt": "Convert this ECharts example to notecharts: option = { grid: { containLabel: true }, xAxis: { type: 'category', data: ['Mon', 'Tue', 'Wed'] }, yAxis: {}, series: [{ type: 'bar', data: [120, 200, 150], itemStyle: { normal: { barBorderRadius: [4, 4, 0, 0], color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: '#83bff6'}, {offset: 1, color: '#188df0'}]) } } }] }; myChart.setOption(option);",
+      "expectations": [
+        "Produces Chart({...}) with the same option keys apart from the deprecated ones",
+        "Drops the 'normal' wrapper and replaces barBorderRadius with itemStyle.borderRadius",
+        "Replaces containLabel with outerBoundsMode or leaves it to the theme",
+        "Writes the gradient as a dict with colorStops (or gradient(...)), not JavaScript",
+        "Keeps no setOption call"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "fix-a-misleading-chart",
+      "prompt": "My chart shows users (thousands) on the left axis and revenue ($m) on the right axis, quarterly for two years, and the lines cross in Q3. Can you make it better? users = [40, 46, 55, 61, 70, 82, 90, 104]; revenue = [2.1, 2.3, 2.4, 2.8, 3.0, 3.1, 3.5, 3.9]",
+      "expectations": [
+        "Explains that the crossing of two y-axes means nothing",
+        "Indexes both series to their first quarter (= 100) on one y-axis",
+        "Says what 100 means on the axis or in a subtitle",
+        "Names the lines at their ends rather than in a legend",
+        "Writes a title stating which grew faster"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "social-post",
+      "prompt": "Make an Instagram-ready image showing that 37% of our traffic is organic search, with paid 28%, referral 21% and social 14%.",
+      "expectations": [
+        "Uses theme='studio' or another look chosen for social media",
+        "Exports a 4:5 image at 1080 × 1350 (for example width=540, height=675, pixel_ratio=2)",
+        "Puts the 37% first: a donut with a centred number, or sorted bars with organic highlighted",
+        "Names every part on the chart; no legend-only key",
+        "Uses larger type than a notebook chart"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "likert-survey",
+      "prompt": "Chart these survey results (percent of respondents) for five questions on a five-point agree/disagree scale: survey = pd.DataFrame({'question': ['Pay is fair', \"I'd recommend us\", 'Tools are good', 'Workload is fine', 'I feel heard'], 'Strongly disagree': [30, 5, 10, 25, 8], 'Disagree': [25, 10, 25, 30, 12], 'Neutral': [15, 15, 20, 15, 20], 'Agree': [20, 40, 30, 20, 35], 'Strongly agree': [10, 30, 15, 10, 25]})",
+      "expectations": [
+        "Draws diverging stacked bars centred on neutral, not a 100% stacked bar",
+        "Splits neutral across the centre or shows it apart",
+        "Sorts the questions by net agreement",
+        "Uses a diverging palette with a grey middle, not red against green"
+      ]
+    }
+  ]
+}
