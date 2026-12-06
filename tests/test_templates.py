@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from notecharts import bar, boxplot, heatmap, histogram, line, pie, radar, scatter
+from notecharts.templates import _NUMBER
 from notecharts.themes import THEMES
 
 FRAME = pd.DataFrame({'day': ['Mon', 'Tue', 'Wed', 'Thu'], 'sales': [1, 2, 3, 4],
@@ -91,6 +92,18 @@ def test_histogram_counts_and_skips_missing_values():
     assert data == [[0, 1, 1], [1, 2, 2], [2, 3, 2]]  # the top edge falls in the last bin
     data = histogram(x=[0.5, 1.5, 9], bins=[0, 1, 2]).options['series'][0]['data']
     assert data == [[0, 1, 1], [1, 2, 1]]
+
+
+def test_histogram_rounds_its_outer_edge_labels():
+    # The axis ends on the data's own edges, which ECharts would label as 0.23418876...
+    axis = histogram(x=[0.2341887677, 0.4, 0.5905429764]).options['xAxis']
+    assert axis['axisLabel']['formatter'] is _NUMBER and axis['axisLabel']['hideOverlap']
+
+
+def test_templates_reclaim_the_bands_they_leave_empty():
+    assert line(x=[1, 2], y=[3, 4]).options['grid'] == {'top': 40, 'bottom': 24}  # no title, no legend
+    assert 'grid' not in line(x=[1, 2], y={'a': [3, 4], 'b': [4, 5]}, title='T').options
+    assert heatmap(x=['a', 'b'], y=['c', 'd'], value=[1, 2], title='T').options['grid'] == {'bottom': 80}  # its key
 
 
 def test_boxplot_quartiles_and_outliers_match_numpy():

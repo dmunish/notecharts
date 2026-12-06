@@ -93,7 +93,9 @@ def histogram(data: Any = None, x: Any = None, *, bins: int | list = 20, **style
             counts[min(bisect.bisect_right(edges, v) - 1, len(counts) - 1)] += 1
     name = x if isinstance(x, str) else None
     return _chart({
-        'xAxis': {'type': 'value', 'min': edges[0], 'max': edges[-1], 'splitLine': {'show': False}}
+        # The axis ends on the outer bin edges, which ECharts labels in full: round them like the ticks.
+        'xAxis': {'type': 'value', 'min': edges[0], 'max': edges[-1], 'splitLine': {'show': False},
+                  'axisLabel': {'formatter': _NUMBER, 'hideOverlap': True}}
                  | ({'name': name, 'nameLocation': 'middle', 'nameGap': 36} if name else {}),
         'yAxis': {'type': 'value'},
         'tooltip': {'trigger': 'item', 'formatter': JS(
@@ -271,8 +273,11 @@ def _chart(base: dict, n_colors: int | None, style: Style) -> Chart:
         base['color'] = _colors(spec, n_colors)
     if 'legend' in base:  # ECharts reads a component's subtype from the option only, never the theme
         base['legend']['type'] = 'scroll'
-    if 'xAxis' in base and not base.get('legend', {}).get('show') and 'visualMap' not in base:
-        base['grid'] = {'bottom': '12%'}  # reclaim the band the theme keeps for a legend
+    # Reclaim the bands the theme keeps for a title and a legend.
+    grid = ({} if 'title' in base else {'top': 40}) | (
+        {'bottom': 80} if 'visualMap' in base else {} if base.get('legend', {}).get('show') else {'bottom': 24})
+    if 'xAxis' in base and grid:
+        base['grid'] = grid
     return Chart(merge(base, style.pop('options', None) or {}), **{'theme': 'notecharts', 'width': _WIDTH, **style})
 
 
