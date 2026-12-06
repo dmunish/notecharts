@@ -165,6 +165,23 @@ options["series"][0]["markLine"] = {"data": [{"type": "average", "name": "Averag
 Chart(options, width=700, height=400, theme="notecharts")
 ```
 
+**pandas' `.plot`** builds the same templates once notecharts is its backend:
+
+```python
+pd.options.plotting.backend = "notecharts"
+week.set_index("day").plot.bar(y=["sales", "costs"], stacked=True, title="Sales and costs")
+```
+
+| pandas `kind` | template |
+|---|---|
+| `line`, `area` | `line`; `area` fills and stacks unless `stacked=False` |
+| `bar`, `barh` | `bar`, `horizontal=True` for `barh` |
+| `scatter`, `pie` | `scatter`, `pie` (one `y`) |
+| `hist`, `box` | `histogram` (one `y`, `bins` default 10, as in pandas), `boxplot` (`by=` groups one `y`) |
+| `kde`, `hexbin` | `NotImplementedError` |
+
+The index is the x axis (or the slice names) unless `x` is given, and `y` defaults to every numeric column. `title`, `stacked`, `color`, `legend`, `xlabel`, `ylabel`, `bins` and `by` translate; template keywords (`theme`, `options`, `palette`, …) pass through; any other pandas keyword raises `TypeError`. `df.hist(column=...)` and `df.boxplot()` work too.
+
 Templates add only what a theme can't: the dataset, encodings, axis types, the tooltip trigger, a toolbox (save at 3×, restore; `bar` and `line` also switch line, bar and stack) and wheel zoom on `bar` and `line`. The look is the theme's, so `theme="light"` gives stock ECharts with the same data.
 
 ## Colour
