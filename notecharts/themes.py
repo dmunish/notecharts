@@ -283,7 +283,7 @@ _STUDIO_BG = '#0e1120'
 _STUDIO = merge(merge(_BASE, _dark(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#232842', '#ffffff',
                                     palette(['#1c2142', '#7b8cff', '#e3e7ff'], 7))), {
     'color': ['#7b8cff', '#ff6b8b', '#ffc15e', '#3dd9d6', '#b48cff', '#8be28f', '#ff9a5c'],
-    'textStyle': {'fontFamily': 'Space Grotesk, sans-serif'},
+    'textStyle': {'fontFamily': 'Bricolage Grotesque, sans-serif'},
     'title': {'left': 28, 'top': 24, 'itemGap': 8, 'textStyle': {'fontSize': 26, 'fontWeight': 700}},
     'legend': {'top': 80, 'bottom': 'auto', 'left': 22, 'itemGap': 20, 'itemWidth': 10, 'itemHeight': 10},
     'tooltip': {'textStyle': {'color': _STUDIO_BG}, 'padding': [12, 16]},
