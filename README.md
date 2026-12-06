@@ -31,7 +31,7 @@ Click the images above to view how to make them.
 ## Key Features
 
 - **ECharts, unchanged:** Options are the ECharts option dict as in the [docs](https://echarts.apache.org/en/option.html), so examples from the gallery and elsewhere run as is.
-- **Python data in place:** wherever ECharts expects JSON, use DataFrames (`"dataset": {"source": df}`), numpy arrays, pandas Series, dates, and GeoJSON or GeoDataFrames (`"map": gdf`).
+- **Python data in place:** wherever ECharts expects JSON, use pandas or polars DataFrames (`"dataset": {"source": df}`), numpy arrays, Series, dates, and GeoJSON or GeoDataFrames (`"map": gdf`).
 - **Palettes:** 185 palettes from [Palettable](https://jiffyclub.github.io/palettable/), as plain colour lists (`palette()`) or gradients (`gradient()`) for any colour option.
 - **Themes:** the polished `"notecharts"` and `"notecharts-dark"` looks, stock ECharts `"light"` and `"dark"`, or any theme from the ECharts Theme Builder.
 - **Templates:** `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar` turn a DataFrame into readable ECharts options in one line.
@@ -76,7 +76,7 @@ Chart(options, width=700, height=400, theme="notecharts")
 A chart shows itself as the last line of a cell. `Chart` takes `width` and `height` (numbers are pixels), `theme`, `renderer` (`"canvas"` or `"svg"`) and `pixel_ratio`.
 
 ### Templates
-One line from data to chart. With a DataFrame (or a dict of columns), pass column names; without one, pass the values themselves. A list of `y` columns makes one series each, and a dict names them; `group="column"` makes one series per value of a column instead.
+One line from data to chart. With a DataFrame, pandas or polars (or a dict of columns), pass column names; without one, pass the values themselves. A list of `y` columns makes one series each, and a dict names them; `group="column"` makes one series per value of a column instead.
 
 ```python
 from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, radar
