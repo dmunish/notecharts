@@ -171,6 +171,27 @@ def test_looks_keep_text_at_least_12px(name):
     assert min(sizes(THEMES[name])) >= 12
 
 
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
+def test_looks_colour_the_toolbox_and_zoom_slider(name):
+    # Every colour ECharts would otherwise draw in its own blue.
+    paths = ['toolbox.iconStyle.borderColor', 'toolbox.emphasis.iconStyle.borderColor',
+             'dataZoom.borderColor', 'dataZoom.fillerColor', 'dataZoom.textStyle.color',
+             'dataZoom.handleStyle.color', 'dataZoom.handleStyle.borderColor', 'dataZoom.moveHandleStyle.color',
+             'dataZoom.brushStyle.color', 'dataZoom.dataBackground.lineStyle.color',
+             'dataZoom.dataBackground.areaStyle.color', 'dataZoom.selectedDataBackground.lineStyle.color',
+             'dataZoom.selectedDataBackground.areaStyle.color', 'dataZoom.emphasis.handleStyle.borderColor',
+             'dataZoom.emphasis.moveHandleStyle.color']
+
+    def has(path):
+        node = THEMES[name]
+        for key in path.split('.'):
+            if not isinstance(node, dict) or key not in node:
+                return False
+            node = node[key]
+        return True
+    assert [p for p in paths if not has(p)] == []
+
+
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict)])
 def test_looks_leave_bar_widths_to_the_options(name):
     # ECharts lets barMaxWidth and barMinWidth beat barWidth, so a theme cap would clamp a docs example's barWidth.
