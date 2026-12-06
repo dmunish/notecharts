@@ -11,7 +11,7 @@ notecharts renders [Apache ECharts](https://echarts.apache.org) in notebooks. An
 
 Copy this list into your notes and work through it for every chart someone else will see:
 
-1. **Explore or explain?** Exploring alone: a template, its defaults and tooltips are enough, and the [rules](#rules) still apply. Explaining: one point per chart, and as many charts as there are conclusions.
+1. **Explore or explain?** Exploring alone: a template, its defaults and tooltips are enough, and the [rules](#rules) still apply. Explaining: one point per chart, and as many charts as there are conclusions. Interaction (hover, zoom, a timeline) only helps where the reader will have the chart live, in a notebook or an HTML page, and needs more than one view; an image keeps only what's drawn.
 2. **Choose the chart** by the relationship the point is about ([below](#choose-the-chart)).
 3. **Find the pattern.** If the situation is in [patterns.md](references/patterns.md) (movers, gaps to a target, Likert scales, growth, forecasts, highlight one, small multiples, …), adapt its "but this" code.
 4. **Choose the look** by where the chart ends up ([looks.md](references/looks.md#choose-a-look)); `"notecharts"` when nothing is said.

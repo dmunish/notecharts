@@ -118,3 +118,9 @@ def test_patterns_take_colours_from_the_look():
     # Patterns claim to work in any look, light or dark, so colours come from the roles in Setup.
     setup, *examples = shown_code(SKILL / 'references' / 'patterns.md')
     assert not [f'patterns.md:{line}' for line, code in examples if re.search(r'["\']#[0-9a-f]{3,8}["\']', code, re.I)]
+
+
+def test_evals_are_well_formed():
+    import json
+    evals = json.loads((SKILL / 'evals' / 'evals.json').read_text(encoding='utf-8'))['evals']
+    assert len(evals) >= 3 and all(e['prompt'] and e['expectations'] for e in evals)

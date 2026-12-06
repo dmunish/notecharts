@@ -602,9 +602,7 @@ The shapes ECharts expects for series not shown above. Each takes the same basel
 | Series | Data shape | Notes |
 |---|---|---|
 | `candlestick` | `[open, close, low, high]` per item | ECharts' order, not OHLC. Tooltip `"trigger": "axis"`, inside zoom plus a slider for long histories. |
-| `sankey` | `data`: `[{"name"}]`, `links`: `[{"source", "target", "value"}]` | `"lineStyle": {"color": "gradient", "curveness": 0.5}`, `"emphasis": {"focus": "adjacency"}`. Nodes must not form a cycle. |
-| `treemap`, `sunburst` | nested `[{"name", "value", "children": [...]}]` | `"leafDepth": 1` on a treemap lets readers drill down one level at a time. |
+| `sankey` | `data`: `[{"name"}]`, `links`: `[{"source", "target", "value"}]` | Nodes must not form a cycle; more in [flows and networks](features.md#show-flows-and-networks). |
 | `heatmap` on a `calendar` | `[["2025-03-14", 7], ...]` | See [the contribution calendar](#contribution-calendar--a-custom-look). |
 | `gauge` | `[{"value", "name"}]` | A tick gauge for one share of a whole: [looks.md](looks.md#paper). |
 | `custom` | any rows; `renderItem` draws each | Gantt bars, error bars, intervals, the [forest plot](#forest-plot--academic). |
-| `map` | `"map": geojson` or a GeoDataFrame | No `registerMap`. Name regions in `data` as the GeoJSON's `properties.name`. |
