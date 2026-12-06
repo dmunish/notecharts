@@ -1,6 +1,6 @@
 # Looks: how the chart sounds
 
-A pattern ([patterns.md](patterns.md)) decides what a chart says. A look decides how it says it: type, colour, finish and frame. A look is an ECharts theme, so it is applied with one argument (`theme="paper"`) and every pattern works in every look. The quick rules hold in all of them: style never licenses a truncated bar or a rotated label.
+A pattern ([patterns.md](patterns.md)) decides what a chart says. A look decides how it says it: type, colour, finish and frame. A look is an ECharts theme, so it is applied with one argument (`theme="paper"`) and every pattern works in every look. The [rules](../SKILL.md#rules) hold in all of them: style never licenses a truncated bar or a rotated label.
 
 notecharts ships five looks. Use them when they fit. When nothing fits (a brand, a reference image, a style none of them has), [design one](#design-a-look): the built-in looks are worked examples of that method, and their [reasons](#reference-looks) are written down so you can reuse them.
 
