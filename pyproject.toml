@@ -32,7 +32,7 @@ dependencies = [
 widget = ["anywidget"]
 
 [dependency-groups]
-dev = ["pytest", "numpy", "pandas", "pillow", "pyright", "anywidget", "vega-datasets", "opensimplex"]
+dev = ["pytest", "numpy", "pandas", "polars", "pillow", "pyright", "anywidget", "vega-datasets", "opensimplex"]
 
 [project.urls]
 Homepage = "https://github.com/dmunish/notecharts"
