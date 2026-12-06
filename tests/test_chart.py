@@ -112,6 +112,10 @@ def test_exports_switch_animation_off_for_timelines_too(run_js):
     assert timeline['baseOption']['animation'] is False and timeline['baseOption']['series'][0]['animation'] is False
 
 
+def test_charts_take_the_notecharts_look_by_default():
+    assert Chart({}).theme == 'notecharts'
+
+
 def test_every_theme_name_is_a_theme():
     assert set(typing.get_args(ThemeName)) == set(THEMES)
 
