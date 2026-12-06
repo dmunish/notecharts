@@ -192,6 +192,24 @@ def test_looks_colour_the_toolbox_and_zoom_slider(name):
     assert [p for p in paths if not has(p)] == []
 
 
+def _contrast(a: str, b: str) -> float:
+    def luminance(color):
+        c = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    high, low = sorted([luminance(a), luminance(b)], reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
+def test_looks_draw_gauge_text_readable_on_their_surface(name):
+    # Unstyled, a gauge's value is ECharts' dark grey, which vanishes on a dark surface.
+    theme = THEMES[name]
+    gauge = theme.get('gauge', {})
+    for part in ('detail', 'title', 'axisLabel'):
+        assert _contrast(gauge.get(part, {}).get('color', '#464646'), theme['backgroundColor']) >= 4.5, part
+
+
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
 def test_looks_that_outline_bars_keep_the_outline_off_legend_chips(name):
     # A legend chip inherits its series' border, which fills a thin chip and hides the series colour.

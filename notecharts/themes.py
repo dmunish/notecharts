@@ -21,9 +21,10 @@ _COLORS = ['#4766e5', '#f0a02b', '#14a89a', '#e8506b', '#9d6bd8',
            '#5fb446', '#e86fb6', '#2b9fd9', '#a47452', '#8a94a6']
 
 
-def _controls(surface: str, text: str, muted: str, rule: str, grid: str, accent: str) -> dict:
-    """The toolbox and zoom slider in a look's own greys: furniture, so muted at rest and *text* on
-    hover, with *accent* only for the selected range. Left out, ECharts draws them in its own blue."""
+def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent: str) -> dict:
+    """The toolbox, zoom slider and gauge in a look's own greys: muted at rest and *text* on hover or
+    for the gauge's value, with *accent* only for the selected range. Left out, ECharts draws them in
+    its own blue and dark grey, which vanishes on a dark surface."""
     tint = palette([accent], 1, alpha=0.12)[0]
     return {
         'toolbox': {'iconStyle': {'borderColor': muted}, 'emphasis': {'iconStyle': {'borderColor': text}}},
@@ -34,6 +35,9 @@ def _controls(surface: str, text: str, muted: str, rule: str, grid: str, accent:
                      'selectedDataBackground': {'lineStyle': {'color': accent},
                                                 'areaStyle': {'color': accent, 'opacity': 0.15}},
                      'emphasis': {'handleStyle': {'borderColor': text}, 'moveHandleStyle': {'color': muted}}},
+        'gauge': {'axisLine': {'lineStyle': {'color': [[1, grid]]}}, 'splitLine': {'lineStyle': {'color': muted}},
+                  'axisTick': {'lineStyle': {'color': muted}}, 'axisLabel': {'color': muted},
+                  'title': {'color': muted}, 'detail': {'color': text}},
     }
 
 
@@ -100,7 +104,7 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
                   'axisLine': {'lineStyle': {'color': grid}}, 'splitLine': {'lineStyle': {'color': rule}}},
         'graph': {'lineStyle': {'color': rule}, 'label': {'color': text}},
         'markLine': {'lineStyle': {'color': muted}, 'label': {'color': muted}},
-    }, _controls(surface, text, muted, rule, grid, colors[0]))
+    }, _furniture(surface, text, muted, rule, grid, colors[0]))
 
 
 _NOTECHARTS = _look('#ffffff', '#1c2230', '#687083', '#d5d9e0', '#eceef2', _COLORS,
@@ -189,7 +193,7 @@ _EDITORIAL = merge(_BASE, {
     'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
     'heatmap': {'itemStyle': {'borderColor': '#fbfaf7', 'borderWidth': 1}},
     'pie': {'radius': '50%', 'center': ['50%', '60%'], 'itemStyle': {'borderRadius': 0, 'borderColor': '#fbfaf7', 'borderWidth': 1.5}},
-} | _controls('#fbfaf7', '#121212', '#666666', '#cccccc', '#e2e0db', '#1f4e79'))
+} | _furniture('#fbfaf7', '#121212', '#666666', '#cccccc', '#e2e0db', '#1f4e79'))
 
 # Journal figures: one serif, a closed black frame with ticks inside, no gridlines, Okabe-Ito colours.
 _INK = '#000000'
@@ -226,7 +230,7 @@ _ACADEMIC = merge(_BASE, {
     'radar': {'shape': 'circle', 'areaStyle': {'opacity': 0}, 'lineStyle': {'width': 1.5},
               'axisLine': {'lineStyle': {'color': '#999999'}}, 'splitLine': {'lineStyle': {'color': '#cccccc'}},
               'splitArea': {'show': False}, 'axisName': {'color': _INK}},
-} | _controls('#ffffff', _INK, '#555555', '#999999', '#e6e6e6', '#0072b2'))
+} | _furniture('#ffffff', _INK, '#555555', '#999999', '#e6e6e6', '#0072b2'))
 
 # Ink on paper: lightness ranks importance, so the darkest mark is the point. Flat, no shadows.
 _PAPER_BG, _PAPER_INK = '#f3f1ec', '#22201c'
@@ -260,13 +264,13 @@ _PAPER = merge(_BASE, {
     'radar': {'areaStyle': {'opacity': 0.08}, 'splitArea': {'show': False},
               'splitLine': {'lineStyle': {'color': '#dcd9d0'}}, 'axisLine': {'lineStyle': {'color': '#dcd9d0'}},
               'axisName': {'color': '#6f6c64'}},
-} | _controls(_PAPER_BG, _PAPER_INK, '#6f6c64', '#c9c6bd', '#e3e0d8', _PAPER_INK))
+} | _furniture(_PAPER_BG, _PAPER_INK, '#6f6c64', '#c9c6bd', '#e3e0d8', _PAPER_INK))
 
 _PAPER_DARK = merge(merge(_PAPER, _dark('#1c1b18', '#ece9e2', '#8f8c84', '#33312c', '#ece9e2',
                                        palette(['#2c2a26', '#ece9e2'], 7))), {
     'color': ['#ece9e2', '#8f8c84', '#5c5a54', '#bdbab2', '#46443f', '#a6a39b'],
     'tooltip': {'textStyle': {'color': '#1c1b18'}},
-} | _controls('#1c1b18', '#ece9e2', '#8f8c84', '#46443f', '#33312c', '#ece9e2'))
+} | _furniture('#1c1b18', '#ece9e2', '#8f8c84', '#46443f', '#33312c', '#ece9e2'))
 
 # Showpiece: a deep night background, saturated colours, rounded marks. Glow is per series, since a
 # shadow can't take its series' colour from a theme.
@@ -285,7 +289,7 @@ _STUDIO = merge(merge(_BASE, _dark(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#232842', 
     'pie': {'radius': '50%', 'center': ['50%', '60%'], 'padAngle': 2, 'itemStyle': {'borderRadius': 12, 'borderWidth': 0}},
     'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
     'heatmap': {'itemStyle': {'borderWidth': 2, 'borderRadius': 4}},
-} | _controls(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#3a4060', '#232842', '#7b8cff'))
+} | _furniture(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#3a4060', '#232842', '#7b8cff'))
 
 THEMES: dict[str, dict | str] = {
     'light': {'backgroundColor': '#ffffff'},
