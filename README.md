@@ -96,6 +96,18 @@ radar(df, names="team", max=50_000, theme="notecharts-dark", font="Poppins")
 
 Every template accepts `title`, `palette`, `font`, `options` and any `Chart` keyword. `options` is deep-merged over the defaults, and a `"series"` dict in it applies to every series: `options={"series": {"label": {"show": True}}}`. Templates produce plain ECharts options, so `chart.options` shows what was built, ready to copy and adapt.
 
+pandas' own `.plot` can use the templates too:
+
+```python
+import pandas as pd
+pd.options.plotting.backend = "notecharts"
+
+df.plot(x="month", y=["sales", "costs"])                       # line, bar, barh, area, scatter, pie, hist, box
+df.plot.barh(stacked=True, title="Spend", theme="notecharts-dark")
+```
+
+pandas keywords with a clear meaning here (`title`, `stacked`, `color`, `legend`, `xlabel`, `ylabel`, `bins`, `by`) are translated, template keywords pass through, and anything else (`figsize`, `logy`, …) raises a `TypeError` instead of being ignored.
+
 ### Palettes and gradients
 ```python
 from notecharts import palette, gradient, browse_palettes
