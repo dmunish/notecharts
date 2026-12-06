@@ -16,7 +16,7 @@ Titles come in two kinds, and the recipes use both ([patterns.md](patterns.md#sa
 | [KPI strip](#kpi-strip--paper) | big numbers, sparklines | paper | labels |
 | [Radar](#radar--paper) | radar | paper | finding |
 | [Service dashboard](#service-dashboard--clean-web-dark) | linked panels, band, zoom | notecharts-dark | descriptive |
-| [Glowing radar](#glowing-radar--clean-web-dark) | radar, hover states | notecharts-dark | descriptive |
+| [Glowing radar](#glowing-radar--clean-web-dark) | radar, hover states | notecharts-dark | finding |
 | [Neon pie](#neon-pie--clean-web-dark) | pie, gradients, glow | notecharts-dark | descriptive |
 | [Dependency network](#dependency-network--clean-web-dark) | force graph | notecharts-dark | descriptive |
 | [Noise cloud in 3D](#noise-cloud-in-3d--studio) | scatter3D, sliced field | studio | descriptive |
@@ -50,7 +50,7 @@ def source(text, color="#666666", font=None):
 **Pattern:** several series to explore, none singled out. **Look:** `notecharts`. **Features:** one `dataset` with an `encode` per series, a fade under every line, `emphasis.focus` on hover, inside zoom, a vertical toolbox, timed animation.
 
 - A descriptive title and a legend: the reader hunts for their own story, so no line is privileged. Hovering a line or its legend entry greys the others, which does the highlighting the title would otherwise do.
-- Each fade runs from the line's own colour at half opacity to the same colour fully transparent (`c + "00"`), so overlapping areas stay readable and the line stays the sharpest edge.
+- Each fade runs from the line's own colour to the same colour fully transparent (`c + "00"`), so the line stays the sharpest edge. At rest the fades are faint (`opacity: 0.25`): five full fades stack into mud where the lines bunch up, and the tallest one tints everything under it. Hovering a line brings its fade up to full and sinks the others (`blur`), so the fade marks the series in focus.
 - Google listed in 2004: its column is empty before then and the line starts there. `fillna(0)` would draw it crashing from zero.
 - The legend sits top right beside the title, freeing the bottom for the plot; the toolbox stands vertically in the margin. Its switches redraw the lines as bars or a stack with a morphing animation: a way to explore, not a view to publish, since prices don't add up. Animation is short (600 ms, `cubicInOut`): long enough to show the lines grow from the axis, short enough not to make an explorer wait.
 
@@ -75,7 +75,8 @@ Chart({
     "yAxis": {"axisLabel": {"formatter": "${value}", "hideOverlap": True}},
     "animationDuration": 600, "animationEasing": "cubicInOut",
     "series": [{"type": "line", "name": t, "encode": {"x": "date", "y": t}, "showSymbol": False,
-                "lineStyle": {"width": 3}, "areaStyle": {"color": gradient([c, c + "00"], alpha=0.5)}, "emphasis": {"focus": "series"}}
+                "lineStyle": {"width": 3}, "areaStyle": {"color": gradient([c, c + "00"], alpha=0.5), "opacity": 0.25},
+                "emphasis": {"focus": "series", "areaStyle": {"opacity": 1}}, "blur": {"areaStyle": {"opacity": 0.05}}}
                for t, c in zip(tickers, colors)],
 }, theme="notecharts", width=800, height=500)
 ```
@@ -123,11 +124,12 @@ Chart({
 
 - The headline is the finding; the dashed level of each era *shows* "twice as fast", so the reader doesn't have to estimate it from a noisy line.
 - Events are labelled where they happen, not in a legend. The recurring holiday spike is shaded once per year and named once, so it reads as season, not trend.
-- Numbers sit on their gridlines (`inside` axis labels). The subtitle is there because the headline needs its measure: what "fast" was measured in.
+- The y axis starts at zero, so "twice as fast" is also twice as close to the floor; its labels sit outside the plot, because the first era runs along the 4-day gridline and an inside label would sit under the line. The subtitle is there because the headline needs its measure: what "fast" was measured in.
+- The data ends before the third holiday season. A chart that ends on a spike invites "is it getting worse?", which the headline can't answer.
 
 ```python
-weeks = pd.date_range("2023-01-02", periods=156, freq="W-MON")
-eras = [("2023-01-02", "2023-10-02"), ("2023-10-02", "2024-11-04"), ("2024-11-04", "2025-12-22")]
+weeks = pd.date_range("2023-01-02", periods=150, freq="W-MON")
+eras = [("2023-01-02", "2023-10-02"), ("2023-10-02", "2024-11-04"), ("2024-11-04", "2025-11-10")]
 level = np.select([weeks < eras[1][0], weeks < eras[2][0]], [4.3, 3.2], 2.1)
 holiday = (weeks.month == 12) | ((weeks.month == 11) & (weeks.day > 20))
 days = (level + 0.8 * holiday + rng.normal(0, 0.12, len(weeks))).round(2)
@@ -140,17 +142,16 @@ levels = [[{"coord": [a, m], "lineStyle": {"type": "dashed", "color": NAVY},
 events = [{"xAxis": d, "label": {"formatter": text}} for d, text in
           [(eras[1][0], "First regional\ndepot opens"), (eras[2][0], "Second depot\nopens")]]
 peaks = [[{"xAxis": f"{y}-11-20", "name": "Holiday\npeak" if y == 2023 else ""}, {"xAxis": f"{y + 1}-01-01"}]
-         for y in (2023, 2024, 2025)]
+         for y in (2023, 2024)]
 Chart({
     "title": {"text": "Deliveries got twice as fast, in two steps",
               "subtext": "Average days from order to doorstep"},
     "tooltip": TOOLTIP | {"trigger": "axis", "valueFormatter": JS("v => v.toFixed(1) + ' days'")},
     "toolbox": TOOLBOX | {"right": 20, "top": 20},
-    "grid": {"top": 120, "right": 40, "bottom": 56},
-    "xAxis": {"type": "time", "axisLabel": {"formatter": {"year": "{yyyy}", "month": "{MMM}"}, "hideOverlap": True}},
-    "yAxis": {"min": 0, "max": 6, "interval": 1,
-              "axisLabel": {"inside": True, "verticalAlign": "bottom", "margin": 0,
-                            "textBorderColor": "#fbfaf7", "textBorderWidth": 3}},
+    "grid": {"top": 120, "left": 44, "right": 40, "bottom": 56},
+    "xAxis": {"type": "time", "min": "2023-01-01",
+              "axisLabel": {"formatter": {"year": "{yyyy}", "month": "{MMM}"}, "hideOverlap": True}},
+    "yAxis": {"min": 0, "max": 5, "interval": 1},
     "series": [
         {"type": "line", "name": "Days", "data": list(zip(weeks, days)), "showSymbol": False,
          "color": NAVY, "lineStyle": {"width": 2},
@@ -171,6 +172,7 @@ Chart({
 - A tile grid gives Rhode Island the same weight as Texas, so the reader compares values, not land area. Real borders are the same code with a real GeoJSON or GeoDataFrame as `"map"`.
 - Five bins, not a continuous ramp: readers can name a bin ("60–80%") and find it again in the key, which sits under the headline where the eye already is.
 - One hue from pale to navy; labels flip to white on the dark tiles so every code stays legible.
+- The illustrative data is built to match its headline: coverage falls with distance from the nearest coastal state, plus a little noise. Made-up data whose noise contradicts the title teaches the reader to distrust it; check the finished map against the headline as you would real data.
 
 ```python
 GRID = """
@@ -189,7 +191,10 @@ square = lambda c, r: [[[c, -r], [c + 0.92, -r], [c + 0.92, -r - 0.92], [c, -r -
 grid_map = {"type": "FeatureCollection", "features": [
     {"type": "Feature", "properties": {"name": code}, "geometry": {"type": "Polygon", "coordinates": square(c, r)}}
     for code, (c, r) in tiles.items()]}
-coverage = {code: int(np.clip(22 + 9 * abs(c - 5) + rng.normal(0, 9), 3, 97)) for code, (c, r) in tiles.items()}
+coast = {(c, r) for code, (c, r) in tiles.items() if code in
+         "WA OR CA ME NH MA RI CT NY NJ DE MD DC VA NC SC GA FL AL MS LA TX".split()}
+inland = lambda c, r: min(max(abs(c - a), abs(r - b)) for a, b in coast)       # tiles to the nearest coast
+coverage = {code: int(np.clip(76 - 21 * inland(c, r) + rng.normal(0, 5), 3, 97)) for code, (c, r) in tiles.items()}
 
 BINS = [0, 20, 40, 60, 80, 100]
 RAMP = palette(["#e9eff5", "#1f4e79"], 5)
@@ -307,7 +312,7 @@ Chart({
 **Pattern:** estimates with their intervals, against the line of no effect. **Look:** academic, as SVG. **Features:** a `custom` series (`renderItem`) for whiskers, weighted squares and the pooled diamond; a log axis; a second category axis as a text column.
 
 - Squares are sized by each study's weight, so the eye goes to the studies that count; the pooled estimate is a diamond as wide as its interval, the convention readers expect.
-- The x axis is a log scale with base 2, so an odds ratio of 0.5 and 2 sit the same distance from 1.
+- The x axis is a log scale with base 2, so an odds ratio of 0.5 and 2 sit the same distance from 1. It spans 0.25 to 2, just past the widest interval: empty axis beyond the data only shrinks the estimates.
 - The right-hand axis is the table: each study's numbers on its own row, so the figure needs no separate table.
 
 ```python
@@ -328,12 +333,13 @@ table = [f"{o:.2f} [{l:.2f}, {h:.2f}]" for o, l, h in
 size = (6 + 14 * np.sqrt(weight / weight.max())).round(1)
 data = [[i, *r, s, 0] for i, (r, s) in enumerate(zip(studies[["or", "lo", "hi"]].to_numpy(), size))]
 data.append([len(studies), round(pooled, 3), round(pooled_lo, 3), round(pooled_hi, 3), 0, 1])
+ONE = 190 + 340 * np.log2(1 / 0.25) / np.log2(2 / 0.25)   # x of OR = 1: grid left + width × its place on the axis
 
 Chart({
     "tooltip": TOOLTIP | {"trigger": "item", "formatter": JS(
         "p => p.marker + p.name + ': ' + p.value[1].toFixed(2) + ' [' + p.value[2].toFixed(2) + ', ' + p.value[3].toFixed(2) + ']'")},
     "grid": {"left": 190, "right": 190, "top": 64, "bottom": 84, "show": False, "outerBoundsMode": "none"},
-    "xAxis": {"type": "log", "logBase": 2, "min": 0.25, "max": 4, "name": "Odds ratio (log scale)",
+    "xAxis": {"type": "log", "logBase": 2, "min": 0.25, "max": 2, "name": "Odds ratio (log scale)",
               "nameLocation": "middle", "nameGap": 30, "axisLine": {"onZero": False}},
     "yAxis": [
         {"type": "category", "data": rows, "inverse": True, "name": "Study", "nameLocation": "start",
@@ -363,7 +369,7 @@ Chart({
     }],
     "graphic": [{"type": "text", "x": x, "y": 372, "style": {
         "text": text, "align": align, "fontSize": 13, "fill": "#333333", "fontFamily": "STIX Two Text"}}
-        for x, text, align in [(352, "← favours treatment", "right"), (368, "favours control →", "left")]],
+        for x, text, align in [(ONE - 8, "← favours treatment", "right"), (ONE + 8, "favours control →", "left")]],
 }, theme="academic", renderer="svg", width=720, height=400)
 ```
 
@@ -501,45 +507,46 @@ Chart({
 
 ## Glowing radar · clean web, dark
 
-**Pattern:** profiles to explore, one at a time. **Look:** `notecharts-dark` in Poppins. **Features:** one `radar` series per tier, a diagonal gradient fill that fades into the surface, `emphasis` and `blur` states, an HTML tooltip.
+**Pattern:** a few profiles, each with its own shape, to explore one at a time. **Look:** `notecharts-dark` in Poppins. **Features:** one `radar` series per role, a diagonal gradient fill that fades into the surface, `emphasis` and `blur` states, an HTML tooltip.
 
-- Four overlapping polygons are unreadable at rest, so the chart is built for hover: the hovered tier fills solid, thickens and shows its glowing vertices; the others thin to ghosts (`blur`). The legend does the same.
-- Each fill runs from the tier's lightened colour to a darkened, fully transparent one, so polygons glow at one corner and sink into the surface at the other, and overlaps stay legible.
-- The vertices are hidden (`opacity: 0`) until hover, so at rest the chart is pure shape. The legend keeps its dots with `itemStyle.opacity: 1`, which it would otherwise inherit as invisible.
-- Each spoke has its own scale (its maximum plus 10%), so compare tiers along a spoke, not spokes with each other. The tooltip is the exact table.
+- A radar earns its place when each profile points somewhere different: here every role has its own spike, so the four shapes read apart even at rest, and the headline says what to see in them. Profiles that differ by a few percent on every spoke are a bar chart's job.
+- Every spoke shares one scale, 0 to 100% of postings, with a ring every 25%; the subtitle says so once, where tick labels on six spokes would clutter. Per-spoke scales would make the shapes meaningless.
+- Hover isolates one role: its fill turns solid, its line thickens and its glowing vertices appear, while the others thin to ghosts (`blur`). The legend does the same. The tooltip is the exact table.
+- Each fill runs from the role's lightened colour to a darkened, fully transparent one, so polygons glow at one corner and sink into the surface at the other, and overlaps stay legible. The vertices are hidden (`opacity: 0`) until hover; the legend keeps its dots with `itemStyle.opacity: 1`, which it would otherwise inherit as invisible.
 
 ```python
-axes = ["Equipment", "Materials", "Food & Beverage", "Apparel", "Tourism", "Technology"]
-ranges = [(4000, 6000), (10000, 16000), (10000, 30000), (10000, 40000), (10000, 50000), (5000, 15000)]
-tiers = ["Primary", "Secondary", "Tertiary", "Quaternary"]
-spend = pd.DataFrame({a: rng.integers(lo, hi, len(tiers)) for a, (lo, hi) in zip(axes, ranges)}, index=tiers)
+skills = ["SQL", "Python", "Statistics", "Machine learning", "Pipelines", "Dashboards"]
+roles = pd.DataFrame({"Analyst": [86, 44, 52, 9, 14, 81], "Data scientist": [61, 92, 78, 71, 18, 27],
+                      "ML engineer": [33, 96, 38, 89, 52, 6], "Data engineer": [83, 74, 11, 16, 91, 22]},
+                     index=skills).T                                    # share of job postings asking for each skill, %
 
-bright = palette("agSunset", len(tiers), lighten=0.5)
-sunk = palette("agSunset", len(tiers), lighten=-0.5, alpha=0)
+bright = palette("agSunset", len(roles), lighten=0.5)
+sunk = palette("agSunset", len(roles), lighten=-0.5, alpha=0)
 Chart({
-    "title": {"text": "Spending by sector and tier"},
+    "title": {"text": "Each data role asks for its own mix of skills",
+              "subtext": "Share of job postings that mention each skill · rings every 25%"},
     "textStyle": {"fontFamily": "Poppins"},
     "tooltip": {"formatter": JS(f"""p => {{
-        const axes = {json.dumps(axes)};
+        const skills = {json.dumps(skills)};
         return '<div style="font-size:15px;font-weight:600;margin-bottom:4px">' + p.marker + ' ' + p.name + '</div>'
             + '<hr style="margin:4px 0 8px;border:none;border-top:1px solid rgba(255,255,255,0.12)">'
             + p.value.map((v, i) => '<div style="display:flex;justify-content:space-between;gap:24px;font-size:13px">'
-                + '<span>' + axes[i] + '</span><b>' + v.toLocaleString() + '</b></div>').join('');
+                + '<span>' + skills[i] + '</span><b>' + v + '%</b></div>').join('');
     }}""")},
     "legend": {"itemStyle": {"opacity": 1}},
     "toolbox": {"feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3}}},
-    "radar": {"radius": "60%", "center": ["50%", "52%"],
-              "indicator": [{"name": a, "max": round(spend[a].max() * 1.1)} for a in axes]},
+    "radar": {"radius": "58%", "center": ["50%", "54%"], "splitNumber": 4,
+              "indicator": [{"name": s, "max": 100} for s in skills]},
     "animationDuration": 900, "animationEasing": "quinticOut",
     "series": [{
-        "type": "radar", "name": tier, "data": [{"name": tier, "value": spend.loc[tier].tolist()}],
+        "type": "radar", "name": role, "data": [{"name": role, "value": roles.loc[role].tolist()}],
         "symbolSize": 10, "itemStyle": {"color": c, "opacity": 0, "shadowBlur": 10, "shadowColor": c},
         "lineStyle": {"color": c, "width": 2},
         "areaStyle": {"opacity": 0.3, "color": {"type": "linear", "x": 0, "y": 0, "x2": 1, "y2": 1,
                                                  "colorStops": [{"offset": 0, "color": c}, {"offset": 1, "color": s}]}},
         "emphasis": {"focus": "series", "lineStyle": {"width": 3}, "itemStyle": {"opacity": 1}, "areaStyle": {"opacity": 1}},
         "blur": {"lineStyle": {"width": 1, "opacity": 0.3}, "areaStyle": {"opacity": 0.2}},
-    } for tier, c, s in zip(tiers, bright, sunk)],
+    } for role, c, s in zip(roles.index, bright, sunk)],
 }, theme="notecharts-dark", width=600, height=560)
 ```
 
@@ -547,15 +554,15 @@ Chart({
 
 **Pattern:** a part of a whole, with few parts. **Look:** `notecharts-dark`. **Features:** a gradient and a glow per slice, each from the same palette, rounded corners from the theme, rich-text labels.
 
-- Three colours per slice from one palette call each: a lightened top-left, a darkened bottom-right and a translucent glow. Every slice stays its own hue while the pie reads as lit from one side.
+- Three colours per slice from one palette call each: a lightened top-left, a darkened bottom-right and a translucent glow. Every slice stays its own hue while the pie reads as lit from one side. The shift is small (±0.15): any stronger and a big slice's dark edge reads as a slice of its own.
 - Each label line takes its slice's colour, so the eye follows it from name to slice. Labels carry the name and a rounded share, so the legend would only repeat them; it's gone.
 - Five slices, sorted largest first from twelve o'clock, so they read clockwise as a ranking. A plain title: the labels carry the shares, and the dollar amounts are a hover away.
 
 ```python
 funds = {"Wildlife": 480, "Forest": 350, "Ocean": 220, "Disaster tech": 115, "Community": 60}
 n = len(funds)
-light = palette("Plasma", n, lighten=0.3)
-deep = palette("Plasma", n, lighten=-0.3, saturate=-0.1)
+light = palette("Plasma", n, lighten=0.15)
+deep = palette("Plasma", n, lighten=-0.15, saturate=-0.05)
 glow = palette("Plasma", n, lighten=-0.2, alpha=0.8)
 Chart({
     "title": {"text": "Conservation fund allocation"},
@@ -581,7 +588,8 @@ Chart({
 
 - Node area grows with the number of dependents (`symbolSize` is a diameter, so it takes the square root), and the reversed palette gives the brightest colour to the arrays family everything leans on. Utilities, the most numerous, take the dimmest and recede.
 - Every node has a lighter, desaturated rim from the same palette call: on a dark surface it separates touching nodes better than a border in the background colour.
-- Only hubs are labelled, each with a halo in the surface colour; the rest name themselves on hover, when the adjacency focus greys everything but a node's neighbours. Arrows point from a package to what it needs.
+- Every node is named: an unnamed dot is noise. Two weights keep the names calm: hubs (two or more dependents) in bold near-white, the rest in muted grey, all with a halo in the surface colour; `hideOverlap` drops a name only where two collide, and hover brings it back, when the adjacency focus greys everything but a node's neighbours. Arrows point from a package to what it needs.
+- The layout starts from a circle and settles before the first frame (`initLayout`, `layoutAnimation: False`), so every render lands the same way, and a saved image matches what the notebook showed. Dragging a node still re-runs the forces.
 
 ```python
 needs = {
@@ -615,10 +623,10 @@ Chart({
         "categories": [{"name": g, "itemStyle": {"color": f, "borderColor": r, "borderWidth": 3}}
                        for g, f, r in zip(groups, fill, rim)],
         "data": [{"name": p, "value": d, "category": family.get(p, 3), "symbolSize": round(10 * np.sqrt(d + 1), 1),
-                  "label": {"show": d >= 2 or len(needs.get(p, [])) >= 4}} for p, d in dependents.items()],
+                  "label": {"color": "#e5e7eb", "fontWeight": 600} if d >= 2 else {}} for p, d in sorted(dependents.items(), key=lambda pd_: -pd_[1])],
         "links": [{"source": k, "target": t} for k, v in needs.items() for t in v],
-        "force": {"repulsion": 450, "gravity": 0.3, "edgeLength": [30, 70], "friction": 0.2},
-        "label": {"position": "right", "fontSize": 12, "color": "#d1d5db",
+        "force": {"initLayout": "circular", "repulsion": 240, "gravity": 0.22, "edgeLength": [32, 64], "layoutAnimation": False},
+        "label": {"show": True, "position": "right", "fontSize": 12, "color": "#8b93a3",
                   "textBorderColor": "#0b0f19", "textBorderWidth": 3},
         "labelLayout": {"hideOverlap": True},
         "edgeSymbol": ["none", "arrow"], "edgeSymbolSize": 6,
@@ -633,8 +641,8 @@ Chart({
 **Pattern:** a field with a real third dimension, explored by turning it. **Look:** studio. **Features:** ECharts-GL `scatter3D` with 69k points, an orthographic camera that rotates by itself, a `visualMap` whose handles slice the field.
 
 - 3D earns its place: the value lives at every point of a cube, and the shape of its high regions is the thing to see. An orthographic camera keeps near and far points the same size, so size and colour mean value, not depth.
-- The `visualMap` opens on the top of the range, so the cloud shows only where the field runs high; dragging its handles reveals the rest. Below the range points are fully transparent.
-- Colour, opacity and area all rise with the value, on the reversed LaJolla ramp (dark to pale, nudged brighter and more saturated for the navy surface). Area, not diameter, follows the value: the square root again.
+- The `visualMap` spans only the top quarter of the field (4.5 and up, from its percentiles): lower values fall outside it and vanish, and the whole colour ramp is spent on what's left. Spread over the full range, the visible quarter got one band of orange and the cloud read as a flat silhouette. Dragging the handles thins it down to the cores.
+- Colour, opacity and area all rise with the value, on the reversed LaJolla ramp (dark red to pale, nudged brighter and more saturated for the navy surface). The faint red shells let the bright cores show through them, which is what gives the cloud depth. Area, not diameter, follows the value: the square root again.
 
 ```python
 from opensimplex import OpenSimplex
@@ -648,10 +656,10 @@ hidden = {"show": False}
 Chart({
     "title": {"text": "3D noise field"},
     "toolbox": {"feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3}}},
-    "visualMap": {"dimension": 3, "min": 2, "max": 6, "range": [4.4, 6], "orient": "vertical",
+    "visualMap": {"dimension": 3, "min": 4.5, "max": 5.6, "precision": 1, "orient": "vertical",
                   "right": 24, "top": "middle", "left": "auto", "bottom": "auto", "itemHeight": 220,
                   "inRange": {"color": palette("LaJolla", 8, reverse=True, saturate=0.15, lighten=0.1),
-                              "colorAlpha": [0.2, 0.9]},
+                              "colorAlpha": [0.08, 0.95]},
                   "outOfRange": {"colorAlpha": 0}},
     "grid3D": {"axisLine": {"lineStyle": {"color": "#3a4060"}}, "axisLabel": hidden, "axisTick": hidden,
                "splitLine": hidden, "axisPointer": hidden,
@@ -659,7 +667,7 @@ Chart({
                                "autoRotateSpeed": 20, "damping": 0.9, "alpha": 30, "beta": 45}},
     "xAxis3D": {"name": ""}, "yAxis3D": {"name": ""}, "zAxis3D": {"name": ""},
     "series": [{"type": "scatter3D", "data": cloud, "emphasis": {"label": hidden},
-                "symbolSize": JS("v => 10 * Math.sqrt(Math.max(v[3] - 4.4, 0) / 1.6)")}],
+                "symbolSize": JS("v => 10 * Math.sqrt(Math.max(v[3] - 4.5, 0) / 1.1)")}],
 }, theme="studio", width=720, height=600)
 ```
 
