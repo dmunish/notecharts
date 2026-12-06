@@ -92,7 +92,7 @@ pie(values={"Apples": 40, "Pears": 25, "Plums": 35})
 radar(df, names="team", max=50_000, theme="notecharts-dark", font="Poppins")
 ```
 
-`heatmap` picks a diverging colour scale centred on zero when values cross it, as in correlation matrices, and a sequential one otherwise.
+`heatmap` picks a diverging colour scale centred on zero when values cross it, as in correlation matrices, fading to the theme's background at zero, and a sequential one otherwise.
 
 Every template accepts `title`, `palette`, `font`, `options` and any `Chart` keyword. `options` is deep-merged over the defaults, and a `"series"` dict in it applies to every series: `options={"series": {"label": {"show": True}}}`. Templates produce plain ECharts options, so `chart.options` shows what was built, ready to copy and adapt.
 
