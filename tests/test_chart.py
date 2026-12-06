@@ -101,7 +101,7 @@ def test_themes_reach_echarts_init(run_js):
 def test_fonts_load_from_the_options_and_the_theme_in_every_weight(run_js):
     [href] = run_js(Chart({'title': {'textStyle': {'fontFamily': "'Source Serif 4', serif"}}}, theme='paper'))['fonts']
     assert 'family=Source%20Serif%204:wght@300;400;500;600;700;800' in href
-    assert 'family=Inter:wght@' in href and 'serif:' not in href
+    assert 'family=Oswald:wght@' in href and 'serif:' not in href
 
 
 def test_exports_switch_animation_off_for_timelines_too(run_js):
