@@ -322,3 +322,9 @@ def test_heatmap_numbers_the_rows_of_a_matrix_without_an_index():
     matrix = pl.DataFrame({'a': [1.0, 0.5], 'b': [0.5, 1.0]})
     assert heatmap(matrix).options['yAxis']['data'] == ['0', '1']
 
+
+@pytest.mark.parametrize('build', [lambda: line(FRAME, x='day', y='sales'), lambda: bar(FRAME, x='day', y='sales')])
+def test_lines_switched_to_bars_drop_the_dot_ring(build):
+    assert THEMES['notecharts']['line']['itemStyle']['borderWidth'] > 0  # the ring a switched series would keep
+    magic = build().options['toolbox']['feature']['magicType']
+    assert magic['option']['bar']['itemStyle']['borderWidth'] == 0

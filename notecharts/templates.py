@@ -262,7 +262,10 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: Style,
         'tooltip': {'trigger': 'axis'} | ({'axisPointer': {'type': 'shadow'}} if kind == 'bar' else {}),
         'legend': {'show': len(series) > 1},
         'dataZoom': {'type': 'inside', **({'yAxisIndex': 0} if horizontal else {})},
-        'toolbox': merge(_TOOLBOX, {'feature': {'magicType': {'type': ['line', 'bar', 'stack']}}}),
+        # A line switched to bars keeps the line's style, including the theme's ring round each dot,
+        # which outlines thin bars in the surface colour until they vanish.
+        'toolbox': merge(_TOOLBOX, {'feature': {'magicType': {'type': ['line', 'bar', 'stack'],
+                                                              'option': {'bar': {'itemStyle': {'borderWidth': 0}}}}}}),
         'series': [{'type': kind, **s} | ({'stack': 'total'} if stack else {}) for s in series],
     }, len(series), style)
 
