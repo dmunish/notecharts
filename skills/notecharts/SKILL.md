@@ -66,7 +66,7 @@ Each rule fixes a silent way charts mislead or slow readers. They hold in every 
 | Sequential runs light to dark; diverging needs a real centre | hue order doesn't read as quantity; rainbows draw false boundaries | `palette("Viridis", n)`; `palette("RdBu", n)` centred on 0 or the average |
 | Never colour alone | 1 in 12 men confuse some hues; printers go grey | a second cue: label, pattern, shape; never red against green ([pattern](references/patterns.md#dont-rely-on-colour-alone)) |
 | Name series on the chart | a legend makes readers match colours back and forth | lines: `endLabel` (up to ~5, then highlight or facet); a legend only where labels can't sit (bars, areas, scatter groups) or for exploring |
-| Bar values at the bar end | mid-bar text breaks the length | inside the end (`"insideTop"`/`"insideRight"`, in a colour that contrasts with the bar) when every bar holds its label; just outside (`"top"`/`"right"`) otherwise; every bar labelled: hide the value axis |
+| Bar values at the bar end | mid-bar text breaks the length | inside the end (`"insideTop"`/`"insideRight"`) when every bar holds its label in a colour that contrasts with the bar; just outside (`"top"`/`"right"`) otherwise; every bar labelled: hide the value axis |
 | Text ≥ 12 px, horizontal | small or rotated text gets skipped | [wrap, shorten or flip the axis](references/patterns.md#make-labels-easy-to-read); the heatmap template rotates column labels only when they can't fit |
 | Labels over lines get a halo | gridlines and other series cut through text | `"textBorderColor"`: the background, `"textBorderWidth": 3` |
 | Gridlines faint, across the value axis only | the eye reads values along them, nothing else | the looks do this; none at all when every value is labelled |
