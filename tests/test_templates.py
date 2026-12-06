@@ -218,6 +218,23 @@ def test_looks_draw_gauge_text_readable_on_their_surface(name):
         assert _contrast(gauge.get(part, {}).get('color', '#464646'), theme['backgroundColor']) >= 4.5, part
 
 
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
+def test_looks_keep_their_first_four_series_apart(name):
+    # Paper's grey ladder once ran together from the third series (CIELAB ΔE 16).
+    def lab(color):
+        r, g, b = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+                   for x in (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))]
+        xyz = ((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b,
+               (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
+        fx, fy, fz = [t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116 for t in xyz]
+        return 116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)
+
+    def delta_e(a, b):
+        return sum((x - y) ** 2 for x, y in zip(lab(a), lab(b))) ** 0.5
+    colors = THEMES[name]['color'][:4]
+    assert min(delta_e(a, b) for i, a in enumerate(colors) for b in colors[i + 1:]) >= 24
+
+
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items()
                                   if isinstance(theme, dict) and isinstance(theme.get('legend', {}).get('top'), int)])
 def test_looks_with_a_top_legend_keep_axis_names_clear_of_it(name):
