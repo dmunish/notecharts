@@ -192,6 +192,14 @@ def test_looks_colour_the_toolbox_and_zoom_slider(name):
     assert [p for p in paths if not has(p)] == []
 
 
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
+def test_looks_that_outline_bars_keep_the_outline_off_legend_chips(name):
+    # A legend chip inherits its series' border, which fills a thin chip and hides the series colour.
+    theme = THEMES[name]
+    if theme.get('bar', {}).get('itemStyle', {}).get('borderWidth'):
+        assert theme['legend'].get('itemStyle', {}).get('borderWidth') == 0
+
+
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict)])
 def test_looks_leave_bar_widths_to_the_options(name):
     # ECharts lets barMaxWidth and barMinWidth beat barWidth, so a theme cap would clamp a docs example's barWidth.

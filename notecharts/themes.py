@@ -200,7 +200,9 @@ _ACADEMIC = merge(_BASE, {
     'animation': False,
     'title': {'top': 12, 'textStyle': {'fontSize': 16, 'fontWeight': 600, 'color': _INK},
               'subtextStyle': {'fontSize': 13, 'color': '#333333'}},
+    # Chips drop the bars' black outline, which fills a 3 px chip and hides its colour.
     'legend': {'bottom': 12, 'icon': 'rect', 'itemWidth': 18, 'itemHeight': 3, 'itemGap': 24,
+               'itemStyle': {'borderWidth': 0},
                'textStyle': {'fontSize': 13, 'color': _INK}},
     'tooltip': {'padding': [6, 10], 'shadowBlur': 0, 'borderWidth': 1, 'borderColor': _INK,
                 'textStyle': {'color': _INK}, 'extraCssText': 'border-radius: 0;'},
