@@ -168,7 +168,7 @@ def heatmap(data: Any = None, x: Any = None, y: Any = None, value: Any = None,
     spec = style.pop('palette', None) or (_DIVERGING if diverging else None)
     scale = {'inRange': {'color': _colors(spec, 7)}} if spec else {}
     return _chart({
-        'xAxis': {'type': 'category', 'data': xs, 'axisLabel': {'interval': 0, 'rotate': 45 if len(xs) > 8 else 0}},
+        'xAxis': {'type': 'category', 'data': xs, 'axisLabel': {'interval': 0, 'rotate': 45 if _crowded(xs) else 0}},
         'yAxis': {'type': 'category', 'data': ys, 'inverse': True, 'axisLabel': {'interval': 0}},
         'visualMap': {'min': low, 'max': high, **scale},
         'tooltip': {'trigger': 'item', 'formatter': JS(
@@ -315,6 +315,11 @@ def _quantile(sorted_values: list, q: float) -> float:
 
 def _unique(values) -> list:
     return list(dict.fromkeys(values))
+
+
+def _crowded(labels: list[str]) -> bool:
+    """Whether the longest label is wider than its share of a 600 px plot, at about 6.5 px a character."""
+    return bool(labels) and max(map(len, labels)) * 6.5 + 4 > 600 / len(labels)
 
 
 def _series(data: Any, y: Any) -> dict[str, Any]:

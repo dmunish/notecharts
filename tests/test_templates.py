@@ -109,6 +109,14 @@ def test_heatmap_uses_a_centred_diverging_scale_only_across_zero():
     assert correlation['inRange']['color'] and 'inRange' not in counts  # the theme's gradientColor
 
 
+def test_heatmap_rotates_column_labels_only_when_they_cannot_fit():
+    def rotation(columns):
+        return heatmap(x=columns, y=['r'] * len(columns), value=[1] * len(columns)).options['xAxis']['axisLabel']['rotate']
+    assert rotation([str(h) for h in range(24)]) == 0               # 24 hours fit side by side
+    assert rotation(['bill_length', 'bill_depth', 'flipper']) == 0
+    assert rotation([f'feature_{i}' for i in range(10)]) == 45
+
+
 def test_numeric_line_axes_start_at_the_data_without_thousands_separators():
     axis = line(x=list(range(2010, 2025)), y=list(range(15))).options['xAxis']
     assert axis['scale'] is True
@@ -133,6 +141,21 @@ def test_theme_grid_uses_echarts_6_outer_bounds():
     grid = THEMES['notecharts']['grid']
     assert 'containLabel' not in grid  # deprecated in ECharts 6
     assert (grid['outerBoundsMode'], grid['outerBoundsContain']) == ('same', 'axisLabel')
+
+
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
+def test_looks_left_align_titles(name):
+    # A title reads first; left-aligned, it starts where the eye does and lines up with the source line.
+    assert THEMES[name]['title']['left'] != 'center'
+
+
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
+def test_looks_keep_text_at_least_12px(name):
+    def sizes(node):
+        if isinstance(node, dict):
+            return [v for k, v in node.items() if k == 'fontSize'] + [s for v in node.values() for s in sizes(v)]
+        return []
+    assert min(sizes(THEMES[name])) >= 12
 
 
 def test_line_reads_generators_once_for_both_rows_and_axis():
