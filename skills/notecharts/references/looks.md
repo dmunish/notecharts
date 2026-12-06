@@ -4,6 +4,8 @@ A pattern ([patterns.md](patterns.md)) decides what a chart says. A look decides
 
 notecharts ships five looks. Use them when they fit. When nothing fits (a brand, a reference image, a style none of them has), [design one](#design-a-look): the built-in looks are worked examples of that method, and their [reasons](#reference-looks) are written down so you can reuse them.
 
+**Contents:** [choose a look](#choose-a-look) · [what a look is made of](#what-a-look-is-made-of) · [design a look](#design-a-look) · [dark variants](#dark-variants) · [check it by looking](#check-it-by-looking) · [reference looks](#reference-looks) · [fonts](#fonts)
+
 ## Choose a look
 
 Pick by where the chart ends up and how long its reader has. Use one look per deliverable: a report, deck or dashboard that switches looks reads as copy-paste.
@@ -36,7 +38,7 @@ The theme carries surface, type, finish, furniture, the default palette and the 
 
 ## Setup
 
-Every snippet assumes this block. Each look's own block then sets `LOOK` and the colour roles `ACCENT` (the point), `ACCENT2` (a contrast), `GREY` (context) and `DOWN` (losses). [patterns.md](patterns.md) uses the same names, so its examples take any look.
+Every snippet assumes this block. Each look's own block then sets `LOOK` and six colour roles: `ACCENT` (the point), `ACCENT2` (a contrast), `GREY` (context), `DOWN` (losses), `INK` (reference lines, strong text) and `MUTED` (sources, secondary text). [patterns.md](patterns.md) uses the same names, so its examples take any look.
 
 ```python
 import pandas as pd
@@ -79,7 +81,7 @@ Decide in this order. Each step constrains the next, and each has a check.
    | unordered categories | categories | 4–6 hues of equal weight, the first the strongest |
 
    Brand colours: one becomes a ramp; two become the point and the context, not two equal categories. A diverging scale gets two hues meeting at a neutral midpoint. Coloured lines need 2–3 px; a 1 px pastel line vanishes. *Check:* data marks ≥ 3:1 against the surface; the categories still differ in greyscale.
-4. **Type.** One family, or two with distinct jobs (a serif or display headline over a sans). Fix four roles and keep them: title (18–26 px, 600–800), secondary and axis text (12–13 px, 400–500), numbers on marks (bold), source line (12 px, muted). Nothing below 12 px. Monospace reads technical; geometric sans reads product; serif reads print.
+4. **Type.** One family, or two with distinct jobs (a serif or display headline over a sans). Fix four roles and keep them: title (18–26 px, 600–800), secondary and axis text (12–13 px, 400–500), numbers on marks (bold), source line (12 px, muted). Nothing below 12 px. For data text, prefer a large x-height and figures of equal width, so a column of numbers lines up; canvas text can't switch font features, so check an axis of numbers in the render. Monospace reads technical; geometric sans reads product; serif reads print.
 5. **Finish and furniture, from the destination.** Print and close reading: thin strokes, a frame or baseline, no animation. Screens and glances: fewer gridlines, direct labels, rounded or flat marks. Pick one finish and apply it to every mark type: a look with rounded bars and square heatmap cells looks unfinished.
 6. **Frame.** Decide what sits around the plot (title only, kicker and source, a big number) and where the legend goes, if anywhere. Place the legend where the frame leaves room: under a left-aligned title, or at the bottom under a centred one. A subtitle is the exception, not part of the frame: add it only for something important the title can't carry ([patterns.md](patterns.md#say-the-point-in-the-title)).
 7. **Write it as a theme.** Start from the built-in look whose layout is closest, and replace its tokens. Dict union replaces whole top-level keys, so restate every key you change.
@@ -112,7 +114,7 @@ mono = THEMES["paper-dark"] | {                           # 7. nearest layout: p
 }
 hatch = {"symbol": "rect", "dashArrayX": [1, 0], "dashArrayY": [2, 4], "rotation": -0.785, "color": INK}
 Chart({
-    "title": {"text": "Boomers stream the most hours", "subtext": "Hours per week, by generation"},
+    "title": {"text": "TV rises with age, social media falls", "subtext": "Hours per week, by generation"},
     "legend": {},
     "xAxis": {"type": "category", "data": ["Gen Z", "Millennials", "Gen X", "Boomers"]},
     "yAxis": {"type": "value"},
@@ -124,7 +126,16 @@ Chart({
 }, theme=mono, width=640, height=400)
 ```
 
-Patterns (`itemStyle.decal`) and outlines are options, not theme keys: like glow, they differ per series. The first render of this chart had the axis name `hrs` sitting on the legend; looking at it caught that, and the unit moved to the subtitle.
+Patterns (`itemStyle.decal`) and outlines are options, not theme keys: like glow, they differ per series. The first render of this chart had the axis name `hrs` sitting on the legend; looking at it caught that, and the unit moved to the subtitle. An earlier title, "Boomers stream the most hours", failed the check against what's drawn: by total hours Boomers come last.
+
+## Dark variants
+
+A dark variant is designed, not inverted. The built-in `-dark` looks and studio follow these rules:
+
+- **Surface and ink again:** a near-black with a hue, and an off-white ink rather than pure white. Derive the greys again from the new pair; the text hierarchy compresses toward mid-greys.
+- **Same hues, lighter steps:** keep each category's hue so it still means the same thing, and raise its lightness until it passes 3:1 on the dark surface. Tableau's blue and brown are the first to fail.
+- **Ramps run dark to bright,** so "more" stands out from the background (the built-in dark looks set `gradientColor` this way).
+- **Separation by light, not shadow:** shadows vanish on dark surfaces; a lighter border or a glow separates instead.
 
 ## Check it by looking
 
@@ -135,7 +146,7 @@ A look is finished when its rendered image passes, not when its code looks right
 - **Type:** is it the intended font? A wrong font means the fallback: check the spelling, and quote a name containing a digit (`"'Source Serif 4', serif"`). Is anything under 12 px?
 - **Colour:** is one thing the same colour everywhere, across panels and charts? Does any colour vanish against the surface?
 - **One finish:** do bars, cells, pies and tooltips all share the same corners, borders and weight?
-- **Both modes:** a look with a dark variant gets checked in both.
+- **Both modes:** a look with a dark variant gets checked in both, against [the dark rules](#dark-variants).
 
 ## Reference looks
 
@@ -148,16 +159,17 @@ The five built-in looks, each with the reasons behind its values. Reuse the reas
 **Why it looks this way:**
 - **Josefin Sans:** a geometric sans with a light, friendly colour; it reads as product, not print.
 - **Tableau 10:** distinct hues, aware of colour blindness, legible on light and dark. ECharts' own palette has a dark slate that disappears on dark surfaces.
-- **Full furniture:** dashed gridlines, axes at the plot edges and a bottom legend, because an explorer reads values off the axes and hovers for the rest.
+- **Full furniture:** dashed gridlines, axes at the plot edges and a bottom legend, because an explorer reads values off the axes and hovers for the rest. The title starts at the left, where reading starts.
 - **Rounded pies, soft shadowed tooltips:** the finish of an app.
 
 ```python
 LOOK = {"width": 640, "height": 400, "theme": "notecharts"}
 ACCENT, ACCENT2, GREY, DOWN = "#4e79a7", "#f28e2b", "#c3c3c3", "#e15759"
-# notecharts-dark: GREY = "#4b5563"
+INK, MUTED = "#333333", "#767676"
+# notecharts-dark: GREY, INK, MUTED = "#4b5563", "#d1d5db", "#9ca3af"
 ```
 
-**Build:** a gradient fill under a single line (`areaStyle` with a top-to-bottom fade); `"smooth": True` only when the points are dense; `itemStyle.borderRadius` only on the top segment of stacked bars. **Avoid:** more than six colours (switch to [focus](patterns.md#highlight-one-grey-the-rest)).
+**Build:** a gradient fill under a single line (`areaStyle` with a top-to-bottom fade); smoothing only when the points are dense, and then [monotone](../SKILL.md#rules); `itemStyle.borderRadius` only on the top segment of stacked bars. **Avoid:** more than six colours (switch to [focus](patterns.md#highlight-one-grey-the-rest)).
 
 ```python
 fade = {"type": "linear", "x": 0, "y": 0, "x2": 0, "y2": 1, "colorStops": [
@@ -181,6 +193,7 @@ chart
 ```python
 LOOK = {"width": 640, "height": 420, "theme": "editorial"}
 ACCENT, ACCENT2, GREY, DOWN = "#1f4e79", "#e0a458", "#bdbab3", "#c8553d"
+INK, MUTED = "#121212", "#666666"
 ```
 
 **Build:**
@@ -199,11 +212,12 @@ chart.options |= {
     "grid": {"top": 96, "right": 64, "bottom": 56},
     "yAxis": {"axisLabel": {"inside": True, "verticalAlign": "bottom", "margin": 0}},
     "graphic": [{"type": "text", "left": 24, "bottom": 16, "style": {
-        "text": "SOURCE: COMPANY LEDGER", "fill": "#6b6b6b", "fontSize": 12,
+        "text": "SOURCE: COMPANY LEDGER", "fill": MUTED, "fontSize": 12,
         "fontFamily": "Libre Franklin"}}],
 }
 for s in chart.options["series"]:
-    s |= {"showSymbol": False, "endLabel": {"show": True, "formatter": "{a}", "color": "inherit"},
+    s |= {"showSymbol": False,
+          "endLabel": {"show": True, "formatter": "{a}", "color": ACCENT if s["name"] == "North" else MUTED},
           "color": ACCENT if s["name"] == "North" else GREY,
           "lineStyle": {"width": 3 if s["name"] == "North" else 2}}
 chart
@@ -222,6 +236,7 @@ chart
 ```python
 LOOK = {"width": 640, "height": 420, "theme": "academic", "renderer": "svg"}
 ACCENT, ACCENT2, GREY, DOWN = "#0072b2", "#009e73", "#9e9e9e", "#d55e00"
+INK, MUTED = "#000000", "#555555"
 ```
 
 **Build:**
@@ -271,7 +286,8 @@ Chart({
 ```python
 LOOK = {"width": 640, "height": 400, "theme": "paper"}
 ACCENT, ACCENT2, GREY, DOWN = "#22201c", "#e4572e", "#c4c1b8", "#e4572e"
-# paper-dark: ACCENT = "#ece9e2", GREY = "#46443f"
+INK, MUTED = "#22201c", "#6f6c64"
+# paper-dark: ACCENT, GREY, INK, MUTED = "#ece9e2", "#46443f", "#ece9e2", "#8f8c84"
 ```
 
 **Build:**
@@ -289,14 +305,14 @@ Chart({
               "left": 28, "top": 20, "textStyle": {"rich": {
                   "num": {"fontSize": 56, "fontWeight": 800, "color": ACCENT},
                   "unit": {"fontSize": 24, "fontWeight": 700, "color": ACCENT, "padding": [18, 0, 0, 2]},
-                  "cap": {"fontSize": 13, "color": "#6f6c64", "padding": [6, 0, 0, 0]}}}},
+                  "cap": {"fontSize": 13, "color": MUTED, "padding": [6, 0, 0, 0]}}}},
     "grid": {"top": 130, "bottom": 36},
     "xAxis": {"type": "category", "data": list(plans["plan"]), "axisLine": {"show": False}},
     "yAxis": {"show": False},
     "tooltip": {},
     "series": [{
         "type": "pictorialBar", "symbol": "rect", "symbolRepeat": True, "symbolSize": ["70%", 3],
-        "symbolMargin": 2, "data": [{"value": v, "itemStyle": {"color": ACCENT if v == 38 else "#a3a097"}}
+        "symbolMargin": 2, "data": [{"value": v, "itemStyle": {"color": ACCENT if v == 38 else GREY}}
                                     for v in plans["revenue"]],
         "label": {"show": True, "position": "top", "fontWeight": 800, "fontSize": 13},
     }],
@@ -309,13 +325,13 @@ The tick gauge, for one share of a whole:
 Chart({"series": [{
     "type": "gauge", "startAngle": 210, "endAngle": -30, "min": 0, "max": 100, "splitNumber": 4,
     "progress": {"show": False}, "pointer": {"show": False}, "anchor": {"show": False},
-    "axisLine": {"lineStyle": {"width": 18, "color": [[0.73, ACCENT], [1, "#dcd9d0"]]}},
-    "axisTick": {"show": True, "splitNumber": 25, "distance": -18, "length": 18,
-                 "lineStyle": {"color": "#f3f1ec", "width": 2}},
+    "axisLine": {"lineStyle": {"width": 18, "color": [[0.73, ACCENT], [1, GREY]]}},
+    "axisTick": {"show": True, "splitNumber": 25, "distance": -18, "length": 18,       # ticks cut in the surface
+                 "lineStyle": {"color": THEMES["paper"]["backgroundColor"], "width": 2}},
     "splitLine": {"show": False}, "axisLabel": {"show": False},
     "detail": {"offsetCenter": [0, 0], "formatter": "{value}%", "fontSize": 48, "fontWeight": 800,
                "color": ACCENT},
-    "title": {"offsetCenter": [0, "32%"], "fontSize": 13, "color": "#6f6c64"},
+    "title": {"offsetCenter": [0, "32%"], "fontSize": 13, "color": MUTED},
     "data": [{"value": 73, "name": "of the $1M quarterly goal"}],
 }]}, theme="paper", width=360, height=320)
 ```
@@ -333,19 +349,23 @@ Chart({"series": [{
 ```python
 LOOK = {"width": 640, "height": 400, "theme": "studio"}
 ACCENT, ACCENT2, GREY, DOWN = "#7b8cff", "#ffc15e", "#3a4060", "#ff6b8b"
+INK, MUTED = "#e8eaf6", "#8c92ad"
 ```
 
 **Build:**
 - **Glow is per series:** a theme can't give a shadow its series' colour, so set `lineStyle: {"shadowBlur": 16, "shadowColor": <the series colour>}` on the hero series.
 - **Gradients:** a fade from the series colour to transparent under the hero line.
-- **Donuts with a centre:** `"radius": ["45%", "72%"]`, with the headline number as a centred rich-text title.
+- **Donuts with a centre:** `"radius": ["45%", "72%"]`, with the headline number as a centred rich-text title and every slice named at its edge.
+- **Social posts:** lay the chart out at half size and double the pixels: `width=540, height=675, pixel_ratio=2` exports 1080 × 1350 (4:5, the feed's largest format) with type at its usual sizes; `540 × 540` for square. Raise the title to about 28 px and labels to 14–16 px, since it is read on a phone.
 
 **Avoid:** glow on more than one or two series, five or more saturated hues, and 3D unless the third dimension is data (ECharts-GL `bar3D` and `surface` for real x, y, z). Glow and gradients are style, and fine. A 3D bar that hides its value is not.
 
 ```python
 chart = line(sales, x="month", y=["North", "South"], title="North is breaking away", **LOOK)
+chart.options |= {"legend": {"show": False}, "grid": {"top": 88, "right": 72}}
 for s, c in zip(chart.options["series"], [ACCENT, GREY]):
-    s |= {"color": c, "showSymbol": False, "smooth": 0.3,
+    s |= {"color": c, "showSymbol": False, "smooth": 0.3, "smoothMonotone": "x",
+          "endLabel": {"show": True, "formatter": "{a}", "color": ACCENT if c == ACCENT else MUTED},
           "lineStyle": {"width": 4 if c == ACCENT else 2, "shadowBlur": 16 if c == ACCENT else 0, "shadowColor": c}}
 chart.options["series"][0]["areaStyle"] = {"color": {"type": "linear", "x": 0, "y": 0, "x2": 0, "y2": 1,
     "colorStops": [{"offset": 0, "color": "rgba(123, 140, 255, 0.35)"},
@@ -356,13 +376,13 @@ chart
 ```python
 Chart({
     "title": {"text": "{n|37%}\n{c|organic}", "left": "center", "top": "middle",
-              "textStyle": {"rich": {"n": {"fontSize": 44, "fontWeight": 700, "color": "#ffffff"},
-                                     "c": {"fontSize": 14, "color": "#8c92ad"}}}},
-    "series": [{"type": "pie", "radius": ["48%", "74%"], "center": ["50%", "50%"],
-                "label": {"show": False},
+              "textStyle": {"rich": {"n": {"fontSize": 44, "fontWeight": 700, "color": INK},
+                                     "c": {"fontSize": 14, "color": MUTED}}}},
+    "series": [{"type": "pie", "radius": ["44%", "64%"], "center": ["50%", "50%"],
+                "label": {"formatter": "{b}\n{d}%", "color": MUTED, "fontSize": 13, "lineHeight": 18},
                 "data": [{"name": "Organic", "value": 37}, {"name": "Paid", "value": 28},
                          {"name": "Referral", "value": 21}, {"name": "Social", "value": 14}]}],
-}, theme="studio", width=400, height=400)
+}, theme="studio", width=560, height=420)
 ```
 
 ## Fonts
