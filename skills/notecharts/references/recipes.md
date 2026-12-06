@@ -14,14 +14,20 @@ Titles come in two kinds, and the recipes use both ([patterns.md](patterns.md#sa
 | [KPI strip](#kpi-strip--paper) | big numbers, sparklines | paper | labels |
 | [Radar](#radar--paper) | radar | paper | finding |
 | [Service dashboard](#service-dashboard--clean-web-dark) | linked panels, band, zoom | notecharts-dark | descriptive |
-| [Dependency network](#dependency-network--clean-web) | force graph | notecharts | descriptive |
-| [Radial clock](#radial-clock--studio) | polar bars | studio | descriptive |
-| [Loss surface in 3D](#loss-surface-in-3d--studio) | surface, line3D | studio | descriptive |
 | [Contribution calendar](#contribution-calendar--a-custom-look) | calendar heatmap | custom theme | descriptive |
+| **Showcase** | | | |
+| [Stock explorer](#stock-explorer--clean-web) | lines with fades, hover focus | notecharts | descriptive |
+| [Stock explorer, explained](#stock-explorer-explained--editorial) | indexed lines, log axis | editorial | finding |
+| [Glowing radar](#glowing-radar--clean-web-dark) | radar, hover states | notecharts-dark | descriptive |
+| [Neon pie](#neon-pie--clean-web-dark) | pie, gradients, glow | notecharts-dark | finding |
+| [Dependency network](#dependency-network--clean-web-dark) | force graph | notecharts-dark | descriptive |
+| [Noise cloud in 3D](#noise-cloud-in-3d--studio) | scatter3D, sliced field | studio | descriptive |
 
 ## Setup
 
 ```python
+import json
+
 import numpy as np
 import pandas as pd
 from notecharts import Chart, JS, palette
@@ -38,7 +44,30 @@ def source(text, color="#666666", font=None):
     """A source line at the bottom left, as a graphic: charts that are read need their source."""
     return {"type": "text", "left": 24, "bottom": 16,
             "style": {"text": text, "fill": color, "fontSize": 12, "fontFamily": font}}
+
+
+def fade(color, top=0.5):
+    """A fill from *color* at *top* opacity down to transparent, for under a line."""
+    return {"type": "linear", "x": 0, "y": 0, "x2": 0, "y2": 1, "colorStops": [
+        {"offset": 0, "color": palette(color, 1, alpha=top)[0]}, {"offset": 1, "color": palette(color, 1, alpha=0)[0]}]}
 ```
+
+### Colour from the palette system
+
+Every colour beyond a look's roles comes from one `palette()` call, so a chart's variants (fills, rims, glows, fades) stay the same hues. Browse the names with `browse_palettes()`.
+
+| Need | Call | Used in |
+|---|---|---|
+| n series from a named palette | `palette("Plasma", 5)` | [stock explorer](#stock-explorer--clean-web) |
+| a light and a dark end for a gradient | `palette(name, n, lighten=0.3)`, `lighten=-0.3, saturate=-0.1` | [neon pie](#neon-pie--clean-web-dark) |
+| a glow or a fade | `alpha=0.8`; `alpha=0` for the far stop; `fade(c)` above | [neon pie](#neon-pie--clean-web-dark), [glowing radar](#glowing-radar--clean-web-dark) |
+| a rim that separates nodes on dark | `lighten=0.4, saturate=-0.3` | [dependency network](#dependency-network--clean-web-dark) |
+| the bright end for what matters | `reverse=True` | [dependency network](#dependency-network--clean-web-dark), [noise cloud](#noise-cloud-in-3d--studio) |
+| a ramp between your own colours | `palette(["#e9eff5", "#1f4e79"], 5)` | [tile map](#tile-map--editorial), [contribution calendar](#contribution-calendar--a-custom-look) |
+| a gradient through a whole palette | `gradient("Plasma")`, `horizontal=True` | any single `color` |
+| a template's colours | `palette="Viridis"` or `{"palette": "Viridis", "reverse": True}` | [templates](../SKILL.md#templates) |
+
+Qualitative palettes hand out their own colours in order; sequential ones are sampled evenly, skipping their palest and darkest tenth. Inputs drop their alpha, so give opacity with `alpha=`.
 
 ## Annotated line · editorial
 
@@ -72,7 +101,8 @@ Chart({
     "grid": {"top": 120, "right": 40, "bottom": 56},
     "xAxis": {"type": "time", "axisLabel": {"formatter": {"year": "{yyyy}", "month": "{MMM}"}, "hideOverlap": True}},
     "yAxis": {"min": 0, "max": 6, "interval": 1,
-              "axisLabel": {"inside": True, "verticalAlign": "bottom", "margin": 0}},
+              "axisLabel": {"inside": True, "verticalAlign": "bottom", "margin": 0,
+                            "textBorderColor": "#fbfaf7", "textBorderWidth": 3}},
     "series": [
         {"type": "line", "name": "Days", "data": list(zip(weeks, days)), "showSymbol": False,
          "color": NAVY, "lineStyle": {"width": 2},
@@ -121,7 +151,7 @@ Chart({
     "tooltip": TOOLTIP | {"formatter": "{b}: {c}%"},
     "toolbox": TOOLBOX | {"right": 20, "top": 20},
     "visualMap": {"type": "piecewise", "orient": "horizontal", "left": 20, "top": 84, "right": "auto",
-                  "itemWidth": 28, "itemHeight": 12, "itemGap": 2, "itemSymbol": "rect", "showLabel": True,
+                  "itemWidth": 28, "itemHeight": 12, "itemGap": 10, "itemSymbol": "rect", "showLabel": True,
                   "pieces": [{"min": a, "max": b, "label": f"{a}–{b}%"} for a, b in zip(BINS, BINS[1:])],
                   "inRange": {"color": RAMP}, "textStyle": {"fontSize": 12, "color": "#555555"}},
     "series": [{
@@ -163,7 +193,7 @@ Chart({
         "data": [{"name": k, "value": v} for k, v in seats.items()],
     }],
     "graphic": [
-        {"type": "line", "shape": {"x1": W / 2, "y1": CY - R * 0.55 + 12, "x2": W / 2, "y2": CY - R - 6},
+        {"type": "line", "shape": {"x1": W / 2, "y1": CY - R * 0.55 + 12, "x2": W / 2, "y2": CY - R},
          "style": {"stroke": "#121212", "lineWidth": 1.5, "lineDash": [4, 3]}, "z": 10},
         {"type": "text", "x": W / 2, "y": CY - R * 0.55 + 18, "z": 10,
          "style": {"text": "151 seats\nto govern", "fill": "#121212", "fontSize": 13, "fontWeight": 600,
@@ -413,141 +443,12 @@ Chart({
          "showSymbol": False, "lineStyle": {"width": 1.5}, "areaStyle": {"color": ORANGE, "opacity": 0.12},
          "tooltip": {"valueFormatter": JS("v => v == null ? '–' : '+' + v + ' ms over p50'")},
          "markLine": {"silent": True, "symbol": "none", "lineStyle": {"color": RED, "type": "dashed"},
-                      "label": {"formatter": "SLO 400 ms", "position": "insideEndTop", "color": RED, "fontSize": 12},
+                      "label": {"formatter": "SLO 400 ms", "position": "insideStartTop", "color": RED, "fontSize": 12},
                       "data": [{"yAxis": 400}]}},
         {"type": "bar", "name": "Errors", "encode": {"x": "hour", "y": "errors"}, "xAxisIndex": 1, "yAxisIndex": 1,
          "color": RED, "barMaxWidth": 3, "large": True},
     ],
 }, theme="notecharts-dark", width=760, height=500)
-```
-
-## Dependency network · clean web
-
-**Pattern:** who depends on whom, with the load-bearing nodes made big. **Look:** `notecharts`. **Features:** a force-directed `graph`, `categories` as the legend, `emphasis.focus: "adjacency"`, `labelLayout`.
-
-- A descriptive title: the reader explores this one, so the title names the network and nothing more. The legend explains colour; size is obvious once two nodes are hovered.
-- Node size is the number of dependents, so the packages everything leans on are found without reading a label. Colour is the package's family, at most four.
-- Arrows point from a package to what it needs, edges take their source's colour faintly, and hovering a node greys everything but its neighbours. Drag and zoom are on: a network is read by poking it.
-
-```python
-needs = {
-    "pandas": ["numpy", "python-dateutil", "pytz", "tzdata"],
-    "scipy": ["numpy"], "patsy": ["numpy"], "contourpy": ["numpy"], "xarray": ["numpy", "pandas", "packaging"],
-    "matplotlib": ["numpy", "pillow", "pyparsing", "kiwisolver", "cycler", "fonttools", "contourpy",
-                   "packaging", "python-dateutil"],
-    "seaborn": ["numpy", "pandas", "matplotlib"],
-    "scikit-learn": ["numpy", "scipy", "joblib", "threadpoolctl"],
-    "statsmodels": ["numpy", "scipy", "pandas", "patsy", "packaging"],
-    "dask": ["cloudpickle", "fsspec", "packaging", "partd", "pyyaml", "toolz", "click"], "partd": ["locket", "toolz"],
-    "plotly": ["narwhals", "packaging"], "altair": ["jinja2", "jsonschema", "narwhals", "packaging", "typing-extensions"],
-    "notecharts": ["ipython", "palettable", "zstandard", "typing-extensions"],
-}
-families = {"Arrays and frames": ["numpy", "pandas", "xarray", "dask", "narwhals"],
-            "Science and ML": ["scipy", "scikit-learn", "statsmodels", "patsy"],
-            "Plotting": ["matplotlib", "seaborn", "plotly", "altair", "notecharts", "contourpy"]}
-family = {p: i for i, ps in enumerate(families.values()) for p in ps}
-names = sorted({p for k, v in needs.items() for p in [k, *v]})
-dependents = {p: sum(p in v for v in needs.values()) for p in names}
-
-Chart({
-    "title": {"text": "Dependencies of the Python data stack"},
-    "tooltip": TOOLTIP | {"formatter": JS("p => p.dataType === 'edge' ? p.data.source + ' needs ' + p.data.target"
-                                              " : p.name + ': ' + p.value + ' dependents'")},
-    "toolbox": TOOLBOX | {"right": 20, "top": 20},
-    "legend": {"data": [*families, "Utilities"], "bottom": 16},
-    "series": [{
-        "type": "graph", "layout": "force", "roam": True, "draggable": True, "top": 100, "bottom": 64,
-        "categories": [{"name": n} for n in [*families, "Utilities"]],
-        "data": [{"name": p, "value": d, "category": family.get(p, 3), "symbolSize": 10 + 7 * d,
-                  "label": {"fontWeight": 600 if d >= 4 else 400, "color": "#333333" if d >= 2 or p in needs else "#888888"}}
-                 for p, d in dependents.items()],
-        "links": [{"source": k, "target": t} for k, v in needs.items() for t in v],
-        "force": {"repulsion": 150, "edgeLength": [30, 80], "gravity": 0.2, "layoutAnimation": False},
-        "itemStyle": {"borderColor": "#ffffff", "borderWidth": 1.5},
-        "label": {"show": True, "position": "right", "fontSize": 12},
-        "labelLayout": {"hideOverlap": True},
-        "edgeSymbol": ["none", "arrow"], "edgeSymbolSize": 5,
-        "lineStyle": {"color": "source", "opacity": 0.35, "width": 1, "curveness": 0.08},
-        "emphasis": {"focus": "adjacency", "lineStyle": {"width": 2, "opacity": 0.9}},
-    }],
-}, theme="notecharts", width=760, height=600)
-```
-
-## Radial clock · studio
-
-**Pattern:** a cycle drawn as a cycle. **Look:** studio. **Features:** `polar` bars with `roundCap`, a hidden `visualMap` on the theme's sequential scale, a glow on the peak bar only.
-
-- A descriptive title for a showpiece: the shape is the hook, and the centre names the peak, so the title can just say what is measured.
-- Hours run clockwise from midnight at the top, like a clock, so no reader needs the axis. Only four hours are labelled.
-- Colour repeats the value on the studio ramp (navy to amber), so the busy hours are bright and the quiet ones sink into the background. The single peak glows.
-
-```python
-hour = np.arange(24)
-around = lambda h, w: np.exp(-(np.minimum(abs(hour - h), 24 - abs(hour - h)) / w) ** 2)
-streams = (18 + 34 * around(8, 1.5) + 40 * around(18, 2) + 70 * around(23, 1.8)).round(1)
-peak = int(streams.argmax())
-CLOCK = {0: "midnight", 6: "6 am", 12: "noon", 18: "6 pm"}
-W, H = 560, 600
-Chart({
-    "title": [{"text": "Streams by hour of day"},
-              {"text": f"{{n|{(peak - 1) % 12 + 1} {'am' if peak < 12 else 'pm'}}}\n{{c|busiest hour}}", "left": "center", "top": H * 0.56 - 34,
-               "textStyle": {"rich": {"n": {"fontSize": 34, "fontWeight": 700, "color": "#ffffff"},
-                                      "c": {"fontSize": 13, "color": "#8c92ad", "padding": [6, 0, 0, 0]}}}}],
-    "tooltip": TOOLTIP | {"formatter": JS("p => p.name + ':00 · ' + p.value + 'k streams'")},
-    "polar": {"center": ["50%", "56%"], "radius": ["24%", "72%"]},
-    "angleAxis": {"type": "category", "data": [str(h) for h in hour], "startAngle": 90 + 360 / 48, "clockwise": True,
-                  "axisLine": {"show": False}, "axisTick": {"show": False}, "splitLine": {"show": False},
-                  "axisLabel": {"interval": 0, "color": "#8c92ad", "fontSize": 12, "margin": 10,
-                                "formatter": JS(f"v => ({CLOCK})[v] || ''".replace("'", '"'))}},
-    "radiusAxis": {"show": False, "max": streams.max() * 1.02},
-    "visualMap": {"show": False, "dimension": 0, "min": 0, "max": float(streams.max())},
-    "series": [{"type": "bar", "coordinateSystem": "polar", "roundCap": True, "barCategoryGap": "28%",
-                "data": [{"value": [v, str(h)], "itemStyle": {"shadowBlur": 24, "shadowColor": "#ffc15e"} if h == peak else {}}
-                         for h, v in zip(hour, streams)]}],
-}, theme="studio", width=W, height=H)
-```
-
-## Loss surface in 3D · studio
-
-**Pattern:** a real third dimension, and a path across it. **Look:** studio. **Features:** ECharts-GL `surface` with a wireframe, a `line3D` path and `scatter3D` end points, a hidden `visualMap` on z, a fixed camera (`viewControl`).
-
-- 3D earns its place here: x and y are the two parameters and z is the loss, so the valleys are data, not decoration.
-- The surface takes the studio ramp by height, so the low valleys sink into the navy and the ridges catch the light. The optimiser's path is the one amber line, with a dot at each end. Downhill says which end is which, so they need no labels.
-- The camera is set, not left to defaults: high enough to see both valleys, turned so the path runs across the view rather than away from it.
-
-```python
-loss = lambda x, y: (1 - 0.9 * np.exp(-((x - 1) ** 2 + (y - 0.5) ** 2) / 0.8)
-                     - 0.6 * np.exp(-((x + 1.2) ** 2 + (y + 1) ** 2) / 0.5) + 0.05 * (x ** 2 + y ** 2))
-axis = np.linspace(-3, 3, 61).round(2)
-surface = [[x, y, round(float(loss(x, y)), 4)] for y in axis for x in axis]
-
-point, velocity, path = np.array([-2.4, 2.2]), np.zeros(2), []
-for _ in range(80):                                       # gradient descent with momentum
-    path.append([*point.round(3), round(float(loss(*point)) + 0.02, 4)])
-    grad = np.array([loss(point[0] + 1e-4, point[1]) - loss(point[0] - 1e-4, point[1]),
-                     loss(point[0], point[1] + 1e-4) - loss(point[0], point[1] - 1e-4)]) / 2e-4
-    velocity = 0.85 * velocity - 0.12 * grad
-    point = point + velocity
-
-AMBER, MUTED = "#ffc15e", "#8c92ad"
-dim = {"axisLine": {"lineStyle": {"color": "#232842"}}, "axisLabel": {"show": False},
-       "axisTick": {"show": False}, "splitLine": {"lineStyle": {"color": "#232842"}},
-       "nameTextStyle": {"color": MUTED, "fontSize": 13}}
-Chart({
-    "title": {"text": "Loss surface and the optimiser's path"},
-    "tooltip": {},
-    "visualMap": {"show": False, "seriesIndex": 0, "dimension": 2, "min": 0.1, "max": 1.6},
-    "grid3D": {"boxHeight": 45, "top": 40, "viewControl": {"alpha": 32, "beta": 35, "distance": 190},
-               "light": {"main": {"intensity": 1.1, "alpha": 40}, "ambient": {"intensity": 0.35}},
-               "axisPointer": {"show": False}},
-    "xAxis3D": dim | {"name": "w₁"}, "yAxis3D": dim | {"name": "w₂"}, "zAxis3D": dim | {"name": "loss"},
-    "series": [
-        {"type": "surface", "data": surface, "shading": "lambert", "silent": True,
-         "wireframe": {"show": True, "lineStyle": {"color": "rgba(255, 255, 255, 0.10)", "width": 1}}},
-        {"type": "line3D", "data": path, "lineStyle": {"color": AMBER, "width": 4}},
-        {"type": "scatter3D", "data": [path[0], path[-1]], "symbolSize": 12, "itemStyle": {"color": AMBER}},
-    ],
-}, theme="studio", width=720, height=560)
 ```
 
 ## Contribution calendar · a custom look
@@ -593,6 +494,245 @@ Chart({
     "series": [{"type": "heatmap", "coordinateSystem": "calendar",
                 "data": [[d, int(c)] for d, c in zip(days.strftime("%Y-%m-%d"), commits)]}],
 }, theme=terminal, width=900, height=250)
+```
+
+## Showcase: interaction, motion and finish
+
+Charts that are explored, not just read. The clean web recipes are the house style at full stretch: gradients, glow, hover focus and timed animation, each tied to a reason. The others restyle the same craft for another look, or retell a showcase chart for a reader with five seconds.
+
+## Stock explorer · clean web
+
+**Pattern:** several series to explore, none singled out. **Look:** `notecharts`. **Features:** one `dataset` with an `encode` per series, a fade under every line, `emphasis.focus` on hover, inside zoom, a vertical toolbox, timed animation.
+
+- A descriptive title and a legend: the reader hunts for their own story, so no line is privileged. Hovering a line or its legend entry greys the others, which does the highlighting the title would otherwise do.
+- Each fade runs from the line's own colour at half opacity to transparent, so overlapping areas stay readable and the line stays the sharpest edge.
+- Google listed in 2004: its column is empty before then and the line starts there. `fillna(0)` would draw it crashing from zero.
+- The legend sits top right beside the title, freeing the bottom for the plot; the toolbox stands vertically in the margin. Animation is short (600 ms, `cubicInOut`): long enough to show the lines grow from the axis, short enough not to make an explorer wait.
+
+```python
+from vega_datasets import data
+
+stocks = data.stocks().pivot(index="date", columns="symbol", values="price").reset_index()
+tickers = list(stocks.columns[1:])
+colors = palette("Plasma", len(tickers))
+Chart({
+    "title": {"text": "Tech sector performance", "subtext": "Monthly closing price, 2000–2010"},
+    "color": colors,
+    "dataset": {"source": stocks},
+    "tooltip": {"trigger": "axis", "valueFormatter": JS("v => v == null ? '–' : '$' + v.toFixed(2)"),
+                "shadowColor": "rgba(0, 0, 0, 0.4)", "shadowOffsetY": 4},
+    "toolbox": {"orient": "vertical", "right": 8, "top": "middle",
+                "feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3}}},
+    "dataZoom": ZOOM,
+    "legend": {"top": 30, "right": "7%", "bottom": "auto", "itemGap": 18},
+    "grid": {"top": 110, "left": "5%", "right": "7%", "bottom": 48},
+    "xAxis": {"type": "time", "axisLabel": {"margin": 16, "hideOverlap": True}},
+    "yAxis": {"axisLabel": {"formatter": "${value}", "hideOverlap": True}},
+    "animationDuration": 600, "animationEasing": "cubicInOut",
+    "series": [{"type": "line", "name": t, "encode": {"x": "date", "y": t}, "showSymbol": False,
+                "lineStyle": {"width": 3}, "areaStyle": {"color": fade(c)}, "emphasis": {"focus": "series"}}
+               for t, c in zip(tickers, colors)],
+}, theme="notecharts", width=800, height=500)
+```
+
+## Stock explorer, explained · editorial
+
+The same data for a reader with five seconds. **Pattern:** [compare growth on one scale](patterns.md#compare-growth-on-one-scale), [highlight one, grey the rest](patterns.md#highlight-one-grey-the-rest). **Look:** editorial. **Features:** a log axis in base 2, `endLabel`s with `labelLayout`, a title computed from the data.
+
+- Prices in dollars compare companies by share price, which means nothing. Dividing each by its price when Google listed makes every line start at 1×, so height is growth.
+- On a log axis in base 2 each gridline doubles, so equal slopes are equal growth rates and the small movers aren't flattened against the floor.
+- The winner is found, not assumed: the title and the one coloured line both come from `best`. The rest are grey and named at their ends, so no legend is needed.
+
+```python
+since = stocks[stocks["date"] >= "2004-08-01"].set_index("date")
+growth = (since / since.iloc[0]).round(3)
+best = growth.iloc[-1].idxmax()
+ACCENT, GREY, MUTED = "#1f4e79", "#bdbab3", "#666666"
+Chart({
+    "title": {"text": f"{best} grew {growth[best].iloc[-1]:.0f}-fold in the five years after Google listed",
+              "subtext": "Share price as a multiple of its August 2004 price, log scale"},
+    "tooltip": TOOLTIP | {"trigger": "axis", "valueFormatter": JS("v => v.toFixed(2) + '×'")},
+    "legend": {"show": False},
+    "grid": {"top": 104, "right": 72, "bottom": 56},
+    "dataset": {"source": growth.reset_index()},
+    "xAxis": {"type": "time"},
+    "yAxis": {"type": "log", "logBase": 2, "min": 0.5, "max": 16,
+              "axisLabel": {"formatter": "{value}×", "inside": True, "verticalAlign": "bottom", "margin": 0,
+                            "textBorderColor": "#fbfaf7", "textBorderWidth": 3}},
+    "series": [{
+        "type": "line", "name": t, "encode": {"x": "date", "y": t}, "showSymbol": False,
+        "color": ACCENT if t == best else GREY, "lineStyle": {"width": 3 if t == best else 1.5},
+        "z": 3 if t == best else 2, "emphasis": {"focus": "series"},
+        "endLabel": {"show": True, "formatter": "{a}", "fontWeight": 700 if t == best else 400,
+                     "color": ACCENT if t == best else MUTED},
+        "labelLayout": {"moveOverlap": "shiftY"},
+    } for t in tickers],
+    "graphic": [source("SOURCE: VEGA DATASETS", MUTED)],
+}, theme="editorial", width=720, height=460)
+```
+
+## Glowing radar · clean web, dark
+
+**Pattern:** profiles to explore, one at a time. **Look:** `notecharts-dark` in Poppins. **Features:** one `radar` series per tier, a diagonal gradient fill that fades into the surface, `emphasis` and `blur` states, an HTML tooltip.
+
+- Four overlapping polygons are unreadable at rest, so the chart is built for hover: the hovered tier fills solid, thickens and shows its glowing vertices; the others thin to ghosts (`blur`). The legend does the same.
+- Each fill runs from the tier's lightened colour to a darkened, fully transparent one, so polygons glow at one corner and sink into the surface at the other, and overlaps stay legible.
+- The vertices are hidden (`opacity: 0`) until hover, so at rest the chart is pure shape. The legend keeps its dots with `itemStyle.opacity: 1`, which it would otherwise inherit as invisible.
+- Each spoke has its own scale (its maximum plus 10%), so compare tiers along a spoke, not spokes with each other. The tooltip is the exact table.
+
+```python
+axes = ["Equipment", "Materials", "Food & Beverage", "Apparel", "Tourism", "Technology"]
+ranges = [(4000, 6000), (10000, 16000), (10000, 30000), (10000, 40000), (10000, 50000), (5000, 15000)]
+tiers = ["Primary", "Secondary", "Tertiary", "Quaternary"]
+spend = pd.DataFrame({a: rng.integers(lo, hi, len(tiers)) for a, (lo, hi) in zip(axes, ranges)}, index=tiers)
+
+bright = palette("agSunset", len(tiers), lighten=0.5)
+sunk = palette("agSunset", len(tiers), lighten=-0.5, alpha=0)
+Chart({
+    "title": {"text": "Spending by sector, four customer tiers"},
+    "textStyle": {"fontFamily": "Poppins"},
+    "tooltip": {"formatter": JS(f"""p => {{
+        const axes = {json.dumps(axes)};
+        return '<div style="font-size:15px;font-weight:600;margin-bottom:4px">' + p.marker + ' ' + p.name + '</div>'
+            + '<hr style="margin:4px 0 8px;border:none;border-top:1px solid rgba(255,255,255,0.12)">'
+            + p.value.map((v, i) => '<div style="display:flex;justify-content:space-between;gap:24px;font-size:13px">'
+                + '<span>' + axes[i] + '</span><b>' + v.toLocaleString() + '</b></div>').join('');
+    }}""")},
+    "legend": {"itemStyle": {"opacity": 1}},
+    "toolbox": {"feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3}}},
+    "radar": {"radius": "60%", "center": ["50%", "52%"],
+              "indicator": [{"name": a, "max": round(spend[a].max() * 1.1)} for a in axes]},
+    "animationDuration": 900, "animationEasing": "quinticOut",
+    "series": [{
+        "type": "radar", "name": tier, "data": [{"name": tier, "value": spend.loc[tier].tolist()}],
+        "symbolSize": 10, "itemStyle": {"color": c, "opacity": 0, "shadowBlur": 10, "shadowColor": c},
+        "lineStyle": {"color": c, "width": 2},
+        "areaStyle": {"opacity": 0.3, "color": {"type": "linear", "x": 0, "y": 0, "x2": 1, "y2": 1,
+                                                 "colorStops": [{"offset": 0, "color": c}, {"offset": 1, "color": s}]}},
+        "emphasis": {"focus": "series", "lineStyle": {"width": 3}, "itemStyle": {"opacity": 1}, "areaStyle": {"opacity": 1}},
+        "blur": {"lineStyle": {"width": 1, "opacity": 0.3}, "areaStyle": {"opacity": 0.2}},
+    } for tier, c, s in zip(tiers, bright, sunk)],
+}, theme="notecharts-dark", width=600, height=560)
+```
+
+## Neon pie · clean web, dark
+
+**Pattern:** a part of a whole, with few parts. **Look:** `notecharts-dark`. **Features:** a gradient and a glow per slice, each from the same palette, rounded corners from the theme, rich-text labels.
+
+- Three colours per slice from one palette call each: a lightened top-left, a darkened bottom-right and a translucent glow. Every slice stays its own hue while the pie reads as lit from one side.
+- Each label line takes its slice's colour, so the eye follows it from name to slice. Labels carry the name and a rounded share, so the legend would only repeat them; it's gone.
+- Five slices, sorted largest first from twelve o'clock, so they read clockwise as a ranking. The title states what the two biggest add up to, which no slice shows on its own.
+
+```python
+funds = {"Wildlife": 480, "Forest": 350, "Ocean": 220, "Disaster tech": 115, "Community": 60}
+n = len(funds)
+light = palette("Plasma", n, lighten=0.3)
+deep = palette("Plasma", n, lighten=-0.3, saturate=-0.1)
+glow = palette("Plasma", n, lighten=-0.2, alpha=0.8)
+Chart({
+    "title": {"text": "Wildlife and forests take two thirds of the fund",
+              "subtext": "Conservation allocation, $ thousands"},
+    "tooltip": {"formatter": "{b}: ${c}k ({d}%)"},
+    "toolbox": {"feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3}}},
+    "series": [{
+        "type": "pie", "radius": "60%", "center": ["50%", "56%"],
+        "label": {"formatter": JS("p => `{b|${p.name}}\\n{d|${Math.round(p.percent)}%}`"), "rich": {
+            "b": {"color": "#9ca3af", "fontSize": 13, "lineHeight": 20},
+            "d": {"color": "#d1d5db", "fontSize": 15, "fontWeight": 700}}},
+        "data": [{"name": k, "value": v, "labelLine": {"lineStyle": {"width": 2, "color": a}},
+                  "itemStyle": {"shadowBlur": 25, "shadowColor": g, "color": {
+                      "type": "linear", "x": 0, "y": 0, "x2": 1, "y2": 1,
+                      "colorStops": [{"offset": 0, "color": a}, {"offset": 1, "color": b}]}}}
+                 for (k, v), a, b, g in zip(funds.items(), light, deep, glow)],
+    }],
+}, theme="notecharts-dark", width=700, height=500)
+```
+
+## Dependency network · clean web, dark
+
+**Pattern:** who depends on whom, with the load-bearing nodes made big. **Look:** `notecharts-dark` in Montserrat. **Features:** a force-directed `graph`, `categories` styled from one palette, `emphasis.focus: "adjacency"`, roam and drag.
+
+- Node area grows with the number of dependents (`symbolSize` is a diameter, so it takes the square root), and the reversed palette gives the brightest colour to the arrays family everything leans on. Utilities, the most numerous, take the dimmest and recede.
+- Every node has a lighter, desaturated rim from the same palette call: on a dark surface it separates touching nodes better than a border in the background colour.
+- Only hubs are labelled, each with a halo in the surface colour; the rest name themselves on hover, when the adjacency focus greys everything but a node's neighbours. Arrows point from a package to what it needs.
+
+```python
+needs = {
+    "pandas": ["numpy", "python-dateutil", "pytz", "tzdata"],
+    "scipy": ["numpy"], "patsy": ["numpy"], "contourpy": ["numpy"], "xarray": ["numpy", "pandas", "packaging"],
+    "matplotlib": ["numpy", "pillow", "pyparsing", "kiwisolver", "cycler", "fonttools", "contourpy",
+                   "packaging", "python-dateutil"],
+    "seaborn": ["numpy", "pandas", "matplotlib"],
+    "scikit-learn": ["numpy", "scipy", "joblib", "threadpoolctl"],
+    "statsmodels": ["numpy", "scipy", "pandas", "patsy", "packaging"],
+    "dask": ["cloudpickle", "fsspec", "packaging", "partd", "pyyaml", "toolz", "click"], "partd": ["locket", "toolz"],
+    "plotly": ["narwhals", "packaging"], "altair": ["jinja2", "jsonschema", "narwhals", "packaging", "typing-extensions"],
+    "notecharts": ["ipython", "palettable", "websocket-client", "typing-extensions"],
+}
+families = {"Arrays and frames": ["numpy", "pandas", "xarray", "dask", "narwhals"],
+            "Science and ML": ["scipy", "scikit-learn", "statsmodels", "patsy"],
+            "Plotting": ["matplotlib", "seaborn", "plotly", "altair", "notecharts", "contourpy"]}
+groups = [*families, "Utilities"]
+family = {p: i for i, ps in enumerate(families.values()) for p in ps}
+dependents = {p: sum(p in v for v in needs.values()) for p in sorted({p for k, v in needs.items() for p in [k, *v]})}
+
+fill = palette("Plasma", len(groups), reverse=True)
+rim = palette("Plasma", len(groups), reverse=True, lighten=0.4, saturate=-0.3)
+Chart({
+    "title": {"text": "Dependencies of the Python data stack"},
+    "textStyle": {"fontFamily": "Montserrat"},
+    "toolbox": {"feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3}}},
+    "legend": {"data": groups},
+    "series": [{
+        "type": "graph", "layout": "force", "roam": True, "draggable": True, "top": 100, "bottom": 90,
+        "categories": [{"name": g, "itemStyle": {"color": f, "borderColor": r, "borderWidth": 3}}
+                       for g, f, r in zip(groups, fill, rim)],
+        "data": [{"name": p, "value": d, "category": family.get(p, 3), "symbolSize": round(10 * np.sqrt(d + 1), 1),
+                  "label": {"show": d >= 2 or len(needs.get(p, [])) >= 4}} for p, d in dependents.items()],
+        "links": [{"source": k, "target": t} for k, v in needs.items() for t in v],
+        "force": {"repulsion": 450, "gravity": 0.3, "edgeLength": [30, 70], "friction": 0.2},
+        "label": {"position": "right", "fontSize": 12, "color": "#d1d5db",
+                  "textBorderColor": "#0b0f19", "textBorderWidth": 3},
+        "labelLayout": {"hideOverlap": True},
+        "edgeSymbol": ["none", "arrow"], "edgeSymbolSize": 6,
+        "lineStyle": {"color": "source", "opacity": 0.5, "curveness": 0.1},
+        "emphasis": {"focus": "adjacency", "label": {"show": True}, "lineStyle": {"width": 2.5, "opacity": 1}},
+    }],
+}, theme="notecharts-dark", width=760, height=620)
+```
+
+## Noise cloud in 3D · studio
+
+**Pattern:** a field with a real third dimension, explored by turning it. **Look:** studio. **Features:** ECharts-GL `scatter3D` with 69k points, an orthographic camera that rotates by itself, a `visualMap` whose handles slice the field.
+
+- 3D earns its place: the value lives at every point of a cube, and the shape of its high regions is the thing to see. An orthographic camera keeps near and far points the same size, so size and colour mean value, not depth.
+- The `visualMap` opens on the top of the range, so the cloud shows only where the field runs high; dragging its handles reveals the rest. Below the range points are fully transparent.
+- Colour, opacity and area all rise with the value, on the reversed LaJolla ramp (dark to pale, nudged brighter and more saturated for the navy surface). Area, not diameter, follows the value: the square root again.
+
+```python
+from opensimplex import OpenSimplex
+
+scale, number = 15, 40
+grid = np.arange(number + 1)
+noise = OpenSimplex(23).noise3array(grid / scale, grid / scale, grid / scale)   # indexed [k, j, i]
+k, j, i = np.meshgrid(grid, grid, grid, indexing="ij")
+cloud = np.column_stack([i.ravel(), j.ravel(), k.ravel(), (noise.ravel() * 2 + 4).round(3)])
+hidden = {"show": False}
+Chart({
+    "title": {"text": "Where a 3D noise field runs high"},
+    "visualMap": {"dimension": 3, "min": 2, "max": 6, "range": [4.4, 6], "orient": "vertical",
+                  "right": 24, "top": "middle", "left": "auto", "bottom": "auto", "itemHeight": 220,
+                  "inRange": {"color": palette("LaJolla", 8, reverse=True, saturate=0.15, lighten=0.1),
+                              "colorAlpha": [0.2, 0.9]},
+                  "outOfRange": {"colorAlpha": 0}},
+    "grid3D": {"axisLine": {"lineStyle": {"color": "#3a4060"}}, "axisLabel": hidden, "axisTick": hidden,
+               "splitLine": hidden, "axisPointer": hidden,
+               "viewControl": {"projection": "orthographic", "orthographicSize": 200, "autoRotate": True,
+                               "autoRotateSpeed": 20, "damping": 0.9, "alpha": 30, "beta": 45}},
+    "xAxis3D": {"name": ""}, "yAxis3D": {"name": ""}, "zAxis3D": {"name": ""},
+    "series": [{"type": "scatter3D", "data": cloud, "emphasis": {"label": hidden},
+                "symbolSize": JS("v => 10 * Math.sqrt(Math.max(v[3] - 4.4, 0) / 1.6)")}],
+}, theme="studio", width=720, height=600)
 ```
 
 ## Other chart types in brief

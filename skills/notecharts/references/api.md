@@ -269,7 +269,7 @@ Chart({
 }, width=600, height=500, theme="notecharts")
 ```
 
-Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D points), `graphGL`, `lines3D`, `map3D`, `polygons3D`, `flowGL`. A finished one: [the loss surface](recipes.md#loss-surface-in-3d--studio).
+Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D points), `graphGL`, `lines3D`, `map3D`, `polygons3D`, `flowGL`. A finished one: [the noise cloud](recipes.md#noise-cloud-in-3d--studio).
 
 ## Export
 
