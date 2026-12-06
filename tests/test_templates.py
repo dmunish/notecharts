@@ -173,6 +173,19 @@ def test_looks_left_align_titles(name):
 
 
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
+def test_looks_override_the_echarts_side_opposite_the_one_they_set(name):
+    # ECharts 6's own positions. A theme merges over them without the clean-up an option gets, so a
+    # theme's right beside the default left squeezes the component between the two.
+    defaults = {'toolbox': {'left': 'right', 'top': 'top'}, 'legend': {'left': 'center', 'bottom': 8},
+                'visualMap': {'left': 0, 'bottom': 0}}
+    for component, default in defaults.items():
+        style = THEMES[name].get(component, {})
+        for side, opposite in [('left', 'right'), ('right', 'left'), ('top', 'bottom'), ('bottom', 'top')]:
+            if side in style and opposite in default:
+                assert opposite in style, f'{component} sets {side} but keeps ECharts\' {opposite}'
+
+
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
 def test_looks_keep_text_at_least_12px(name):
     def sizes(node):
         if isinstance(node, dict):
@@ -308,3 +321,4 @@ def test_polars_frames_build_the_same_charts_as_pandas():
 def test_heatmap_numbers_the_rows_of_a_matrix_without_an_index():
     matrix = pl.DataFrame({'a': [1.0, 0.5], 'b': [0.5, 1.0]})
     assert heatmap(matrix).options['yAxis']['data'] == ['0', '1']
+
