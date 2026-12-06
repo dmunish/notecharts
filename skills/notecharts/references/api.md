@@ -171,16 +171,16 @@ Templates add only what a theme can't: the dataset, encodings, axis types, the t
 
 `palette(palette, n, *, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> list[str]` returns `n` CSS colours (`#rrggbb`, or `rgba()` below full opacity) for `color`, `visualMap.inRange.color` or any colour key.
 
-- `palette` is a name (case-insensitive), one colour, or a list of colours to blend between.
+- `palette` is a name (case-insensitive), one colour, or a list of colours to blend between. Colours keep their opacity: `"#4e79a700"` is transparent, and a blend fades between opacities too.
 - Qualitative palettes (Tableau, Set2, Dark2, Bold, Safe) hand out their own colours in order, repeating past their size. Sequential and diverging ones (Viridis, Blues, RdBu) are sampled evenly, skipping 10% at each end, where they are near white or black.
-- `lighten` and `saturate` shift by −1 to 1; `alpha` is opacity.
+- `lighten` and `saturate` shift by −1 to 1; `alpha` multiplies each colour's opacity.
 
 ```python
 [palette("Viridis", 5), palette("Set2", 3), palette(["#003566", "#ffc300"], 5),
  palette("Magma", 4, reverse=True, lighten=0.2, alpha=0.8)]
 ```
 
-`gradient(palette, *, horizontal=False, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> dict` is a five-stop linear gradient, top to bottom or left to right, for any single-colour option (`areaStyle.color`, `itemStyle.color`, `backgroundColor`). It is the dict form of JavaScript's `new echarts.graphic.LinearGradient(0, 0, 0, 1, [...])`; radial gradients are dicts too (`{"type": "radial", "x": 0.5, "y": 0.5, "r": 0.5, "colorStops": [...]}`).
+`gradient(palette, *, horizontal=False, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> dict` is a five-stop linear gradient, top to bottom or left to right, for any single-colour option (`areaStyle.color`, `itemStyle.color`, `backgroundColor`). It is the dict form of JavaScript's `new echarts.graphic.LinearGradient(0, 0, 0, 1, [...])`; diagonal and radial gradients are dicts too (`{"type": "radial", "x": 0.5, "y": 0.5, "r": 0.5, "colorStops": [...]}`).
 
 ```python
 Chart({
@@ -189,6 +189,18 @@ Chart({
                 "areaStyle": {"color": gradient("Teal", alpha=0.5)}}],
 }, width=600, height=300, theme="notecharts")
 ```
+
+A chart's colour variants come from the same palette with different keywords, so they stay one set of hues:
+
+| Variant | Call | In |
+|---|---|---|
+| a fade under a line | `gradient([c, c + "00"], alpha=0.5)` | [stock explorer](recipes.md#stock-explorer--clean-web) |
+| a gradient's light and dark ends | `palette(name, n, lighten=0.3)`, `palette(name, n, lighten=-0.3, saturate=-0.1)` | [neon pie](recipes.md#neon-pie--clean-web-dark) |
+| a glow | `palette(name, n, lighten=-0.2, alpha=0.8)` as `shadowColor` | [neon pie](recipes.md#neon-pie--clean-web-dark) |
+| a stop that sinks into the surface | `palette(name, n, lighten=-0.5, alpha=0)` | [glowing radar](recipes.md#glowing-radar--clean-web-dark) |
+| a rim that separates nodes on dark | `palette(name, n, lighten=0.4, saturate=-0.3)` | [dependency network](recipes.md#dependency-network--clean-web-dark) |
+| the brightest colour for what matters | `reverse=True` | [dependency network](recipes.md#dependency-network--clean-web-dark) |
+| a ramp between your own colours | `palette(["#e9eff5", "#1f4e79"], 5)` | [tile map](recipes.md#tile-map--editorial) |
 
 `browse_palettes(palettes=None, *, n=6, mode="discrete", height=50, width=250)` shows all 185 palettes as swatches, or some (`browse_palettes(["Viridis", "Teal"], n=8)`), or a custom blend (`browse_palettes(["#003566", "#ffc300"])`); `mode="gradient"` shows strips. Clicking a swatch or name copies it.
 

@@ -1,6 +1,6 @@
 # Recipes
 
-Finished charts, each built from three decisions: a pattern from [patterns.md](patterns.md) (what the chart says), a look from [looks.md](looks.md) (how it sounds) and the features from [features.md](features.md) that carry it. Each recipe names those three, says why each design choice was made, and runs as written on illustrative data. To adapt one, swap the data and keep the reasons. To restyle one, change its theme and the colour constants, then look again.
+Finished charts, each built from three decisions: a pattern from [patterns.md](patterns.md) (what the chart says), a look from [looks.md](looks.md) (how it sounds) and the features from [features.md](features.md) that carry it. Each recipe names those three, says why each design choice was made, and runs as written on illustrative data. To adapt one, swap the data and keep the reasons. To restyle one, change its theme and the colour constants, then look again. Colours beyond a look's roles come from [`palette()` variants](api.md#colour): the showcase builds each chart's fills, rims, glows and fades from one palette.
 
 Titles come in two kinds, and the recipes use both ([patterns.md](patterns.md#say-the-point-in-the-title)). A chart that makes one point states it ("No party won a majority"). A dashboard, a chart to explore, or a showpiece says plainly what the data is ("Checkout API latency"). Most charts here have no subtitle: one appears only where the headline needs its measure, in a few words.
 
@@ -19,7 +19,7 @@ Titles come in two kinds, and the recipes use both ([patterns.md](patterns.md#sa
 | [Stock explorer](#stock-explorer--clean-web) | lines with fades, hover focus | notecharts | descriptive |
 | [Stock explorer, explained](#stock-explorer-explained--editorial) | indexed lines, log axis | editorial | finding |
 | [Glowing radar](#glowing-radar--clean-web-dark) | radar, hover states | notecharts-dark | descriptive |
-| [Neon pie](#neon-pie--clean-web-dark) | pie, gradients, glow | notecharts-dark | finding |
+| [Neon pie](#neon-pie--clean-web-dark) | pie, gradients, glow | notecharts-dark | descriptive |
 | [Dependency network](#dependency-network--clean-web-dark) | force graph | notecharts-dark | descriptive |
 | [Noise cloud in 3D](#noise-cloud-in-3d--studio) | scatter3D, sliced field | studio | descriptive |
 
@@ -30,7 +30,7 @@ import json
 
 import numpy as np
 import pandas as pd
-from notecharts import Chart, JS, palette
+from notecharts import Chart, JS, gradient, palette
 
 rng = np.random.default_rng(7)
 NUMBER = JS("v => v == null ? '–' : v.toLocaleString(undefined, {maximumFractionDigits: 2})")
@@ -44,30 +44,7 @@ def source(text, color="#666666", font=None):
     """A source line at the bottom left, as a graphic: charts that are read need their source."""
     return {"type": "text", "left": 24, "bottom": 16,
             "style": {"text": text, "fill": color, "fontSize": 12, "fontFamily": font}}
-
-
-def fade(color, top=0.5):
-    """A fill from *color* at *top* opacity down to transparent, for under a line."""
-    return {"type": "linear", "x": 0, "y": 0, "x2": 0, "y2": 1, "colorStops": [
-        {"offset": 0, "color": palette(color, 1, alpha=top)[0]}, {"offset": 1, "color": palette(color, 1, alpha=0)[0]}]}
 ```
-
-### Colour from the palette system
-
-Every colour beyond a look's roles comes from one `palette()` call, so a chart's variants (fills, rims, glows, fades) stay the same hues. Browse the names with `browse_palettes()`.
-
-| Need | Call | Used in |
-|---|---|---|
-| n series from a named palette | `palette("Plasma", 5)` | [stock explorer](#stock-explorer--clean-web) |
-| a light and a dark end for a gradient | `palette(name, n, lighten=0.3)`, `lighten=-0.3, saturate=-0.1` | [neon pie](#neon-pie--clean-web-dark) |
-| a glow or a fade | `alpha=0.8`; `alpha=0` for the far stop; `fade(c)` above | [neon pie](#neon-pie--clean-web-dark), [glowing radar](#glowing-radar--clean-web-dark) |
-| a rim that separates nodes on dark | `lighten=0.4, saturate=-0.3` | [dependency network](#dependency-network--clean-web-dark) |
-| the bright end for what matters | `reverse=True` | [dependency network](#dependency-network--clean-web-dark), [noise cloud](#noise-cloud-in-3d--studio) |
-| a ramp between your own colours | `palette(["#e9eff5", "#1f4e79"], 5)` | [tile map](#tile-map--editorial), [contribution calendar](#contribution-calendar--a-custom-look) |
-| a gradient through a whole palette | `gradient("Plasma")`, `horizontal=True` | any single `color` |
-| a template's colours | `palette="Viridis"` or `{"palette": "Viridis", "reverse": True}` | [templates](../SKILL.md#templates) |
-
-Qualitative palettes hand out their own colours in order; sequential ones are sampled evenly, skipping their palest and darkest tenth. Inputs drop their alpha, so give opacity with `alpha=`.
 
 ## Annotated line · editorial
 
@@ -505,7 +482,7 @@ Charts that are explored, not just read. The clean web recipes are the house sty
 **Pattern:** several series to explore, none singled out. **Look:** `notecharts`. **Features:** one `dataset` with an `encode` per series, a fade under every line, `emphasis.focus` on hover, inside zoom, a vertical toolbox, timed animation.
 
 - A descriptive title and a legend: the reader hunts for their own story, so no line is privileged. Hovering a line or its legend entry greys the others, which does the highlighting the title would otherwise do.
-- Each fade runs from the line's own colour at half opacity to transparent, so overlapping areas stay readable and the line stays the sharpest edge.
+- Each fade runs from the line's own colour at half opacity to the same colour fully transparent (`c + "00"`), so overlapping areas stay readable and the line stays the sharpest edge.
 - Google listed in 2004: its column is empty before then and the line starts there. `fillna(0)` would draw it crashing from zero.
 - The legend sits top right beside the title, freeing the bottom for the plot; the toolbox stands vertically in the margin. Animation is short (600 ms, `cubicInOut`): long enough to show the lines grow from the axis, short enough not to make an explorer wait.
 
@@ -530,7 +507,7 @@ Chart({
     "yAxis": {"axisLabel": {"formatter": "${value}", "hideOverlap": True}},
     "animationDuration": 600, "animationEasing": "cubicInOut",
     "series": [{"type": "line", "name": t, "encode": {"x": "date", "y": t}, "showSymbol": False,
-                "lineStyle": {"width": 3}, "areaStyle": {"color": fade(c)}, "emphasis": {"focus": "series"}}
+                "lineStyle": {"width": 3}, "areaStyle": {"color": gradient([c, c + "00"], alpha=0.5)}, "emphasis": {"focus": "series"}}
                for t, c in zip(tickers, colors)],
 }, theme="notecharts", width=800, height=500)
 ```
@@ -589,7 +566,7 @@ spend = pd.DataFrame({a: rng.integers(lo, hi, len(tiers)) for a, (lo, hi) in zip
 bright = palette("agSunset", len(tiers), lighten=0.5)
 sunk = palette("agSunset", len(tiers), lighten=-0.5, alpha=0)
 Chart({
-    "title": {"text": "Spending by sector, four customer tiers"},
+    "title": {"text": "Spending by sector and tier"},
     "textStyle": {"fontFamily": "Poppins"},
     "tooltip": {"formatter": JS(f"""p => {{
         const axes = {json.dumps(axes)};
@@ -621,7 +598,7 @@ Chart({
 
 - Three colours per slice from one palette call each: a lightened top-left, a darkened bottom-right and a translucent glow. Every slice stays its own hue while the pie reads as lit from one side.
 - Each label line takes its slice's colour, so the eye follows it from name to slice. Labels carry the name and a rounded share, so the legend would only repeat them; it's gone.
-- Five slices, sorted largest first from twelve o'clock, so they read clockwise as a ranking. The title states what the two biggest add up to, which no slice shows on its own.
+- Five slices, sorted largest first from twelve o'clock, so they read clockwise as a ranking. A plain title: the labels carry the shares, and the dollar amounts are a hover away.
 
 ```python
 funds = {"Wildlife": 480, "Forest": 350, "Ocean": 220, "Disaster tech": 115, "Community": 60}
@@ -630,8 +607,7 @@ light = palette("Plasma", n, lighten=0.3)
 deep = palette("Plasma", n, lighten=-0.3, saturate=-0.1)
 glow = palette("Plasma", n, lighten=-0.2, alpha=0.8)
 Chart({
-    "title": {"text": "Wildlife and forests take two thirds of the fund",
-              "subtext": "Conservation allocation, $ thousands"},
+    "title": {"text": "Conservation fund allocation"},
     "tooltip": {"formatter": "{b}: ${c}k ({d}%)"},
     "toolbox": {"feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3}}},
     "series": [{
@@ -719,7 +695,7 @@ k, j, i = np.meshgrid(grid, grid, grid, indexing="ij")
 cloud = np.column_stack([i.ravel(), j.ravel(), k.ravel(), (noise.ravel() * 2 + 4).round(3)])
 hidden = {"show": False}
 Chart({
-    "title": {"text": "Where a 3D noise field runs high"},
+    "title": {"text": "3D noise field"},
     "visualMap": {"dimension": 3, "min": 2, "max": 6, "range": [4.4, 6], "orient": "vertical",
                   "right": 24, "top": "middle", "left": "auto", "bottom": "auto", "itemHeight": 220,
                   "inRange": {"color": palette("LaJolla", 8, reverse=True, saturate=0.15, lighten=0.1),

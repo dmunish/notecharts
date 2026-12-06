@@ -42,7 +42,7 @@ Every snippet assumes this block. Each look's own block then sets `LOOK` and six
 
 ```python
 import pandas as pd
-from notecharts import Chart, JS, palette, bar, line, pie, scatter
+from notecharts import Chart, JS, gradient, palette, bar, line, pie, scatter
 from notecharts.themes import THEMES
 
 months = pd.date_range("2025-01-01", periods=12, freq="MS")
@@ -172,8 +172,7 @@ INK, MUTED = "#333333", "#767676"
 **Build:** a gradient fill under a single line (`areaStyle` with a top-to-bottom fade); smoothing only when the points are dense, and then [monotone](../SKILL.md#rules); `itemStyle.borderRadius` only on the top segment of stacked bars. **Avoid:** more than six colours (switch to [focus](patterns.md#highlight-one-grey-the-rest)).
 
 ```python
-fade = {"type": "linear", "x": 0, "y": 0, "x2": 0, "y2": 1, "colorStops": [
-    {"offset": 0, "color": "rgba(78, 121, 167, 0.35)"}, {"offset": 1, "color": "rgba(78, 121, 167, 0)"}]}
+fade = gradient([ACCENT, ACCENT + "00"], alpha=0.35)
 chart = line(sales, x="month", y="North", title="North sales, 2025", **LOOK)
 chart.options["series"][0] |= {"areaStyle": {"color": fade}}
 chart
@@ -367,9 +366,7 @@ for s, c in zip(chart.options["series"], [ACCENT, GREY]):
     s |= {"color": c, "showSymbol": False, "smooth": 0.3, "smoothMonotone": "x",
           "endLabel": {"show": True, "formatter": "{a}", "color": ACCENT if c == ACCENT else MUTED},
           "lineStyle": {"width": 4 if c == ACCENT else 2, "shadowBlur": 16 if c == ACCENT else 0, "shadowColor": c}}
-chart.options["series"][0]["areaStyle"] = {"color": {"type": "linear", "x": 0, "y": 0, "x2": 0, "y2": 1,
-    "colorStops": [{"offset": 0, "color": "rgba(123, 140, 255, 0.35)"},
-                   {"offset": 1, "color": "rgba(123, 140, 255, 0)"}]}}
+chart.options["series"][0]["areaStyle"] = {"color": gradient([ACCENT, ACCENT + "00"], alpha=0.35)}
 chart
 ```
 
