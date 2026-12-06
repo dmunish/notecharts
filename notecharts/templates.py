@@ -156,7 +156,7 @@ def heatmap(data: Any = None, x: Any = None, y: Any = None, value: Any = None,
     (columns across, index down) when only *data* is given. Values on both sides of zero get a
     diverging colour scale centred on zero."""
     if x is None and y is None and value is None:
-        xs, ys = [str(c) for c in data.columns], [str(i) for i in data.index]
+        xs, ys = [str(c) for c in data.columns], [str(i) for i in getattr(data, 'index', range(len(data)))]
         cells = [[xc, yc, v] for xc, column in zip(xs, data.columns) for yc, v in zip(ys, data[column])]
     else:
         columns = _columns(data, {'x': x, 'y': y, 'value': value})
@@ -210,7 +210,7 @@ def radar(data: Any = None, axes: list | None = None, names: Any = None, values:
     entry of ``values={"series name": [value per axis]}``. *max* sets axis maximums: one number,
     a list, or ``{"axis": max}``; ECharts picks them by default."""
     if values is None:
-        rows = _rows(_columns(data, {name: name for name in axes or data if name != names}))
+        rows = _rows(_columns(data, {name: name for name in axes or getattr(data, 'columns', data) if name != names}))
         axes = list(rows[0]) if rows else []
         labels = _columns(data, {'name': names})['name'] if names else [f'Series {i + 1}' for i in range(len(rows))]
         values = {str(label): list(row.values()) for label, row in zip(labels, rows)}
@@ -301,7 +301,8 @@ def _surface(theme: ThemeName | dict) -> str:
 
 
 def _axis_type(values: Any) -> str:
-    if getattr(getattr(values, 'dtype', None), 'kind', None) == 'M':  # spares boxing every timestamp
+    dtype = getattr(values, 'dtype', None)
+    if getattr(dtype, 'kind', None) == 'M' or str(dtype).startswith('Date'):  # spares boxing every timestamp
         return 'time'
     values = list(values)
     if values and all(_is_number(v) for v in values):
@@ -351,7 +352,7 @@ def _series(data: Any, y: Any) -> dict[str, Any]:
 def _columns(data: Any, refs: dict[str, Any], plain: bool = False) -> dict[str, list]:
     """Each reference resolved to a list: a column of *data*, or the given values. *plain* gives
     the values as ``Chart`` sends them, which is much faster for large DataFrame columns."""
-    convert = (lambda v: to_plain(v if hasattr(v, 'tolist') else list(v))) if plain else list
+    convert = (lambda v: to_plain(v if hasattr(v, 'dtype') else list(v))) if plain else list
     columns = {name: convert(_resolve(data, ref)) for name, ref in refs.items() if ref is not None}
     if len({len(c) for c in columns.values()}) > 1:
         raise ValueError(f'Columns differ in length: { {name: len(c) for name, c in columns.items()} }')

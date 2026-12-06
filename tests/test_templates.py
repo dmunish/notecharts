@@ -2,9 +2,11 @@ import datetime
 
 import numpy as np
 import pandas as pd
+import polars as pl
 import pytest
 
 from notecharts import bar, boxplot, heatmap, histogram, line, pie, radar, scatter
+from notecharts.js import to_js
 from notecharts.templates import _NUMBER
 from notecharts.themes import THEMES
 
@@ -283,3 +285,26 @@ def test_line_reads_generators_once_for_both_rows_and_axis():
     chart = line(x=(i for i in range(4)), y=(v / 2 for v in range(4)))
     assert chart.options['xAxis']['type'] == 'value'
     assert chart.options['dataset']['source'] == [{'x': i, 'value': i / 2} for i in range(4)]
+
+
+def test_polars_frames_build_the_same_charts_as_pandas():
+    frame = FRAME.assign(date=pd.date_range('2024-01-01', periods=4), share=[0.5, np.nan, 0.25, 1.0])
+    frames = {'pandas': (frame, LONG), 'polars': (pl.from_dict(frame.to_dict('list')), pl.from_dict(LONG.to_dict('list')))}
+    builders = [
+        lambda f, long: bar(f, x='day', y=['sales', 'costs']),
+        lambda f, long: line(f, x='date', y='share'),
+        lambda f, long: line(long, x='epoch', y='loss', group='run'),
+        lambda f, long: scatter(long, x='epoch', y='loss', group='run'),
+        lambda f, long: histogram(f, x='share', bins=2),
+        lambda f, long: boxplot(long, x='run', y='loss'),
+        lambda f, long: heatmap(f, x='day', y='team', value='sales'),
+        lambda f, long: pie(f, names='day', values='sales'),
+        lambda f, long: radar(f[['team', 'sales', 'costs']], names='team'),
+    ]
+    for build in builders:
+        assert to_js(build(*frames['polars']).options) == to_js(build(*frames['pandas']).options)
+
+
+def test_heatmap_numbers_the_rows_of_a_matrix_without_an_index():
+    matrix = pl.DataFrame({'a': [1.0, 0.5], 'b': [0.5, 1.0]})
+    assert heatmap(matrix).options['yAxis']['data'] == ['0', '1']
