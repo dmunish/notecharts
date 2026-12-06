@@ -234,10 +234,11 @@ _ACADEMIC = merge(_BASE, {
 } | _furniture('#ffffff', _INK, '#555555', '#999999', '#e6e6e6', '#0072b2'))
 
 # Ink on paper: lightness ranks importance, so the darkest mark is the point. Flat, no shadows.
-# One accent comes second, so four series stay apart before the greys run together; it passes 3:1 on both surfaces.
-_PAPER_BG, _PAPER_INK, _PAPER_ACCENT = '#f3f1ec', '#22201c', '#e4572e'
+# A quiet slate comes second, so four series stay apart without it reading as a highlight; cool on the warm
+# surface, it separates from the greys by hue. A highlight colour stays an option, for one mark at a time.
+_PAPER_BG, _PAPER_INK = '#f3f1ec', '#22201c'
 _PAPER = merge(_BASE, {
-    'color': [_PAPER_INK, _PAPER_ACCENT, '#7d7a72', '#c4c1b8', '#55524b', '#a6a39b'],
+    'color': [_PAPER_INK, '#4a6d8f', '#7d7a72', '#c4c1b8', '#55524b', '#a6a39b'],
     'backgroundColor': _PAPER_BG,
     'gradientColor': palette(['#e4e1d9', _PAPER_INK], 7),
     'textStyle': {'fontFamily': 'Inter, sans-serif', 'color': _PAPER_INK},
@@ -270,7 +271,7 @@ _PAPER = merge(_BASE, {
 
 _PAPER_DARK = merge(merge(_PAPER, _dark('#1c1b18', '#ece9e2', '#8f8c84', '#33312c', '#ece9e2',
                                        palette(['#2c2a26', '#ece9e2'], 7))), {
-    'color': ['#ece9e2', _PAPER_ACCENT, '#a6a39b', '#5c5a54', '#8f8c84', '#46443f'],
+    'color': ['#ece9e2', '#7596bb', '#a6a39b', '#5c5a54', '#8f8c84', '#46443f'],
     'tooltip': {'textStyle': {'color': '#1c1b18'}},
 } | _furniture('#1c1b18', '#ece9e2', '#8f8c84', '#46443f', '#33312c', '#ece9e2'))
 

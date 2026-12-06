@@ -239,6 +239,13 @@ def test_looks_keep_their_first_four_series_apart(name):
     assert min(_delta_e(a, b) for i, a in enumerate(colors) for b in colors[i + 1:]) >= 24
 
 
+@pytest.mark.parametrize('name', ['paper', 'paper-dark'])
+def test_paper_keeps_its_series_colours_muted(name):
+    # Lightness ranks importance in paper; a saturated series colour reads as a highlight nobody asked for.
+    chroma = [(a * a + b * b) ** 0.5 for _, a, b in map(_lab, THEMES[name]['color'])]
+    assert max(chroma) <= 30
+
+
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'gradientColor' in theme])
 def test_looks_run_their_sequential_scale_one_way_in_lightness(name):
     # Two stops of equal lightness read as categories, not as more or less.
