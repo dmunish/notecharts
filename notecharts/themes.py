@@ -65,7 +65,7 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
                  'lineStyle': {'width': 2.5, 'cap': 'round', 'join': 'round'},
                  'itemStyle': {'borderWidth': 1.5, 'borderColor': surface}, 'emphasis': {'lineStyle': {'width': 3}}},
         # A small radius: theme corners apply to every corner, so larger ones round stack seams and baselines.
-        'bar': {'barMaxWidth': 44, 'itemStyle': {'borderRadius': 4}},
+        'bar': {'barCategoryGap': '40%', 'itemStyle': {'borderRadius': 4}},
         # A ring in the surface colour keeps overlapping points apart.
         'scatter': {'symbolSize': 9, 'itemStyle': {'opacity': 0.85, 'borderColor': surface, 'borderWidth': 0.75}},
         'boxplot': {'boxWidth': [12, 44], 'itemStyle': {'color': surface, 'borderWidth': 1.5}},
@@ -241,7 +241,7 @@ _PAPER = merge(_BASE, {
                   'axisLabel': {'fontSize': 12, 'fontWeight': 500, 'margin': 12, 'color': '#6f6c64'}},
     'line': {'symbol': 'circle', 'symbolSize': 6, 'lineStyle': {'width': 2}},
     'scatter': {'symbolSize': 8},
-    'bar': {'barMaxWidth': 28, 'itemStyle': {'borderRadius': 3}},
+    'bar': {'barCategoryGap': '45%', 'itemStyle': {'borderRadius': 3}},
     'boxplot': {'itemStyle': {'borderWidth': 1.5}},
     'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
     'heatmap': {'itemStyle': {'borderColor': _PAPER_BG, 'borderWidth': 2, 'borderRadius': 3},
@@ -270,7 +270,7 @@ _STUDIO = merge(merge(_BASE, _dark(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#232842', 
     'tooltip': {'textStyle': {'color': _STUDIO_BG}, 'padding': [12, 16]},
     'grid': {'left': 28, 'right': 28, 'top': 124, 'bottom': 40},
     'line': {'symbolSize': 7, 'lineStyle': {'width': 3}},
-    'bar': {'barMaxWidth': 36, 'itemStyle': {'borderRadius': 6}},
+    'bar': {'barCategoryGap': '40%', 'itemStyle': {'borderRadius': 6}},
     'scatter': {'itemStyle': {'opacity': 0.85}},
     'pie': {'radius': '50%', 'center': ['50%', '60%'], 'padAngle': 2, 'itemStyle': {'borderRadius': 12, 'borderWidth': 0}},
     'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title

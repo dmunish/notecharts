@@ -171,6 +171,12 @@ def test_looks_keep_text_at_least_12px(name):
     assert min(sizes(THEMES[name])) >= 12
 
 
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict)])
+def test_looks_leave_bar_widths_to_the_options(name):
+    # ECharts lets barMaxWidth and barMinWidth beat barWidth, so a theme cap would clamp a docs example's barWidth.
+    assert not {'barMaxWidth', 'barMinWidth'} & set(THEMES[name].get('bar', {}))
+
+
 def test_line_reads_generators_once_for_both_rows_and_axis():
     chart = line(x=(i for i in range(4)), y=(v / 2 for v in range(4)))
     assert chart.options['xAxis']['type'] == 'value'
