@@ -61,9 +61,9 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
         'timeAxis': category,
         'valueAxis': value,
         'logAxis': value,
-        'line': {'symbol': 'circle', 'symbolSize': 7, 'showSymbol': False,
+        'line': {'symbol': 'circle', 'symbolSize': 8,
                  'lineStyle': {'width': 2.5, 'cap': 'round', 'join': 'round'},
-                 'itemStyle': {'borderWidth': 2, 'borderColor': surface}, 'emphasis': {'lineStyle': {'width': 3}}},
+                 'itemStyle': {'borderWidth': 1.5, 'borderColor': surface}, 'emphasis': {'lineStyle': {'width': 3}}},
         # A small radius: theme corners apply to every corner, so larger ones round stack seams and baselines.
         'bar': {'barMaxWidth': 44, 'itemStyle': {'borderRadius': 4}},
         # A ring in the surface colour keeps overlapping points apart.
