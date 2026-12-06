@@ -15,8 +15,8 @@ Pick by where the chart ends up and how long its reader has. Use one look per de
 | [Clean web](#clean-web) | `"notecharts"`, `"notecharts-dark"` | Google Sans | notebooks, apps, internal dashboards | explores, hovers, compares |
 | [Editorial](#editorial) | `"editorial"` | Source Serif 4 / Libre Franklin | articles, reports, briefings | gets one takeaway in five seconds |
 | [Academic](#academic) | `"academic"` | STIX Two Text | papers, theses, posters, print | reads closely, maybe in greyscale |
-| [Paper](#paper) | `"paper"`, `"paper-dark"` | Inter | slides, one-pagers, KPI cards | glances; one number or shape |
-| [Studio](#studio) | `"studio"` | Space Grotesk | social posts, landing pages, showpieces | is caught first, informed second |
+| [Paper](#paper) | `"paper"`, `"paper-dark"` | Oswald | slides, one-pagers, KPI cards | glances; one number or shape |
+| [Studio](#studio) | `"studio"` | Bricolage Grotesque | social posts, landing pages, showpieces | is caught first, informed second |
 
 No destination given? Use the default `"notecharts"`. Asked for "clean", "minimal" or "like a slide"? Use `"paper"`. "For the paper" or "publication-ready"? Use `"academic"`. "Make it pop" or "for Twitter"? Use `"studio"`. A dark notebook or app? Use the `-dark` variant. A brand, a reference image, or a style not in this table: design one.
 
@@ -277,8 +277,8 @@ Chart({
 **For** slides, one-pagers and KPI cards, where a chart is glanced at between sentences.
 
 **Why it looks this way:**
-- **Ink on warm paper, with a grey ladder:** lightness ranks importance, so the darkest mark is the point without any colour.
-- **Inter in fixed roles:** a bold title, heavy numbers, medium small axis labels. One neutral family keeps the page calm.
+- **Ink on warm paper, three steps of grey:** lightness ranks importance, so the darkest mark is the point without any colour. Three evenly spaced steps stay apart even as thin lines and small points; there is no room between ink and paper for a fourth.
+- **Oswald in fixed roles:** a condensed face reads as a slide or a poster: a bold title and heavy numbers over regular-weight labels, since its medium weight looks heavy at 12 px. Condensed, it keeps a long legend on one row.
 - **Legend under the title, at the left:** the frame reads as one block of text, title to encoding.
 - **Flat finish, a dark tooltip:** nothing competes with the ink, and the tooltip inverts the page so it reads as a layer above it.
 
@@ -293,16 +293,16 @@ INK, MUTED = "#22201c", "#6f6c64"
 - **One colour:** `ACCENT2` marks at most one thing per chart. A second coloured mark means neither is the point. A brand colour replaces the ink.
 - **Few keys:** name series on the marks (end labels, a word beside the bar) and hide the legend; otherwise use the theme's small legend under the title.
 - **Units for sparse data:** with a handful of values, draw them as units. Bars become rungs (`pictorialBar`, `"symbolRepeat": True`), a share becomes 100 gauge ticks, a day becomes one hairline bar. Bare marks on a baseline look unfinished at this size.
-- **Big numbers:** a rich-text title, the number at 48–64 px weight 800 with a small unit beside it, over a one-line caption.
+- **Big numbers:** a rich-text title, the number at 48–64 px weight 700 (Oswald's heaviest) with a small unit beside it, over a one-line caption.
 - **Landmarks only:** label the maximum, the latest value and the target, never every point.
 
-**Avoid:** shadows, glow, gradients, borders, and more than one dark card on a page.
+**Avoid:** shadows, glow, gradients, borders, more than one dark card on a page, and more than three series: past three, [highlight one and grey the rest](patterns.md#highlight-one-grey-the-rest).
 
 ```python
 Chart({
     "title": {"text": "{num|$121}{unit|k}\n{cap|monthly recurring revenue, six plans}",
               "left": 28, "top": 20, "textStyle": {"rich": {
-                  "num": {"fontSize": 56, "fontWeight": 800, "color": ACCENT},
+                  "num": {"fontSize": 56, "fontWeight": 700, "color": ACCENT},
                   "unit": {"fontSize": 24, "fontWeight": 700, "color": ACCENT, "padding": [18, 0, 0, 2]},
                   "cap": {"fontSize": 13, "color": MUTED, "padding": [6, 0, 0, 0]}}}},
     "grid": {"top": 130, "bottom": 36},
@@ -313,7 +313,7 @@ Chart({
         "type": "pictorialBar", "symbol": "rect", "symbolRepeat": True, "symbolSize": ["70%", 3],
         "symbolMargin": 2, "data": [{"value": v, "itemStyle": {"color": ACCENT if v == 38 else GREY}}
                                     for v in plans["revenue"]],
-        "label": {"show": True, "position": "top", "fontWeight": 800, "fontSize": 13},
+        "label": {"show": True, "position": "top", "fontWeight": 700, "fontSize": 13},
     }],
 }, **LOOK)
 ```
@@ -328,7 +328,7 @@ Chart({"series": [{
     "axisTick": {"show": True, "splitNumber": 25, "distance": -18, "length": 18,       # ticks cut in the surface
                  "lineStyle": {"color": THEMES["paper"]["backgroundColor"], "width": 2}},
     "splitLine": {"show": False}, "axisLabel": {"show": False},
-    "detail": {"offsetCenter": [0, 0], "formatter": "{value}%", "fontSize": 48, "fontWeight": 800,
+    "detail": {"offsetCenter": [0, 0], "formatter": "{value}%", "fontSize": 48, "fontWeight": 700,
                "color": ACCENT},
     "title": {"offsetCenter": [0, "32%"], "fontSize": 13, "color": MUTED},
     "data": [{"value": 73, "name": "of the $1M quarterly goal"}],
@@ -342,7 +342,7 @@ Chart({"series": [{
 **Why it looks this way:**
 - **Deep navy surface:** saturated colour glows against it, and the blue tint keeps it from the flatness of black.
 - **Saturated hues of similar lightness:** they share equal weight, so whichever one is made bigger or glowing becomes the point.
-- **Space Grotesk, large titles:** a display face with character, sized to be read from a feed.
+- **Bricolage Grotesque, large titles:** a display face with character, sized to be read from a feed, whose figures stay plain at 12 px.
 - **Padded, rounded pies and bars; a white tooltip:** the finish of a polished app, with the tooltip as the brightest layer.
 
 ```python
