@@ -133,7 +133,7 @@ line(runs, x="step", y="reward", group="seed")              # one series per see
 | `scatter` | `scatter(data, x, y, z=None, *, group)` | Axes fit the data, not zero. With `z`, a 3D scatter. |
 | `histogram` | `histogram(data, x, *, bins=20)` | Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. |
 | `boxplot` | `boxplot(data, x, y)` | Linear-interpolation quartiles, whiskers at 1.5 IQR, outliers as points. One box per `x` group or per `y` column. |
-| `heatmap` | `heatmap(data, x, y, value)` | Or a whole matrix as `data` (`df.corr()`, a confusion matrix). Values on both sides of zero get a diverging scale centred on zero; otherwise the theme's sequential scale. Up to 200 cells are labelled. |
+| `heatmap` | `heatmap(data, x, y, value)` | Or a whole matrix as `data` (`df.corr()`, a confusion matrix). Values on both sides of zero get a diverging scale centred on zero, where it fades to the theme's background; otherwise the theme's sequential scale. Up to 200 cells are labelled. |
 | `pie` | `pie(data, names, values)` | Or `values={"name": value}`. |
 | `radar` | `radar(data, axes, names, values, max)` | One polygon per row; `max` is a number, a list or `{"axis": max}`. |
 
