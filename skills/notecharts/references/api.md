@@ -32,7 +32,7 @@ penguins["flipper"] = (150 + penguins["mass"] * 0.012 + rng.normal(0, 4, 120)).r
 
 ## Chart
 
-`Chart(options, *, width="100%", height=500, theme="light", renderer="canvas", pixel_ratio=1)`
+`Chart(options, *, width="100%", height=500, theme="notecharts", renderer="canvas", pixel_ratio=1)`
 
 | Argument | Meaning |
 |---|---|
@@ -104,7 +104,7 @@ Chart({
     "xAxis": {"type": "category", "data": week["day"]},
     "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v")}},
     "series": [{"type": "bar", "data": week["sales"] - week["costs"],
-                "itemStyle": {"color": JS("p => p.value < 40 ? '#e15759' : '#4e79a7'")}}],   # never red against green
+                "itemStyle": {"color": JS("p => p.value < 40 ? '#e8506b' : '#4766e5'")}}],   # never red against green
 }, width=500, height=300, theme="notecharts")
 ```
 
@@ -247,7 +247,7 @@ Chart({
     "tooltip": {"trigger": "item"},
     "visualMap": {"min": 0, "max": 100, "orient": "vertical", "right": 20, "top": "middle"},
     "series": [{"type": "map", "map": regions, "aspectScale": 1, "layoutCenter": ["42%", "50%"], "layoutSize": 260,
-                "label": {"show": True, "color": "#1f2933", "textBorderColor": "#ffffff", "textBorderWidth": 2},
+                "label": {"show": True, "color": "#1c2230", "backgroundColor": "#ffffff", "padding": [3, 6], "borderRadius": 4},
                 "data": [{"name": "North", "value": 80}, {"name": "South", "value": 35}, {"name": "East", "value": 60}]}],
 }, width=500, height=360, theme="notecharts")
 ```

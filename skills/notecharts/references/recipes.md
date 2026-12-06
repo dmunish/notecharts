@@ -465,13 +465,13 @@ p95 = (p50 + 90 + 40 * daily.clip(0) + 170 * incident + rng.gamma(2, 8, len(hour
 errors = rng.poisson(2, len(hours)) + incident * rng.poisson(30, len(hours))
 latency = pd.DataFrame({"hour": hours, "p50": p50, "spread": p95 - p50, "errors": errors})
 deploys = {"2025-11-07 14:00": "v2.14", "2025-11-18 10:00": "v2.15", "2025-11-24 16:00": "v2.16"}
-TEAL, ORANGE, RED, MUTED = "#76b7b2", "#f28e2b", "#e15759", "#9ca3af"
+TEAL, ORANGE, RED, MUTED = "#16bcad", "#ffaa2e", "#fc5774", "#8d95a5"
 ms = JS("v => v == null ? '–' : v + ' ms'")
 
 Chart({
     "title": {"text": "Checkout API latency", "left": 24, "top": 18},
     "legend": {"top": 22, "right": 24, "left": "auto", "bottom": "auto", "data": ["p50", "p95", "Errors"]},
-    "tooltip": TOOLTIP | {"trigger": "axis", "axisPointer": {"type": "cross", "label": {"backgroundColor": "#263042"}}},
+    "tooltip": TOOLTIP | {"trigger": "axis", "axisPointer": {"type": "cross", "label": {"backgroundColor": "#2e3440"}}},
     "toolbox": TOOLBOX | {"top": 52, "right": 20},
     "axisPointer": {"link": [{"xAxisIndex": "all"}]},
     "dataset": {"source": latency},
@@ -489,7 +489,7 @@ Chart({
          "markLine": {"silent": True, "symbol": "none", "lineStyle": {"color": MUTED, "type": "dotted"},
                       "label": {"formatter": "{b}", "color": MUTED, "fontSize": 12},
                       "data": [{"xAxis": t, "name": v} for t, v in deploys.items()]},
-         "markArea": {"silent": True, "itemStyle": {"color": "rgba(225, 87, 89, 0.12)"},
+         "markArea": {"silent": True, "itemStyle": {"color": "rgba(252, 87, 116, 0.12)"},
                       "label": {"color": RED, "fontSize": 12, "position": "insideTopLeft"},
                       "data": [[{"name": "Incident · rolled back", "xAxis": "2025-11-18 10:00"},
                                 {"xAxis": "2025-11-19 09:00"}]]}},
@@ -627,7 +627,7 @@ Chart({
         "links": [{"source": k, "target": t} for k, v in needs.items() for t in v],
         "force": {"initLayout": "circular", "repulsion": 240, "gravity": 0.22, "edgeLength": [32, 64], "layoutAnimation": False},
         "label": {"show": True, "position": "right", "fontSize": 12, "color": "#8b93a3",
-                  "textBorderColor": "#0b0f19", "textBorderWidth": 3},
+                  "textBorderColor": "#0e1117", "textBorderWidth": 3},
         "labelLayout": {"hideOverlap": True},
         "edgeSymbol": ["none", "arrow"], "edgeSymbolSize": 6,
         "lineStyle": {"color": "source", "opacity": 0.5, "curveness": 0.1},

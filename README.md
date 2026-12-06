@@ -111,7 +111,7 @@ gradient("Plasma")                                     # an ECharts linear gradi
 Templates take the same thing: `palette="Viridis"`, a list of colours, or `palette={"palette": "Viridis", "reverse": True}`.
 
 ### Themes
-`theme` is `"light"` (default) or `"dark"` for stock ECharts, `"notecharts"` or `"notecharts-dark"` for this library's look (the templates' default), or any ECharts theme object, such as one exported from the [Theme Builder](https://echarts.apache.org/en/theme-builder.html).
+`theme` is `"notecharts"` (the default) or `"notecharts-dark"` for this library's look, another built-in look (`"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`), `"light"` or `"dark"` for stock ECharts, or any ECharts theme object, such as one exported from the [Theme Builder](https://echarts.apache.org/en/theme-builder.html).
 
 ### Maps
 Put the GeoJSON, or a GeoPandas GeoDataFrame, where ECharts expects a map name. There's no `registerMap` step:
