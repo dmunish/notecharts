@@ -23,11 +23,13 @@ from .js import JS, to_plain
 from .option import Option
 from .palette import PaletteName
 from .palette import palette as sample
-from .themes import ThemeName
+from .themes import THEMES, ThemeName
 
 _TOOLBOX = {'feature': {'restore': {}, 'saveAsImage': {'pixelRatio': 3}}}
 _WIDTH = 700  # a full-width chart is awkward in a notebook; the examples use 650-700px
-_DIVERGING = {'palette': 'RdBu', 'reverse': True}
+_THEME: ThemeName = 'notecharts'
+# A diverging scale's ends; its middle is the theme's surface, so values near zero recede on any look.
+_DIVERGING = sample('RdBu', 2, reverse=True)
 _MAX_LABELLED_CELLS = 200
 
 # Rounds to 2 decimals; adding 0 turns the -0 that rounding leaves on tiny negatives into 0.
@@ -167,8 +169,12 @@ def heatmap(data: Any = None, x: Any = None, y: Any = None, value: Any = None,
     if diverging:
         low, high = -max(-low, high), max(-low, high)
     # A sequential scale comes from the theme's gradientColor; a diverging one depends on the data.
-    spec = style.pop('palette', None) or (_DIVERGING if diverging else None)
-    scale = {'inRange': {'color': _colors(spec, 7)}} if spec else {}
+    if (spec := style.pop('palette', None)) is not None:
+        scale = {'inRange': {'color': _colors(spec, 7)}}
+    elif diverging:
+        scale = {'inRange': {'color': sample([_DIVERGING[0], _surface(style.get('theme', _THEME)), _DIVERGING[1]], 7)}}
+    else:
+        scale = {}
     return _chart({
         'xAxis': {'type': 'category', 'data': xs, 'axisLabel': {'interval': 0, 'rotate': 45 if _crowded(xs) else 0}},
         'yAxis': {'type': 'category', 'data': ys, 'inverse': True, 'axisLabel': {'interval': 0}},
@@ -278,7 +284,7 @@ def _chart(base: dict, n_colors: int | None, style: Style) -> Chart:
         {'bottom': 80} if 'visualMap' in base else {} if base.get('legend', {}).get('show') else {'bottom': 24})
     if 'xAxis' in base and grid:
         base['grid'] = grid
-    return Chart(merge(base, style.pop('options', None) or {}), **{'theme': 'notecharts', 'width': _WIDTH, **style})
+    return Chart(merge(base, style.pop('options', None) or {}), **{'theme': _THEME, 'width': _WIDTH, **style})
 
 
 def _colors(spec: Any, n: int) -> list[str]:
@@ -286,6 +292,12 @@ def _colors(spec: Any, n: int) -> list[str]:
     if isinstance(spec, list):
         return spec
     return sample(n=n, **spec) if isinstance(spec, dict) else sample(spec, n)
+
+
+def _surface(theme: ThemeName | dict) -> str:
+    """The background colour of a theme given by name or as an object; white when it doesn't say."""
+    theme = THEMES.get(theme, theme) if isinstance(theme, str) else theme
+    return theme.get('backgroundColor', '#ffffff') if isinstance(theme, dict) else '#ffffff'
 
 
 def _axis_type(values: Any) -> str:

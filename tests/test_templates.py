@@ -122,6 +122,14 @@ def test_heatmap_uses_a_centred_diverging_scale_only_across_zero():
     assert correlation['inRange']['color'] and 'inRange' not in counts  # the theme's gradientColor
 
 
+@pytest.mark.parametrize('theme', ['notecharts', 'notecharts-dark', 'studio', {'backgroundColor': '#202020'}])
+def test_heatmap_centres_its_diverging_scale_on_the_theme_surface(theme):
+    # A pale middle glares on a dark card; the surface makes values near zero recede on any look.
+    colors = heatmap(x=['a', 'b'], y=['c', 'd'], value=[-1, 1], theme=theme).options['visualMap']['inRange']['color']
+    surface = theme['backgroundColor'] if isinstance(theme, dict) else THEMES[theme]['backgroundColor']
+    assert len(colors) == 7 and colors[3] == surface
+
+
 def test_heatmap_rotates_column_labels_only_when_they_cannot_fit():
     def rotation(columns):
         return heatmap(x=columns, y=['r'] * len(columns), value=[1] * len(columns)).options['xAxis']['axisLabel']['rotate']
