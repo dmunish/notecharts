@@ -280,7 +280,7 @@ Chart({
 
 With matrix headers and a `heatmap` in its cells (`"coordinateSystem": "matrix"`, data `[column, row, value]`), a matrix is also a table of coloured values: a correlation or confusion matrix with real header cells. Rows nest by giving `y.data` items `children`.
 
-Before ECharts 6, small multiples meant a `grid` list with pixel or percent positions ([recipes.md](recipes.md#small-multiples)), which still works and suits irregular layouts.
+Before ECharts 6, small multiples meant a `grid` list with pixel or percent positions, which still works and suits irregular layouts, such as the [KPI strip](recipes.md#kpi-strip--paper).
 
 ## Show flows and networks
 
@@ -348,7 +348,7 @@ Chart({
 ## Draw anything
 
 - **`pictorialBar`:** bars drawn with a symbol: repeated (`"symbolRepeat": True`) for unit charts, or a custom path (`"symbol": "path://..."`) for icons ([paper look](looks.md#paper)).
-- **`custom` series:** `renderItem` is a JavaScript function, written with `JS`. It receives each data item and returns shapes (rect, circle, polygon, text, or a group of them) in pixel space via `api.coord`. The histogram template is one. See [recipes.md](recipes.md#custom-series).
+- **`custom` series:** `renderItem` is a JavaScript function, written with `JS`. It receives each data item and returns shapes (rect, circle, polygon, text, or a group of them) in pixel space via `api.coord`. The histogram template is one, and so is the [forest plot](recipes.md#forest-plot--academic).
 - **`graphic`:** free shapes and text at fixed positions, outside the data.
 
 ECharts 6's published custom series (violin, contour, bar range, line range, segmented doughnut, stage) are separate JavaScript packages that register themselves with ECharts. notecharts doesn't load them, so `renderItem: "violin"` fails. Draw the shape with a `custom` series and a `JS` `renderItem` instead, or use the `boxplot` template for distributions.
