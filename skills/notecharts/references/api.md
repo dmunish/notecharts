@@ -2,6 +2,8 @@
 
 Everything notecharts exports, and how it treats the options you give it. What to draw, how it looks and which ECharts features carry it are in [patterns.md](patterns.md), [looks.md](looks.md) and [features.md](features.md). This file is the library itself.
 
+**Contents:** [Chart](#chart) · [Python values](#python-values-in-options) · [JS](#js) · [templates](#templates) · [colour](#colour) · [themes](#themes) · [maps](#maps) · [3D](#3d-echarts-gl) · [export](#export) · [live charts](#live-charts) · [editor support](#editor-support) · [size and speed](#size-and-speed) · [problems](#problems)
+
 ## Setup
 
 The examples use these frames.
@@ -102,7 +104,7 @@ Chart({
     "xAxis": {"type": "category", "data": week["day"]},
     "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v")}},
     "series": [{"type": "bar", "data": week["sales"] - week["costs"],
-                "itemStyle": {"color": JS("p => p.value < 40 ? '#e15759' : '#59a14f'")}}],
+                "itemStyle": {"color": JS("p => p.value < 40 ? '#e15759' : '#4e79a7'")}}],   # never red against green
 }, width=500, height=300, theme="notecharts")
 ```
 
@@ -211,13 +213,13 @@ A theme sets defaults and options override them. The built-in looks, and how to 
 from notecharts.themes import THEMES
 
 base = THEMES["notecharts"]
-mine = base | {"color": palette("Bold", 8), "title": base["title"] | {"left": "left"}}
+mine = base | {"color": palette("Bold", 8), "legend": base["legend"] | {"icon": "rect"}}
 bar(week, x="day", y=["sales", "costs"], title="Sales and costs", theme=mine)
 ```
 
 For one chart, set the option instead: `"backgroundColor": "transparent"` (for slides), `"color": [...]`.
 
-**Fonts:** every `fontFamily` in the options or theme loads from Google Fonts in weights 300–800 (`font="Inter"` on a template). A name containing a digit must be quoted (`"'Source Serif 4', serif"`), or canvas text falls back to 10 px. Pairings: [looks.md](looks.md#fonts).
+**Fonts:** every `fontFamily` in the options or theme loads from Google Fonts in weights 300–800 (`font="Inter"` on a template). A name containing a digit must be quoted (`"'Source Serif 4', serif"`), or canvas text falls back to 10 px. Choosing and pairing them: [looks.md](looks.md#fonts).
 
 ## Maps
 
@@ -249,7 +251,7 @@ Chart({
 Chart({
     "geo": {"map": regions, "aspectScale": 1, "itemStyle": {"areaColor": "#eef1f4", "borderColor": "#ffffff"}},
     "tooltip": {},
-    "series": [{"type": "scatter", "coordinateSystem": "geo", "symbolSize": JS("v => 6 + v[2] / 10"),
+    "series": [{"type": "scatter", "coordinateSystem": "geo", "symbolSize": JS("v => 4 * Math.sqrt(v[2])"),
                 "data": [[0.5, 1.5, 90], [1.4, 0.3, 40], [0.2, 0.6, 25]]}],
 }, width=500, height=360, theme="notecharts")
 ```

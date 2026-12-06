@@ -365,7 +365,7 @@ Chart({
 
 ## Service dashboard · clean web, dark
 
-**Pattern:** a live signal against its limit, with the events that move it. **Look:** `notecharts-dark`. **Features:** two linked `grid`s, a band from stacked lines, `markLine` deploys and SLO, `markArea` incident, inside zoom plus a slider (720 points), linked `axisPointer`.
+**Pattern:** a live signal against its limit, with the events that move it. **Look:** `notecharts-dark`. **Features:** one `dataset` for every series, two linked `grid`s, a band from stacked lines, `markLine` deploys and SLO, `markArea` incident, inside zoom plus a slider (720 points), linked `axisPointer`.
 
 - A descriptive title: the data changes every hour, so the title names the signal and the chart shows what it's doing now.
 - p50 is a line and p95 the top of a faint band above it, so the spread reads as one shape. The SLO is the only red line on the chart; the incident is the only red area.
@@ -379,6 +379,7 @@ incident = (hours >= "2025-11-18 10:00") & (hours < "2025-11-19 09:00")
 p50 = (120 + 25 * daily + 40 * incident + rng.normal(0, 4, len(hours))).round()
 p95 = (p50 + 90 + 40 * daily.clip(0) + 170 * incident + rng.gamma(2, 8, len(hours))).round()
 errors = rng.poisson(2, len(hours)) + incident * rng.poisson(30, len(hours))
+latency = pd.DataFrame({"hour": hours, "p50": p50, "spread": p95 - p50, "errors": errors})
 deploys = {"2025-11-07 14:00": "v2.14", "2025-11-18 10:00": "v2.15", "2025-11-24 16:00": "v2.16"}
 TEAL, ORANGE, RED, MUTED = "#76b7b2", "#f28e2b", "#e15759", "#9ca3af"
 ms = JS("v => v == null ? '–' : v + ' ms'")
@@ -389,6 +390,7 @@ Chart({
     "tooltip": TOOLTIP | {"trigger": "axis", "axisPointer": {"type": "cross", "label": {"backgroundColor": "#263042"}}},
     "toolbox": TOOLBOX | {"top": 52, "right": 20},
     "axisPointer": {"link": [{"xAxisIndex": "all"}]},
+    "dataset": {"source": latency},
     "grid": [{"left": 64, "right": 32, "top": 84, "height": 230}, {"left": 64, "right": 32, "top": 348, "height": 70}],
     "xAxis": [{"type": "time", "gridIndex": i, "axisLabel": {"show": i == 1, "hideOverlap": True,
               "formatter": {"day": "{d} {MMM}", "hour": "{HH}:{mm}"}}} for i in (0, 1)],
@@ -398,7 +400,7 @@ Chart({
     "dataZoom": [{"type": "inside", "xAxisIndex": [0, 1], "start": 40, "end": 80},
                  {"type": "slider", "xAxisIndex": [0, 1], "top": 452, "height": 28}],
     "series": [
-        {"type": "line", "name": "p50", "data": list(zip(hours, p50)), "stack": "band", "color": TEAL,
+        {"type": "line", "name": "p50", "encode": {"x": "hour", "y": "p50"}, "stack": "band", "color": TEAL,
          "showSymbol": False, "lineStyle": {"width": 1.5}, "tooltip": {"valueFormatter": ms},
          "markLine": {"silent": True, "symbol": "none", "lineStyle": {"color": MUTED, "type": "dotted"},
                       "label": {"formatter": "{b}", "color": MUTED, "fontSize": 12},
@@ -407,13 +409,13 @@ Chart({
                       "label": {"color": RED, "fontSize": 12, "position": "insideTopLeft"},
                       "data": [[{"name": "Incident · rolled back", "xAxis": "2025-11-18 10:00"},
                                 {"xAxis": "2025-11-19 09:00"}]]}},
-        {"type": "line", "name": "p95", "data": list(zip(hours, p95 - p50)), "stack": "band", "color": ORANGE,
+        {"type": "line", "name": "p95", "encode": {"x": "hour", "y": "spread"}, "stack": "band", "color": ORANGE,
          "showSymbol": False, "lineStyle": {"width": 1.5}, "areaStyle": {"color": ORANGE, "opacity": 0.12},
          "tooltip": {"valueFormatter": JS("v => v == null ? '–' : '+' + v + ' ms over p50'")},
          "markLine": {"silent": True, "symbol": "none", "lineStyle": {"color": RED, "type": "dashed"},
                       "label": {"formatter": "SLO 400 ms", "position": "insideEndTop", "color": RED, "fontSize": 12},
                       "data": [{"yAxis": 400}]}},
-        {"type": "bar", "name": "Errors", "data": list(zip(hours, errors)), "xAxisIndex": 1, "yAxisIndex": 1,
+        {"type": "bar", "name": "Errors", "encode": {"x": "hour", "y": "errors"}, "xAxisIndex": 1, "yAxisIndex": 1,
          "color": RED, "barMaxWidth": 3, "large": True},
     ],
 }, theme="notecharts-dark", width=760, height=500)
@@ -606,5 +608,3 @@ The shapes ECharts expects for series not shown above. Each takes the same basel
 | `gauge` | `[{"value", "name"}]` | A tick gauge for one share of a whole: [looks.md](looks.md#paper). |
 | `custom` | any rows; `renderItem` draws each | Gantt bars, error bars, intervals, the [forest plot](#forest-plot--academic). |
 | `map` | `"map": geojson` or a GeoDataFrame | No `registerMap`. Name regions in `data` as the GeoJSON's `properties.name`. |
-
-Code outside a gallery example's `option` (`myChart.on(...)`, `setInterval`) has no equivalent here; keep the declarative part.

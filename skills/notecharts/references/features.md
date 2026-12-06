@@ -2,7 +2,7 @@
 
 ECharts can do far more than the templates show. This file is arranged by what you want the chart to do. Find the goal in the index, then take the option keys or the example. Every example is plain ECharts options, so the [option reference](https://echarts.apache.org/en/option.html) documents each key, and `Option` types in notecharts complete and explain them in the editor. Features marked **v6** are new in ECharts 6, so older examples on the web won't show them.
 
-What to draw comes from [patterns.md](patterns.md); how it looks comes from [looks.md](looks.md). Features are the means. Start every hand-written chart from [the baseline](#the-baseline), then add the [finishing touches](#finishing-touches) that fit.
+What to draw comes from [patterns.md](patterns.md); how it looks comes from [looks.md](looks.md); the [rules](../SKILL.md#rules) hold throughout. Features are the means. Start every hand-written chart from [the baseline](#the-baseline), then add the [finishing touches](#finishing-touches) that fit.
 
 ## Index
 
@@ -10,7 +10,7 @@ What to draw comes from [patterns.md](patterns.md); how it looks comes from [loo
 |---|---|---|
 | finish a hand-written chart (tooltip, save, zoom) | [the baseline](#the-baseline) | `tooltip`, `toolbox`, `dataZoom`, `legend` |
 | format numbers, dates and long labels | [axes and numbers](#axes-and-numbers) | `axisLabel.formatter`, `valueFormatter`, `overflow` |
-| show a third or fourth variable | [visual mapping](#show-more-variables) | `visualMap` (`inRange`: color, symbolSize, opacity), `encode` |
+| show a third or fourth variable | [visual mapping](#show-more-variables) | `visualMap` (`inRange`: color, opacity), `symbolSize` by area |
 | colour by threshold (above target, below zero) | [piecewise visual map](#show-more-variables) | `visualMap.pieces` |
 | see every point of a dense category | [beeswarm, jitter](#untangle-dense-data) **v6** | `xAxis.jitter`, `jitterOverlap` |
 | plot 100k+ points | [large mode, sampling](#untangle-dense-data) | `large`, `sampling: "lttb"`, `progressive` |
@@ -19,14 +19,15 @@ What to draw comes from [patterns.md](patterns.md); how it looks comes from [loo
 | label lines at their ends | [end labels](#annotate) | `endLabel` |
 | stop labels colliding | [label layout](#annotate) | `labelLayout: {hideOverlap, moveOverlap}` |
 | style parts of a label | [rich text](#annotate) | `label.rich`, `{style\|text}` |
-| draw small multiples or a table of charts | [matrix](#lay-out-small-multiples-and-tables) **v6**, grids | `matrix`, `coordinateSystem: "matrix"`, `coord` |
+| draw small multiples or a table of charts | [matrix](#lay-out-small-multiples-and-tables) **v6** | `matrix`, `coordinateSystem: "matrix"`, `coord` |
 | show who connects to whom, and how much | [flows and networks](#show-flows-and-networks) | `chord` **v6**, `sankey`, `graph` |
 | show parts nested in parts | [hierarchies](#show-flows-and-networks) | `treemap`, `sunburst`, `tree` |
 | let readers select, filter, highlight | [exploration](#let-readers-explore) | `brush`, `emphasis.focus`, `legend.selectedMode`, `axisPointer` |
 | sync crosshairs and zoom across panels | [several panels](#several-panels) | `axisPointer.link`, `dataZoom.xAxisIndex` |
 | step through years or scenarios | [timeline](#step-through-time) | `baseOption` + `options`, `timeline` |
 | draw a mark ECharts doesn't have | [custom drawing](#draw-anything) | `pictorialBar`, `custom` + `renderItem`, `graphic` |
-| work in greyscale or for screen readers | [accessibility](#make-it-accessible) | `aria.decal`, `aria.description` |
+| work in greyscale or for screen readers | [accessibility](#make-it-accessible) | `aria.decal`, `aria.label.description` |
+| fit narrow and wide containers | [responsive layout](#several-panels) | `baseOption` + `media` |
 | get a vector figure | [renderer](#choose-a-renderer) | `renderer="svg"` |
 
 ## Setup
@@ -62,7 +63,7 @@ ZOOM = [{"type": "inside"}]                              # + {"type": "slider"} 
 | `tooltip` | always | `"trigger": "axis"` for line, bar and candlestick, so one hover reads every series at that x; the default `"item"` for scatter, pie and everything else. `confine` keeps it inside narrow notebook cells, and `"order": "valueDesc"` lists the biggest series first. |
 | `toolbox` | interactive charts | `saveAsImage` at 3× gives a crisp PNG, `dataView` shows the numbers as a table, and `restore` undoes zoom. Line and bar add `"magicType": {"type": ["line", "bar", "stack"]}`. Exports leave the toolbox out. |
 | `dataZoom` | x axes with about 30+ points | Start with `inside` alone: wheel or pinch zoom, and drag to pan, with nothing added to the chart. Add `{"type": "slider"}` only when the data is long (hundreds of points, years of daily values), where readers need the overview strip to see where they are; it costs about 60 px of height. A scatter zooms both axes: `[{"type": "inside", "xAxisIndex": 0}, {"type": "inside", "yAxisIndex": 0}]`. Skip zoom for a dozen categories. |
-| `legend` | two or more series | `"type": "scroll"` keeps many entries on one row. One series needs no legend; past six, label the series directly instead ([end labels](#annotate)). |
+| `legend` | two or more series that can't be [named on the chart](../SKILL.md#rules) | `"type": "scroll"` keeps many entries on one row. Lines take [end labels](#annotate) instead; one series needs neither. |
 | `emphasis` | three or more lines or series | `"emphasis": {"focus": "series"}` fades the rest on hover, so one line can be followed through a tangle. |
 
 The examples below use these four names.
@@ -76,17 +77,15 @@ Small options that separate a finished chart from a default one. Each is cheap; 
 - **Compact numbers:** `"axisLabel": {"formatter": COMPACT}` turns 1200000 into 1.2M. The tooltip keeps full precision through `valueFormatter`.
 - **Units:** `"formatter": "{value}%"` on axis labels, or the unit in the axis `name` once (`"name": "$ thousands"`), never in every tick.
 - **Counts:** `"minInterval": 1` stops an axis of people or orders showing 2.5.
-- **Zero:** `"scale": True` lets lines and scatters fit the data. Bars always start at zero.
 - **Dates:** a `"type": "time"` axis with `"axisLabel": {"formatter": {"year": "{yyyy}", "month": "{MMM}", "day": "{d} {MMM}"}}` prints each level of date once: the year at January, months between.
 - **Crowded labels:** `"axisLabel": {"hideOverlap": True}` drops labels that would collide.
-- **Long category names:** `"axisLabel": {"width": 90, "overflow": "truncate"}` (or `"break"` to wrap) keeps them horizontal, and the tooltip shows the full name. Rotating them is the last resort; a horizontal bar chart is usually better.
+- **Long category names:** `"axisLabel": {"width": 90, "overflow": "truncate"}` (or `"break"` to wrap) keeps them horizontal, and the tooltip shows the full name ([pattern](patterns.md#make-labels-easy-to-read)).
 - **Lines meet the axes:** `"boundaryGap": False` on a category x axis starts the line at the y axis instead of half a step in.
 - **Two value axes:** `"alignTicks": True` on the second axis lines its gridlines up with the first.
 
 ### Lines
 
 - **Dots:** `"showSymbol": False` past a dozen points; the dot still appears under the cursor with an axis tooltip.
-- **Smoothing:** only with `"smoothMonotone": "x"`, so the curve never overshoots the data. Plain `"smooth": True` invents peaks between points.
 - **Steps:** `"step": "end"` for values that jump and hold: prices, rates, plan tiers.
 - **Gaps:** `connectNulls` defaults to false, so missing values stay visible as gaps. Turn it on only when the gap means nothing.
 - **Area:** a fill that fades to transparent (`areaStyle` with a linear gradient) reads as volume without hiding the gridlines.
@@ -94,7 +93,7 @@ Small options that separate a finished chart from a default one. Each is cheap; 
 ### Bars
 
 - **Width:** `"barMaxWidth": 40` keeps three bars from becoming slabs.
-- **Values:** `"label": {"show": True, "position": "top", "formatter": ...}` with compact numbers; with many bars, label only the extremes or the one that matters.
+- **Values:** `"label": {"show": True, "position": "insideTop", "color": "#ffffff", "formatter": ...}` with compact numbers, placed by [the rule](../SKILL.md#rules); with many bars, label only the extremes or the one that matters. `"showBackground": True` draws a faint track behind each bar, for progress toward 100%.
 - **Corners:** round only the outer end: `[4, 4, 0, 0]` on vertical bars, `[0, 4, 4, 0]` on horizontal ones.
 - **Order:** horizontal bars read top-down, so `"yAxis": {"inverse": True}` puts the first (largest, after sorting) on top.
 - **Entrance:** `"animationDelay": JS("i => i * 40")` raises bars one after another.
@@ -102,7 +101,8 @@ Small options that separate a finished chart from a default one. Each is cheap; 
 ### Pies and donuts
 
 - **Labels at the edge:** `"label": {"alignTo": "edge", "edgeDistance": 10, "formatter": "{b}\n{d}%"}` lines labels up in two neat columns with their leader lines.
-- **Small slices:** group anything under about 3% into "Other" rather than letting labels collide.
+- **Small slices:** group anything under about 3% into "Other" rather than letting labels collide; `"minShowLabelAngle": 5` hides the labels of slivers that remain.
+- **Gaps between slices:** `"padAngle": 2` (degrees) separates slices without a border colour, so it works on any surface.
 - **Donut centre:** the total or the key share as a centred rich-text `title` ([looks.md](looks.md#studio)).
 
 ### Several panels
@@ -110,6 +110,7 @@ Small options that separate a finished chart from a default one. Each is cheap; 
 - **Linked crosshairs:** `"axisPointer": {"link": [{"xAxisIndex": "all"}]}` moves the crosshair in every panel at once.
 - **Linked zoom:** one `dataZoom` with `"xAxisIndex": [0, 1, 2]` zooms all panels together.
 - **Comparable scales:** give every panel the same `min` and `max`, or the eye compares the wrong things.
+- **Responsive layout:** put the options in `baseOption` and list overrides in `media`, each with a `query` such as `{"maxWidth": 500}`. ECharts applies the matching ones whenever the chart resizes, so a chart that fills a cell can move its legend below and drop labels when the cell narrows.
 
 ### Dense data on dark backgrounds
 
@@ -138,12 +139,12 @@ teams = {"Customer Success and Support": 1840000, "Platform Engineering": 152000
          "Data and Analytics": 760000, "Design": 410000}
 Chart({
     "tooltip": TOOLTIP | {"trigger": "axis", "axisPointer": {"type": "shadow"}}, "toolbox": TOOLBOX,
-    "xAxis": {"type": "value", "axisLabel": {"formatter": COMPACT}},
+    "xAxis": {"type": "value", "show": False},                       # every bar is labelled
     "yAxis": {"type": "category", "data": list(teams), "inverse": True,
               "axisLabel": {"width": 130, "overflow": "truncate"}},
     "series": [{"type": "bar", "data": list(teams.values()), "barMaxWidth": 28,
                 "itemStyle": {"borderRadius": [0, 4, 4, 0]},
-                "label": {"show": True, "position": "right", "formatter": JS(
+                "label": {"show": True, "position": "insideRight", "color": "#ffffff", "formatter": JS(
                     "p => new Intl.NumberFormat('en', {notation: 'compact'}).format(p.value)")},
                 "animationDelay": JS("i => i * 60")}],
 }, **LOOK)
@@ -162,17 +163,17 @@ Chart({
 
 ## Show more variables
 
-`visualMap` maps a value to colour, size or opacity. Its `dimension` picks the column (`2` is the third value of each point), and `inRange` lists the visual channels. Use `"show": False` when a legend for the scale isn't needed, as when the size is labelled or obvious.
+`visualMap` maps a value to colour or opacity. Its `dimension` picks the column (`2` is the third value of each point), and `inRange` lists the visual channels. Size is different: `inRange.symbolSize` scales the diameter, so area grows with the square of the value. Size bubbles with a `JS` function of the square root instead, as here.
 
 ```python
 countries = [[random.uniform(1, 60), random.uniform(55, 85), random.uniform(1, 300)] for _ in range(40)]
 Chart({
     "xAxis": {"name": "GDP per person ($k)", "nameLocation": "middle", "nameGap": 30},
     "yAxis": {"name": "Life expectancy", "scale": True},
-    "visualMap": [{"dimension": 2, "min": 1, "max": 300, "show": False, "inRange": {"symbolSize": [6, 40]}}],
     "tooltip": TOOLTIP, "toolbox": TOOLBOX,
     "dataZoom": [{"type": "inside", "xAxisIndex": 0}, {"type": "inside", "yAxisIndex": 0}],
-    "series": [{"type": "scatter", "data": countries, "itemStyle": {"opacity": 0.7}}],
+    "series": [{"type": "scatter", "data": countries, "itemStyle": {"opacity": 0.7},
+                "symbolSize": JS("v => Math.sqrt(v[2]) * 2.3")}],      # area ∝ population: 300 → 40 px
 }, **LOOK)
 ```
 
@@ -252,35 +253,15 @@ Chart({
 
 - **End labels:** `"endLabel": {"show": True, "formatter": "{a}  {c}"}` names a line at its last point and follows it as it animates. Hide the legend and widen `grid.right`.
 - **Collisions:** `"labelLayout": {"hideOverlap": True}` drops labels that would overlap; `{"moveOverlap": "shiftY"}` nudges them apart instead. Use it on scatter and line labels.
+- **Halo:** `"textBorderColor"` set to the background with `"textBorderWidth": 3` keeps a label legible where a line or gridline crosses it.
 - **Rich text:** `"formatter": "{big|{c}}\n{small|{b}}"` with `"rich": {"big": {...}, "small": {...}}` styles parts of one label. Styles take `fontSize`, `fontWeight`, `color`, `backgroundColor`, `padding`, `borderRadius`, `width` and `align`, enough for badges, icons and two-line value labels.
 - **Free text and shapes:** the `graphic` component draws text, rectangles and images at pixel positions, for source lines, logos and callouts.
 
 ## Lay out small multiples and tables
 
-**Matrix (v6)** is a table layout. Its `x` and `y` give the column and row headers. Anything with `"coordinateSystem": "matrix"` and a `coord` of `[column, row]` fills that cell: a grid with its axes, a pie, a title. Shared axis limits make the panels comparable, and a linked axis pointer and zoom make them move as one.
+**Matrix (v6)** is a table layout. Its `x` and `y` give the column and row headers (hide them for plain panels). Anything with `"coordinateSystem": "matrix"` and a `coord` of `[column, row]` fills that cell: a grid with its axes, a pie, a title. The [small multiples pattern](patterns.md#show-each-one-on-its-own) is a worked example. Give each grid `"outerBoundsMode": "none"`, so every plot is the same size whether or not its axis labels show, and share axis limits, a linked axis pointer and zoom across the panels ([several panels](#several-panels)).
 
-```python
-Chart({
-    "tooltip": TOOLTIP | {"trigger": "axis"}, "toolbox": TOOLBOX,
-    "axisPointer": {"link": [{"xAxisIndex": "all"}]},                 # one crosshair across panels
-    "dataZoom": {"type": "inside", "xAxisIndex": list(range(len(regions)))},  # zoom them together
-    "matrix": {"x": {"data": list(regions), "levelSize": 32, "itemStyle": {"borderWidth": 0},
-                     "dividerLineStyle": {"width": 0}},
-               "y": {"show": False, "data": ["sales"]}, "body": {"itemStyle": {"borderWidth": 0}},
-               "backgroundStyle": {"borderWidth": 0}, "top": 40, "bottom": 10, "left": 10, "right": 10},
-    "grid": [{"coordinateSystem": "matrix", "coord": [name, "sales"], "top": 30, "bottom": 30, "left": 40, "right": 15}
-             for name in regions],
-    "xAxis": [{"type": "category", "data": MONTHS, "gridIndex": i, "axisLabel": {"interval": 5}}
-              for i in range(len(regions))],
-    "yAxis": [{"type": "value", "gridIndex": i, "max": 40} for i in range(len(regions))],
-    "series": [{"type": "line", "data": values, "xAxisIndex": i, "yAxisIndex": i, "showSymbol": False}
-               for i, values in enumerate(regions.values())],
-}, **LOOK)
-```
-
-With matrix headers and a `heatmap` in its cells (`"coordinateSystem": "matrix"`, data `[column, row, value]`), a matrix is also a table of coloured values: a correlation or confusion matrix with real header cells. Rows nest by giving `y.data` items `children`.
-
-Before ECharts 6, small multiples meant a `grid` list with pixel or percent positions, which still works and suits irregular layouts, such as the [KPI strip](recipes.md#kpi-strip--paper).
+With matrix headers and a `heatmap` in its cells (`"coordinateSystem": "matrix"`, data `[column, row, value]`), a matrix is also a table of coloured values: a correlation or confusion matrix with real header cells. Rows nest by giving `y.data` items `children`. A `grid` list with pixel or percent positions still works for irregular layouts, such as the [KPI strip](recipes.md#kpi-strip--paper).
 
 ## Show flows and networks
 
@@ -338,7 +319,7 @@ Chart({
         "tooltip": TOOLTIP | {"trigger": "axis"}, "toolbox": TOOLBOX,
         "timeline": {"axisType": "category", "data": ["2023", "2024", "2025"], "autoPlay": False},
         "xAxis": {"type": "category", "data": list(regions)}, "yAxis": {"max": 40},
-        "series": [{"type": "bar", "label": {"show": True, "position": "top"}}],
+        "series": [{"type": "bar", "label": {"show": True, "position": "insideTop", "color": "#ffffff"}}],
     },
     "options": [{"title": {"text": year}, "series": [{"data": values}]}
                 for year, values in [("2023", [20, 15, 9]), ("2024", [26, 16, 11]), ("2025", [34, 17, 14])]],
@@ -355,8 +336,9 @@ ECharts 6's published custom series (violin, contour, bar range, line range, seg
 
 ## Make it accessible
 
-- **`"aria": {"enabled": True}`:** writes a text description of the chart for screen readers, generated from the title, series and data. Write your own with `aria.description`.
+- **`"aria": {"enabled": True}`:** writes a text description of the chart for screen readers, generated from the title, series and data. Write your own with `"aria": {"enabled": True, "label": {"description": "..."}}`: the point first, then what is plotted.
 - **`"aria": {"enabled": True, "decal": {"show": True}}`:** adds a hatch pattern per series, so print and colour-blind readers can tell series apart without colour. Customise them with `aria.decal.decals`, or per item with `itemStyle.decal` ([worked example](looks.md#worked-example-hatched-monochrome)).
+- **Exported images** carry no description: give each one alt text where it's placed (`![...](chart.png)`, a slide's alt text field), written like the aria description, and offer the numbers (`dataView`, or the table beside it).
 
 ## Choose a renderer
 
