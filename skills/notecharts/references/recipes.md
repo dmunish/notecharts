@@ -1,11 +1,13 @@
 # Recipes
 
-Finished charts, each built from three decisions: a pattern from [patterns.md](patterns.md) (what the chart says), a look from [looks.md](looks.md) (how it sounds) and the features from [features.md](features.md) that carry it. Each recipe names those three, says why each design choice was made, and runs as written on illustrative data. To adapt one, swap the data and keep the reasons. To restyle one, change its theme and the colour constants, then look again. Colours beyond a look's roles come from [`palette()` variants](api.md#colour): the showcase builds each chart's fills, rims, glows and fades from one palette.
+Finished charts, each built from three decisions: a pattern from [patterns.md](patterns.md) (what the chart says), a look from [looks.md](looks.md) (how it sounds) and the features from [features.md](features.md) that carry it. Each recipe names those three, says why each design choice was made, and runs as written on illustrative data. To adapt one, swap the data and keep the reasons. To restyle one, change its theme and the colour constants, then look again. Colours beyond a look's roles come from [`palette()` variants](api.md#colour): the dark clean web recipes build each chart's fills, rims, glows and fades from one palette.
 
-Titles come in two kinds, and the recipes use both ([patterns.md](patterns.md#say-the-point-in-the-title)). A chart that makes one point states it ("No party won a majority"). A dashboard, a chart to explore, or a showpiece says plainly what the data is ("Checkout API latency"). Most charts here have no subtitle: one appears only where the headline needs its measure, in a few words.
+Titles come in two kinds, and the recipes use both ([patterns.md](patterns.md#say-the-point-in-the-title)). A chart that makes one point states it ("No party won a majority"). A dashboard or a chart to explore says plainly what the data is ("Checkout API latency"). Most charts here have no subtitle: one appears only where the headline needs its measure, in a few words.
 
 | Recipe | Chart | Look | Title |
 |---|---|---|---|
+| [Stock explorer](#stock-explorer--clean-web) | lines with fades, hover focus | notecharts | descriptive |
+| [Stock explorer, explained](#stock-explorer-explained--editorial) | indexed lines, log axis | editorial | finding |
 | [Annotated line](#annotated-line--editorial) | line, events, levels | editorial | finding |
 | [Tile map](#tile-map--editorial) | map from GeoJSON | editorial | finding |
 | [Parliament](#parliament--editorial) | half donut | editorial | finding |
@@ -14,14 +16,11 @@ Titles come in two kinds, and the recipes use both ([patterns.md](patterns.md#sa
 | [KPI strip](#kpi-strip--paper) | big numbers, sparklines | paper | labels |
 | [Radar](#radar--paper) | radar | paper | finding |
 | [Service dashboard](#service-dashboard--clean-web-dark) | linked panels, band, zoom | notecharts-dark | descriptive |
-| [Contribution calendar](#contribution-calendar--a-custom-look) | calendar heatmap | custom theme | descriptive |
-| **Showcase** | | | |
-| [Stock explorer](#stock-explorer--clean-web) | lines with fades, hover focus | notecharts | descriptive |
-| [Stock explorer, explained](#stock-explorer-explained--editorial) | indexed lines, log axis | editorial | finding |
 | [Glowing radar](#glowing-radar--clean-web-dark) | radar, hover states | notecharts-dark | descriptive |
 | [Neon pie](#neon-pie--clean-web-dark) | pie, gradients, glow | notecharts-dark | descriptive |
 | [Dependency network](#dependency-network--clean-web-dark) | force graph | notecharts-dark | descriptive |
 | [Noise cloud in 3D](#noise-cloud-in-3d--studio) | scatter3D, sliced field | studio | descriptive |
+| [Contribution calendar](#contribution-calendar--a-custom-look) | calendar heatmap | custom theme | descriptive |
 
 ## Setup
 
@@ -44,6 +43,78 @@ def source(text, color="#666666", font=None):
     """A source line at the bottom left, as a graphic: charts that are read need their source."""
     return {"type": "text", "left": 24, "bottom": 16,
             "style": {"text": text, "fill": color, "fontSize": 12, "fontFamily": font}}
+```
+
+## Stock explorer · clean web
+
+**Pattern:** several series to explore, none singled out. **Look:** `notecharts`. **Features:** one `dataset` with an `encode` per series, a fade under every line, `emphasis.focus` on hover, inside zoom, a vertical toolbox, timed animation.
+
+- A descriptive title and a legend: the reader hunts for their own story, so no line is privileged. Hovering a line or its legend entry greys the others, which does the highlighting the title would otherwise do.
+- Each fade runs from the line's own colour at half opacity to the same colour fully transparent (`c + "00"`), so overlapping areas stay readable and the line stays the sharpest edge.
+- Google listed in 2004: its column is empty before then and the line starts there. `fillna(0)` would draw it crashing from zero.
+- The legend sits top right beside the title, freeing the bottom for the plot; the toolbox stands vertically in the margin. Its switches redraw the lines as bars or a stack with a morphing animation: a way to explore, not a view to publish, since prices don't add up. Animation is short (600 ms, `cubicInOut`): long enough to show the lines grow from the axis, short enough not to make an explorer wait.
+
+```python
+from vega_datasets import data
+
+stocks = data.stocks().pivot(index="date", columns="symbol", values="price").reset_index()
+tickers = list(stocks.columns[1:])
+colors = palette("Plasma", len(tickers))
+Chart({
+    "title": {"text": "Tech sector performance", "subtext": "Monthly closing price, 2000–2010"},
+    "color": colors,
+    "dataset": {"source": stocks},
+    "tooltip": {"trigger": "axis", "valueFormatter": JS("v => v == null ? '–' : '$' + v.toFixed(2)"),
+                "shadowColor": "rgba(0, 0, 0, 0.4)", "shadowOffsetY": 4},
+    "toolbox": {"orient": "vertical", "feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3},
+                                                  "magicType": {"type": ["bar", "stack"]}}},
+    "dataZoom": ZOOM,
+    "legend": {"top": 30, "right": "7%", "bottom": "auto", "itemGap": 18},
+    "grid": {"top": 110, "left": "5%", "right": "7%", "bottom": 48},
+    "xAxis": {"type": "time", "axisLabel": {"margin": 16, "hideOverlap": True}},
+    "yAxis": {"axisLabel": {"formatter": "${value}", "hideOverlap": True}},
+    "animationDuration": 600, "animationEasing": "cubicInOut",
+    "series": [{"type": "line", "name": t, "encode": {"x": "date", "y": t}, "showSymbol": False,
+                "lineStyle": {"width": 3}, "areaStyle": {"color": gradient([c, c + "00"], alpha=0.5)}, "emphasis": {"focus": "series"}}
+               for t, c in zip(tickers, colors)],
+}, theme="notecharts", width=800, height=500)
+```
+
+## Stock explorer, explained · editorial
+
+The same data for a reader with five seconds. **Pattern:** [compare growth on one scale](patterns.md#compare-growth-on-one-scale), [highlight one, grey the rest](patterns.md#highlight-one-grey-the-rest). **Look:** editorial. **Features:** a log axis in base 2, `endLabel`s with `labelLayout`, a title computed from the data.
+
+- Prices in dollars compare companies by share price, which means nothing. Dividing each by its price when Google listed makes every line start at 1×, so height is growth.
+- On a log axis in base 2 each gridline doubles, so equal slopes are equal growth rates and the small movers aren't flattened against the floor.
+- The winner is found, not assumed: the title and the one coloured line both come from `best`. The rest are grey and named at their ends, so no legend is needed.
+
+```python
+since = stocks[stocks["date"] >= "2004-08-01"].set_index("date")
+growth = (since / since.iloc[0]).round(3)
+best = growth.iloc[-1].idxmax()
+ACCENT, GREY, MUTED = "#1f4e79", "#bdbab3", "#666666"
+Chart({
+    "title": {"text": f"{best} grew {growth[best].iloc[-1]:.0f}-fold in the five years after Google listed",
+              "subtext": "Share price as a multiple of its August 2004 price, log scale"},
+    "tooltip": TOOLTIP | {"trigger": "axis", "valueFormatter": JS("v => v.toFixed(2) + '×'")},
+    "toolbox": TOOLBOX | {"right": 20, "top": 20},
+    "legend": {"show": False},
+    "grid": {"top": 104, "right": 72, "bottom": 56},
+    "dataset": {"source": growth.reset_index()},
+    "xAxis": {"type": "time"},
+    "yAxis": {"type": "log", "logBase": 2, "min": 0.5, "max": 16,
+              "axisLabel": {"formatter": "{value}×", "inside": True, "verticalAlign": "bottom", "margin": 0,
+                            "textBorderColor": "#fbfaf7", "textBorderWidth": 3}},
+    "series": [{
+        "type": "line", "name": t, "encode": {"x": "date", "y": t}, "showSymbol": False,
+        "color": ACCENT if t == best else GREY, "lineStyle": {"width": 3 if t == best else 1.5},
+        "z": 3 if t == best else 2, "emphasis": {"focus": "series"},
+        "endLabel": {"show": True, "formatter": "{a}", "fontWeight": 700 if t == best else 400,
+                     "color": ACCENT if t == best else MUTED},
+        "labelLayout": {"moveOverlap": "shiftY"},
+    } for t in tickers],
+    "graphic": [source("SOURCE: VEGA DATASETS", MUTED)],
+}, theme="editorial", width=720, height=460)
 ```
 
 ## Annotated line · editorial
@@ -428,126 +499,6 @@ Chart({
 }, theme="notecharts-dark", width=760, height=500)
 ```
 
-## Contribution calendar · a custom look
-
-**Pattern:** a year of days, at a glance. **Look:** a terminal look designed for it, following [looks.md](looks.md#design-a-look). **Features:** `calendar` with a `heatmap`, a piecewise `visualMap` key, a theme built from a built-in one.
-
-- The look, decision by decision: a near-black surface and an amber ink (contrast 10:1); greys mixed from the two; a ramp from surface to ink, because colour encodes an order; JetBrains Mono, because the subject is code; flat square cells; a title and a key; a glance.
-- A descriptive title with the total, and nothing else. The key reads "less → more" with no numbers: the exact count is a hover away.
-- Cells are separated by the surface colour (`borderColor` = background), so gaps read as a grid without drawing one.
-
-```python
-from notecharts.themes import THEMES
-
-BG, INK = "#14120e", "#ffb547"
-DIM, RULE = palette([BG, INK], 6)[3], palette([BG, INK], 6)[1]
-terminal = THEMES["notecharts-dark"] | {
-    "backgroundColor": BG,
-    "textStyle": {"fontFamily": "JetBrains Mono, monospace", "color": INK},
-    "title": {"left": 28, "top": 24, "itemGap": 8, "textStyle": {"fontSize": 18, "fontWeight": 700, "color": INK},
-              "subtextStyle": {"fontSize": 12, "color": DIM}},
-    "tooltip": {"backgroundColor": INK, "borderWidth": 0, "padding": [6, 10], "extraCssText": "border-radius: 0;",
-                "textStyle": {"color": BG, "fontSize": 12, "fontFamily": "JetBrains Mono"}},
-    "gradientColor": palette([RULE, INK], 5),
-}
-
-days = pd.date_range("2025-01-01", "2025-12-31")
-rate = np.where(days.day_of_week < 5, 5, 0.8) * np.where((days.month == 8) & (days.day < 22), 0.05, 1)
-commits = rng.poisson(rate * rng.gamma(2, 0.6, len(days)))
-Chart({
-    "title": {"text": f"{commits.sum():,} commits in 2025"},
-    "tooltip": {"formatter": JS("p => p.value[0] + '  ' + p.value[1] + ' commits'")},
-    "visualMap": {"type": "piecewise", "orient": "horizontal", "right": 32, "top": 34, "left": "auto",
-                  "itemWidth": 13, "itemHeight": 13, "itemGap": 3, "itemSymbol": "rect", "showLabel": False,
-                  "text": ["more", "less"], "textStyle": {"color": DIM, "fontSize": 12}, "textGap": 8,
-                  "pieces": [{"min": 0, "max": 0}, {"min": 1, "max": 2}, {"min": 3, "max": 5},
-                             {"min": 6, "max": 9}, {"min": 10, "max": 999}],
-                  "inRange": {"color": palette([RULE, INK], 5)}},
-    "calendar": {"range": "2025", "left": 64, "right": 32, "top": 104, "cellSize": ["auto", 15],
-                 "splitLine": {"show": False}, "yearLabel": {"show": False},
-                 "itemStyle": {"color": BG, "borderColor": BG, "borderWidth": 3},
-                 "dayLabel": {"firstDay": 1, "nameMap": ["S", "M", "T", "W", "T", "F", "S"], "color": DIM, "fontSize": 12},
-                 "monthLabel": {"color": DIM, "fontSize": 12}},
-    "series": [{"type": "heatmap", "coordinateSystem": "calendar",
-                "data": [[d, int(c)] for d, c in zip(days.strftime("%Y-%m-%d"), commits)]}],
-}, theme=terminal, width=900, height=250)
-```
-
-## Showcase: interaction, motion and finish
-
-Charts that are explored, not just read. The clean web recipes are the house style at full stretch: gradients, glow, hover focus and timed animation, each tied to a reason. The others restyle the same craft for another look, or retell a showcase chart for a reader with five seconds.
-
-## Stock explorer · clean web
-
-**Pattern:** several series to explore, none singled out. **Look:** `notecharts`. **Features:** one `dataset` with an `encode` per series, a fade under every line, `emphasis.focus` on hover, inside zoom, a vertical toolbox, timed animation.
-
-- A descriptive title and a legend: the reader hunts for their own story, so no line is privileged. Hovering a line or its legend entry greys the others, which does the highlighting the title would otherwise do.
-- Each fade runs from the line's own colour at half opacity to the same colour fully transparent (`c + "00"`), so overlapping areas stay readable and the line stays the sharpest edge.
-- Google listed in 2004: its column is empty before then and the line starts there. `fillna(0)` would draw it crashing from zero.
-- The legend sits top right beside the title, freeing the bottom for the plot; the toolbox stands vertically in the margin. Animation is short (600 ms, `cubicInOut`): long enough to show the lines grow from the axis, short enough not to make an explorer wait.
-
-```python
-from vega_datasets import data
-
-stocks = data.stocks().pivot(index="date", columns="symbol", values="price").reset_index()
-tickers = list(stocks.columns[1:])
-colors = palette("Plasma", len(tickers))
-Chart({
-    "title": {"text": "Tech sector performance", "subtext": "Monthly closing price, 2000–2010"},
-    "color": colors,
-    "dataset": {"source": stocks},
-    "tooltip": {"trigger": "axis", "valueFormatter": JS("v => v == null ? '–' : '$' + v.toFixed(2)"),
-                "shadowColor": "rgba(0, 0, 0, 0.4)", "shadowOffsetY": 4},
-    "toolbox": {"orient": "vertical", "right": 8, "top": "middle",
-                "feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3}}},
-    "dataZoom": ZOOM,
-    "legend": {"top": 30, "right": "7%", "bottom": "auto", "itemGap": 18},
-    "grid": {"top": 110, "left": "5%", "right": "7%", "bottom": 48},
-    "xAxis": {"type": "time", "axisLabel": {"margin": 16, "hideOverlap": True}},
-    "yAxis": {"axisLabel": {"formatter": "${value}", "hideOverlap": True}},
-    "animationDuration": 600, "animationEasing": "cubicInOut",
-    "series": [{"type": "line", "name": t, "encode": {"x": "date", "y": t}, "showSymbol": False,
-                "lineStyle": {"width": 3}, "areaStyle": {"color": gradient([c, c + "00"], alpha=0.5)}, "emphasis": {"focus": "series"}}
-               for t, c in zip(tickers, colors)],
-}, theme="notecharts", width=800, height=500)
-```
-
-## Stock explorer, explained · editorial
-
-The same data for a reader with five seconds. **Pattern:** [compare growth on one scale](patterns.md#compare-growth-on-one-scale), [highlight one, grey the rest](patterns.md#highlight-one-grey-the-rest). **Look:** editorial. **Features:** a log axis in base 2, `endLabel`s with `labelLayout`, a title computed from the data.
-
-- Prices in dollars compare companies by share price, which means nothing. Dividing each by its price when Google listed makes every line start at 1×, so height is growth.
-- On a log axis in base 2 each gridline doubles, so equal slopes are equal growth rates and the small movers aren't flattened against the floor.
-- The winner is found, not assumed: the title and the one coloured line both come from `best`. The rest are grey and named at their ends, so no legend is needed.
-
-```python
-since = stocks[stocks["date"] >= "2004-08-01"].set_index("date")
-growth = (since / since.iloc[0]).round(3)
-best = growth.iloc[-1].idxmax()
-ACCENT, GREY, MUTED = "#1f4e79", "#bdbab3", "#666666"
-Chart({
-    "title": {"text": f"{best} grew {growth[best].iloc[-1]:.0f}-fold in the five years after Google listed",
-              "subtext": "Share price as a multiple of its August 2004 price, log scale"},
-    "tooltip": TOOLTIP | {"trigger": "axis", "valueFormatter": JS("v => v.toFixed(2) + '×'")},
-    "legend": {"show": False},
-    "grid": {"top": 104, "right": 72, "bottom": 56},
-    "dataset": {"source": growth.reset_index()},
-    "xAxis": {"type": "time"},
-    "yAxis": {"type": "log", "logBase": 2, "min": 0.5, "max": 16,
-              "axisLabel": {"formatter": "{value}×", "inside": True, "verticalAlign": "bottom", "margin": 0,
-                            "textBorderColor": "#fbfaf7", "textBorderWidth": 3}},
-    "series": [{
-        "type": "line", "name": t, "encode": {"x": "date", "y": t}, "showSymbol": False,
-        "color": ACCENT if t == best else GREY, "lineStyle": {"width": 3 if t == best else 1.5},
-        "z": 3 if t == best else 2, "emphasis": {"focus": "series"},
-        "endLabel": {"show": True, "formatter": "{a}", "fontWeight": 700 if t == best else 400,
-                     "color": ACCENT if t == best else MUTED},
-        "labelLayout": {"moveOverlap": "shiftY"},
-    } for t in tickers],
-    "graphic": [source("SOURCE: VEGA DATASETS", MUTED)],
-}, theme="editorial", width=720, height=460)
-```
-
 ## Glowing radar · clean web, dark
 
 **Pattern:** profiles to explore, one at a time. **Look:** `notecharts-dark` in Poppins. **Features:** one `radar` series per tier, a diagonal gradient fill that fades into the surface, `emphasis` and `blur` states, an HTML tooltip.
@@ -696,6 +647,7 @@ cloud = np.column_stack([i.ravel(), j.ravel(), k.ravel(), (noise.ravel() * 2 + 4
 hidden = {"show": False}
 Chart({
     "title": {"text": "3D noise field"},
+    "toolbox": {"feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3}}},
     "visualMap": {"dimension": 3, "min": 2, "max": 6, "range": [4.4, 6], "orient": "vertical",
                   "right": 24, "top": "middle", "left": "auto", "bottom": "auto", "itemHeight": 220,
                   "inRange": {"color": palette("LaJolla", 8, reverse=True, saturate=0.15, lighten=0.1),
@@ -709,6 +661,51 @@ Chart({
     "series": [{"type": "scatter3D", "data": cloud, "emphasis": {"label": hidden},
                 "symbolSize": JS("v => 10 * Math.sqrt(Math.max(v[3] - 4.4, 0) / 1.6)")}],
 }, theme="studio", width=720, height=600)
+```
+
+## Contribution calendar · a custom look
+
+**Pattern:** a year of days, at a glance. **Look:** a terminal look designed for it, following [looks.md](looks.md#design-a-look). **Features:** `calendar` with a `heatmap`, a piecewise `visualMap` key, a theme built from a built-in one.
+
+- The look, decision by decision: a near-black surface and an amber ink (contrast 10:1); greys mixed from the two; a ramp from surface to ink, because colour encodes an order; JetBrains Mono, because the subject is code; flat square cells; a title and a key; a glance.
+- A descriptive title with the total, and nothing else. The key reads "less → more" with no numbers: the exact count is a hover away.
+- Cells are separated by the surface colour (`borderColor` = background), so gaps read as a grid without drawing one.
+
+```python
+from notecharts.themes import THEMES
+
+BG, INK = "#14120e", "#ffb547"
+DIM, RULE = palette([BG, INK], 6)[3], palette([BG, INK], 6)[1]
+terminal = THEMES["notecharts-dark"] | {
+    "backgroundColor": BG,
+    "textStyle": {"fontFamily": "JetBrains Mono, monospace", "color": INK},
+    "title": {"left": 28, "top": 24, "itemGap": 8, "textStyle": {"fontSize": 18, "fontWeight": 700, "color": INK},
+              "subtextStyle": {"fontSize": 12, "color": DIM}},
+    "tooltip": {"backgroundColor": INK, "borderWidth": 0, "padding": [6, 10], "extraCssText": "border-radius: 0;",
+                "textStyle": {"color": BG, "fontSize": 12, "fontFamily": "JetBrains Mono"}},
+    "gradientColor": palette([RULE, INK], 5),
+}
+
+days = pd.date_range("2025-01-01", "2025-12-31")
+rate = np.where(days.day_of_week < 5, 5, 0.8) * np.where((days.month == 8) & (days.day < 22), 0.05, 1)
+commits = rng.poisson(rate * rng.gamma(2, 0.6, len(days)))
+Chart({
+    "title": {"text": f"{commits.sum():,} commits in 2025"},
+    "tooltip": {"formatter": JS("p => p.value[0] + '  ' + p.value[1] + ' commits'")},
+    "visualMap": {"type": "piecewise", "orient": "horizontal", "right": 32, "top": 34, "left": "auto",
+                  "itemWidth": 13, "itemHeight": 13, "itemGap": 3, "itemSymbol": "rect", "showLabel": False,
+                  "text": ["more", "less"], "textStyle": {"color": DIM, "fontSize": 12}, "textGap": 8,
+                  "pieces": [{"min": 0, "max": 0}, {"min": 1, "max": 2}, {"min": 3, "max": 5},
+                             {"min": 6, "max": 9}, {"min": 10, "max": 999}],
+                  "inRange": {"color": palette([RULE, INK], 5)}},
+    "calendar": {"range": "2025", "left": 64, "right": 32, "top": 104, "cellSize": ["auto", 15],
+                 "splitLine": {"show": False}, "yearLabel": {"show": False},
+                 "itemStyle": {"color": BG, "borderColor": BG, "borderWidth": 3},
+                 "dayLabel": {"firstDay": 1, "nameMap": ["S", "M", "T", "W", "T", "F", "S"], "color": DIM, "fontSize": 12},
+                 "monthLabel": {"color": DIM, "fontSize": 12}},
+    "series": [{"type": "heatmap", "coordinateSystem": "calendar",
+                "data": [[d, int(c)] for d, c in zip(days.strftime("%Y-%m-%d"), commits)]}],
+}, theme=terminal, width=900, height=250)
 ```
 
 ## Other chart types in brief
