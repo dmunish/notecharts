@@ -110,7 +110,7 @@ pie(values={"Apples": 40, "Pears": 25})
 radar(axes=["speed", "quality", "cost"], values={"Alpha": [80, 70, 60], "Beta": [65, 90, 75]}, max=100)
 ```
 
-- **Data rule:** with `data` (a DataFrame or dict of columns), `x`/`y`/… are column names; without it, they are the values themselves. A list of `y` columns makes one series each; a dict `{"Label": "column"}` names them.
+- **Data rule:** with `data` (a pandas or polars DataFrame, or a dict of columns), `x`/`y`/… are column names; without it, they are the values themselves. A list of `y` columns makes one series each; a dict `{"Label": "column"}` names them.
 - **Shared keywords:** `title`, `palette`, `font`, `options` (deep-merged on top), plus every `Chart` keyword (`width`, `height`, `theme`, …). Templates default to `theme="notecharts"` and `width=700`.
 - **Beyond a template:** its `.options` are plain ECharts options. Print them, then extend them into `Chart(...)`.
 
@@ -135,7 +135,7 @@ Chart({
 
 `Chart(options, *, width="100%", height=500, theme="notecharts", renderer="canvas", pixel_ratio=1)`. Numbers are pixels. The chart displays as a cell's last expression or with `display(chart)`, and the options dict is never modified. Python values stand in for JSON, **recognised by type**:
 
-- DataFrames become row objects (for `dataset.source`, with `encode` picking columns by name); `df.reset_index()` keeps the index.
+- pandas and polars DataFrames become row objects (for `dataset.source`, with `encode` picking columns by name); `df.reset_index()` keeps a pandas index.
 - numpy arrays and Series become lists; dates become ISO strings; NaN, inf and NaT become `null` (a gap).
 - GeoJSON, GeoDataFrames and shapely shapes go **where the map name goes**: `"map": gdf`. There is no `registerMap`.
 - `JS("...")` is raw JavaScript for formatters, `renderItem` and other functions. It runs in the notebook: only trusted code.

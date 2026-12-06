@@ -59,8 +59,8 @@ Values are converted **by their type**, anywhere in the options:
 
 | Python value | Becomes |
 |---|---|
-| `pandas.DataFrame` | row objects `[{"col": v, ...}]`, for `dataset.source`. **The index is dropped**: `df.reset_index()` keeps it. |
-| numpy arrays, Series, Index | lists; a 2D array becomes a list of rows |
+| `pandas.DataFrame`, `polars.DataFrame` | row objects `[{"col": v, ...}]`, for `dataset.source`. **A pandas index is dropped**: `df.reset_index()` keeps it. |
+| numpy arrays, pandas and polars Series, Index | lists; a 2D array becomes a list of rows |
 | numpy scalars | numbers |
 | `datetime`, `date`, `pd.Timestamp` | ISO strings without a timezone, which ECharts reads as the viewer's local time |
 | `NaN`, `inf`, `NaT` | `null`: a gap in a line, an empty cell elsewhere |
@@ -117,7 +117,7 @@ Chart({
 
 Templates turn a DataFrame into a `Chart` with plain, readable options. They cover what notebooks plot every day, and charts where building the options is the hard part (bins, quartiles, correlation scales).
 
-**One data rule:** with `data` (a DataFrame or a dict of equal-length columns), each reference is a column name; without it, each reference is the values themselves. For `y`, a list makes one series per column and a dict `{"Name": reference}` names them. `group="column"` (bar, line, scatter) makes one series per value of that column. Columns of different lengths raise `ValueError`.
+**One data rule:** with `data` (a pandas or polars DataFrame, or a dict of equal-length columns), each reference is a column name; without it, each reference is the values themselves. For `y`, a list makes one series per column and a dict `{"Name": reference}` names them. `group="column"` (bar, line, scatter) makes one series per value of that column. Columns of different lengths raise `ValueError`.
 
 ```python
 bar(week, x="day", y="sales")                               # columns of week
@@ -133,7 +133,7 @@ line(runs, x="step", y="reward", group="seed")              # one series per see
 | `scatter` | `scatter(data, x, y, z=None, *, group)` | Axes fit the data, not zero. With `z`, a 3D scatter. |
 | `histogram` | `histogram(data, x, *, bins=20)` | Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. |
 | `boxplot` | `boxplot(data, x, y)` | Linear-interpolation quartiles, whiskers at 1.5 IQR, outliers as points. One box per `x` group or per `y` column. |
-| `heatmap` | `heatmap(data, x, y, value)` | Or a whole matrix as `data` (`df.corr()`, a confusion matrix). Values on both sides of zero get a diverging scale centred on zero, where it fades to the theme's background; otherwise the theme's sequential scale. Up to 200 cells are labelled. |
+| `heatmap` | `heatmap(data, x, y, value)` | Or a whole matrix as `data` (`df.corr()`, a confusion matrix); rows are labelled by the index, or numbered for a polars frame, which has none. Values on both sides of zero get a diverging scale centred on zero, where it fades to the theme's background; otherwise the theme's sequential scale. Up to 200 cells are labelled. |
 | `pie` | `pie(data, names, values)` | Or `values={"name": value}`. |
 | `radar` | `radar(data, axes, names, values, max)` | One polygon per row; `max` is a number, a list or `{"axis": max}`. |
 
