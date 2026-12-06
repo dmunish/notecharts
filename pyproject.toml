@@ -28,6 +28,9 @@ dependencies = [
     "websocket-client",
 ]
 
+[project.entry-points.pandas_plotting_backends]
+notecharts = "notecharts._pandas"
+
 [project.optional-dependencies]
 widget = ["anywidget"]
 
