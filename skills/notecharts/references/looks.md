@@ -12,7 +12,7 @@ Pick by where the chart ends up and how long its reader has. Use one look per de
 
 | Look | `theme=` | Font | For | The reader |
 |---|---|---|---|---|
-| [Clean web](#clean-web) | `"notecharts"`, `"notecharts-dark"` | Josefin Sans | notebooks, apps, internal dashboards | explores, hovers, compares |
+| [Clean web](#clean-web) | `"notecharts"`, `"notecharts-dark"` | Google Sans | notebooks, apps, internal dashboards | explores, hovers, compares |
 | [Editorial](#editorial) | `"editorial"` | Source Serif 4 / Libre Franklin | articles, reports, briefings | gets one takeaway in five seconds |
 | [Academic](#academic) | `"academic"` | STIX Two Text | papers, theses, posters, print | reads closely, maybe in greyscale |
 | [Paper](#paper) | `"paper"`, `"paper-dark"` | Inter | slides, one-pagers, KPI cards | glances; one number or shape |
@@ -133,7 +133,7 @@ Patterns (`itemStyle.decal`) and outlines are options, not theme keys: like glow
 A dark variant is designed, not inverted. The built-in `-dark` looks and studio follow these rules:
 
 - **Surface and ink again:** a near-black with a hue, and an off-white ink rather than pure white. Derive the greys again from the new pair; the text hierarchy compresses toward mid-greys.
-- **Same hues, lighter steps:** keep each category's hue so it still means the same thing, and raise its lightness until it passes 3:1 on the dark surface. Tableau's blue and brown are the first to fail.
+- **Same hues, lighter steps:** keep each category's hue so it still means the same thing, and raise its lightness until it passes 3:1 on the dark surface. Blues and browns are the first to fail; `palette(colors, lighten=0.08)` lifts a whole set at once, as `"notecharts-dark"` does.
 - **Ramps run dark to bright,** so "more" stands out from the background (the built-in dark looks set `gradientColor` this way).
 - **Separation by light, not shadow:** shadows vanish on dark surfaces; a lighter border or a glow separates instead.
 
@@ -157,16 +157,16 @@ The five built-in looks, each with the reasons behind its values. Reuse the reas
 **For** anything a person explores: notebooks, apps, internal dashboards. It looks like a well-made product, never like a document.
 
 **Why it looks this way:**
-- **Josefin Sans:** a geometric sans with a light, friendly colour; it reads as product, not print.
-- **Tableau 10:** distinct hues, aware of colour blindness, legible on light and dark. ECharts' own palette has a dark slate that disappears on dark surfaces.
-- **Full furniture:** dashed gridlines, axes at the plot edges and a bottom legend, because an explorer reads values off the axes and hovers for the rest. The title starts at the left, where reading starts.
-- **Rounded pies, soft shadowed tooltips:** the finish of an app.
+- **Google Sans:** open, friendly and very legible at 12 px; titles at medium weight and labels at medium weight read as product, not print.
+- **Its own ten colours:** blue, amber, teal and rose first, chosen so the first six stay apart under every common colour-vision deficiency, on white and (lifted a little) on the dark surface.
+- **Quiet furniture:** faint solid gridlines, axes at the plot edges, a baseline only on category and time axes, and a bottom legend of square chips, because an explorer reads values off the axes and hovers for the rest. Title, plot and legend share one 24 px margin.
+- **From Material 3:** an inverse tooltip (dark on light, light on dark), small radii on bars, gapped and rounded heatmap cells and pie slices: the finish of an app.
 
 ```python
 LOOK = {"width": 640, "height": 400, "theme": "notecharts"}
-ACCENT, ACCENT2, GREY, DOWN = "#4e79a7", "#f28e2b", "#c3c3c3", "#e15759"
-INK, MUTED = "#333333", "#767676"
-# notecharts-dark: GREY, INK, MUTED = "#4b5563", "#d1d5db", "#9ca3af"
+ACCENT, ACCENT2, GREY, DOWN = "#4766e5", "#f0a02b", "#c5cad3", "#e8506b"
+INK, MUTED = "#1c2230", "#687083"
+# notecharts-dark: ACCENT, ACCENT2, DOWN = "#4d6ff9", "#ffaa2e", "#fc5774"; GREY, INK, MUTED = "#4b5263", "#e4e7ec", "#8d95a5"
 ```
 
 **Build:** a gradient fill under a single line (`areaStyle` with a top-to-bottom fade); smoothing only when the points are dense, and then [monotone](../SKILL.md#rules); `itemStyle.borderRadius` only on the top segment of stacked bars. **Avoid:** more than six colours (switch to [focus](patterns.md#highlight-one-grey-the-rest)).

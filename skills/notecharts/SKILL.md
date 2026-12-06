@@ -133,7 +133,7 @@ Chart({
 }, width=700, height=400, theme="notecharts")
 ```
 
-`Chart(options, *, width="100%", height=500, theme="light", renderer="canvas", pixel_ratio=1)`. Numbers are pixels. The chart displays as a cell's last expression or with `display(chart)`, and the options dict is never modified. Python values stand in for JSON, **recognised by type**:
+`Chart(options, *, width="100%", height=500, theme="notecharts", renderer="canvas", pixel_ratio=1)`. Numbers are pixels. The chart displays as a cell's last expression or with `display(chart)`, and the options dict is never modified. Python values stand in for JSON, **recognised by type**:
 
 - DataFrames become row objects (for `dataset.source`, with `encode` picking columns by name); `df.reset_index()` keeps the index.
 - numpy arrays and Series become lists; dates become ISO strings; NaN, inf and NaT become `null` (a gap).
@@ -157,7 +157,7 @@ chart.save("chart.html")   # a whole page that embeds ECharts and the fonts, so 
 
 ## Styling
 
-- `theme=`: a look, `"notecharts"` and `"notecharts-dark"` (the template default), `"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`; stock `"light"` (the `Chart` default) or `"dark"`; or a theme dict. Each look brings its own Google Font. Choosing, adapting and designing looks: [looks.md](references/looks.md).
+- `theme=`: a look, `"notecharts"` (the default) and `"notecharts-dark"`, `"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`; stock ECharts `"light"` or `"dark"`; or a theme dict. Each look brings its own Google Font. Choosing, adapting and designing looks: [looks.md](references/looks.md).
 - `palette("Viridis", 5)` gives colours for `"color"`; `gradient("Plasma")` a gradient for any single colour option. `browse_palettes()` shows all 185.
 - Any `fontFamily` loads from Google Fonts: `"textStyle": {"fontFamily": "Inter"}`, or `font="Inter"` on templates.
 

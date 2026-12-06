@@ -184,7 +184,7 @@ Chart({
     "tooltip": TOOLTIP | {"trigger": "axis"}, "toolbox": TOOLBOX,
     "xAxis": {"type": "category", "data": MONTHS, "boundaryGap": False}, "yAxis": {},
     "visualMap": {"show": False, "seriesIndex": 0, "dimension": 1,
-                  "pieces": [{"gte": 0, "lt": 15, "color": "#e15759"}, {"gte": 15, "lte": 100, "color": "#4e79a7"}]},
+                  "pieces": [{"gte": 0, "lt": 15, "color": "#e8506b"}, {"gte": 15, "lte": 100, "color": "#4766e5"}]},
     "series": [{"type": "line", "data": [18, 17, 14, 12, 13, 16, 19, 21, 18, 14, 17, 20],
                 "markLine": {"symbol": "none", "data": [{"yAxis": 15, "name": "target"}],
                              "label": {"formatter": "target", "position": "insideEndTop"}}}],
