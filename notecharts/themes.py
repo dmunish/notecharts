@@ -67,7 +67,8 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
         'legend': {'bottom': 16, 'icon': 'roundRect', 'itemWidth': 10, 'itemHeight': 10, 'itemGap': 20,
                    'textStyle': {'fontSize': 12, 'fontWeight': 500, 'color': text}, 'pageTextStyle': {'color': muted},
                    'pageIconColor': muted, 'pageIconInactiveColor': rule, 'inactiveColor': rule},
-        'toolbox': {'top': 16, 'right': 16, 'itemSize': 14, 'itemGap': 10},
+        # ECharts' default left: 'right' would stay beside right and squeeze the icons into a column.
+        'toolbox': {'top': 16, 'right': 16, 'left': 'auto', 'itemSize': 14, 'itemGap': 10},
         # Inverted, so it reads as a layer above the chart without a shadow.
         'tooltip': {'backgroundColor': text, 'borderWidth': 0, 'padding': [8, 12], 'shadowBlur': 0,
                     'textStyle': {'fontSize': 13, 'color': surface}, 'extraCssText': 'border-radius: 8px;',
