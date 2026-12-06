@@ -3,7 +3,7 @@ from __future__ import annotations
 import importlib
 
 from ._catalog import PALETTES, PaletteName
-from ._color import RGB, adjust, parse, to_css
+from ._color import RGBA, adjust, parse, to_css
 
 NAMES = {name.lower(): name for name in PALETTES}
 
@@ -24,13 +24,13 @@ def palette(
 
     Args:
         palette: A palette name (case-insensitive; see ``browse_palettes()``), one colour, or a
-            list of colours to blend between. Qualitative palettes (Set2, Tableau, ...) give their
+            list of colours to blend between, opacity included (``"#4e79a700"`` is transparent). Qualitative palettes (Set2, Tableau, ...) give their
             own colours in order, repeating if needed; the others are sampled evenly.
         n: Number of colours.
         reverse: Reverse the palette before taking colours.
         lighten: Brightness shift in [-1, 1]; negative darkens.
         saturate: Saturation shift in [-1, 1]; negative desaturates.
-        alpha: Opacity in [0, 1].
+        alpha: Opacity in [0, 1], multiplying the colours' own.
     """
     return _colors(palette, n, reverse, lighten, saturate, alpha)
 
@@ -66,16 +66,16 @@ def _colors(spec, n, reverse, lighten, saturate, alpha) -> list[str]:
         picked = [source[i % len(source)] for i in range(n)]
     else:
         picked = _sample(source, n, _PADDING if isinstance(spec, str) else 0.0)
-    return [to_css(adjust(rgb, lighten, saturate), alpha) for rgb in picked]
+    return [to_css(adjust(color, lighten, saturate), alpha) for color in picked]
 
 
-def _source(spec: str | list[str]) -> tuple[list[RGB], bool]:
+def _source(spec: str | list[str]) -> tuple[list[RGBA], bool]:
     """The palette's colours, and whether it is qualitative."""
     if isinstance(spec, str):
         if name := NAMES.get(spec.lower()):
             module, attribute = f'palettable.{PALETTES[name]}'.rsplit('.', 1)
             source = getattr(importlib.import_module(module), attribute)
-            return [tuple(c / 255 for c in rgb) for rgb in source.colors], source.type == 'qualitative'
+            return [(*(c / 255 for c in rgb), 1.0) for rgb in source.colors], source.type == 'qualitative'
         try:
             return [parse(spec)], False
         except ValueError:
@@ -85,7 +85,7 @@ def _source(spec: str | list[str]) -> tuple[list[RGB], bool]:
     raise TypeError(f'palette must be a name, a color or a non-empty list of colors, got {spec!r}.')
 
 
-def _sample(source: list[RGB], n: int, padding: float) -> list[RGB]:
+def _sample(source: list[RGBA], n: int, padding: float) -> list[RGBA]:
     """*n* evenly spaced colours along the piecewise-linear gradient through *source*."""
     last = len(source) - 1
     if n == 1 or last == 0:

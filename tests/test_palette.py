@@ -47,7 +47,7 @@ def test_gradient_is_an_echarts_linear_gradient():
 
 
 @pytest.mark.parametrize('args, kwargs', [
-    (('NotAPalette', 3), {}), (('Viridis', 0), {}), (('rgb(300, 0, 0)', 1), {}), (('Viridis', 2), {'lighten': 2}),
+    (('NotAPalette', 3), {}), (('Viridis', 0), {}), (('rgb(300, 0, 0)', 1), {}), (('rgba(0, 0, 0, 2)', 1), {}), (('Viridis', 2), {'lighten': 2}),
 ])
 def test_invalid_input_raises(args, kwargs):
     with pytest.raises(ValueError):
@@ -61,3 +61,12 @@ def test_browser_shows_names_and_custom_colours(monkeypatch):
     browse_palettes(['#003566', '#ffc300'], mode='gradient')
     assert 'Viridis' in shown[0] and 'Magma' in shown[0]
     assert 'Custom Palette' in shown[1] and 'linear-gradient' in shown[1]
+
+
+def test_colours_keep_their_own_opacity():
+    # A fade to transparent is the commonest gradient; dropping input alpha made it impossible.
+    assert palette(['#4e79a7', '#4e79a700'], 3) == ['#4e79a7', 'rgba(78, 121, 167, 0.5)', 'rgba(78, 121, 167, 0)']
+    assert palette('rgba(255, 0, 0, 0.5)', 1, alpha=0.5) == ['rgba(255, 0, 0, 0.25)']
+    assert palette('#f008', 1, lighten=-0.5) == ['rgba(128, 0, 0, 0.533)']
+    stops = gradient(['#4e79a7', '#4e79a700'], alpha=0.4)['colorStops']
+    assert (stops[0]['color'], stops[-1]['color']) == ('rgba(78, 121, 167, 0.4)', 'rgba(78, 121, 167, 0)')
