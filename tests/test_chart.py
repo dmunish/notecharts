@@ -4,6 +4,7 @@ import typing
 
 import numpy as np
 import pandas as pd
+import polars as pl
 import pytest
 
 from notecharts import Chart, JS
@@ -193,3 +194,33 @@ def test_dataframes_convert_column_by_column_exactly_as_row_by_row():
     assert [type(v) for v in to_plain(frame)[0].values()] == [type(v) for v in rows[0].values()]
     duplicated = frame[['int', 'str']].set_axis(['a', 'a'], axis=1)
     assert to_plain(duplicated) == to_plain(duplicated.to_dict('records'))
+
+
+def test_polars_frames_convert_column_by_column_exactly_as_row_by_row():
+    n = 6
+    seconds = [datetime.datetime(1999, 12, 31, 23, 59, 58) + datetime.timedelta(seconds=i) for i in range(n)]
+    seconds[2] = None
+    frame = pl.DataFrame({
+        'int': range(n), 'int_null': [1, None, 3, 4, 5, 6], 'uint': pl.Series(range(n), dtype=pl.UInt8),
+        'bool': [True, None, False] * 2, 'float': [0.5, float('nan'), float('inf'), -float('inf'), None, -0.0],
+        'float32': pl.Series([i / 3 for i in range(n)], dtype=pl.Float32), 'str': ['a', None, 'c', 'd', 'e', 'f'],
+        'category': pl.Series(list('xyxyxy'), dtype=pl.Categorical), 'list': [[1.0, float('nan')]] * n,
+        'struct': [{'k': datetime.date(2024, 1, 1)}] * n, 'seconds': seconds,
+        'microseconds': [datetime.datetime(2024, 1, 1, 0, 0, 0, 250_000 * i) for i in range(4)] + [None] * 2,
+        'tz': pl.Series(seconds).dt.replace_time_zone('Asia/Kolkata'),
+        'dates': [datetime.date(2024, 1, i + 1) for i in range(n)], 'nulls': [None] * n,
+    })
+    rows = to_plain(frame.to_dicts())
+    assert to_plain(frame) == rows
+    assert [type(v) for v in to_plain(frame)[0].values()] == [type(v) for v in rows[0].values()]
+    assert to_plain(frame['seconds']) == [row['seconds'] for row in rows]
+
+
+def test_polars_frames_reach_echarts_as_rows(run_js):
+    frame = pl.DataFrame({'day': ['Mon', 'Tue', 'Wed', 'Thu'], 'sales': [1.5, None, 2.0, float('nan')],
+                          't': pl.datetime_range(datetime.datetime(2024, 1, 1), datetime.datetime(2024, 1, 4), '1d', eager=True)})
+    received = run_js(Chart({'dataset': {'source': frame}, 'series': [{'type': 'line', 'data': frame['sales']}]}))['options']
+    assert received['dataset']['source'] == [
+        {'day': 'Mon', 'sales': 1.5, 't': '2024-01-01T00:00:00'}, {'day': 'Tue', 'sales': None, 't': '2024-01-02T00:00:00'},
+        {'day': 'Wed', 'sales': 2.0, 't': '2024-01-03T00:00:00'}, {'day': 'Thu', 'sales': None, 't': '2024-01-04T00:00:00'}]
+    assert received['series'][0]['data'] == [1.5, None, 2.0, None]

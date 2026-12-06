@@ -26,8 +26,8 @@ class JS:
 
 def to_plain(obj: Any) -> Any:
     """A deep copy of *obj* made of JSON types: ``__geo_interface__`` objects as GeoJSON,
-    DataFrames as row objects (ECharts' ``dataset.source`` format), numpy/pandas values via
-    ``tolist()``, dates as ISO strings, NaN/inf as ``None`` (an ECharts gap). ``JS`` is kept."""
+    pandas and polars DataFrames as row objects (ECharts' ``dataset.source`` format), arrays and
+    Series as lists, dates as ISO strings, NaN/inf as ``None`` (an ECharts gap). ``JS`` is kept."""
     # Plain values skip the call, which makes large row lists several times faster.
     if isinstance(obj, dict):
         return {k: v if type(v) in _PLAIN or type(v) is float and v - v == 0 else to_plain(v) for k, v in obj.items()}
@@ -39,15 +39,17 @@ def to_plain(obj: Any) -> Any:
         return obj.isoformat() if obj == obj else None  # pandas NaT is a date that isn't equal to itself
     if hasattr(obj, '__geo_interface__'):  # GeoDataFrames, shapely geometries
         return to_plain(obj.__geo_interface__)
-    if hasattr(obj, 'columns') and hasattr(obj, 'to_dict'):
-        if not obj.columns.is_unique:  # rows keep the last of each name, as to_dict does
-            return to_plain(obj.to_dict('records'))
+    if hasattr(obj, 'columns') and hasattr(obj, 'to_dict'):  # pandas and polars DataFrames
         names = list(obj.columns)  # iterating a pandas Index is slow
-        return [dict(zip(names, row)) for row in zip(*(_plain_column(obj[name]) for name in names))]
+        if len(set(names)) < len(names):  # pandas only: rows keep the last of each name, as to_dict does
+            return to_plain(obj.to_dict('records'))
+        return [dict(zip(names, row)) for row in zip(*(to_plain(obj[name]) for name in names))]
     if hasattr(obj, 'to_frame') and hasattr(obj, 'index'):  # a pandas Series (an Index has no .index)
         return _plain_column(obj)
     if hasattr(obj, 'tolist'):
         return to_plain(obj.tolist())
+    if hasattr(obj, 'to_list') and hasattr(obj, 'dtype'):  # a polars Series
+        return _polars_column(obj)
     return obj
 
 
@@ -60,7 +62,20 @@ def _plain_column(column: Any) -> list:
     if column.dtype.kind == 'M' and column.dt.tz is None and (column.isna() | (column.dt.floor('s') == column)).all():
         # Whole seconds, which isoformat() writes without a fraction, as numpy does here.
         return [None if text == 'NaT' else text for text in column.to_numpy().astype('datetime64[s]').astype(str).tolist()]
-    return [to_plain(value) for value in column.tolist()]
+    return to_plain(column.tolist())
+
+
+def _polars_column(column: Any) -> list:
+    """``to_plain`` of a polars Series, done by polars where the dtype allows. Polars gives nulls as None."""
+    dtype = column.dtype
+    if dtype.is_integer() or str(dtype) in ('Boolean', 'String'):
+        return column.to_list()
+    if dtype.is_float():  # a float column can hold NaN besides null
+        return [None if value is None or not math.isfinite(value) else value for value in column.to_list()]
+    if str(dtype).startswith('Datetime') and dtype.time_zone is None and (column.dt.nanosecond() == 0).all():
+        # Whole seconds, which isoformat() writes without a fraction.
+        return column.dt.to_string('%Y-%m-%dT%H:%M:%S').to_list()
+    return to_plain(column.to_list())
 
 
 def to_json(obj: Any) -> str:
