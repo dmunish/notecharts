@@ -1,8 +1,14 @@
+import functools
 import io
+import json
+import os
 import re
 import struct
+import subprocess
 import sys
 import urllib.error
+import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -34,16 +40,24 @@ def test_browser_from_environment(monkeypatch):
     assert _export.find_browser() == '/opt/custom/chrome'
 
 
-def test_missing_browser_explains_how_to_install(monkeypatch):
+def test_missing_browser_explains_how_to_install(monkeypatch, tmp_path):
     monkeypatch.delenv('NOTECHARTS_BROWSER', raising=False)
+    monkeypatch.setattr(_export, 'cache_dir', lambda: tmp_path)
     monkeypatch.setattr(_export.shutil, 'which', lambda name: None)
     monkeypatch.setattr(_export, '_install_locations', lambda: [])
-    with pytest.raises(RuntimeError, match='NOTECHARTS_BROWSER'):
-        _export.find_browser()
+    for platform, install in [('win32', 'install_browser()'), ('darwin', 'install_browser()'),
+                              ('linux', 'install_browser(with_deps=True)')]:
+        monkeypatch.setattr(_export.sys, 'platform', platform)
+        with pytest.raises(RuntimeError) as error:
+            _export.find_browser()
+        message = str(error.value)
+        assert f'`notecharts.{install}`' in message and 'NOTECHARTS_BROWSER' in message
+        assert 'apt-get' not in message and 'Tried' not in message  # the command is install_browser()'s
 
 
-def test_browsers_that_do_not_render_are_skipped(monkeypatch):
+def test_browsers_that_do_not_render_are_skipped(monkeypatch, tmp_path):
     monkeypatch.delenv('NOTECHARTS_BROWSER', raising=False)
+    monkeypatch.setattr(_export, 'cache_dir', lambda: tmp_path)
     found = {'google-chrome': '/stub/chrome', 'chromium': '/real/chromium'}
     monkeypatch.setattr(_export.shutil, 'which', found.get)
     monkeypatch.setattr(_export, '_install_locations', lambda: [])
@@ -60,13 +74,147 @@ def test_browsers_that_do_not_render_are_skipped(monkeypatch):
             pass
 
     monkeypatch.setattr(_export, '_Browser', Browser)
-    _export._renders.cache_clear()
+    _export._problem.cache_clear()
     assert _export.find_browser() == '/real/chromium'
+    monkeypatch.setattr(_export.shutil, 'which', {'google-chrome': '/stub/chrome'}.get)
+    with pytest.raises(RuntimeError, match='\n\nTried:\n/stub/chrome did not start headless'):  # says why
+        _export.find_browser()
+
+
+def fake_shell_download(monkeypatch, tmp_path, version):
+    """Point install_browser at a fake index and a zip holding a stand-in executable."""
+    platform = _export._shell_platform()
+    folder = f'chrome-headless-shell-{platform}'
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, 'w') as zf:
+        info = zipfile.ZipInfo(f'{folder}/{Path(_export._shell_location(version)).name}')
+        info.external_attr = 0o100755 << 16
+        zf.writestr(info, 'stand-in')
+    index = {'channels': {'Stable': {'version': version, 'downloads': {'chrome-headless-shell': [
+        {'platform': platform, 'url': f'https://example.test/{version}/{folder}.zip'}]}}}}
+    fetched = []
+
+    def fetch(url):
+        fetched.append(url)
+        return archive.getvalue() if url.endswith('.zip') else json.dumps(index).encode()
+
+    monkeypatch.setattr(_export, 'cache_dir', lambda: tmp_path)
+    monkeypatch.setattr(_export, '_fetch', fetch)
+    monkeypatch.setattr(_export, '_problem', functools.cache(lambda path: None))
+    return fetched
+
+
+def test_install_browser_unpacks_the_headless_shell_into_the_cache(monkeypatch, tmp_path):
+    fetch = fake_shell_download(monkeypatch, tmp_path, '1.0.0.1')
+    path = Path(_export.install_browser())
+    assert path == Path(_export._shell_location('1.0.0.1')) and path.is_relative_to(tmp_path)
+    assert path.read_text() == 'stand-in'
+    if sys.platform != 'win32':
+        assert os.access(path, os.X_OK)
+    assert not list(tmp_path.glob('*.part'))
+    fetch.clear()
+    assert _export.install_browser() == str(path)
+    assert not any(url.endswith('.zip') for url in fetch)  # already the latest: nothing downloaded
+
+
+def test_install_browser_replaces_older_versions(monkeypatch, tmp_path):
+    fake_shell_download(monkeypatch, tmp_path, '1.0.0.1')
+    old = Path(_export.install_browser())
+    fake_shell_download(monkeypatch, tmp_path, '2.0.0.1')
+    new = Path(_export.install_browser())
+    assert new.exists() and not old.exists()
+
+
+def test_install_browser_explains_a_shell_that_does_not_start(monkeypatch, tmp_path):
+    fake_shell_download(monkeypatch, tmp_path, '1.0.0.1')
+    monkeypatch.setattr(_export, '_problem', functools.cache(lambda path: f'{path} failed: GPU process crashed'))
+    monkeypatch.setattr(_export, '_missing_packages', lambda: [])
+    with pytest.raises(RuntimeError, match='GPU process crashed'):  # the browser's own reason
+        _export.install_browser()
+    monkeypatch.setattr(_export, '_missing_packages', lambda: ['libgbm1'])
+    monkeypatch.setattr(_export, '_is_root', lambda: False)  # sudo can't ask for a password in a notebook
+    with pytest.raises(RuntimeError, match=r'with_deps=True\)`, or install them yourself \(run it in a '
+                       r'terminal\)[\s\S]*\n    sudo apt-get update && sudo apt-get install -y libgbm1$'):
+        _export.install_browser()
+    monkeypatch.setattr(_export, '_is_root', lambda: True)  # Colab
+    with pytest.raises(RuntimeError, match=r'\(in a notebook cell, start it with !\)[\s\S]*'
+                                           r'\n    apt-get update && apt-get install -y libgbm1$'):
+        _export.install_browser()
+
+
+def test_with_deps_installs_the_missing_packages_first(monkeypatch, tmp_path):
+    fake_shell_download(monkeypatch, tmp_path, '1.0.0.1')
+    ran = []
+
+    def run(command, **kwargs):
+        ran.append(command)
+        return subprocess.CompletedProcess(command, 0, '', '')
+
+    monkeypatch.setattr(_export.subprocess, 'run', run)
+    monkeypatch.setattr(_export.shutil, 'which', lambda name: f'/usr/bin/{name}')
+    monkeypatch.setattr(_export, '_missing_packages', lambda: ['libatk1.0-0', 'libxcomposite1'])
+    monkeypatch.setattr(_export, '_is_root', lambda: True)  # Colab, Docker
+    _export.install_browser(with_deps=True)
+    assert ran == [['apt-get', 'update'], ['apt-get', 'install', '-y', 'libatk1.0-0', 'libxcomposite1']]
+
+    ran.clear()
+    monkeypatch.setattr(_export, '_is_root', lambda: False)  # never waits for a password nobody can type
+    _export.install_browser(with_deps=True)
+    assert ran == [['sudo', '-n', 'apt-get', 'update'],
+                   ['sudo', '-n', 'apt-get', 'install', '-y', 'libatk1.0-0', 'libxcomposite1']]
+
+    ran.clear()
+    monkeypatch.setattr(_export, '_missing_packages', lambda: [])
+    _export.install_browser(with_deps=True)
+    _export.install_browser()
+    assert ran == []  # nothing missing, or not asked: nothing installed
+
+
+def test_with_deps_explains_a_failed_install(monkeypatch, tmp_path):
+    fake_shell_download(monkeypatch, tmp_path, '1.0.0.1')
+    monkeypatch.setattr(_export, '_missing_packages', lambda: ['libgbm1'])
+    monkeypatch.setattr(_export, '_is_root', lambda: False)
+    monkeypatch.setattr(_export.shutil, 'which', lambda name: f'/usr/bin/{name}')
+    monkeypatch.setattr(_export.subprocess, 'run', lambda command, **kwargs: subprocess.CompletedProcess(
+        command, 1, '', 'sudo: a password is required\n'))
+    with pytest.raises(RuntimeError, match=r'^sudo -n apt-get update failed:\n  sudo: a password is required\n\n'
+                                           r'Or install them yourself \(run it in a terminal\)[\s\S]*'
+                                           r'\n    sudo apt-get update && sudo apt-get install -y libgbm1$'):
+        _export.install_browser(with_deps=True)
+    monkeypatch.setattr(_export.shutil, 'which', lambda name: None)  # not Debian or Ubuntu
+    with pytest.raises(RuntimeError, match='lacks. Install .* libgbm1'):
+        _export.install_browser(with_deps=True)
+
+
+def test_missing_packages_are_named_for_this_release(monkeypatch):
+    libraries = list(_export._SHELL_LIBRARIES)
+    lacking = [library for library in libraries if _export._SHELL_LIBRARIES[library] in ('libatk1.0-0', 'libnss3')]
+    cache = ''.join(f'\t{library} (libc6,x86-64) => /lib/x86_64-linux-gnu/{library}\n'
+                    for library in libraries if library not in lacking)
+    outputs = {'/sbin/ldconfig': f'{len(libraries)} libs found in cache\n{cache}',
+               'apt-cache': 'libnss3\nlibatk1.0-0\nlibatk1.0-0t64\n'}  # Ubuntu 24.04 renamed atk, not nss
+    monkeypatch.setattr(_export.sys, 'platform', 'linux')
+    monkeypatch.setattr(_export, '_run', lambda command, *args: outputs[command])
+    assert sorted(_export._missing_packages()) == ['libatk1.0-0t64', 'libnss3']
+    outputs['apt-cache'] = ''  # not Debian: the plain names
+    assert sorted(_export._missing_packages()) == ['libatk1.0-0', 'libnss3']
+    outputs['/sbin/ldconfig'] = ''  # no ldconfig: nothing can be said
+    assert _export._missing_packages() == []
+
+
+def test_the_installed_shell_comes_before_other_browsers(monkeypatch, tmp_path):
+    monkeypatch.delenv('NOTECHARTS_BROWSER', raising=False)
+    fake_shell_download(monkeypatch, tmp_path, '1.0.0.1')
+    installed = _export.install_browser()
+    monkeypatch.setattr(_export.shutil, 'which', {'google-chrome': '/usr/bin/google-chrome'}.get)
+    monkeypatch.setattr(_export, '_install_locations', lambda: [])
+    assert _export.find_browser() == installed
 
 
 def test_a_program_that_exits_at_once_is_not_a_browser():
-    with pytest.raises(RuntimeError, match='did not start headless'):
+    with pytest.raises(RuntimeError, match='did not start headless') as error:
         _export._Browser(sys.executable)  # rejects the headless flags and exits, like a launcher stub
+    assert '--headless' in str(error.value)  # what the program printed explains why
 
 
 @needs_browser
@@ -119,7 +267,7 @@ def test_saved_html_is_a_whole_page_that_needs_no_internet(tmp_path):
     Chart(OPTIONS, theme='paper').save(path)
     page = path.read_text(encoding='utf-8')
     assert page.startswith('<!DOCTYPE html>') and 'https://' not in page
-    dom = _export._with_browser(lambda browser: browser.load(path.as_uri()))
+    dom = _export._with_browser(lambda browser: browser.load(page))
     assert '<canvas' in dom and '">notecharts: ' not in dom  # chart.js shows an error in the chart's place
 
 
