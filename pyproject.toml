@@ -33,9 +33,11 @@ notecharts = "notecharts._pandas"
 
 [project.optional-dependencies]
 widget = ["anywidget"]
+video = ["imageio-ffmpeg"]
+all = ["notecharts[widget,video]"]
 
 [dependency-groups]
-dev = ["pytest", "numpy", "pandas", "polars", "pillow", "pyright", "anywidget", "vega-datasets", "opensimplex"]
+dev = ["pytest", "numpy", "pandas", "polars", "pillow", "pyright", "anywidget", "vega-datasets", "opensimplex", "imageio-ffmpeg"]
 
 [project.urls]
 Homepage = "https://github.com/dmunish/notecharts"
