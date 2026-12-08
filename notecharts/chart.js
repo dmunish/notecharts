@@ -166,6 +166,68 @@ function notecharts(config, payload) {
             w => document.fonts.load(`${w} 16px "${f}"`).catch(() => null))));
     }
 
+    // ── Video: a clock that moves only when notecharts/_export.py steps it ──
+
+    function stoppedClock() {
+        // ECharts animates on requestAnimationFrame and Date, and a timeline plays on setTimeout.
+        // Replacing them before ECharts loads makes each frame depend on its time alone: headless
+        // Chromium's virtual clock draws no animation frames.
+        let now = 0, next = 0, frames = [], timers = [];
+        const RealDate = Date, start = RealDate.now();
+        window.Date = class extends RealDate {
+            constructor(...args) { super(...(args.length ? args : [start + now])); }
+            static now() { return start + now; }
+        };
+        performance.now = () => now;
+        window.requestAnimationFrame = callback => (frames.push({ id: ++next, callback }), next);
+        window.setTimeout = (callback, ms = 0, ...args) =>
+            (timers.push({ id: ++next, at: now + ms, callback: () => callback(...args) }), next);
+        window.cancelAnimationFrame = window.clearTimeout = id => {
+            frames = frames.filter(frame => frame.id !== id);
+            timers = timers.filter(timer => timer.id !== id);
+        };
+        return function advance(ms) {
+            const end = now + ms;
+            for (let due; (due = timers.filter(t => t.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0]);) {
+                timers.splice(timers.indexOf(due), 1);
+                now = Math.max(now, due.at);
+                due.callback();
+            }
+            now = end;
+            const run = frames;
+            frames = [];
+            run.forEach(frame => frame.callback(now));
+        };
+    }
+
+    function recorder(chart, advance, options) {
+        // Called before setOption, whose options it may change. The function it returns moves the clock
+        // on by ms and returns the frame as a PNG, or null when nothing was drawn since the last one,
+        // and whether the chart has finished: nothing drawn (ECharts-GL's autoRotate isn't an ECharts
+        // animation), no animation left and, when a timeline plays, its last period reached.
+        let drawn = true;
+        const timeline = [].concat((options.baseOption || options).timeline || [])[0];
+        const playing = timeline && timeline.autoPlay && (timeline.data || []).length > 1;
+        // Played once: a bar race's update animation often lasts the whole playInterval, so a looping
+        // timeline starts again before its last animation has finished.
+        if (playing) timeline.loop = false;
+        const last = playing && (timeline.rewind ? 0 : timeline.data.length - 1);
+        let index = playing && (timeline.currentIndex || 0);
+        chart.on('rendered', () => { drawn = true; });
+        chart.on('timelinechanged', event => { index = event.currentIndex; });
+        return ms => {
+            advance(ms);
+            const zr = chart.getZr(), background = zr.getBackgroundColor();
+            const changed = drawn, image = changed ? chart.getDataURL({
+                type: 'png', excludeComponents: ['toolbox'],
+                // most videos have no transparency, which turns black there
+                backgroundColor: background && background !== 'transparent' ? background : '#ffffff',
+            }) : null;
+            drawn = false;
+            return { image, done: !changed && zr.animation.isFinished() && index === last };
+        };
+    }
+
     // ── Rendering ─────────────────────────────────────────────────────────
 
     function element() {
@@ -182,6 +244,7 @@ function notecharts(config, payload) {
 
     async function render() {
         const el = await element();
+        const advance = config.export === 'video' && stoppedClock();
         try {
             const fonts = loadFonts(config.fonts);
             await load('echarts');
@@ -194,18 +257,19 @@ function notecharts(config, payload) {
             const chart = existing || window.echarts.init(el, config.theme, {
                 renderer: config.renderer, devicePixelRatio: config.devicePixelRatio,
             });
-            if (config.export) {  // capture the final frame, not one mid-animation
+            if (config.export && !advance) {  // capture the final frame, not one mid-animation
                 const base = options.baseOption || options;  // a timeline's options sit under baseOption
                 base.animation = false;
                 [].concat(base.series || []).forEach(series => { series.animation = false; });
             }
+            if (advance) window.__notechartsFrame = recorder(chart, advance, options);
             chart.setOption(options, { notMerge: true });
-            if (config.export) {
+            if (config.export && !advance) {
                 // ECharts-GL draws on later frames and loads label textures asynchronously. Exports
                 // run on the headless browser's virtual clock, so this wait costs no real time.
                 await new Promise(resolve => setTimeout(resolve, 1000));
                 publish('notecharts-image', chart.getDataURL({ type: config.export, excludeComponents: ['toolbox'] }));
-            } else if (!existing) {
+            } else if (!config.export && !existing) {  // a resize would end the animation a video records
                 new ResizeObserver(() => chart.resize()).observe(el);
             }
             return chart;

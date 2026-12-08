@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import hashlib
 import html
 import os
@@ -9,7 +10,8 @@ from typing import TYPE_CHECKING, Any, Literal, get_args
 
 from ._assets import FONT_WEIGHTS, LIBRARIES, Source, font_stylesheet, library_urls
 from ._codec import compress
-from ._export import render_image
+from ._export import render_image, render_video
+from ._video import encode
 from .js import to_json, to_plain
 from .option import Option
 from .themes import THEMES, ThemeName
@@ -19,6 +21,8 @@ if TYPE_CHECKING:
 
 Renderer = Literal['canvas', 'svg']
 ImageFormat = Literal['png', 'jpeg', 'svg']
+VideoFormat = Literal['gif', 'mp4', 'webp']
+SaveFormat = Literal['html', ImageFormat, VideoFormat]
 
 _SCRIPT = Path(__file__).with_name('chart.js').read_text(encoding='utf-8')
 _PAGE = '''<!DOCTYPE html>
@@ -94,11 +98,31 @@ class Chart:
         format = _choice(format, ImageFormat, 'format')
         return Image(render_image(_PAGE.format(self._html(export=format))), format, self.width, self.height)
 
-    def save(self, path: str | os.PathLike, format: Literal['html'] | ImageFormat | None = None) -> None:
-        """Write the chart to *path* as an image, or as an HTML page that embeds ECharts and the
-        fonts, so it opens offline. The format defaults to *path*'s suffix."""
-        format = format or Path(path).suffix.lstrip('.').lower()
-        data = _PAGE.format(self._html(source='inline')).encode() if format == 'html' else self.to_image(format)
+    def to_video(self, format: VideoFormat = 'gif', *, fps: float = 25, duration: float | None = None) -> Video:
+        """Record the chart's animation (its entry, a playing timeline) frame by frame with
+        a local headless browser, and encode it with ffmpeg (``pip install "notecharts[video]"``, or
+        ffmpeg on ``PATH``). It runs for *duration* seconds, or by default until the animation has
+        finished and then a second more. Returns the file's bytes, which also play as a cell's last
+        expression."""
+        format = _choice(format, VideoFormat, 'format')
+        if fps <= 0 or duration is not None and duration <= 0:
+            raise ValueError('fps and duration must be positive.')
+        page = _PAGE.format(self._html(export='video'))
+        data = encode(format, fps, lambda: render_video(page, fps, duration))
+        return Video(data, format, self.width, self.height)
+
+    def save(self, path: str | os.PathLike, format: SaveFormat | None = None, *,
+             fps: float = 25, duration: float | None = None) -> None:
+        """Write the chart to *path* as an image, a video (``fps`` and ``duration`` as in
+        ``to_video``), or an HTML page that embeds ECharts and the fonts, so it opens offline. The
+        format defaults to *path*'s suffix."""
+        format = _choice(format or Path(path).suffix.lstrip('.').lower(), SaveFormat, 'format')
+        if format == 'html':
+            data = _PAGE.format(self._html(source='inline')).encode()
+        elif format in get_args(VideoFormat):
+            data = self.to_video(format, fps=fps, duration=duration)
+        else:
+            data = self.to_image(format)
         Path(path).write_bytes(data)
 
     def _repr_html_(self) -> str:
@@ -172,6 +196,17 @@ class Image(bytes):
 
     def _repr_svg_(self):
         return self.decode() if self.format == 'svg' else None
+
+
+class Video(Image):
+    """Video bytes that play themselves in a notebook, looping, at the chart's CSS size."""
+
+    def _repr_html_(self) -> str:
+        source = f"data:{'video' if self.format == 'mp4' else 'image'}/{self.format};base64,{base64.b64encode(self).decode()}"
+        size = ''.join(f' {name}="{value}"' for name, value in self.size.items())
+        if self.format == 'mp4':
+            return f'<video src="{source}"{size} autoplay loop muted playsinline controls></video>'
+        return f'<img src="{source}"{size}>'
 
 
 def _uses_gl(node: Any) -> bool:

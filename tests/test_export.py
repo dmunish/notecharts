@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from notecharts import Chart, JS, _assets, _export, scatter
+from notecharts import Chart, JS, _assets, _export, _video, scatter
 from notecharts import chart as chart_module
 from notecharts._assets import LIBRARIES
 
@@ -365,3 +365,133 @@ def test_3d_charts_export_after_echarts_gl_has_drawn():
     chart = scatter(x=[0, 1, 2], y=[0, 2, 1], z=[1, 0, 2], width=400, height=400, theme='light')
     image = pil.open(io.BytesIO(chart.to_image())).convert('L')
     assert image.crop((0, 0, 400, 40)).getextrema()[0] > 240  # a blank band above the box, not a close-up
+
+
+# ── Video ────────────────────────────────────────────────────────────────
+
+def has_ffmpeg() -> bool:
+    try:
+        return bool(_video.find_ffmpeg('mp4'))
+    except RuntimeError:
+        return False
+
+
+needs_ffmpeg = pytest.mark.skipif(not has_ffmpeg(), reason='no ffmpeg with libx264')
+RACE = {
+    'baseOption': {
+        'timeline': {'axisType': 'category', 'autoPlay': True, 'playInterval': 500, 'data': ['2020', '2021', '2022']},
+        'xAxis': {'type': 'value'}, 'yAxis': {'type': 'category', 'data': list('ABCD')},
+        'series': [{'type': 'bar', 'realtimeSort': True}],
+        'animationDurationUpdate': 500,  # the whole playInterval, as bar races do: a looping timeline restarts first
+    },
+    'options': [{'series': [{'data': data}]} for data in ([5, 20, 36, 10], [40, 8, 30, 12], [10, 50, 20, 45])],
+}
+
+
+def gif_frames(video: bytes) -> list[bytes]:
+    pil = pytest.importorskip('PIL.Image')
+    image = pil.open(io.BytesIO(video))
+    frames = []
+    for i in range(image.n_frames):
+        image.seek(i)
+        frames.append(image.convert('RGB').tobytes())
+    return frames
+
+
+def test_the_first_ffmpeg_with_the_encoder_is_used(monkeypatch):
+    monkeypatch.setattr(_video.shutil, 'which', lambda name: 'path-ffmpeg')
+    monkeypatch.setattr(_video, '_bundled_ffmpeg', lambda: 'bundled-ffmpeg')
+    encoders = {'path-ffmpeg': {'gif'}, 'bundled-ffmpeg': {'gif', 'libx264'}}
+    monkeypatch.setattr(_video, '_encoders', encoders.get)
+    assert _video.find_ffmpeg('gif') == 'path-ffmpeg'
+    assert _video.find_ffmpeg('mp4') == 'bundled-ffmpeg'
+    with pytest.raises(RuntimeError, match=r'notecharts\[video\].*\n  path-ffmpeg has no libwebp_anim encoder'
+                                           r'\n  bundled-ffmpeg has no libwebp_anim encoder'):
+        _video.find_ffmpeg('webp')
+
+
+def test_missing_ffmpeg_names_the_extra(monkeypatch):
+    monkeypatch.setattr(_video.shutil, 'which', lambda name: None)
+    monkeypatch.setitem(sys.modules, 'imageio_ffmpeg', None)
+    with pytest.raises(RuntimeError, match=r'needs ffmpeg with the libx264 encoder: pip install "notecharts\[video\]"'):
+        Chart(OPTIONS).to_video('mp4')
+
+
+@needs_browser
+@needs_ffmpeg
+@pytest.mark.parametrize('fmt', ['gif', 'mp4', 'webp'])
+def test_every_video_format_exports_and_plays(fmt):
+    video = Chart(OPTIONS, width=300, height=200).to_video(fmt, duration=0.4)
+    assert {'gif': video[:6] == b'GIF89a', 'mp4': video[4:8] == b'ftyp', 'webp': video[8:12] == b'WEBP'}[fmt]
+    assert ('<video ' if fmt == 'mp4' else '<img ') in video._repr_html_()
+
+
+@needs_browser
+@needs_ffmpeg
+def test_videos_play_the_entry_animation_then_hold_its_end():
+    frames = gif_frames(Chart(OPTIONS, width=300, height=200, pixel_ratio=2).to_video('gif'))
+    assert frames[0] != frames[-1]  # the bars grew
+    assert len(set(frames[-25:])) == 1  # a second of the finished chart
+    assert len(frames) < 60  # stopped once the 0.7 s animation had finished
+    assert len(frames[0]) == 600 * 400 * 3  # scaled by pixel_ratio
+
+
+@needs_browser
+@needs_ffmpeg
+def test_videos_are_the_same_every_time():
+    chart = Chart(RACE, width=300, height=200)
+    assert chart.to_video('gif') == chart.to_video('gif')
+
+
+@needs_browser
+@needs_ffmpeg
+def test_a_timeline_plays_once():
+    frames = gif_frames(Chart(RACE, width=300, height=200).to_video('gif'))
+    assert 1.5 * 25 < len(frames) < 4 * 25  # two changes, the last animations and a second, not a second pass
+
+
+@needs_browser
+@needs_ffmpeg
+def test_duration_sets_the_length():
+    assert len(gif_frames(Chart(OPTIONS, width=300, height=200).to_video('gif', fps=10, duration=2))) == 20
+    assert len(gif_frames(Chart(OPTIONS, width=300, height=200).to_video('gif', fps=10, duration=0.01))) == 1
+
+
+@needs_browser
+@needs_ffmpeg
+def test_endless_motion_needs_a_duration(monkeypatch):
+    monkeypatch.setattr(_export, '_LONGEST_SECONDS', 1)
+    ripple = {'xAxis': {}, 'yAxis': {}, 'series': [{'type': 'effectScatter', 'data': [[1, 2], [3, 4]]}]}
+    with pytest.raises(RuntimeError, match='still animating after 1 s.*pass duration='):
+        Chart(ripple, width=300, height=200).to_video('gif')
+
+
+@needs_browser
+@needs_ffmpeg
+def test_transparent_backgrounds_become_white():
+    frames = gif_frames(Chart(OPTIONS, width=300, height=200, theme={}).to_video('gif', duration=0.2))
+    assert frames[0][:3] == b'\xff\xff\xff'
+
+
+@needs_browser
+@needs_ffmpeg
+def test_video_errors_reach_python():
+    broken = {'series': JS('(function () { throw new Error("boom"); })()')}
+    with pytest.raises(RuntimeError, match='failed to render: boom'):
+        Chart(broken).to_video()
+
+
+@needs_browser
+@needs_ffmpeg
+def test_save_picks_a_video_by_its_suffix(tmp_path):
+    Chart(OPTIONS, width=300, height=200).save(tmp_path / 'chart.mp4', duration=0.4)
+    assert (tmp_path / 'chart.mp4').read_bytes()[4:8] == b'ftyp'
+    with pytest.raises(ValueError, match='Supported: html, png, jpeg, svg, gif, mp4, webp'):
+        Chart(OPTIONS).save(tmp_path / 'chart.avi')
+
+
+@needs_browser
+def test_the_bundled_ffmpeg_encodes(monkeypatch):
+    pytest.importorskip('imageio_ffmpeg')
+    monkeypatch.setattr(_video.shutil, 'which', lambda name: None)
+    assert Chart(OPTIONS, width=300, height=200).to_video('mp4', duration=0.4)[4:8] == b'ftyp'

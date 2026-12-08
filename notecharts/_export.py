@@ -1,11 +1,12 @@
-"""Export a chart to PNG/JPEG/SVG by running its HTML in a local headless Chromium, which stays
-open between exports and closes after a minute without one."""
+"""Export a chart to PNG/JPEG/SVG, or record a video's frames, by running its HTML in a local
+headless Chromium, which stays open between exports and closes after a minute without one."""
 
 from __future__ import annotations
 
 import atexit
 import base64
 import collections
+import contextlib
 import functools
 import glob
 import html
@@ -24,6 +25,7 @@ import threading
 import urllib.parse
 import urllib.request
 import zipfile
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +35,8 @@ from ._assets import HEADLESS_SHELL_INDEX, _fetch, cache_dir
 
 _TIMEOUT_SECONDS = 60
 _IDLE_SECONDS = 60
+_HOLD_SECONDS = 1  # a finished video holds its last frame, so a looping GIF can be read
+_LONGEST_SECONDS = 60  # a video without a duration stops here if the chart never finishes
 _PAGE_URL = 'file:///notecharts/chart.html'  # served from memory, never written to disk
 _RESULT = re.compile(r'<pre id="notecharts-(image|error)">(.*?)</pre>', re.S)  # written by chart.js
 
@@ -276,6 +280,30 @@ def render_image(page: str) -> bytes:
     return urllib.parse.unquote_to_bytes(data)  # SVG data URLs are percent-encoded
 
 
+def render_video(page: str, fps: float, duration: float | None) -> list[bytes]:
+    """Run a page holding a video-export chart, stepping its clock one frame at a time, and return
+    the frames, PNGs: for *duration* seconds, or until the chart has finished and then for
+    ``_HOLD_SECONDS`` more."""
+    def record(browser: _Browser) -> list[bytes]:
+        with browser.tab(page) as session:
+            error = browser.evaluate(session, "document.getElementById('notecharts-error')?.textContent")
+            if error is not None:
+                raise RuntimeError(f'The chart failed to render: {error}')
+            frames: list[bytes] = []
+            for i in range(max(1, round((duration or _LONGEST_SECONDS) * fps))):
+                frame = browser.evaluate(session, f'__notechartsFrame({1000 / fps if i else 0})')
+                # null when nothing was drawn since the last frame
+                frames.append(base64.b64decode(frame['image'].split(',', 1)[1]) if frame['image'] else frames[-1])
+                if duration is None and frame['done']:
+                    return frames + frames[-1:] * round(_HOLD_SECONDS * fps)
+            if duration is None:
+                raise RuntimeError(f'The chart was still animating after {_LONGEST_SECONDS} s, as endless motion '
+                                   '(a ripple, autoRotate) is: pass duration= in seconds.')
+            return frames
+
+    return _with_browser(record)
+
+
 class _Browser:
     """A headless browser driven over the DevTools protocol."""
 
@@ -311,8 +339,9 @@ class _Browser:
         self.ids = itertools.count(1)
         self.events: list[dict] = []
 
-    def load(self, page: str) -> str:
-        """The DOM after *page* has run on the virtual clock until it is idle, as
+    @contextlib.contextmanager
+    def tab(self, page: str) -> Iterator[str]:
+        """A tab's session after *page* has run on the virtual clock until it is idle, as
         ``--virtual-time-budget`` does: waits cost no real time."""
         target = self.call('Target.createTarget', url='about:blank')['targetId']
         session = self.call('Target.attachToTarget', targetId=target, flatten=True)['sessionId']
@@ -324,11 +353,21 @@ class _Browser:
             self.call('Emulation.setVirtualTimePolicy', session, policy='pauseIfNetworkFetchesPending',
                       budget=_TIMEOUT_SECONDS * 1000)
             self.wait('Emulation.virtualTimeBudgetExpired', session)
-            return self.call('Runtime.evaluate', session, expression='document.documentElement.outerHTML',
-                             returnByValue=True)['result']['value']
+            yield session
         finally:
             self.call('Target.closeTarget', targetId=target)
             self.events.clear()
+
+    def load(self, page: str) -> str:
+        """The DOM after *page* has run until it is idle."""
+        with self.tab(page) as session:
+            return self.evaluate(session, 'document.documentElement.outerHTML')
+
+    def evaluate(self, session: str, expression: str) -> Any:
+        result = self.call('Runtime.evaluate', session, expression=expression, returnByValue=True)
+        if 'exceptionDetails' in result:
+            raise RuntimeError(f"{self.path} did not render the chart: {result['result'].get('description')}")
+        return result['result'].get('value')
 
     def call(self, method: str, session: str | None = None, **params: Any) -> dict:
         id = self.send(method, session, **params)
