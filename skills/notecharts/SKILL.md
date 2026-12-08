@@ -1,6 +1,6 @@
 ---
 name: notecharts
-description: Plots, charts and visualises data in Jupyter, VS Code notebooks and Colab with the notecharts Python library (Apache ECharts), and exports them as PNG, JPEG, SVG or HTML. Use when a notebook needs a chart or dashboard (bar, line, scatter, histogram, boxplot, heatmap, pie, radar, maps, networks, 3D, anything in the ECharts gallery), when a chart should be clearer, publication-ready or styled with palettes, themes and fonts, or when converting an ECharts JavaScript example to Python.
+description: Plots, charts and visualises data in Jupyter, VS Code notebooks and Colab with the notecharts Python library (Apache ECharts), and exports them as PNG, JPEG, SVG or HTML, or records their animation as GIF, MP4 or WebP. Use when a notebook needs a chart or dashboard (bar, line, scatter, histogram, boxplot, heatmap, pie, radar, maps, networks, 3D, anything in the ECharts gallery), when a chart should be clearer, publication-ready or styled with palettes, themes and fonts, or when converting an ECharts JavaScript example to Python.
 ---
 
 # notecharts
@@ -150,10 +150,12 @@ chart = bar(df, x="day", y="sales")
 chart.to_image("png")      # bytes; displays as an image when it's the cell's last expression
 chart.save("chart.svg")    # format from the suffix: .html, .png, .jpeg or .svg (not .jpg)
 chart.save("chart.html")   # a whole page that embeds ECharts and the fonts, so it opens offline
+chart.save("chart.mp4")    # the animation, recorded: .gif, .mp4 or .webp; to_video() for bytes
 ```
 
 - **A social post** is `theme="studio"` laid out at half size with double the pixels: `width=540, height=675, pixel_ratio=2` saves 1080 × 1350 (4:5, the feed's largest format); `540 × 540` for a square. Type sizes: [looks.md](references/looks.md#studio).
 - Images render in a local headless Chromium-based browser (`NOTECHARTS_BROWSER` picks one). With none installed (Colab, Docker, a server): `notecharts.install_browser(with_deps=True)` once; `with_deps` installs the system libraries Linux lacks with `apt-get`, and does nothing elsewhere.
+- **A video** records what the options animate: the entry, or a `timeline` with `autoPlay`, played once, then holds the end for a second. MP4 for slides and posts, GIF where only images go. It needs ffmpeg on `PATH` or `pip install "notecharts[video]"`. Details: [api.md](references/api.md#video).
 - The first render in a notebook needs internet (jsDelivr, Google Fonts); exports and saved pages cache both and then work offline.
 - A chart that follows a loop: `handle = display(display_id=True)`, then `handle.update(chart)` each step. A chart that animates between updates and reports clicks: `chart.widget()` (`pip install "notecharts[widget]"`). Details: [api.md](references/api.md#live-charts).
 
