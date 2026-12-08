@@ -2,7 +2,7 @@
 
 Everything notecharts exports, and how it treats the options you give it. What to draw, how it looks and which ECharts features carry it are in [patterns.md](patterns.md), [looks.md](looks.md) and [features.md](features.md). This file is the library itself.
 
-**Contents:** [Chart](#chart) · [Python values](#python-values-in-options) · [JS](#js) · [templates](#templates) · [colour](#colour) · [themes](#themes) · [maps](#maps) · [3D](#3d-echarts-gl) · [export](#export) · [live charts](#live-charts) · [editor support](#editor-support) · [size and speed](#size-and-speed) · [problems](#problems)
+**Contents:** [Chart](#chart) · [Python values](#python-values-in-options) · [JS](#js) · [templates](#templates) · [colour](#colour) · [themes](#themes) · [maps](#maps) · [3D](#3d-echarts-gl) · [export](#export) · [video](#video) · [live charts](#live-charts) · [editor support](#editor-support) · [size and speed](#size-and-speed) · [problems](#problems)
 
 ## Setup
 
@@ -321,6 +321,34 @@ chart.to_image("png")                # bytes; shows as an image as a cell's last
 - A saved `.html` is a complete page with ECharts and the fonts embedded (1.5–2.5 MB), so it opens anywhere without internet. `to_html()` is a fragment that loads them from jsDelivr and Google Fonts.
 - `NOTECHARTS_OFFLINE=1` (in a notebook: `%env NOTECHARTS_OFFLINE=1`) makes `to_html()` and notebook charts embed them too, for machines without internet. Each chart then carries 1.5–2.5 MB.
 
+## Video
+
+A chart's animation, recorded frame by frame: its entry, or a timeline playing through. What moves, how long and in what order is set in the options (`animationDuration`, `animationEasing`, `animationDelay`, `timeline.playInterval`), as in ECharts; Python only records it.
+
+```python
+race = Chart({
+    "baseOption": {
+        "timeline": {"axisType": "category", "autoPlay": True, "playInterval": 1000, "data": ["Mon", "Tue", "Wed"]},
+        "title": {"text": "Sales by day"},
+        "xAxis": {"type": "value", "max": "dataMax"},
+        "yAxis": {"type": "category", "data": ["North", "South", "East", "West"], "inverse": True},
+        "series": [{"type": "bar", "realtimeSort": True, "label": {"show": True, "position": "right"}}],
+        "animationDurationUpdate": 1000, "animationEasingUpdate": "linear",
+    },
+    "options": [{"series": [{"data": d}]} for d in ([120, 200, 150, 80], [180, 210, 260, 120], [240, 230, 330, 200])],
+}, width=640, height=360)
+race.save("race.mp4")                         # format from the suffix: .gif, .mp4 or .webp
+race.save("race.gif", fps=20)                 # fps and duration as in to_video
+bar(week, x="day", y="sales", width=600, height=360).to_video("webp", duration=3)   # bytes; plays as a cell's last expression
+```
+
+- `to_video(format="gif", fps=25, duration=None)`. Without `duration` it records until nothing moves any more, a playing timeline has reached its last period, and then a second of the finished chart, so a looping GIF can be read. A longer `duration` holds the end longer; a shorter one cuts it.
+- A timeline plays once (`loop` is ignored). Endless motion, such as `effectScatter` ripples or ECharts-GL's `autoRotate`, needs a `duration`: without one the recording stops after 60 s with an error saying so.
+- Which format: **MP4** for slides, social posts and pages (H.264, plays everywhere video does, the smallest by far). **GIF** where only images go: READMEs, chat, email (256 colours a frame; fine for flat colours, banded on gradients and glows). **WebP** for the web and GitHub: lossless and smaller than GIF, but not every app plays it.
+- Frames come from the same browser as images, at `width` × `height` scaled by `pixel_ratio`, with the canvas renderer and without the toolbox. A transparent background becomes white, because GIF has no partial transparency and MP4 none at all.
+- A video is the same file every time: the chart runs on a clock notecharts steps, not on real time, so a slow machine takes longer but records the same frames. Recording costs about 20–40 ms a frame that changed; frames where nothing moved cost almost nothing.
+- Encoding uses ffmpeg: the first one with the format's encoder, on `PATH` first (Colab, most Linux images and conda have one), else the one `pip install "notecharts[video]"` installs. `pip install "notecharts[all]"` installs it with the widget.
+
 ## Live charts
 
 Two ways to redraw a chart while its data changes. `display_id` needs nothing beyond IPython and leaves an ordinary chart in the notebook. `chart.widget()` keeps one chart alive, so updates animate and clicks come back to Python, but it needs a running kernel to show.
@@ -392,6 +420,9 @@ Unknown keys are always allowed (newer options, extension series), so valid ECha
 | A palette name fails | `ValueError` names the problem; `browse_palettes()` shows every name. |
 | A qualitative palette repeats | It has fewer colours than series: fewer series, or [highlight one](patterns.md#highlight-one-grey-the-rest). |
 | `ImportError: Chart.widget() needs anywidget` | `pip install "notecharts[widget]"`. |
+| `RuntimeError: Exporting MP4 needs ffmpeg with the libx264 encoder` | `pip install "notecharts[video]"`. The lines after it name each ffmpeg found and what it lacks (minimal builds have no libx264). |
+| `RuntimeError: The chart was still animating after 60 s` | Endless motion (ripples, `autoRotate`): pass `duration=` in seconds. |
+| A video is a still | Nothing in it animates: `"animation": False` in the options or the theme (academic), or a timeline without `autoPlay`. |
 | `RuntimeError: ... needs a Chromium-based browser` | `notecharts.install_browser()` (`with_deps=True` on Linux), or install Chrome, Edge, Brave or Chromium, or set `NOTECHARTS_BROWSER`. |
 | `RuntimeError: ... needs system libraries this machine lacks` | `install_browser(with_deps=True)`, or run the `apt-get` command it prints and `install_browser()` again. |
 | `RuntimeError: sudo -n apt-get update failed: ... a password is required` | A notebook can't type `sudo`'s password: run the printed command in a terminal. |
