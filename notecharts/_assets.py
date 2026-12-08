@@ -21,6 +21,9 @@ LIBRARIES = {
     'echarts-gl': 'https://cdn.jsdelivr.net/npm/echarts-gl@2.1.0/dist/echarts-gl.min.js',
 }
 
+# Chrome for Testing's index of its latest builds, with a download per platform.
+HEADLESS_SHELL_INDEX = 'https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json'
+
 # Google serves the weights a family has from this list and ignores the rest.
 FONT_WEIGHTS = (300, 400, 500, 600, 700, 800)
 
