@@ -148,7 +148,7 @@ chart.save("chart.html")       # a whole page with ECharts and the fonts inside:
 chart.to_html()                # an embeddable HTML fragment
 ```
 
-Images are scaled by `pixel_ratio` and rendered locally in a headless Chromium-based browser: Chrome, Brave, Chromium or Edge (Edge 158 can't run headless on Windows, so it is skipped). The browser stays open between exports, so only the first one is slow. To use a specific one, set the `NOTECHARTS_BROWSER` environment variable to its path. On Colab or a bare Linux machine, install Chromium once with `pip install playwright && playwright install --with-deps chromium`.
+Images are scaled by `pixel_ratio` and rendered locally in a headless Chromium-based browser that notecharts finds by itself: Chrome, Edge, Brave, Chromium, Vivaldi, Opera and others, including their beta channels, Snap and Flatpak installs, and copies from Playwright or Puppeteer. Browsers that can't run headless, such as Edge 158 on Windows, are skipped. The browser stays open between exports, so only the first one is slow. To use a specific one, set the `NOTECHARTS_BROWSER` environment variable to its path. On a machine without one (Colab, Docker, a server), run `notecharts.install_browser()` once: it downloads Google's Chrome headless shell (about 120 MB) into notecharts' cache. On Linux it may need system libraries too: `notecharts.install_browser(with_deps=True)` installs the missing ones with `apt-get` (as root or with password-free `sudo`, as on Colab and in Docker), and when it can't, its error prints the command to run yourself.
 
 ## Notes
 - **Name:** Pronounced ***note-charts*** or ***not-echarts***.

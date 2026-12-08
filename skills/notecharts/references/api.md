@@ -315,11 +315,7 @@ chart.to_image("png")                # bytes; shows as an image as a cell's last
 - Exports use `width` and `height`, so give them in pixels. PNG and JPEG are scaled by `pixel_ratio`.
 - `.jpg` isn't recognised: use `.jpeg` or `format="jpeg"`.
 - Images take the background from the option or theme, switch animation off and leave the toolbox out.
-- Exports run the chart in a local headless Chromium-based browser: `$NOTECHARTS_BROWSER`, then browsers on `PATH`, then known install locations, skipping any that can't render headless (Edge 158 on Windows can't). The browser stays open between exports and closes after a minute without one. On Colab, Docker or bare Linux, install one once:
-
-```bash
-pip install playwright && playwright install --with-deps chromium
-```
+- Exports run the chart in a local headless Chromium-based browser: `$NOTECHARTS_BROWSER`, then the one `install_browser()` downloaded, then browsers on `PATH`, then known install locations (Chrome, Edge, Brave, Chromium, Vivaldi, Opera and others, their beta channels, Snap, Flatpak, Playwright and Puppeteer), skipping any that can't render headless (Edge 158 on Windows can't). The browser stays open between exports and closes after a minute without one. On a machine with none (Colab, Docker, a server), `notecharts.install_browser()` downloads Google's Chrome headless shell once (about 120 MB) into notecharts' cache; run it again to update it. On Linux it may need system libraries too: `install_browser(with_deps=True)` installs the missing ones with `apt-get` first (as root or with password-free `sudo`, as on Colab and in Docker; elsewhere it does nothing), and when it can't, or without it, `install_browser()`'s error prints the `apt-get` command to run yourself.
 
 - The libraries and Google Fonts are downloaded once into a local cache, so exports then work offline.
 - A saved `.html` is a complete page with ECharts and the fonts embedded (1.5–2.5 MB), so it opens anywhere without internet. `to_html()` is a fragment that loads them from jsDelivr and Google Fonts.
@@ -396,9 +392,11 @@ Unknown keys are always allowed (newer options, extension series), so valid ECha
 | A palette name fails | `ValueError` names the problem; `browse_palettes()` shows every name. |
 | A qualitative palette repeats | It has fewer colours than series: fewer series, or [highlight one](patterns.md#highlight-one-grey-the-rest). |
 | `ImportError: Chart.widget() needs anywidget` | `pip install "notecharts[widget]"`. |
-| `RuntimeError: ... needs a Chromium-based browser` | Install Chrome, Edge, Brave or Chromium, or Playwright's Chromium (above), or set `NOTECHARTS_BROWSER`. |
+| `RuntimeError: ... needs a Chromium-based browser` | `notecharts.install_browser()` (`with_deps=True` on Linux), or install Chrome, Edge, Brave or Chromium, or set `NOTECHARTS_BROWSER`. |
+| `RuntimeError: ... needs system libraries this machine lacks` | `install_browser(with_deps=True)`, or run the `apt-get` command it prints and `install_browser()` again. |
+| `RuntimeError: sudo -n apt-get update failed: ... a password is required` | A notebook can't type `sudo`'s password: run the printed command in a terminal. |
 | `RuntimeError: The chart failed to render: ...` | The JavaScript error: an invalid option or a typo inside `JS(...)`. |
-| `RuntimeError: ... did not render the chart.` or `... did not start headless.` | That browser can't run headless. Try another with `NOTECHARTS_BROWSER`. |
+| `RuntimeError: ... did not render the chart.` or `... did not start headless.` | That browser can't run headless; the lines after the message are its own output. Try another with `NOTECHARTS_BROWSER`. |
 | The image is the wrong size or blurry | Give `width` and `height` in pixels and `pixel_ratio=2`. |
 | The first export is slow | It starts the browser, and downloads the libraries and fonts into the cache once. Later exports reuse both. |
 | A template is almost right | `options={...}` for small changes; else edit `chart.options` into a `Chart`. |

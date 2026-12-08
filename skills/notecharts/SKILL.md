@@ -153,7 +153,7 @@ chart.save("chart.html")   # a whole page that embeds ECharts and the fonts, so 
 ```
 
 - **A social post** is `theme="studio"` laid out at half size with double the pixels: `width=540, height=675, pixel_ratio=2` saves 1080 × 1350 (4:5, the feed's largest format); `540 × 540` for a square. Type sizes: [looks.md](references/looks.md#studio).
-- Images render in a local headless Chromium-based browser (`NOTECHARTS_BROWSER` picks one). On Colab or bare Linux: `pip install playwright && playwright install --with-deps chromium`.
+- Images render in a local headless Chromium-based browser (`NOTECHARTS_BROWSER` picks one). With none installed (Colab, Docker, a server): `notecharts.install_browser(with_deps=True)` once; `with_deps` installs the system libraries Linux lacks with `apt-get`, and does nothing elsewhere.
 - The first render in a notebook needs internet (jsDelivr, Google Fonts); exports and saved pages cache both and then work offline.
 - A chart that follows a loop: `handle = display(display_id=True)`, then `handle.update(chart)` each step. A chart that animates between updates and reports clicks: `chart.widget()` (`pip install "notecharts[widget]"`). Details: [api.md](references/api.md#live-charts).
 
