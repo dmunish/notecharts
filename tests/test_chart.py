@@ -224,3 +224,8 @@ def test_polars_frames_reach_echarts_as_rows(run_js):
         {'day': 'Mon', 'sales': 1.5, 't': '2024-01-01T00:00:00'}, {'day': 'Tue', 'sales': None, 't': '2024-01-02T00:00:00'},
         {'day': 'Wed', 'sales': 2.0, 't': '2024-01-03T00:00:00'}, {'day': 'Thu', 'sales': None, 't': '2024-01-04T00:00:00'}]
     assert received['series'][0]['data'] == [1.5, None, 2.0, None]
+
+
+def test_a_chart_resizes_only_when_its_size_changes(run_js):
+    # observe() reports the size at once, and a resize ends the entry animation
+    assert run_js(Chart({'series': []}))['resizes'] == 1

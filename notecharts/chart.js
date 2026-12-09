@@ -269,8 +269,13 @@ function notecharts(config, payload) {
                 // run on the headless browser's virtual clock, so this wait costs no real time.
                 await new Promise(resolve => setTimeout(resolve, 1000));
                 publish('notecharts-image', chart.getDataURL({ type: config.export, excludeComponents: ['toolbox'] }));
-            } else if (!config.export && !existing) {  // a resize would end the animation a video records
-                new ResizeObserver(() => chart.resize()).observe(el);
+            } else if (!config.export && !existing) {
+                // observe() reports the size at once, and a resize ends the entry animation
+                let size = `${el.clientWidth}x${el.clientHeight}`;
+                new ResizeObserver(() => {
+                    const now = `${el.clientWidth}x${el.clientHeight}`;
+                    if (now !== size) { size = now; chart.resize(); }
+                }).observe(el);
             }
             return chart;
         } catch (error) {
