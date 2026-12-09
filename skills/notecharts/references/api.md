@@ -32,7 +32,7 @@ penguins["flipper"] = (150 + penguins["mass"] * 0.012 + rng.normal(0, 4, 120)).r
 
 ## Chart
 
-`Chart(options, *, width="100%", height=500, theme="notecharts", renderer="canvas", pixel_ratio=1)`
+`Chart(options, *, width="100%", height=500, theme="notecharts", renderer="canvas", pixel_ratio=None)`
 
 | Argument | Meaning |
 |---|---|
@@ -40,7 +40,7 @@ penguins["flipper"] = (150 + penguins["mass"] * 0.012 + rng.normal(0, 4, 120)).r
 | `width`, `height` | CSS sizes: numbers are pixels, strings pass through (`"100%"`, `"60vh"`). Exports need pixel numbers. |
 | `theme` | a built-in look (`"notecharts"`, `"notecharts-dark"`, `"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`), stock `"light"` or `"dark"`, or an ECharts theme dict. See [themes](#themes). |
 | `renderer` | `"canvas"` (default; fastest with large data) or `"svg"` (vector exports, crisp text). |
-| `pixel_ratio` | pixel density of the canvas and of PNG/JPEG exports; 2 or 3 for slides and print. |
+| `pixel_ratio` | pixel density. By default the screen's own in the notebook, 2 for PNG/JPEG and the toolbox's `saveAsImage`, and 1 for videos, whose every frame costs time in proportion to its pixels. A number applies everywhere: 3 for print, 2 for crisp video. |
 
 A bad `theme`, `renderer` or image format raises `ValueError` listing the allowed values; options that aren't a dict raise `TypeError`. Attributes: `chart.options` (the plain, JSON-ready copy), `width`, `height`, `theme`, `renderer`, `pixel_ratio`.
 
@@ -303,7 +303,7 @@ Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D point
 ## Export
 
 ```python
-chart = bar(week, x="day", y="sales", width=600, height=360, pixel_ratio=2)
+chart = bar(week, x="day", y="sales", width=600, height=360)
 chart.save("sales.png")              # format from the suffix: .png, .jpeg, .svg or .html
 chart.save("sales.svg")              # vector, for papers (best with renderer="svg")
 chart.save("sales.html")             # a whole page, ECharts and fonts inside: opens offline
@@ -312,7 +312,7 @@ html = chart.to_html()               # <div> + <script>, for embedding in a page
 chart.to_image("png")                # bytes; shows as an image as a cell's last expression
 ```
 
-- Exports use `width` and `height`, so give them in pixels. PNG and JPEG are scaled by `pixel_ratio`.
+- Exports use `width` and `height`, so give them in pixels. PNG and JPEG are scaled by `pixel_ratio`, 2 unless given: this one is 1200 × 720.
 - `.jpg` isn't recognised: use `.jpeg` or `format="jpeg"`.
 - Images take the background from the option or theme, switch animation off and leave the toolbox out.
 - Exports run the chart in a local headless Chromium-based browser: `$NOTECHARTS_BROWSER`, then the one `install_browser()` downloaded, then browsers on `PATH`, then known install locations (Chrome, Edge, Brave, Chromium, Vivaldi, Opera and others, their beta channels, Snap, Flatpak, Playwright and Puppeteer), skipping any that can't render headless (Edge 158 on Windows can't). The browser stays open between exports and closes after a minute without one. On a machine with none (Colab, Docker, a server), `notecharts.install_browser()` downloads Google's Chrome headless shell once (about 120 MB) into notecharts' cache; run it again to update it. On Linux it may need system libraries too: `install_browser(with_deps=True)` installs the missing ones with `apt-get` first (as root or with password-free `sudo`, as on Colab and in Docker; elsewhere it does nothing), and when it can't, or without it, `install_browser()`'s error prints the `apt-get` command to run yourself.
@@ -345,7 +345,7 @@ bar(week, x="day", y="sales", width=600, height=360).to_video("webp", duration=3
 - `to_video(format="gif", fps=25, duration=None)`. Without `duration` it records until nothing moves any more, a playing timeline has reached its last period, and then a second of the finished chart, so a looping GIF can be read. A longer `duration` holds the end longer; a shorter one cuts it.
 - A timeline plays once (`loop` is ignored). Endless motion, such as `effectScatter` ripples or ECharts-GL's `autoRotate`, needs a `duration`: without one the recording stops after 60 s with an error saying so.
 - Which format: **MP4** for slides, social posts and pages (H.264, plays everywhere video does, the smallest by far). **GIF** where only images go: READMEs, chat, email (256 colours a frame; fine for flat colours, banded on gradients and glows). **WebP** for the web and GitHub: lossless and smaller than GIF, but not every app plays it.
-- Frames come from the same browser as images, at `width` × `height` scaled by `pixel_ratio`, with the canvas renderer and without the toolbox. A transparent background becomes white, because GIF has no partial transparency and MP4 none at all.
+- Frames come from the same browser as images, at `width` × `height` scaled by `pixel_ratio` (1 unless given; `pixel_ratio=2` for slides, at about twice the recording time), with the canvas renderer and without the toolbox. A transparent background becomes white, because GIF has no partial transparency and MP4 none at all.
 - A video is the same file every time: the chart runs on a clock notecharts steps, not on real time, so a slow machine takes longer but records the same frames. Recording costs about 20–40 ms a frame that changed; frames where nothing moved cost almost nothing.
 - Encoding uses ffmpeg: the first one with the format's encoder, on `PATH` first (Colab, most Linux images and conda have one), else the one `pip install "notecharts[video]"` installs. `pip install "notecharts[all]"` installs it with the widget.
 
@@ -428,7 +428,7 @@ Unknown keys are always allowed (newer options, extension series), so valid ECha
 | `RuntimeError: sudo -n apt-get update failed: ... a password is required` | A notebook can't type `sudo`'s password: run the printed command in a terminal. |
 | `RuntimeError: The chart failed to render: ...` | The JavaScript error: an invalid option or a typo inside `JS(...)`. |
 | `RuntimeError: ... did not render the chart.` or `... did not start headless.` | That browser can't run headless; the lines after the message are its own output. Try another with `NOTECHARTS_BROWSER`. |
-| The image is the wrong size or blurry | Give `width` and `height` in pixels and `pixel_ratio=2`. |
+| The image is the wrong size or blurry | Give `width` and `height` in pixels; `pixel_ratio=3` for print. A blurry video: `pixel_ratio=2`. |
 | The first export is slow | It starts the browser, and downloads the libraries and fonts into the cache once. Later exports reuse both. |
 | A template is almost right | `options={...}` for small changes; else edit `chart.options` into a `Chart`. |
 | A valid `Option` value is flagged | Remove the annotation, and report it as a notecharts bug. |
