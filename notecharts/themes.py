@@ -27,7 +27,8 @@ def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent
     its own blue and dark grey, which vanishes on a dark surface."""
     tint = palette([accent], 1, alpha=0.12)[0]
     return {
-        'toolbox': {'iconStyle': {'borderColor': muted}, 'emphasis': {'iconStyle': {'borderColor': text}}},
+        'toolbox': {'iconStyle': {'borderColor': muted}, 'emphasis': {'iconStyle': {'borderColor': text}},
+                    'feature': {'saveAsImage': {'pixelRatio': 2}}},  # fills in, never adds, the button
         'dataZoom': {'borderColor': rule, 'fillerColor': tint, 'textStyle': {'color': muted},
                      'handleStyle': {'color': surface, 'borderColor': muted}, 'moveHandleStyle': {'color': rule},
                      'brushStyle': {'color': tint},

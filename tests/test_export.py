@@ -358,10 +358,11 @@ def test_every_format_exports_and_displays(fmt, magic):
 
 
 @needs_browser
-def test_saved_png_is_scaled_by_pixel_ratio(tmp_path):
+@pytest.mark.parametrize('ratio, size', [(None, (800, 600)), (1, (400, 300)), (3, (1200, 900))])
+def test_saved_png_is_scaled_by_pixel_ratio(tmp_path, ratio, size):
     path = tmp_path / 'chart.png'
-    Chart(OPTIONS, width=400, height=300, pixel_ratio=2).save(path)
-    assert struct.unpack('>II', path.read_bytes()[16:24]) == (800, 600)  # IHDR width, height
+    Chart(OPTIONS, width=400, height=300, pixel_ratio=ratio).save(path)
+    assert struct.unpack('>II', path.read_bytes()[16:24]) == size  # IHDR width, height
 
 
 @needs_browser
@@ -507,3 +508,9 @@ def test_the_bundled_ffmpeg_encodes(monkeypatch):
     pytest.importorskip('imageio_ffmpeg')
     monkeypatch.setattr(_video.shutil, 'which', lambda name: None)
     assert Chart(OPTIONS, width=300, height=200).to_video('mp4', duration=0.4)[4:8] == b'ftyp'
+
+
+@needs_browser
+@needs_ffmpeg
+def test_videos_default_to_one_pixel_per_css_pixel():
+    assert len(gif_frames(Chart(OPTIONS, width=300, height=200).to_video('gif', duration=0.2))[0]) == 300 * 200 * 3
