@@ -5,14 +5,14 @@ const vm = require('vm');
 const html = require('fs').readFileSync(0, 'utf8');
 const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
-const result = { options: null, maps: {}, theme: null, error: null, fonts: [] };
-const element = { set textContent(text) { result.error = text; } };
+const result = { options: null, maps: {}, theme: null, error: null, fonts: [], resizes: 0 };
+const element = { clientWidth: 600, clientHeight: 400, set textContent(text) { result.error = text; } };
 const window = {
     'echarts-gl': {},
     echarts: {
         init: (el, theme) => {
             result.theme = theme;
-            return { setOption: (options) => { result.options = options; }, resize() {}, getDataURL: () => '' };
+            return { setOption: (options) => { result.options = options; }, resize() { result.resizes++; }, getDataURL: () => '' };
         },
         registerMap: (name, geo) => { result.maps[name] = geo; },
         getInstanceByDom: () => null,
@@ -28,7 +28,9 @@ const document = {
 };
 const context = {
     window, document, console, TextDecoder, Blob, Response, DecompressionStream, atob,
-    ResizeObserver: class { observe() {} },
+    // As in a browser: observe() reports the current size at once, then each change
+    ResizeObserver: class { constructor(callback) { this.callback = callback; }
+                            observe(el) { this.callback(); el.clientWidth = 500; this.callback(); } },
     requestAnimationFrame: setImmediate, setTimeout,
 };
 const codeGeneration = { strings: process.argv[2] !== 'no-eval' };  // as a strict Content Security Policy
