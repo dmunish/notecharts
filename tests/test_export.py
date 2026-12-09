@@ -229,6 +229,18 @@ def test_exports_reuse_one_browser_until_it_has_been_idle(monkeypatch):
 
 
 @needs_browser
+def test_exports_skip_websocket_clients_utf8_check(monkeypatch):
+    import websocket._abnf
+    _export._close_shared()  # the setting is fixed when the browser's socket opens
+
+    def slow(data):
+        raise AssertionError('validated UTF-8 in Python, byte by byte')
+
+    monkeypatch.setattr(websocket._abnf, 'validate_utf8', slow)
+    assert Chart(OPTIONS).to_image().startswith(b'\x89PNG')
+
+
+@needs_browser
 def test_a_dead_browser_is_replaced(monkeypatch):
     Chart(OPTIONS).to_image()
     _export._shared.process.kill()
