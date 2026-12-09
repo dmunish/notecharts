@@ -19,6 +19,7 @@ Titles come in two kinds, and the recipes use both ([patterns.md](patterns.md#sa
 | [Glowing radar](#glowing-radar--clean-web-dark) | radar, hover states | notecharts-dark | finding |
 | [Neon pie](#neon-pie--clean-web-dark) | pie, gradients, glow | notecharts-dark | descriptive |
 | [Dependency network](#dependency-network--clean-web-dark) | force graph | notecharts-dark | descriptive |
+| [Income race](#income-race--clean-web-dark) | two-line race, recorded as MP4 | notecharts-dark | finding |
 | [Noise cloud in 3D](#noise-cloud-in-3d--studio) | scatter3D, sliced field | studio | descriptive |
 | [Contribution calendar](#contribution-calendar--a-custom-look) | calendar heatmap | custom theme | descriptive |
 
@@ -634,6 +635,49 @@ Chart({
         "emphasis": {"focus": "adjacency", "label": {"show": True}, "lineStyle": {"width": 2.5, "opacity": 1}},
     }],
 }, theme="notecharts-dark", width=760, height=620)
+```
+
+## Income race · clean web, dark
+
+**Pattern:** an overtaking, told in the order it happened. **Look:** `notecharts-dark`. **Features:** a line race (a long `animationDuration`), end labels whose values count as the lines draw (`valueAnimation`), a palette pair, recorded as MP4.
+
+- Two lines and nothing else: the title names both countries, so any other line would be a distraction. End labels name them and carry the value, so there is no legend.
+- The two colours come from one diverging palette (`BlueOrange8`), so they read as a pair of opposites.
+- `quinticOut` over five seconds: the early decades sweep past and the race slows into the two crossings at the end.
+- Decade ticks (`minInterval` and `maxInterval` of ten years): the time axis's own choice landed on 1961, 1972, …
+- In a notebook the race plays once and then stays explorable, with the tooltip and an inside zoom. `save` records it; the video ends a second after the lines finish.
+
+```python
+from urllib.request import urlopen
+import json
+import pandas as pd
+from notecharts import Chart, JS, palette
+
+rows = json.load(urlopen("https://echarts.apache.org/examples/data/asset/data/life-expectancy-table.json"))
+world = pd.DataFrame(rows[1:], columns=rows[0])
+income = world[world["Year"] >= 1950].pivot(index="Year", columns="Country", values="Income")
+income.index = pd.to_datetime(income.index.astype(str))
+ACCENT, ACCENT2 = palette("BlueOrange8", 2)
+DECADE = 10 * 365.25 * 24 * 3600 * 1000   # ms, so the ticks fall on 1950, 1960, …
+
+race = Chart({
+    "title": {"text": "Poland has overtaken Russia twice", "subtext": "Income per person, inflation-adjusted"},
+    "tooltip": {"trigger": "axis", "valueFormatter": JS("v => '$' + v.toLocaleString()")},
+    "legend": {"show": False},
+    "grid": {"top": 80, "left": 24, "right": 110, "bottom": 30},
+    "xAxis": {"type": "time", "minInterval": DECADE, "maxInterval": DECADE},
+    "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v / 1000 + 'k'")}},
+    "dataZoom": {"type": "inside"},
+    "animationDuration": 5_000, "animationEasing": "quinticOut",
+    "series": [{
+        "type": "line", "name": name, "data": list(zip(income.index, income[name])),
+        "showSymbol": False, "color": color, "lineStyle": {"width": 3},
+        "endLabel": {"show": True, "valueAnimation": True, "color": color, "fontWeight": 600,
+                     "formatter": JS("p => p.seriesName + '  $' + (p.value[1] / 1000).toFixed(1) + 'k'")},
+    } for name, color in [("Russia", ACCENT2), ("Poland", ACCENT)]],
+}, theme="notecharts-dark", width="720px", height="540px", pixel_ratio=2)
+race.save("income-race.mp4")
+race
 ```
 
 ## Noise cloud in 3D · studio
