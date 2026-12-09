@@ -229,3 +229,15 @@ def test_polars_frames_reach_echarts_as_rows(run_js):
 def test_a_chart_resizes_only_when_its_size_changes(run_js):
     # observe() reports the size at once, and a resize ends the entry animation
     assert run_js(Chart({'series': []}))['resizes'] == 1
+
+
+def test_pixel_ratio_defaults_to_the_screen_then_2_for_images_and_1_for_videos():
+    chart = Chart({'series': []})
+    assert [chart._config(export)['devicePixelRatio'] for export in (None, 'png', 'jpeg', 'video')] == [None, 2, 2, 1]
+    given = Chart({'series': []}, pixel_ratio=3)
+    assert {given._config(export)['devicePixelRatio'] for export in (None, 'png', 'video')} == {3}
+
+
+@pytest.mark.parametrize('look', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'toolbox' in theme])
+def test_every_look_saves_toolbox_images_at_twice_the_pixels(look):
+    assert THEMES[look]['toolbox']['feature']['saveAsImage'] == {'pixelRatio': 2}

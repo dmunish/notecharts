@@ -39,6 +39,7 @@ _PAGE = '''<!DOCTYPE html>
 _GENERIC_FONTS = {'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif',
                   'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong',
                   'inherit', 'initial', 'unset'}
+_PIXEL_RATIOS = {None: None, 'video': 1}  # None: ECharts takes the screen's
 _GL_COMPONENTS = {'globe', 'geo3D', 'mapbox3D', 'grid3D'}
 _GEOJSON_TYPES = {'FeatureCollection', 'Feature', 'GeometryCollection', 'Point', 'MultiPoint',
                   'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'}
@@ -62,7 +63,9 @@ class Chart:
             ``"light"`` and ``"dark"``), or an ECharts theme object (e.g. from the ECharts Theme
             Builder).
         renderer: ``"canvas"`` or ``"svg"``.
-        pixel_ratio: Pixel density of the chart and of exported images.
+        pixel_ratio: Pixel density of the chart and everything exported from it. By default the
+            screen's own in the notebook, 2 for images and 1 for videos, whose every frame costs
+            time in proportion to its pixels.
     """
 
     def __init__(
@@ -73,7 +76,7 @@ class Chart:
         height: str | int = 500,
         theme: ThemeName | dict = 'notecharts',
         renderer: Renderer = 'canvas',
-        pixel_ratio: float = 1,
+        pixel_ratio: float | None = None,
     ):
         if not isinstance(options, dict):
             raise TypeError(f'options must be a dict, got {type(options).__name__}.')
@@ -163,7 +166,7 @@ class Chart:
             } if families else None,
             # The SVG renderer ignores getDataURL's type, so raster images need canvas.
             'renderer': self.renderer if export is None else ('svg' if export == 'svg' else 'canvas'),
-            'devicePixelRatio': self.pixel_ratio,
+            'devicePixelRatio': self.pixel_ratio or _PIXEL_RATIOS.get(export, 2),
             'export': export,
         }
 

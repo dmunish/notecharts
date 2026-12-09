@@ -25,7 +25,7 @@ from .palette import PaletteName
 from .palette import palette as sample
 from .themes import THEMES, ThemeName
 
-_TOOLBOX = {'feature': {'restore': {}, 'saveAsImage': {'pixelRatio': 3}}}
+_TOOLBOX = {'feature': {'restore': {}, 'saveAsImage': {}}}
 _WIDTH = 700  # a full-width chart is awkward in a notebook; the examples use 650-700px
 _THEME: ThemeName = 'notecharts'
 # A diverging scale's ends; its middle is the theme's surface, so values near zero recede on any look.
