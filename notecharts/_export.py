@@ -335,7 +335,10 @@ class _Browser:
         if url is None:
             self.process.kill()
             raise RuntimeError(f'{path} did not start headless.{self.output()}')
-        self.socket = websocket.create_connection(url, timeout=_TIMEOUT_SECONDS, suppress_origin=True)
+        # websocket-client checks UTF-8 in a Python loop over each byte, 1.5 ms per KB: most of a
+        # video frame's time. The browser is local and json.loads rejects malformed text anyway.
+        self.socket = websocket.create_connection(url, timeout=_TIMEOUT_SECONDS, suppress_origin=True,
+                                                  skip_utf8_validation=True)
         self.ids = itertools.count(1)
         self.events: list[dict] = []
 
