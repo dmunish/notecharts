@@ -1,7 +1,5 @@
 """Interactive palette swatches for notebooks; click a colour or name to copy it."""
 
-from __future__ import annotations
-
 import html
 from typing import Literal
 
@@ -37,15 +35,31 @@ def browse_palettes(
     height: int = 50,
     width: int = 250,
 ) -> None:
-    """Show palettes as swatches; click a colour or a name to copy it.
+    """Show palettes as swatches in the notebook, to choose one by eye.
+
+    Click a colour to copy its hex code, or a name to copy the name, ready for palette(),
+    gradient() or a template's palette keyword. With every palette shown, the cards scroll.
 
     Args:
-        palettes: None for all, a palette name, a list of names, or a list of colours
-            (shown as one custom palette).
-        n: Colours per palette.
-        mode: ``"discrete"`` bands or a smooth ``"gradient"``.
-        height: Swatch height in pixels.
-        width: Card width in pixels.
+        palettes: Which to show: None for all 185, a palette name, a list of names, or a list
+            of colours to see as one blended palette.
+        n: How many colours each swatch shows, as palette(name, n) would return them.
+        mode: How each palette is drawn:
+            "discrete" (default): n separate bands, as series colours look.
+            "gradient": a smooth strip, as a colour scale looks.
+        height: Swatch height, in pixels.
+        width: Card width, in pixels.
+
+    Raises:
+        TypeError: palettes is an empty list, or neither a name nor a list.
+
+    Examples:
+        >>> browse_palettes()
+        >>> browse_palettes(["Viridis", "Teal", "Set2"], n=8)
+        >>> browse_palettes(["#003566", "#ffc300"], mode="gradient")
+
+    See Also:
+        palette: the colours themselves, as a list.
     """
     if palettes is None:
         names = sorted(NAMES.values(), key=str.lower)

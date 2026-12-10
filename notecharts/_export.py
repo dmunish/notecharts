@@ -147,13 +147,34 @@ def find_browser() -> str:
 
 
 def install_browser(with_deps: bool = False) -> str:
-    """Download Google's Chrome headless shell, a browser made for rendering pages without a
-    window, into notecharts' cache (about 120 MB, 290 MB unpacked), and return its path. Exports
-    use it from then on. Run it again to update it.
+    """Download a browser for exporting images and videos, on a machine that has none.
 
-    On Linux it needs some system libraries. ``with_deps=True`` installs the missing ones with
-    ``apt-get`` first (as root, or through ``sudo`` without a password, as on Colab and in Docker);
-    elsewhere it does nothing."""
+    Exports draw the chart in a headless Chromium-based browser, and use an installed Chrome,
+    Edge, Brave or Chromium when there is one. Where there is none, as on Colab, in Docker or
+    on a server, this downloads Google's Chrome headless shell, a browser made for drawing
+    pages without a window, into notecharts' cache: about 120 MB, 290 MB unpacked. Exports use
+    it from then on, ahead of installed browsers. Run it again to update it to the latest
+    stable version.
+
+    Args:
+        with_deps: On Linux, first install the system libraries the browser needs and the
+            machine lacks, with apt-get. It works as root, or through sudo without a password,
+            as on Colab and in Docker. Elsewhere it does nothing.
+
+    Returns:
+        The path to the browser.
+
+    Raises:
+        RuntimeError: on Linux, system libraries are missing; the message has the apt-get
+            command that installs them. Use with_deps=True, or run the command in a terminal
+            when sudo needs a password.
+        OSError: the download failed.
+
+    Examples:
+        On Colab:
+
+        >>> install_browser(with_deps=True)
+    """
     if with_deps:
         _install_packages()
     stable = json.loads(_fetch(HEADLESS_SHELL_INDEX))['channels']['Stable']

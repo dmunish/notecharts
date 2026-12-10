@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import importlib
 
 from ._catalog import PALETTES, PaletteName
@@ -20,17 +18,60 @@ def palette(
     saturate: float = 0.0,
     alpha: float = 1.0,
 ) -> list[str]:
-    """*n* CSS colours, e.g. for ECharts' ``color`` option.
+    """Return n colours from a named palette or a blend of your own, for any ECharts colour option.
+
+    Use the list for "color" (one colour per series), visualMap.inRange.color (a colour scale),
+    or any single colour key. Variants of one palette, lighter, darker or translucent, keep a
+    chart's colours one set of hues.
+
+    Pick the kind of palette by what the colour encodes:
+
+    - Categories without an order: a qualitative palette, such as "Tableau", "Set2",
+      "Dark2", "Bold" or "Safe" (safe for colour-blind readers).
+    - Order, from low to high: a sequential one, such as "Viridis", "Magma", "Teal", "Blues"
+      or "YlOrRd".
+    - Distance from a midpoint: a diverging one, such as "RdBu", "PuOr" or "BrBG".
 
     Args:
-        palette: A palette name (case-insensitive; see ``browse_palettes()``), one colour, or a
-            list of colours to blend between, opacity included (``"#4e79a700"`` is transparent). Qualitative palettes (Set2, Tableau, ...) give their
-            own colours in order, repeating if needed; the others are sampled evenly.
-        n: Number of colours.
-        reverse: Reverse the palette before taking colours.
-        lighten: Brightness shift in [-1, 1]; negative darkens.
-        saturate: Saturation shift in [-1, 1]; negative desaturates.
-        alpha: Opacity in [0, 1], multiplying the colours' own.
+        palette: A palette name (case-insensitive; editors complete all 185, and
+            browse_palettes() shows them), one colour, or a list of colours to blend between. Qualitative palettes give their own
+            colours in order, repeating past their size; the others are sampled evenly,
+            leaving out the 10% at each end, which is near white or black. Colours are
+            "#rgb", "#rrggbb", "#rrggbbaa", "rgb()" or "rgba()", and keep their opacity:
+            "#4e79a700" is transparent.
+        n: How many colours.
+        reverse: Take the colours from the palette's far end first. For a sequential palette
+            that is usually the darkest; for a qualitative one, its last colour.
+        lighten: How much lighter, from -1 (black) to 1 (white). Negative darkens.
+        saturate: How much more saturated, from -1 (grey) to 1. Negative mutes.
+        alpha: Opacity, from 0 (transparent) to 1, multiplying each colour's own.
+
+    Returns:
+        n CSS colours: "#rrggbb", or "rgba()" when not fully opaque.
+
+    Raises:
+        ValueError: the palette name or a colour isn't recognised, n isn't a positive
+            integer, or an adjustment is out of its range.
+
+    Examples:
+        >>> palette("Set2", 3)
+        ['#66c2a5', '#fc8d62', '#8da0cb']
+
+        A sequential scale for a visualMap:
+
+        >>> Chart({"visualMap": {"min": 0, "max": 100, "inRange": {"color": palette("Viridis", 5)}},
+        ...        "xAxis": {"type": "category", "data": ["a", "b", "c"]}, "yAxis": {},
+        ...        "series": [{"type": "bar", "data": [20, 60, 90]}]})
+
+        A blend between two colours of your own, and a darker, translucent variant:
+
+        >>> palette(["#003566", "#ffc300"], 4)
+        ['#003566', '#556444', '#aa9422', '#ffc300']
+        >>> palette("Teal", 4, lighten=-0.2, alpha=0.8)
+
+    See Also:
+        gradient: a colour that fades along an area or bar.
+        browse_palettes: every palette, as swatches to click and copy.
     """
     return _colors(palette, n, reverse, lighten, saturate, alpha)
 
@@ -44,8 +85,51 @@ def gradient(
     saturate: float = 0.0,
     alpha: float = 1.0,
 ) -> dict:
-    """An ECharts linear gradient through *palette* (as for ``palette``), top to bottom or left
-    to right, for any single-colour option such as ``itemStyle.color`` or ``areaStyle.color``."""
+    """Return a linear gradient through a palette, for any ECharts option that takes one colour.
+
+    Use it for areaStyle.color (a fill that fades under a line), itemStyle.color (shaded bars)
+    or backgroundColor. It runs top to bottom, or left to right, through five colours. It is
+    the dict form of JavaScript's new echarts.graphic.LinearGradient(0, 0, 0, 1, [...]);
+    write a diagonal or radial gradient as a dict yourself, as in the ECharts docs.
+
+    Args:
+        palette: A palette name (case-insensitive; editors complete all 185, and
+            browse_palettes() shows them), one colour, or a list of colours to blend between. Qualitative palettes give their own
+            colours in order, repeating past their size; the others are sampled evenly,
+            leaving out the 10% at each end, which is near white or black. Colours are
+            "#rgb", "#rrggbb", "#rrggbbaa", "rgb()" or "rgba()", and keep their opacity:
+            "#4e79a700" is transparent.
+        horizontal: Run left to right instead of top to bottom.
+        reverse: Take the colours from the palette's far end first. For a sequential palette
+            that is usually the darkest; for a qualitative one, its last colour.
+        lighten: How much lighter, from -1 (black) to 1 (white). Negative darkens.
+        saturate: How much more saturated, from -1 (grey) to 1. Negative mutes.
+        alpha: Opacity, from 0 (transparent) to 1, multiplying each colour's own.
+
+    Returns:
+        An ECharts gradient: {"type": "linear", "x": 0, "y": 0, "x2": 0, "y2": 1,
+        "colorStops": [...]}.
+
+    Raises:
+        ValueError: the palette name or a colour isn't recognised, or an adjustment is out
+            of its range.
+
+    Examples:
+        A line whose area fades to transparent:
+
+        >>> Chart({"xAxis": {"type": "category", "data": ["Mon", "Tue", "Wed", "Thu"]},
+        ...        "yAxis": {},
+        ...        "series": [{"type": "line", "data": [3, 7, 5, 9],
+        ...                    "areaStyle": {"color": gradient(["#4766e5", "#4766e500"])}}]})
+
+        Bars shaded through a palette:
+
+        >>> bar(x=["a", "b", "c"], y=[3, 7, 5],
+        ...     options={"series": {"itemStyle": {"color": gradient("Teal", reverse=True)}}})
+
+    See Also:
+        palette: separate colours, one per series or step of a scale.
+    """
     stops = _colors(palette, _GRADIENT_STOPS, reverse, lighten, saturate, alpha)
     return {
         'type': 'linear', 'x': 0, 'y': 0, 'x2': int(horizontal), 'y2': int(not horizontal),

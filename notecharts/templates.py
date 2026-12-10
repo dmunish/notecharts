@@ -1,24 +1,13 @@
-"""Ready-made charts: ordinary ECharts options built from your data and styled by the
-``"notecharts"`` theme, 700px wide by default. ``chart.options`` shows what was built, to copy
-and adapt.
-
-Data works the same everywhere. With *data* (a DataFrame or a dict of columns), every reference is
-a column name; without it, references are the values themselves. Where several series are allowed,
-a list makes one series per column and a dict names them: ``y={"Sales": "sales_usd"}``.
-``group="column"`` instead makes one series per value of that column.
-"""
-
-from __future__ import annotations
+"""Charts made from a DataFrame in one call: bar, line, scatter, histogram, boxplot, heatmap, pie
+and radar. Each builds ordinary ECharts options, which chart.options shows, to read and adapt."""
 
 import bisect
 import datetime
 import numbers
-from typing import Any, TypedDict
-
-from typing_extensions import Unpack
+from typing import Any, Literal
 
 from ._merge import merge
-from .chart import Chart, Renderer
+from .chart import Chart
 from .js import JS, to_plain
 from .option import Option
 from .palette import PaletteName
@@ -26,49 +15,312 @@ from .palette import palette as sample
 from .themes import THEMES, ThemeName
 
 _TOOLBOX = {'feature': {'restore': {}, 'saveAsImage': {}}}
-_WIDTH = 700  # a full-width chart is awkward in a notebook; the examples use 650-700px
-_THEME: ThemeName = 'notecharts'
 # A diverging scale's ends; its middle is the theme's surface, so values near zero recede on any look.
 _DIVERGING = sample('RdBu', 2, reverse=True)
 _MAX_LABELLED_CELLS = 200
+STYLE_KEYWORDS = ('title', 'palette', 'font', 'options', 'theme', 'width', 'height', 'renderer', 'pixel_ratio')
 
 # Rounds to 2 decimals; adding 0 turns the -0 that rounding leaves on tiny negatives into 0.
 _NUMBER = JS("function (v) { return v == null ? '' : (Math.round(v * 100) / 100 + 0).toLocaleString(); }")
 
 
-class Style(TypedDict, total=False):
-    """Keywords every template accepts."""
-    title: str
-    palette: PaletteName | str | list[str] | dict
-    """A palette name, ready colours, or ``palette()`` keywords: ``{"palette": "Viridis", "reverse": True}``."""
-    font: str
-    """Font family for all text, loaded from Google Fonts."""
-    options: Option | dict[str, Any]
-    """ECharts options deep-merged on top; a ``"series"`` dict applies to every series."""
-    width: str | int
-    height: str | int
-    theme: ThemeName | dict
-    renderer: Renderer
-    pixel_ratio: float
+def bar(
+    data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, stack: bool = False,
+    horizontal: bool = False,
+    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    font: str | None = None, options: Option | dict[str, Any] | None = None,
+    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                   'studio', 'light', 'dark'] | dict = 'notecharts',
+    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
+    pixel_ratio: float | None = None,
+) -> Chart:
+    """Draw bars that compare a value across categories.
+
+    Use it for a total or a count per category. For change over time, use line(); for how one
+    variable is distributed, histogram(). Several series stand side by side, or stack. The
+    toolbox switches between bars, lines and stacks, and the mouse wheel zooms.
+
+    Args:
+        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
+            other data arguments name its columns; without it, they are the values themselves:
+            lists, arrays or Series.
+        x: The categories, one bar or group of bars each, in the order given.
+        y: The bar heights. For several series, side by side: a list of columns, or a dict
+            that names each one, {"Sales": "sales_usd", "Costs": "costs_usd"}, which also takes
+            values without data.
+        group: A column whose values split the data into one series each, named after the
+            value: one per region, run or species. Use it when one column says which series a
+            row belongs to.
+        stack: Pile the series on top of each other, so each bar's height is the category's
+            total.
+        horizontal: Lay the bars sideways, first category at the top, which leaves room for
+            long labels.
+        title: Text above the chart. Without one, the chart moves up into its space.
+        palette: The series colours: a palette name, a list of colours, or palette()
+            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
+            theme's colours. Names are case-insensitive; editors complete all 185, and
+            browse_palettes() shows them. Good ones, by what the colour shows:
+            categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
+            order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
+            distance from a midpoint: "RdBu", "PuOr", "BrBG".
+        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
+            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
+        options: ECharts options merged over the ones built, for anything the keywords don't
+            cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
+            replace; a "series" dict applies to every series.
+        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
+            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
+            "notecharts-dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "light", "dark": ECharts' own looks.
+            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
+            (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
+            700, which suits a notebook. Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
+            percentage needs a parent with a height, which a notebook cell doesn't have, so
+            give a number.
+        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
+            "canvas" (default): fastest, and the one for large data.
+            "svg": vector shapes, so text stays crisp when zoomed or printed.
+            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
+            canvas.
+        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
+            2 for images and 1 for videos, whose recording time grows with their pixels. A
+            number applies everywhere: 3 for print, 2 for a sharp video.
+
+    Returns:
+        The chart, which shows itself as a cell's last expression. Its options attribute holds
+        the ECharts options built: copy and edit them into a Chart for changes options= can't
+        make.
+
+    Raises:
+        ValueError: the columns differ in length.
+
+    Examples:
+        >>> week = pd.DataFrame({"day": ["Mon", "Tue", "Wed"], "sales": [120, 200, 150],
+        ...                      "costs": [90, 110, 120]})
+        >>> bar(week, x="day", y="sales")
+
+        Two series side by side, then stacked into totals:
+
+        >>> bar(week, x="day", y=["sales", "costs"])
+        >>> bar(week, x="day", y=["sales", "costs"], stack=True)
+
+        Values without a DataFrame, laid sideways:
+
+        >>> bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150], horizontal=True)
+
+        Labels on every bar and a named axis, with ECharts options:
+
+        >>> bar(week, x="day", y="sales", options={
+        ...     "series": {"label": {"show": True, "position": "top"}},
+        ...     "yAxis": {"name": "USD"},
+        ... })
+
+    See Also:
+        line: the same data as lines, for change over time.
+        histogram: bars of how one variable is distributed, binned for you.
+        Chart: the ECharts options written by hand.
+    """
+    return _cartesian('bar', data, x, y, group, _style(locals()), stack=stack, horizontal=horizontal)
 
 
-def bar(data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, stack: bool = False,
-        horizontal: bool = False, **style: Unpack[Style]) -> Chart:
-    """Bars of one or more *y* series over the categories in *x*. *stack* piles the series up;
-    *horizontal* lays the bars sideways, first category on top."""
-    return _cartesian('bar', data, x, y, group, style, stack=stack, horizontal=horizontal)
+def line(
+    data: Any = None, x: Any = None, y: Any = None, *, group: Any = None,
+    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    font: str | None = None, options: Option | dict[str, Any] | None = None,
+    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                   'studio', 'light', 'dark'] | dict = 'notecharts',
+    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
+    pixel_ratio: float | None = None,
+) -> Chart:
+    """Draw lines that show how values change: over time, over training epochs, or along x.
+
+    The x axis follows the data: numbers get a numeric axis that starts at the data, dates a
+    time axis, and anything else categories in the order given. On numeric and time axes the
+    lines drop their dots and vertical gridlines, which would crowd dense data. Hovering shows
+    every series' value at that x. The toolbox switches between lines, bars and stacks, and the
+    mouse wheel zooms.
+
+    Args:
+        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
+            other data arguments name its columns; without it, they are the values themselves:
+            lists, arrays or Series.
+        x: The x values: numbers, dates or categories.
+        y: The y values. For several series: a list of columns, or a dict that names each
+            one, {"Train": "loss", "Validation": "val_loss"}, which also takes values without
+            data. Missing values (None, NaN) break the line.
+        group: A column whose values split the data into one series each, named after the
+            value: one per region, run or species. Use it when one column says which series a
+            row belongs to.
+        title: Text above the chart. Without one, the chart moves up into its space.
+        palette: The series colours: a palette name, a list of colours, or palette()
+            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
+            theme's colours. Names are case-insensitive; editors complete all 185, and
+            browse_palettes() shows them. Good ones, by what the colour shows:
+            categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
+            order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
+            distance from a midpoint: "RdBu", "PuOr", "BrBG".
+        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
+            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
+        options: ECharts options merged over the ones built, for anything the keywords don't
+            cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
+            replace; a "series" dict applies to every series.
+        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
+            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
+            "notecharts-dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "light", "dark": ECharts' own looks.
+            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
+            (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
+            700, which suits a notebook. Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
+            percentage needs a parent with a height, which a notebook cell doesn't have, so
+            give a number.
+        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
+            "canvas" (default): fastest, and the one for large data.
+            "svg": vector shapes, so text stays crisp when zoomed or printed.
+            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
+            canvas.
+        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
+            2 for images and 1 for videos, whose recording time grows with their pixels. A
+            number applies everywhere: 3 for print, 2 for a sharp video.
+
+    Returns:
+        The chart, which shows itself as a cell's last expression. Its options attribute holds
+        the ECharts options built: copy and edit them into a Chart for changes options= can't
+        make.
+
+    Raises:
+        ValueError: the columns differ in length.
+
+    Examples:
+        >>> history = pd.DataFrame({"epoch": [1, 2, 3, 4], "loss": [0.9, 0.5, 0.35, 0.3],
+        ...                         "val_loss": [0.95, 0.6, 0.5, 0.52]})
+        >>> line(history, x="epoch", y=["loss", "val_loss"], title="Training")
+
+        Named series:
+
+        >>> line(history, x="epoch", y={"Train": "loss", "Validation": "val_loss"})
+
+        Long data, one line per run:
+
+        >>> runs = pd.DataFrame({"step": [0, 1, 2] * 2, "reward": [0.1, 0.5, 0.7, 0.2, 0.4, 0.8],
+        ...                      "run": ["a"] * 3 + ["b"] * 3})
+        >>> line(runs, x="step", y="reward", group="run")
+
+        Dates get a time axis:
+
+        >>> prices = pd.DataFrame({"date": pd.date_range("2025-01-01", periods=5),
+        ...                        "close": [101, 103, 102, 106, 105]})
+        >>> line(prices, x="date", y="close")
+
+    See Also:
+        bar: the same data as bars, to compare categories.
+        scatter: points, for two variables without an order.
+        Chart: the ECharts options written by hand.
+    """
+    return _cartesian('line', data, x, y, group, _style(locals()))
 
 
-def line(data: Any = None, x: Any = None, y: Any = None, *, group: Any = None,
-         **style: Unpack[Style]) -> Chart:
-    """Lines of one or more *y* series over *x*: a numeric axis for numbers (e.g. epochs), a time
-    axis for dates, categories otherwise."""
-    return _cartesian('line', data, x, y, group, style)
+def scatter(
+    data: Any = None, x: Any = None, y: Any = None, z: Any = None, *, group: Any = None,
+    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    font: str | None = None, options: Option | dict[str, Any] | None = None,
+    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                   'studio', 'light', 'dark'] | dict = 'notecharts',
+    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
+    pixel_ratio: float | None = None,
+) -> Chart:
+    """Draw points that show how two variables relate, or three in 3D.
 
+    The axes fit the data rather than starting at zero. With z, the points are drawn in 3D
+    with ECharts-GL, which loads by itself (640 KB): drag to rotate, scroll to zoom.
 
-def scatter(data: Any = None, x: Any = None, y: Any = None, z: Any = None, *, group: Any = None,
-            **style: Unpack[Style]) -> Chart:
-    """Points at (*x*, *y*), or in 3D with *z*; one colour per *group* value."""
+    Args:
+        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
+            other data arguments name its columns; without it, they are the values themselves:
+            lists, arrays or Series.
+        x: The horizontal positions.
+        y: The vertical positions.
+        z: The depth positions, for a 3D scatter.
+        group: A column whose values split the data into one series each, named after the
+            value: one per region, run or species. Use it when one column says which series a
+            row belongs to.
+        title: Text above the chart. Without one, the chart moves up into its space.
+        palette: The series colours: a palette name, a list of colours, or palette()
+            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
+            theme's colours. Names are case-insensitive; editors complete all 185, and
+            browse_palettes() shows them. Good ones, by what the colour shows:
+            categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
+            order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
+            distance from a midpoint: "RdBu", "PuOr", "BrBG".
+        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
+            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
+        options: ECharts options merged over the ones built, for anything the keywords don't
+            cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
+            replace; a "series" dict applies to every series.
+        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
+            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
+            "notecharts-dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "light", "dark": ECharts' own looks.
+            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
+            (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
+            700, which suits a notebook. Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
+            percentage needs a parent with a height, which a notebook cell doesn't have, so
+            give a number.
+        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
+            "canvas" (default): fastest, and the one for large data.
+            "svg": vector shapes, so text stays crisp when zoomed or printed.
+            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
+            canvas.
+        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
+            2 for images and 1 for videos, whose recording time grows with their pixels. A
+            number applies everywhere: 3 for print, 2 for a sharp video.
+
+    Returns:
+        The chart, which shows itself as a cell's last expression. Its options attribute holds
+        the ECharts options built: copy and edit them into a Chart for changes options= can't
+        make.
+
+    Raises:
+        ValueError: the columns differ in length.
+
+    Examples:
+        >>> penguins = pd.DataFrame({
+        ...     "species": ["Adelie", "Adelie", "Gentoo", "Gentoo", "Chinstrap", "Chinstrap"],
+        ...     "bill": [39.1, 40.3, 47.5, 49.1, 49.5, 50.2],
+        ...     "mass": [3750, 3800, 5200, 5100, 3650, 3800],
+        ... })
+        >>> scatter(penguins, x="bill", y="mass")
+
+        One colour per species:
+
+        >>> scatter(penguins, x="bill", y="mass", group="species")
+
+        In 3D:
+
+        >>> scatter(x=[1, 2, 3, 4], y=[2, 1, 4, 3], z=[3, 4, 1, 2])
+
+    See Also:
+        line: for y that changes along an ordered x.
+        Chart: the ECharts options written by hand.
+    """
+    style = _style(locals())
     columns = _columns(data, {'x': x, 'y': y, 'z': z, 'group': group})
     groups = columns.pop('group', None)
     points: dict[str | None, list] = {}
@@ -84,9 +336,83 @@ def scatter(data: Any = None, x: Any = None, y: Any = None, z: Any = None, *, gr
                    'series': series}, len(series), style)
 
 
-def histogram(data: Any = None, x: Any = None, *, bins: int | list = 20, **style: Unpack[Style]) -> Chart:
-    """The distribution of *x* in *bins* equal-width bins, or between the given bin edges.
-    Missing values are left out."""
+def histogram(
+    data: Any = None, x: Any = None, *, bins: int | list = 20,
+    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    font: str | None = None, options: Option | dict[str, Any] | None = None,
+    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                   'studio', 'light', 'dark'] | dict = 'notecharts',
+    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
+    pixel_ratio: float | None = None,
+) -> Chart:
+    """Draw how one variable's values are distributed, as counts in bins.
+
+    Each bin holds the values from its left edge up to its right edge, the last bin both edges
+    included. Hovering a bar shows its range and count. To compare the distributions of
+    several groups, use boxplot().
+
+    Args:
+        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
+            other data arguments name its columns; without it, they are the values themselves:
+            lists, arrays or Series.
+        x: The values to count. Missing values (None, NaN) are left out.
+        bins: The number of equal-width bins between the smallest and largest value, or the
+            bin edges: [0, 10, 50, 100]. Values outside the edges are left out.
+        title: Text above the chart. Without one, the chart moves up into its space.
+        palette: The series colours: a palette name, a list of colours, or palette()
+            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
+            theme's colours. Names are case-insensitive; editors complete all 185, and
+            browse_palettes() shows them. Good ones, by what the colour shows:
+            categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
+            order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
+            distance from a midpoint: "RdBu", "PuOr", "BrBG".
+        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
+            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
+        options: ECharts options merged over the ones built, for anything the keywords don't
+            cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
+            replace; a "series" dict applies to every series.
+        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
+            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
+            "notecharts-dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "light", "dark": ECharts' own looks.
+            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
+            (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
+            700, which suits a notebook. Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
+            percentage needs a parent with a height, which a notebook cell doesn't have, so
+            give a number.
+        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
+            "canvas" (default): fastest, and the one for large data.
+            "svg": vector shapes, so text stays crisp when zoomed or printed.
+            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
+            canvas.
+        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
+            2 for images and 1 for videos, whose recording time grows with their pixels. A
+            number applies everywhere: 3 for print, 2 for a sharp video.
+
+    Returns:
+        The chart, which shows itself as a cell's last expression. Its options attribute holds
+        the ECharts options built: copy and edit them into a Chart for changes options= can't
+        make.
+
+    Examples:
+        >>> scores = pd.DataFrame({"score": [52, 61, 64, 68, 70, 71, 75, 78, 83, 91]})
+        >>> histogram(scores, x="score", bins=5)
+
+        Bins of your own:
+
+        >>> histogram(scores, x="score", bins=[50, 60, 70, 80, 90, 100])
+
+    See Also:
+        boxplot: the distributions of several groups side by side.
+        bar: values per category, already counted.
+    """
+    style = _style(locals())
     values = sorted(v for v in _columns(data, {'x': x})['x'] if _is_number(v))
     edges = list(bins) if not isinstance(bins, int) else _even_edges(values, bins)
     counts = [0] * (len(edges) - 1)
@@ -118,10 +444,92 @@ def histogram(data: Any = None, x: Any = None, *, bins: int | list = 20, **style
     }, 1, style)
 
 
-def boxplot(data: Any = None, x: Any = None, y: Any = None, **style: Unpack[Style]) -> Chart:
-    """Box-and-whisker plots of *y*: one box per *x* group, per column in a list of *y*
-    columns, or a single box. Whiskers reach the furthest points within 1.5 IQR of the box;
-    points beyond are drawn as outliers."""
+def boxplot(
+    data: Any = None, x: Any = None, y: Any = None, *,
+    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    font: str | None = None, options: Option | dict[str, Any] | None = None,
+    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                   'studio', 'light', 'dark'] | dict = 'notecharts',
+    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
+    pixel_ratio: float | None = None,
+) -> Chart:
+    """Draw box-and-whisker plots that compare the distributions of several groups.
+
+    Each box spans the middle half of the values, from the first to the third quartile, with a
+    line at the median; quartiles interpolate linearly, as numpy's do. The whiskers reach the
+    furthest values within 1.5 times the box's height, and values beyond them are drawn as
+    outliers. Missing values (None, NaN) are left out.
+
+    Args:
+        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
+            other data arguments name its columns; without it, they are the values themselves:
+            lists, arrays or Series.
+        x: The groups: one box per value, in order of first appearance. Without it, one box
+            per y column.
+        y: The values. With x, one column, split into the groups. Without x, a column for a
+            single box, a list of columns for a box each, or a dict that names each box,
+            {"Before": "score_before", "After": "score_after"}.
+        title: Text above the chart. Without one, the chart moves up into its space.
+        palette: The series colours: a palette name, a list of colours, or palette()
+            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
+            theme's colours. Names are case-insensitive; editors complete all 185, and
+            browse_palettes() shows them. Good ones, by what the colour shows:
+            categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
+            order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
+            distance from a midpoint: "RdBu", "PuOr", "BrBG".
+        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
+            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
+        options: ECharts options merged over the ones built, for anything the keywords don't
+            cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
+            replace; a "series" dict applies to every series.
+        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
+            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
+            "notecharts-dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "light", "dark": ECharts' own looks.
+            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
+            (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
+            700, which suits a notebook. Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
+            percentage needs a parent with a height, which a notebook cell doesn't have, so
+            give a number.
+        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
+            "canvas" (default): fastest, and the one for large data.
+            "svg": vector shapes, so text stays crisp when zoomed or printed.
+            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
+            canvas.
+        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
+            2 for images and 1 for videos, whose recording time grows with their pixels. A
+            number applies everywhere: 3 for print, 2 for a sharp video.
+
+    Returns:
+        The chart, which shows itself as a cell's last expression. Its options attribute holds
+        the ECharts options built: copy and edit them into a Chart for changes options= can't
+        make.
+
+    Raises:
+        ValueError: the columns differ in length.
+
+    Examples:
+        >>> penguins = pd.DataFrame({
+        ...     "species": ["Adelie"] * 4 + ["Gentoo"] * 4,
+        ...     "mass": [3700, 3800, 3450, 4100, 5200, 5100, 4850, 5650],
+        ... })
+        >>> boxplot(penguins, x="species", y="mass")
+
+        One box per column:
+
+        >>> tests = pd.DataFrame({"before": [61, 70, 64, 72, 58], "after": [68, 75, 70, 80, 66]})
+        >>> boxplot(tests, y=["before", "after"])
+
+    See Also:
+        histogram: one distribution in detail.
+    """
+    style = _style(locals())
     if x is not None:
         columns = _columns(data, {'group': x, 'y': y})
         groups: dict[str, list] = {}
@@ -150,11 +558,92 @@ def boxplot(data: Any = None, x: Any = None, y: Any = None, **style: Unpack[Styl
     }, 1, style)
 
 
-def heatmap(data: Any = None, x: Any = None, y: Any = None, value: Any = None,
-            **style: Unpack[Style]) -> Chart:
-    """Coloured cells: *value* at each (*x*, *y*) pair, or a whole matrix such as ``df.corr()``
-    (columns across, index down) when only *data* is given. Values on both sides of zero get a
-    diverging colour scale centred on zero."""
+def heatmap(
+    data: Any = None, x: Any = None, y: Any = None, value: Any = None, *,
+    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    font: str | None = None, options: Option | dict[str, Any] | None = None,
+    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                   'studio', 'light', 'dark'] | dict = 'notecharts',
+    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
+    pixel_ratio: float | None = None,
+) -> Chart:
+    """Draw a grid of cells coloured by value: a matrix, or a value at each pair of categories.
+
+    Use it for correlation and confusion matrices, or a measure by two categories, such as
+    sales by weekday and hour. Up to 200 cells show their value, rounded to two decimals, and
+    the column labels turn sideways when they don't fit. A scale below the grid maps colours
+    to values.
+
+    Args:
+        data: A DataFrame or a dict of columns, read by x, y and value; or, with those left
+            out, a matrix to draw as it is, such as df.corr() or a confusion matrix: its
+            columns across and its index down (numbered rows for a polars frame).
+        x: The column labels, along the bottom.
+        y: The row labels, down the side, the first at the top.
+        value: The cell values. Missing cells stay empty.
+        title: Text above the chart. Without one, the chart moves up into its space.
+        palette: The colour scale, low to high: a palette name, a list of colours, or
+            palette() keywords as a dict, {"palette": "Viridis", "reverse": True}. By default,
+            the theme's scale; values on both sides of zero get a diverging scale centred on
+            zero, where it fades into the background. Names are case-insensitive; editors
+            complete all 185, and browse_palettes() shows them. Good ones:
+            sequential, for low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
+            diverging, for both sides of a midpoint: "RdBu", "PuOr", "BrBG".
+        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
+            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
+        options: ECharts options merged over the ones built, for anything the keywords don't
+            cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
+            replace; a "series" dict applies to every series.
+        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
+            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
+            "notecharts-dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "light", "dark": ECharts' own looks.
+            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
+            (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
+            700, which suits a notebook. Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
+            percentage needs a parent with a height, which a notebook cell doesn't have, so
+            give a number.
+        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
+            "canvas" (default): fastest, and the one for large data.
+            "svg": vector shapes, so text stays crisp when zoomed or printed.
+            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
+            canvas.
+        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
+            2 for images and 1 for videos, whose recording time grows with their pixels. A
+            number applies everywhere: 3 for print, 2 for a sharp video.
+
+    Returns:
+        The chart, which shows itself as a cell's last expression. Its options attribute holds
+        the ECharts options built: copy and edit them into a Chart for changes options= can't
+        make.
+
+    Raises:
+        ValueError: the columns differ in length.
+
+    Examples:
+        A correlation matrix:
+
+        >>> penguins = pd.DataFrame({"bill": [39.1, 47.5, 49.5, 40.3, 49.1],
+        ...                          "flipper": [181, 217, 195, 186, 221],
+        ...                          "mass": [3750, 5200, 3650, 3800, 5100]})
+        >>> heatmap(penguins.corr(), title="Correlation")
+
+        A value at each pair of categories:
+
+        >>> visits = pd.DataFrame({"day": ["Mon", "Mon", "Tue", "Tue"], "hour": ["9", "17", "9", "17"],
+        ...                        "visits": [120, 340, 95, 310]})
+        >>> heatmap(visits, x="hour", y="day", value="visits", palette="Blues")
+
+    See Also:
+        scatter: the points behind a correlation.
+    """
+    style = _style(locals())
     if x is None and y is None and value is None:
         xs, ys = [str(c) for c in data.columns], [str(i) for i in getattr(data, 'index', range(len(data)))]
         cells = [[xc, yc, v] for xc, column in zip(xs, data.columns) for yc, v in zip(ys, data[column])]
@@ -162,17 +651,16 @@ def heatmap(data: Any = None, x: Any = None, y: Any = None, value: Any = None,
         columns = _columns(data, {'x': x, 'y': y, 'value': value})
         xs, ys = _unique(map(str, columns['x'])), _unique(map(str, columns['y']))
         cells = [[str(a), str(b), v] for a, b, v in zip(columns['x'], columns['y'], columns['value'])]
-    style = dict(style)
     present = [v for _, _, v in cells if _is_number(v)] or [0]
     low, high = min(present), max(present)
     diverging = low < 0 < high
     if diverging:
         low, high = -max(-low, high), max(-low, high)
     # A sequential scale comes from the theme's gradientColor; a diverging one depends on the data.
-    if (spec := style.pop('palette', None)) is not None:
+    if (spec := style.pop('palette')) is not None:
         scale = {'inRange': {'color': _colors(spec, 7)}}
     elif diverging:
-        scale = {'inRange': {'color': sample([_DIVERGING[0], _surface(style.get('theme', _THEME)), _DIVERGING[1]], 7)}}
+        scale = {'inRange': {'color': sample([_DIVERGING[0], _surface(theme), _DIVERGING[1]], 7)}}
     else:
         scale = {}
     return _chart({
@@ -189,8 +677,84 @@ def heatmap(data: Any = None, x: Any = None, y: Any = None, value: Any = None,
     }, None, style)
 
 
-def pie(data: Any = None, names: Any = None, values: Any = None, **style: Unpack[Style]) -> Chart:
-    """Slices sized by *values*, labelled by *names*; or ``values={"name": value, ...}``."""
+def pie(
+    data: Any = None, names: Any = None, values: Any = None, *,
+    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    font: str | None = None, options: Option | dict[str, Any] | None = None,
+    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                   'studio', 'light', 'dark'] | dict = 'notecharts',
+    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
+    pixel_ratio: float | None = None,
+) -> Chart:
+    """Draw slices that show the parts of a whole.
+
+    A pie reads well with a few slices of clearly different sizes. To compare similar sizes,
+    or more than about six parts, bar() reads more accurately. Hovering a slice shows its value
+    and percentage, and the legend lists the slices.
+
+    Args:
+        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
+            other data arguments name its columns; without it, they are the values themselves:
+            lists, arrays or Series.
+        names: The slice labels.
+        values: The slice sizes; or, on its own, a dict of {label: size}.
+        title: Text above the chart. Without one, the chart moves up into its space.
+        palette: The series colours: a palette name, a list of colours, or palette()
+            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
+            theme's colours. Names are case-insensitive; editors complete all 185, and
+            browse_palettes() shows them. Good ones, by what the colour shows:
+            categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
+            order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
+            distance from a midpoint: "RdBu", "PuOr", "BrBG".
+        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
+            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
+        options: ECharts options merged over the ones built, for anything the keywords don't
+            cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
+            replace; a "series" dict applies to every series.
+        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
+            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
+            "notecharts-dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "light", "dark": ECharts' own looks.
+            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
+            (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
+            700, which suits a notebook. Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
+            percentage needs a parent with a height, which a notebook cell doesn't have, so
+            give a number.
+        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
+            "canvas" (default): fastest, and the one for large data.
+            "svg": vector shapes, so text stays crisp when zoomed or printed.
+            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
+            canvas.
+        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
+            2 for images and 1 for videos, whose recording time grows with their pixels. A
+            number applies everywhere: 3 for print, 2 for a sharp video.
+
+    Returns:
+        The chart, which shows itself as a cell's last expression. Its options attribute holds
+        the ECharts options built: copy and edit them into a Chart for changes options= can't
+        make.
+
+    Raises:
+        ValueError: the columns differ in length.
+
+    Examples:
+        >>> pie(values={"Yes": 62, "No": 30, "Unsure": 8})
+
+        From a DataFrame:
+
+        >>> answers = pd.DataFrame({"answer": ["Yes", "No", "Unsure"], "count": [62, 30, 8]})
+        >>> pie(answers, names="answer", values="count", title="Would you recommend us?")
+
+    See Also:
+        bar: sizes compared side by side, more accurately.
+    """
+    style = _style(locals())
     if isinstance(values, dict):
         names, values = list(values), list(values.values())
     columns = _columns(data, {'name': names, 'value': values})
@@ -204,11 +768,86 @@ def pie(data: Any = None, names: Any = None, values: Any = None, **style: Unpack
     }, len(columns['value']), style)
 
 
-def radar(data: Any = None, axes: list | None = None, names: Any = None, values: dict | None = None,
-          max: float | list | dict | None = None, **style: Unpack[Style]) -> Chart:
-    """One polygon per row of *data* over the *axes* columns (default: all but *names*), or per
-    entry of ``values={"series name": [value per axis]}``. *max* sets axis maximums: one number,
-    a list, or ``{"axis": max}``; ECharts picks them by default."""
+def radar(
+    data: Any = None, axes: list | None = None, names: Any = None, values: dict | None = None,
+    max: float | list | dict | None = None, *,
+    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    font: str | None = None, options: Option | dict[str, Any] | None = None,
+    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                   'studio', 'light', 'dark'] | dict = 'notecharts',
+    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
+    pixel_ratio: float | None = None,
+) -> Chart:
+    """Draw one polygon per item over several measures, to compare a few items' profiles.
+
+    Each row of data is a polygon and each axis a measure. It reads best with up to about five
+    items and measures on a similar scale; set max to put the measures on one.
+
+    Args:
+        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
+            other data arguments name its columns; without it, they are the values themselves:
+            lists, arrays or Series.
+        axes: The columns to use as axes, in order. Default: every column except names.
+        names: The column that names each polygon. Default: "Series 1", "Series 2", ...
+        values: Instead of data: a dict of {polygon name: [value per axis]}, with axes naming
+            the axes.
+        max: Each axis's maximum: one number for all, a list in axis order, or a dict of
+            {axis: maximum}. By default, ECharts chooses each from the data.
+        title: Text above the chart. Without one, the chart moves up into its space.
+        palette: The series colours: a palette name, a list of colours, or palette()
+            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
+            theme's colours. Names are case-insensitive; editors complete all 185, and
+            browse_palettes() shows them. Good ones, by what the colour shows:
+            categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
+            order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
+            distance from a midpoint: "RdBu", "PuOr", "BrBG".
+        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
+            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
+        options: ECharts options merged over the ones built, for anything the keywords don't
+            cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
+            replace; a "series" dict applies to every series.
+        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
+            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
+            "notecharts-dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "light", "dark": ECharts' own looks.
+            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
+            (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
+            700, which suits a notebook. Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
+            percentage needs a parent with a height, which a notebook cell doesn't have, so
+            give a number.
+        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
+            "canvas" (default): fastest, and the one for large data.
+            "svg": vector shapes, so text stays crisp when zoomed or printed.
+            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
+            canvas.
+        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
+            2 for images and 1 for videos, whose recording time grows with their pixels. A
+            number applies everywhere: 3 for print, 2 for a sharp video.
+
+    Returns:
+        The chart, which shows itself as a cell's last expression. Its options attribute holds
+        the ECharts options built: copy and edit them into a Chart for changes options= can't
+        make.
+
+    Examples:
+        >>> players = pd.DataFrame({"player": ["Ana", "Ben"], "speed": [7, 6], "power": [5, 8],
+        ...                         "skill": [9, 4]})
+        >>> radar(players, names="player", max=10)
+
+        Without a DataFrame:
+
+        >>> radar(axes=["speed", "power", "skill"], values={"Ana": [7, 5, 9], "Ben": [6, 8, 4]}, max=10)
+
+    See Also:
+        bar: the same values grouped by measure, easier to read exactly.
+    """
+    style = _style(locals())
     if values is None:
         rows = _rows(_columns(data, {name: name for name in axes or getattr(data, 'columns', data) if name != names}))
         axes = list(rows[0]) if rows else []
@@ -230,7 +869,12 @@ def radar(data: Any = None, axes: list | None = None, names: Any = None, values:
     }, len(values), style)
 
 
-def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: Style,
+def _style(arguments: dict[str, Any]) -> dict[str, Any]:
+    """The shared keywords from a template's arguments, which are its ``locals()`` on entry."""
+    return {name: arguments[name] for name in STYLE_KEYWORDS}
+
+
+def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str, Any],
                stack: bool = False, horizontal: bool = False) -> Chart:
     def flip(a, b):  # horizontal charts put categories on the y axis
         return (b, a) if horizontal else (a, b)
@@ -270,13 +914,13 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: Style,
     }, len(series), style)
 
 
-def _chart(base: dict, n_colors: int | None, style: Style) -> Chart:
+def _chart(base: dict, n_colors: int | None, style: dict[str, Any]) -> Chart:
     """Apply the shared keywords and make the Chart; *n_colors* is how many series colours the
     palette provides (None when a template uses the palette itself)."""
     style = dict(style)
-    if (title := style.pop('title', None)) is not None:
+    if (title := style.pop('title')) is not None:
         base['title'] = {'text': title}
-    if (font := style.pop('font', None)) is not None:
+    if (font := style.pop('font')) is not None:
         base['textStyle'] = {'fontFamily': font}
     if (spec := style.pop('palette', None)) is not None and n_colors:
         base['color'] = _colors(spec, n_colors)
@@ -287,7 +931,7 @@ def _chart(base: dict, n_colors: int | None, style: Style) -> Chart:
         {'bottom': 80} if 'visualMap' in base else {} if base.get('legend', {}).get('show') else {'bottom': 24})
     if 'xAxis' in base and grid:
         base['grid'] = grid
-    return Chart(merge(base, style.pop('options', None) or {}), **{'theme': _THEME, 'width': _WIDTH, **style})
+    return Chart(merge(base, style.pop('options') or {}), **style)
 
 
 def _colors(spec: Any, n: int) -> list[str]:

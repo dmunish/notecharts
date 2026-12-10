@@ -1,7 +1,5 @@
 """Python values to JavaScript source that is safe to place inside an HTML ``<script>``."""
 
-from __future__ import annotations
-
 import datetime
 import json
 import math
@@ -15,7 +13,36 @@ _PLAIN = {str, int, bool, type(None)}
 
 
 class JS:
-    """Raw JavaScript (e.g. a formatter function) placed unquoted into the chart options."""
+    """A JavaScript function or expression, for options that take one, such as formatters.
+
+    Use it wherever the ECharts docs accept a function: formatter, valueFormatter,
+    renderItem, symbolSize, itemStyle.color, animationDelay. The code is placed in the
+    options as written, unquoted. Inside it, the echarts global is available:
+    echarts.format.addCommas(v), echarts.time.format(v, '{yyyy}-{MM}-{dd}').
+
+    Often a string template does the job without JavaScript: "{b}: {c} ({d}%)" or
+    "{value} °C". JS runs in the notebook page and in exports, so use only code you trust. A
+    chart that holds JS can't render where the page forbids eval (a strict Content Security
+    Policy); one without it can.
+
+    Args:
+        js: The JavaScript source, such as "v => '$' + v.toFixed(2)".
+
+    Examples:
+        A currency axis and tooltip:
+
+        >>> Chart({
+        ...     "tooltip": {"trigger": "axis", "valueFormatter": JS("v => '$' + v.toLocaleString()")},
+        ...     "xAxis": {"type": "category", "data": ["Mon", "Tue", "Wed"]},
+        ...     "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v")}},
+        ...     "series": [{"type": "bar", "data": [1200, 2000, 1500]}],
+        ... })
+
+        Colour each bar by its value:
+
+        >>> bar(x=["a", "b", "c"], y=[30, 70, 50],
+        ...     options={"series": {"itemStyle": {"color": JS("p => p.value > 60 ? '#4766e5' : '#9ca3af'")}}})
+    """
 
     def __init__(self, js: str) -> None:
         self.js = js

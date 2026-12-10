@@ -1,6 +1,8 @@
 """Named palettes: the Palettable object behind each name, and their Literal for completion."""
 
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
+
+from typing_extensions import TypeAliasType
 
 PALETTES = {
     "Accent": "colorbrewer.qualitative.Accent_8",
@@ -190,7 +192,7 @@ PALETTES = {
     "red": "cubehelix.red_16"
 }
 
-PaletteName = Literal[
+_NAMES = Literal[
     "Accent", "Acton", "agGrnYl", "agSunset", "Algae", "Amp", "Antique",
     "Aquatic1", "Aquatic2", "Aquatic3", "ArmyRose", "Balance", "Bamako",
     "Batlow", "Berlin", "Bilbao", "BluGrn", "Blues", "Blues10", "Blues7",
@@ -222,3 +224,10 @@ PaletteName = Literal[
     "Turku", "Vik", "Viridis", "Vivid", "YlGn", "YlGnBu", "YlOrBr", "YlOrRd",
     "Zissou"
 ]
+
+# Signatures show the name rather than all 185 values: editors print a plain alias by name, and
+# notebooks print a TypeAliasType by name, where they would expand a plain one. Both complete the names.
+if TYPE_CHECKING:
+    PaletteName = _NAMES
+else:
+    PaletteName = TypeAliasType('PaletteName', _NAMES)

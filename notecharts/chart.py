@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import base64
 import hashlib
 import html
@@ -45,27 +43,133 @@ _GEOJSON_TYPES = {'FeatureCollection', 'Feature', 'GeometryCollection', 'Point',
                   'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'}
 
 
-class Chart:
-    """An Apache ECharts chart; *options* are written as in the ECharts docs.
+class Image(bytes):
+    """An image file's bytes, returned by Chart.to_image().
 
-    A chart shows itself as a cell's last expression (or with ``display(chart)``).
+    It shows the image as a cell's last expression, at the chart's width and height.
+
+    Write it to a file with Path("chart.png").write_bytes(image), or use Chart.save() instead.
+
+    Attributes:
+        format: "png", "jpeg" or "svg".
+    """
+
+    def __new__(cls, data: bytes, format: str, width: str, height: str):
+        image = super().__new__(cls, data)
+        image.format = format
+        image.size = {k: v for k, v in (('width', _pixels(width)), ('height', _pixels(height))) if v}
+        return image
+
+    def _repr_png_(self):
+        return (bytes(self), self.size) if self.format == 'png' else None
+
+    def _repr_jpeg_(self):
+        return (bytes(self), self.size) if self.format == 'jpeg' else None
+
+    def _repr_svg_(self):
+        return self.decode() if self.format == 'svg' else None
+
+
+class Video(Image):
+    """A video file's bytes, returned by Chart.to_video().
+
+    It plays, looping, as a cell's last expression, at the chart's width and height.
+
+    Write it to a file with Path("chart.mp4").write_bytes(video), or use Chart.save() instead.
+
+    Attributes:
+        format: "gif", "mp4" or "webp".
+    """
+
+    def _repr_html_(self) -> str:
+        source = f"data:{'video' if self.format == 'mp4' else 'image'}/{self.format};base64,{base64.b64encode(self).decode()}"
+        size = ''.join(f' {name}="{value}"' for name, value in self.size.items())
+        if self.format == 'mp4':
+            return f'<video src="{source}"{size} autoplay loop muted playsinline controls></video>'
+        return f'<img src="{source}"{size}>'
+
+
+class Chart:
+    """Draw an Apache ECharts chart from options written as in the ECharts docs.
+
+    Write the options as a Python dict, exactly as the ECharts option reference
+    (https://echarts.apache.org/en/option.html) and its examples write them in JavaScript. The
+    chart shows itself when it is a cell's last expression; elsewhere, call display(chart). It
+    resizes with its container.
+
+    Python values can stand in for the JSON ECharts expects, anywhere in the options:
+
+    - A pandas or polars DataFrame becomes rows of {column: value}, for dataset.source. A pandas
+      index is dropped: call df.reset_index() to keep it.
+    - numpy arrays, Series and Index become lists; a 2D array becomes a list of rows.
+    - datetime, date and Timestamp values become ISO strings, which ECharts reads as the
+      viewer's local time.
+    - NaN, inf and NaT become null, which ECharts draws as a gap.
+    - GeoJSON, a GeoDataFrame or a shapely shape becomes a map, wherever ECharts expects a map
+      name ("map": geojson). There is no registerMap to call.
+    - JS("...") is a JavaScript function, such as a formatter.
 
     Args:
-        options: The ECharts option dict. It is copied, never modified. Python values may stand
-            in for the JSON ECharts expects: DataFrames as rows (for ``dataset.source``),
-            numpy/pandas arrays as lists, dates as ISO strings, NaN as ``null``, and GeoJSON or a
-            GeoDataFrame wherever a map name goes (``"map": geojson``). Use ``JS`` for
-            JavaScript functions.
-        width: CSS width; numbers are pixels.
-        height: CSS height; numbers are pixels.
-        theme: a built-in theme name (``ThemeName``: one of notecharts' looks, such as
-            ``"notecharts"`` (the default), ``"editorial"`` or ``"paper"``, or stock ECharts'
-            ``"light"`` and ``"dark"``), or an ECharts theme object (e.g. from the ECharts Theme
-            Builder).
-        renderer: ``"canvas"`` or ``"svg"``.
-        pixel_ratio: Pixel density of the chart and everything exported from it. By default the
-            screen's own in the notebook, 2 for images and 1 for videos, whose every frame costs
-            time in proportion to its pixels.
+        options: The ECharts options. They are copied, never modified.
+        width: The chart's width: a number of pixels, or a CSS size such as "100%" or "60vh".
+            Default "100%", the width of the output cell. Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
+            percentage needs a parent with a height, which a notebook cell doesn't have, so
+            give a number.
+        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
+            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
+            "notecharts-dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "light", "dark": ECharts' own looks.
+            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
+            (https://echarts.apache.org/en/theme-builder.html).
+        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
+            "canvas" (default): fastest, and the one for large data.
+            "svg": vector shapes, so text stays crisp when zoomed or printed.
+            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
+            canvas.
+        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
+            2 for images and 1 for videos, whose recording time grows with their pixels. A
+            number applies everywhere: 3 for print, 2 for a sharp video.
+
+    Raises:
+        TypeError: options is not a dict.
+        ValueError: theme or renderer is not one of the values above.
+
+    Attributes:
+        options: The options as plain JSON values (lists, strings, numbers, dicts), ready to
+            read, edit and pass to a new Chart.
+
+    Examples:
+        A bar chart, written as in the ECharts docs:
+
+        >>> Chart({
+        ...     "xAxis": {"type": "category", "data": ["Mon", "Tue", "Wed"]},
+        ...     "yAxis": {},
+        ...     "series": [{"type": "bar", "data": [120, 200, 150]}],
+        ... })
+
+        A DataFrame as the dataset, with each series picking its columns by name:
+
+        >>> week = pd.DataFrame({"day": ["Mon", "Tue", "Wed"], "sales": [120, 200, 150],
+        ...                      "costs": [90, 110, 120]})
+        >>> Chart({
+        ...     "dataset": {"source": week},
+        ...     "xAxis": {"type": "category"},
+        ...     "yAxis": {},
+        ...     "tooltip": {"trigger": "axis"},
+        ...     "series": [{"type": "bar", "encode": {"x": "day", "y": "sales"}},
+        ...                {"type": "line", "encode": {"x": "day", "y": "costs"}}],
+        ... }, width=600, height=360, theme="editorial")
+
+    See Also:
+        bar, line, scatter, histogram, boxplot, heatmap, pie, radar: a chart from a DataFrame
+            in one call, with options to read and adapt.
+        JS: JavaScript functions, such as formatters, inside options.
+        palette, gradient: colours for any colour option.
     """
 
     def __init__(
@@ -74,8 +178,9 @@ class Chart:
         *,
         width: str | int = '100%',
         height: str | int = 500,
-        theme: ThemeName | dict = 'notecharts',
-        renderer: Renderer = 'canvas',
+        theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                       'studio', 'light', 'dark'] | dict = 'notecharts',
+        renderer: Literal['canvas', 'svg'] = 'canvas',
         pixel_ratio: float | None = None,
     ):
         if not isinstance(options, dict):
@@ -91,22 +196,101 @@ class Chart:
         self.pixel_ratio = pixel_ratio
 
     def to_html(self) -> str:
-        """The chart as an HTML fragment (a ``<div>`` and a ``<script>``). It loads ECharts and the
-        fonts from the internet, unless ``NOTECHARTS_OFFLINE`` is set: then it embeds them."""
+        """Return the chart as an HTML fragment, a <div> and a <script>, to put in a web page.
+
+        The fragment loads ECharts from jsDelivr and the fonts from Google Fonts, so the page
+        needs internet. With the environment variable NOTECHARTS_OFFLINE=1 it embeds them
+        instead, which adds 1.5-2.5 MB. For a whole page that opens offline, use
+        save("chart.html").
+
+        Returns:
+            The HTML fragment.
+        """
         return self._html()
 
-    def to_image(self, format: ImageFormat = 'png') -> Image:
-        """Render with a local headless Chromium-based browser (``NOTECHARTS_BROWSER`` picks
-        one). Returns the image bytes, which also show the image as a cell's last expression."""
+    def to_image(self, format: Literal['png', 'jpeg', 'svg'] = 'png') -> Image:
+        """Render the chart as an image.
+
+        The chart is drawn in a headless Chromium-based browser on this machine, with animation
+        off and without the toolbox: the browser named by the environment variable
+        NOTECHARTS_BROWSER, else the one install_browser() downloaded, else Chrome, Edge,
+        Brave, Chromium or another installed one. The first export starts the browser and
+        caches ECharts and the fonts; later ones take under a second, offline too.
+
+        An image is width x height times pixel_ratio, which is 2 unless set: a 600 x 360
+        chart gives a 1200 x 720 PNG. Give width and height in pixels.
+
+        Args:
+            format: The image format:
+                "png" (default): for notebooks, documents, slides and the web.
+                "jpeg": smaller for busy images, but text gets fuzzy edges.
+                "svg": vector, for papers and print; it scales without blurring and its
+                    text stays selectable.
+
+        Returns:
+            The image file's bytes, which show the image as a cell's last expression.
+
+        Raises:
+            RuntimeError: no browser could start (call install_browser(), or set
+                NOTECHARTS_BROWSER), or the chart failed to render; the message has the
+                JavaScript error.
+
+        Examples:
+            >>> chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150], width=600, height=360)
+            >>> chart.to_image()
+            >>> chart.to_image("svg")
+
+        See Also:
+            save: write an image, a video or a page to a file.
+        """
         format = _choice(format, ImageFormat, 'format')
         return Image(render_image(_PAGE.format(self._html(export=format))), format, self.width, self.height)
 
-    def to_video(self, format: VideoFormat = 'gif', *, fps: float = 25, duration: float | None = None) -> Video:
-        """Record the chart's animation (its entry, a playing timeline) frame by frame with
-        a local headless browser, and encode it with ffmpeg (``pip install "notecharts[video]"``, or
-        ffmpeg on ``PATH``). It runs for *duration* seconds, or by default until the animation has
-        finished and then a second more. Returns the file's bytes, which also play as a cell's last
-        expression."""
+    def to_video(self, format: Literal['gif', 'mp4', 'webp'] = 'gif', *, fps: float = 25,
+                 duration: float | None = None) -> Video:
+        """Record the chart's animation as a video.
+
+        It records what ECharts animates: the chart's entry, and a timeline playing through
+        its periods once. Set the motion in the options, as in ECharts: animationDuration,
+        animationEasing, animationDelay and timeline.playInterval. Frames are drawn in the
+        same headless browser as images, on a clock notecharts steps, so a video comes out the
+        same on every run and machine; a slow machine only takes longer.
+
+        A video is width x height times pixel_ratio, which is 1 unless set. Give width and
+        height in pixels, and pixel_ratio=2 for slides, at about twice the recording time.
+
+        Encoding needs ffmpeg: the first with the format's encoder, on PATH (Colab, conda and
+        most Linux images have one) or installed by pip install "notecharts[video]".
+
+        Args:
+            format: The video format:
+                "gif" (default): plays wherever images do, such as READMEs, chat and email;
+                    256 colours a frame, so gradients and glows band.
+                "mp4": the smallest by far, for slides, social posts and pages.
+                "webp": lossless and smaller than a GIF, for the web and GitHub; not every
+                    app plays it.
+            fps: Frames per second.
+            duration: Seconds to record. By default, until nothing moves and a playing
+                timeline has reached its last period, then one second more, so the finished
+                chart can be read before a GIF loops. Endless motion, such as effectScatter
+                ripples or ECharts-GL's autoRotate, needs it.
+
+        Returns:
+            The video file's bytes, which play as a cell's last expression.
+
+        Raises:
+            ValueError: fps or duration is not positive.
+            RuntimeError: no ffmpeg with the format's encoder was found (the message lists
+                each one tried), no browser could start, the chart failed to render, or it
+                was still animating after 60 seconds without a duration.
+
+        Examples:
+            >>> chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150], width=600, height=360)
+            >>> chart.to_video("mp4", duration=2)
+
+        See Also:
+            save: write the video to a file.
+        """
         format = _choice(format, VideoFormat, 'format')
         if fps <= 0 or duration is not None and duration <= 0:
             raise ValueError('fps and duration must be positive.')
@@ -114,11 +298,34 @@ class Chart:
         data = encode(format, fps, lambda: render_video(page, fps, duration))
         return Video(data, format, self.width, self.height)
 
-    def save(self, path: str | os.PathLike, format: SaveFormat | None = None, *,
+    def save(self, path: str | os.PathLike,
+             format: Literal['png', 'jpeg', 'svg', 'gif', 'mp4', 'webp', 'html'] | None = None, *,
              fps: float = 25, duration: float | None = None) -> None:
-        """Write the chart to *path* as an image, a video (``fps`` and ``duration`` as in
-        ``to_video``), or an HTML page that embeds ECharts and the fonts, so it opens offline. The
-        format defaults to *path*'s suffix."""
+        """Write the chart to a file: an image, a video, or a web page that opens offline.
+
+        Images and videos are made as by to_image() and to_video(). A page embeds ECharts and
+        the fonts (1.5-2.5 MB), so it opens in any browser without internet.
+
+        Args:
+            path: The file to write.
+            format: The file format. By default, path's suffix: ".png", ".jpeg", ".svg",
+                ".gif", ".mp4", ".webp" or ".html". ".jpg" isn't recognised: use ".jpeg".
+            fps: Frames per second.
+            duration: Seconds to record. By default, until nothing moves and a playing
+                timeline has reached its last period, then one second more, so the finished
+                chart can be read before a GIF loops. Endless motion, such as effectScatter
+                ripples or ECharts-GL's autoRotate, needs it.
+
+        Raises:
+            ValueError: the format is not one of those above.
+            RuntimeError: as for to_image() and to_video().
+
+        Examples:
+            >>> chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150], width=600, height=360)
+            >>> chart.save("sales.png")
+            >>> chart.save("sales.html")
+            >>> chart.save("figure", format="svg")
+        """
         format = _choice(format or Path(path).suffix.lstrip('.').lower(), SaveFormat, 'format')
         if format == 'html':
             data = _PAGE.format(self._html(source='inline')).encode()
@@ -145,9 +352,28 @@ class Chart:
         return {key: self._name_maps(value) if isinstance(value, (dict, list)) and key not in ('data', 'source')
                 else value for key, value in node.items()}
 
-    def widget(self) -> ChartWidget:
-        """The chart as a live widget (needs ``pip install "notecharts[widget]"``): ``update()``
-        it with new options, which ECharts animates to, and read the last click from ``clicked``."""
+    def widget(self) -> 'ChartWidget':
+        """Return the chart as a live widget, which Python can redraw and read clicks from.
+
+        Show the widget as a cell's last expression, then call its update() with new options
+        or a new Chart: ECharts animates from what is shown to them. Its clicked attribute
+        holds the last item clicked. A widget is drawn by the running kernel, so a notebook
+        reopened without running it, or exported to HTML, shows no chart there; for a chart
+        that stays, redraw an ordinary one with IPython's display(chart, display_id=True).
+
+        Needs pip install "notecharts[widget]".
+
+        Returns:
+            ChartWidget: the live chart.
+
+        Raises:
+            ImportError: anywidget isn't installed.
+
+        Examples:
+            >>> w = line(x=[1, 2, 3], y=[3, 1, 2]).widget()
+            >>> w.update(bar(x=["a", "b", "c"], y=[3, 1, 2]))
+            >>> w.clicked
+        """
         from .widget import ChartWidget
         return ChartWidget(self)
 
@@ -180,36 +406,6 @@ class Chart:
             f'<div id="{config["id"]}" style="{style}"></div>\n'
             f'<script>\n({_SCRIPT})({to_json(config)}, {self._payload()});\n</script>'
         )
-
-
-class Image(bytes):
-    """Image bytes that display themselves in a notebook, at the chart's CSS size."""
-
-    def __new__(cls, data: bytes, format: str, width: str, height: str):
-        image = super().__new__(cls, data)
-        image.format = format
-        image.size = {k: v for k, v in (('width', _pixels(width)), ('height', _pixels(height))) if v}
-        return image
-
-    def _repr_png_(self):
-        return (bytes(self), self.size) if self.format == 'png' else None
-
-    def _repr_jpeg_(self):
-        return (bytes(self), self.size) if self.format == 'jpeg' else None
-
-    def _repr_svg_(self):
-        return self.decode() if self.format == 'svg' else None
-
-
-class Video(Image):
-    """Video bytes that play themselves in a notebook, looping, at the chart's CSS size."""
-
-    def _repr_html_(self) -> str:
-        source = f"data:{'video' if self.format == 'mp4' else 'image'}/{self.format};base64,{base64.b64encode(self).decode()}"
-        size = ''.join(f' {name}="{value}"' for name, value in self.size.items())
-        if self.format == 'mp4':
-            return f'<video src="{source}"{size} autoplay loop muted playsinline controls></video>'
-        return f'<img src="{source}"{size}>'
 
 
 def _uses_gl(node: Any) -> bool:

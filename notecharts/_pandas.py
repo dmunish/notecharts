@@ -10,7 +10,7 @@ from typing import Any
 from . import templates
 from ._merge import merge
 from .chart import Chart
-from .templates import Style
+from .templates import STYLE_KEYWORDS
 
 _UNSUPPORTED_KINDS = {'kde': 'histogram', 'hexbin': 'a heatmap of binned counts'}
 
@@ -30,7 +30,7 @@ def plot(data: Any, kind: str = 'line', x: Any = None, y: Any = None, **kwargs: 
     ys = [str(c) for c in data.select_dtypes('number').columns if str(c) != x] if y is None else (
         [str(y)] if isinstance(y, (str, int)) else [str(c) for c in y])
 
-    style: dict[str, Any] = {k: kwargs.pop(k) for k in list(kwargs) if k in Style.__optional_keys__}
+    style: dict[str, Any] = {k: kwargs.pop(k) for k in list(kwargs) if k in STYLE_KEYWORDS}
     extra: dict[str, Any] = {}
     if 'color' in kwargs:
         color = kwargs.pop('color')
