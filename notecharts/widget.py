@@ -1,7 +1,5 @@
 """``Chart.widget()``: a chart that stays live, so Python can update it and read clicks back."""
 
-from __future__ import annotations
-
 import json
 from typing import Any
 
@@ -43,7 +41,22 @@ export default {
 
 
 class ChartWidget(anywidget.AnyWidget):
-    """A live chart. ``update()`` redraws it in place; ``clicked`` holds the last clicked item."""
+    """A live chart that Python can redraw and read clicks from, made by Chart.widget().
+
+    Show it as a cell's last expression. It is drawn by the running kernel, so a notebook
+    reopened without running it, or exported to HTML, shows no chart there.
+
+    Attributes:
+        chart: The Chart shown now.
+        clicked: The last item clicked, or None: a dict of seriesIndex, seriesName (None for a
+            series without a name), name, dataIndex and value. Watch it with
+            widget.observe(callback, names="clicked").
+
+    Examples:
+        >>> w = line(x=[1, 2, 3], y=[3, 1, 2]).widget()
+        >>> w.update(bar(x=["a", "b", "c"], y=[3, 1, 2]))
+        >>> w.clicked
+    """
 
     _esm = _SCRIPT + _RENDER
     config = traitlets.Dict().tag(sync=True)
@@ -58,8 +71,20 @@ class ChartWidget(anywidget.AnyWidget):
         self.update(chart)
 
     def update(self, chart: Chart | dict[str, Any]) -> None:
-        """Show *chart*, or new options with the current chart's size, theme and renderer.
-        ECharts animates from what is shown to the new options."""
+        """Redraw the widget with a new chart, or with new options.
+
+        ECharts animates from what is shown to the new options, which replace the old ones
+        rather than merge into them. To morph one chart type into another, such as bars into
+        a pie, give the series the same id and "universalTransition": True.
+
+        Args:
+            chart: A Chart, whose size, theme and renderer the widget takes; or ECharts
+                options, drawn with the widget's current size, theme and renderer.
+
+        Examples:
+            >>> w = bar(x=["a", "b", "c"], y=[3, 1, 2]).widget()
+            >>> w.update({**w.chart.options, "series": [{"type": "bar", "data": [1, 2, 3]}]})
+        """
         if not isinstance(chart, Chart):
             old = self.chart
             chart = Chart(chart, width=old.width, height=old.height, theme=old.theme,

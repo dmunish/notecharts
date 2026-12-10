@@ -10,7 +10,7 @@ SET2 = ['#66c2a5', '#fc8d62', '#8da0cb', '#e78ac3', '#a6d854', '#ffd92f', '#e5c4
 
 
 def test_every_named_palette_loads_and_is_typed():
-    assert set(get_args(PaletteName)) == set(PALETTES)
+    assert set(get_args(PaletteName.__value__)) == set(PALETTES)
     for name in PALETTES:
         assert len(palette(name, 3)) == 3
 

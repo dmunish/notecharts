@@ -1,0 +1,111 @@
+"""Docstrings are the reference users read in notebooks and editors, so they must be complete,
+plain enough for every tool to show, in sync where shared, and their examples must run."""
+
+import ast
+import inspect
+import re
+import sys
+import textwrap
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import notecharts
+from notecharts import Chart
+from notecharts import chart as chart_module
+from notecharts.chart import Image, ImageFormat, Renderer, SaveFormat, Video, VideoFormat
+from notecharts.themes import ThemeName
+from notecharts.widget import ChartWidget
+
+sys.path.insert(0, str(Path(__file__).parents[1] / 'scripts'))
+import sync_docstrings  # noqa: E402
+
+CLASSES = {'Chart': Chart, 'Image': Image, 'Video': Video, 'ChartWidget': ChartWidget}
+PUBLIC = {name: getattr(notecharts, name) for name in notecharts.__all__ if name != 'Option'} | CLASSES
+PUBLIC |= {f'{name}.{method}': f for name, cls in CLASSES.items() for method, f in vars(cls).items()
+           if not method.startswith('_') and inspect.isfunction(f)}
+DOCUMENTED_PARAMETERS = [name for name, obj in PUBLIC.items() if name not in ('Image', 'Video', 'ChartWidget')]
+SKIP_EXAMPLES = {'install_browser'}  # downloads 120 MB
+
+
+def doc(name: str) -> str:
+    return inspect.getdoc(PUBLIC[name])
+
+
+def test_shared_entries_match_their_source():
+    assert sync_docstrings.main(check=True) == [], 'run scripts/sync_docstrings.py'
+
+
+@pytest.mark.parametrize('name', DOCUMENTED_PARAMETERS)
+def test_every_parameter_is_documented_in_order(name):
+    parameters = [p for p in inspect.signature(PUBLIC[name]).parameters if p != 'self']
+    documented = list(sync_docstrings.entries(sync_docstrings.sections(doc(name)).get('Args', [])))
+    assert documented == parameters
+
+
+CHOICES = {'theme': ThemeName | dict, 'renderer': Renderer}
+FORMATS = {'Chart.to_image': ImageFormat, 'Chart.to_video': VideoFormat, 'Chart.save': SaveFormat | None}
+ALIASES = {'ThemeName', 'Renderer', 'ImageFormat', 'VideoFormat', 'SaveFormat'}
+
+
+@pytest.mark.parametrize('name', DOCUMENTED_PARAMETERS)
+def test_signatures_spell_out_their_choices_and_defaults(name):
+    """Editors print a signature as written: an alias shows its name, not its values, and a
+    constant default its name, not its value. So both are written out, and kept equal to the alias."""
+    function = PUBLIC[name].__init__ if inspect.isclass(PUBLIC[name]) else PUBLIC[name]
+    hints = {name: p.annotation for name, p in inspect.signature(function).parameters.items()}
+    for parameter, expected in CHOICES.items() | ({'format': FORMATS[name]}.items() if name in FORMATS else set()):
+        if parameter in hints:
+            assert hints[parameter] == expected, parameter
+    node = ast.parse(textwrap.dedent(inspect.getsource(function))).body[0]
+    defaults = [d for d in node.args.defaults + node.args.kw_defaults if d is not None]
+    assert all(isinstance(d, ast.Constant) for d in defaults)
+    assert not {n.id for n in ast.walk(node.args) if isinstance(n, ast.Name)} & ALIASES
+
+
+@pytest.mark.parametrize('name', PUBLIC)
+def test_docstrings_are_plain_text_every_tool_shows(name):
+    text = doc(name)
+    summary, _, rest = text.partition('\n')
+    assert summary.endswith('.') and (not rest or rest.startswith('\n')), 'a one-line summary'
+    assert '``' not in text, 'reST literals show raw in Jupyter: write the code plainly'
+    assert not re.search(r'(?<![\w*])\*\w[^*\n]*\*(?![\w*])', text), '*emphasis* shows raw: write the name plainly'
+
+
+def examples(text: str) -> list[tuple[str, str]]:
+    """Each statement's code and the output written under it."""
+    result, lines = [], [line.strip() for line in text.split('\n')]
+    for i, line in enumerate(lines):
+        if line.startswith('>>> '):
+            code = [line[4:]]
+            j = i + 1
+            while j < len(lines) and lines[j].startswith('...'):
+                code.append(lines[j][4:])
+                j += 1
+            output = []
+            while j < len(lines) and lines[j] and not lines[j].startswith('>>>'):
+                output.append(lines[j])
+                j += 1
+            result.append(('\n'.join(code), '\n'.join(output)))
+    return result
+
+
+@pytest.mark.parametrize('name', [n for n in PUBLIC if '>>>' in doc(n) and n not in SKIP_EXAMPLES])
+def test_examples_run_render_and_show_their_output(name, run_js, tmp_path, monkeypatch):
+    monkeypatch.setattr(chart_module, 'render_image', lambda page: b'')
+    monkeypatch.setattr(chart_module, 'encode', lambda format, fps, frames: b'')
+    monkeypatch.chdir(tmp_path)
+    namespace = {'pd': pd, 'np': np, 'nc': notecharts, 'Option': notecharts.Option, **PUBLIC}
+    for code, output in examples(doc(name)):
+        tree = ast.parse(code)
+        if isinstance(tree.body[-1], ast.Expr):
+            value = eval(compile(ast.Expression(tree.body[-1].value), name, 'eval'), namespace)
+            if isinstance(value, Chart):
+                assert run_js(value)['error'] is None, code
+            if output:
+                assert repr(value) == output, code
+        else:
+            assert not output, code
+            exec(compile(tree, name, 'exec'), namespace)

@@ -188,6 +188,19 @@ def merged_option() -> dict:
     return properties
 
 
+ROOT_DOC = """ECharts options, typed so editors complete and check them.
+
+    Annotate a variable as Option, and VS Code and PyCharm complete its keys, suggest
+    values such as "cubicOut", and show each key's ECharts docs on hover; after "type": "bar"
+    in a series, bar keys complete. Unknown keys are always allowed, so valid ECharts never
+    fails to check. At runtime it is a plain dict.
+
+    Examples:
+        >>> options: Option = {"title": {"text": "Sales"},
+        ...                    "series": [{"type": "line", "data": [1, 2, 3]}]}
+        >>> Chart(options)"""
+
+
 def main() -> None:
     stub = Stub()
     fields = []
@@ -196,7 +209,7 @@ def main() -> None:
         annotation = stub.component(stub.annotation(node, 'Series' if key == 'series' else camel(key), anchor, key))
         fields.append(f'    {key}: {annotation}\n    """{doc(node, DOCS + anchor)}"""')
     root = ('class Option(TypedDict, total=False, extra_items=Any):\n'
-            f'    """An ECharts option.\n\n    {DOCS}option.html\n    """\n' + '\n'.join(fields) + '\n')
+            f'    """{ROOT_DOC}\n\n    {DOCS}option.html\n    """\n' + '\n'.join(fields) + '\n')
     OUT.write_text(HEADER + '\n\n' + '\n\n'.join(stub.classes + [root]), encoding='utf-8', newline='\n')
     print(f'{OUT.name}: {len(stub.classes) + 1} classes, {OUT.stat().st_size / 1e6:.2f} MB')
 

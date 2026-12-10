@@ -33437,7 +33437,17 @@ Default: `10`"""
 
 
 class Option(TypedDict, total=False, extra_items=Any):
-    """An ECharts option.
+    """ECharts options, typed so editors complete and check them.
+
+    Annotate a variable as Option, and VS Code and PyCharm complete its keys, suggest
+    values such as "cubicOut", and show each key's ECharts docs on hover; after "type": "bar"
+    in a series, bar keys complete. Unknown keys are always allowed, so valid ECharts never
+    fails to check. At runtime it is a plain dict.
+
+    Examples:
+        >>> options: Option = {"title": {"text": "Sales"},
+        ...                    "series": [{"type": "line", "data": [1, 2, 3]}]}
+        >>> Chart(options)
 
     https://echarts.apache.org/en/option.html
     """

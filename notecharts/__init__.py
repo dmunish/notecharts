@@ -1,4 +1,26 @@
-"""Apache ECharts in Jupyter, VS Code and Colab, written exactly as in the ECharts docs."""
+"""Apache ECharts in Jupyter, VS Code and Colab, with options written exactly as in the ECharts docs.
+
+Two ways to make a chart:
+
+- Chart(options) draws ECharts options written as a Python dict, as the option reference
+  (https://echarts.apache.org/en/option.html) and the examples gallery write them in
+  JavaScript. DataFrames, arrays, dates and GeoJSON can go straight into them.
+- bar, line, scatter, histogram, boxplot, heatmap, pie and radar draw a DataFrame in one call,
+  and build ordinary options that chart.options shows, to read and adapt.
+
+Colour: palette() and gradient() return colours for any colour option; browse_palettes() shows
+the 185 palettes. JS("...") puts a JavaScript function, such as a formatter, into options.
+
+A chart shows itself as a cell's last expression. chart.save("chart.png") writes an image,
+a video (".mp4", ".gif", ".webp") or an offline web page (".html"); install_browser() gets a
+browser for exports on machines without one, such as Colab.
+
+Examples:
+    >>> import notecharts as nc
+    >>> nc.Chart({"xAxis": {"type": "category", "data": ["Mon", "Tue", "Wed"]}, "yAxis": {},
+    ...           "series": [{"type": "line", "data": [150, 230, 224]}]})
+    >>> nc.bar(x=["Mon", "Tue", "Wed"], y=[150, 230, 224], title="Visits")
+"""
 
 from importlib.metadata import version as _version
 
