@@ -380,6 +380,11 @@ def test_3d_charts_export_after_echarts_gl_has_drawn():
     assert image.crop((0, 0, 400, 40)).getextrema()[0] > 240  # a blank band above the box, not a close-up
 
 
+def test_images_are_captured_after_the_frames_echarts_gl_asks_for(run_js):
+    # Waiting for time instead of frames left one 3D export in ten with its points piled on one spot.
+    assert run_js(Chart(OPTIONS), export='png')['frames'] == 3
+
+
 # ── Video ────────────────────────────────────────────────────────────────
 
 def has_ffmpeg() -> bool:

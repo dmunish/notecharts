@@ -166,7 +166,7 @@ function notecharts(config, payload) {
             w => document.fonts.load(`${w} 16px "${f}"`).catch(() => null))));
     }
 
-    // ── Video: a clock that moves only when notecharts/_export.py steps it ──
+    // ── Exports: a clock that moves only when it is stepped ────────────────
 
     function stoppedClock() {
         // ECharts animates on requestAnimationFrame and Date, and a timeline plays on setTimeout.
@@ -244,7 +244,7 @@ function notecharts(config, payload) {
 
     async function render() {
         const el = await element();
-        const advance = config.export === 'video' && stoppedClock();
+        const turn = setTimeout, advance = config.export && stoppedClock();
         try {
             const fonts = loadFonts(config.fonts);
             await load('echarts');
@@ -257,17 +257,19 @@ function notecharts(config, payload) {
             const chart = existing || window.echarts.init(el, config.theme, {
                 renderer: config.renderer, devicePixelRatio: config.devicePixelRatio,
             });
-            if (config.export && !advance) {  // capture the final frame, not one mid-animation
+            if (config.export && config.export !== 'video') {  // capture the final frame, not one mid-animation
                 const base = options.baseOption || options;  // a timeline's options sit under baseOption
                 base.animation = false;
                 [].concat(base.series || []).forEach(series => { series.animation = false; });
             }
-            if (advance) window.__notechartsFrame = recorder(chart, advance, options);
+            if (config.export === 'video') window.__notechartsFrame = recorder(chart, advance, options);
             chart.setOption(options, { notMerge: true });
-            if (config.export && !advance) {
-                // ECharts-GL draws on later frames and loads label textures asynchronously. Exports
-                // run on the headless browser's virtual clock, so this wait costs no real time.
-                await new Promise(resolve => setTimeout(resolve, 1000));
+            if (config.export && config.export !== 'video') {
+                // ECharts-GL draws on later frames and loads label textures between them.
+                for (let frame = 0; frame < 5; frame++) {
+                    advance(200);
+                    await new Promise(resolve => turn(resolve));
+                }
                 publish('notecharts-image', chart.getDataURL({ type: config.export, excludeComponents: ['toolbox'] }));
             } else if (!config.export && !existing) {
                 // observe() reports the size at once, and a resize ends the entry animation
