@@ -258,6 +258,15 @@ def test_boxplot_quartiles_and_outliers_match_numpy():
     assert ['value', 8.0] in options['series'][1]['data'] and high < 8.0
 
 
+def test_boxplot_keeps_a_slot_for_a_group_without_values():
+    grouped = boxplot(x=['a', 'a', 'b', 'b', 'c'], y=[None, float('nan'), 1, 3, 2]).options
+    columns = boxplot({'a': [None, None], 'b': [1, 3]}, y=['a', 'b']).options
+    for options, names in ((grouped, ['a', 'b', 'c']), (columns, ['a', 'b'])):
+        assert options['xAxis']['data'] == names
+        assert options['series'][0]['data'][:2] == [[None] * 5, [1, 1.5, 2.0, 2.5, 3]]
+    assert boxplot([None]).options['series'][0]['data'] == [[None] * 5]
+
+
 def test_heatmap_uses_a_centred_diverging_scale_only_across_zero():
     correlation = heatmap(FRAME[['sales', 'costs']].corr()).options['visualMap']
     counts = heatmap(x=['a', 'b'], y=['c', 'd'], value=[1, 5]).options['visualMap']

@@ -495,7 +495,8 @@ def boxplot(
     Each box spans the middle half of the values, from the first to the third quartile, with a
     line at the median; quartiles interpolate linearly, as numpy's do. The whiskers reach the
     furthest values within 1.5 times the box's height, and values beyond them are drawn as
-    outliers. Missing values (None, NaN) are left out.
+    outliers. Missing values (None, NaN) are left out, and a group with no others keeps an
+    empty slot.
 
     Args:
         data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns
@@ -581,6 +582,9 @@ def boxplot(
     boxes, outliers = [], []
     for name, values in groups.items():
         values = sorted(v for v in values if _is_number(v))
+        if not values:  # an empty slot, so the group doesn't vanish
+            boxes.append([None] * 5)
+            continue
         q1, median, q3 = (_quantile(values, q) for q in (0.25, 0.5, 0.75))
         low, high = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
         inside = [v for v in values if low <= v <= high]
