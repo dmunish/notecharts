@@ -1,4 +1,5 @@
 import datetime
+from decimal import Decimal
 
 import numpy as np
 import pandas as pd
@@ -209,6 +210,28 @@ def test_pies_name_their_slices_by_the_label_or_the_index():
         assert chart.options['series'][0]['encode'] == {'value': 'value', 'itemName': 'name'}
     # ECharts leaves a slice named true or false blank.
     assert [r['name'] for r in pie(pd.Series([True, True, False]).value_counts()).options['dataset']['source']] == ['True', 'False']
+
+
+@pytest.mark.parametrize('build', [
+    lambda f: bar(f, x='day', y=['a', 'b']), lambda f: bar(f, x='day', y='a', group='day'), lambda f: line(f, x='a', y='b'),
+    lambda f: line(f, x='a', y='b', group='day'), lambda f: scatter(f, x='a', y='b'), lambda f: histogram(f, x='a', bins=3),
+    lambda f: histogram(f, x='a', bins=list(f['a'])[:3]), lambda f: boxplot(f, y=['a', 'b']), lambda f: boxplot(f, x='day', y='a'),
+    lambda f: heatmap(f, x='day', y='day', value='a'), lambda f: heatmap(f[['a', 'b']]), lambda f: pie(f, names='day', values='a'),
+    lambda f: pie(dict(zip('wxyz', f['a']))), lambda f: radar(f, axes=['a', 'b'], names='day', max=f['b'][1]),
+])
+@pytest.mark.parametrize('library', [pd, pl])
+def test_decimals_draw_like_floats(build, library):
+    values = {'day': list('mtwf'), 'a': ['0.10', '0.25', '1.50', '9.75'], 'b': ['-1.5', '2.5', '3.5', '4.25']}
+    frames = [library.DataFrame({'day': values['day'], 'a': [*map(number, values['a'])], 'b': [*map(number, values['b'])]})
+              for number in (Decimal, float)]
+    assert to_js(build(frames[0]).options) == to_js(build(frames[1]).options)
+
+
+def test_templates_leave_out_decimals_that_are_not_numbers():
+    values = [Decimal('NaN'), Decimal('1'), Decimal('Infinity'), Decimal('3')]
+    assert histogram(values, bins=1).options['series'][0]['data'] == [[1, 3, 2]]
+    assert boxplot(values).options['series'][0]['data'] == [[1, 1.5, 2, 2.5, 3]]
+    assert heatmap(x=list('abcd'), y=['r'] * 4, value=values).options['visualMap']['max'] == 3
 
 
 NULLABLE = pd.DataFrame({'day': pd.Series(['Mon', 'Tue', 'Wed', pd.NA], dtype='string'),

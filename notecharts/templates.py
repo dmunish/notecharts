@@ -3,6 +3,7 @@ and radar. Each builds ordinary ECharts options, which chart.options shows, to r
 
 import bisect
 import datetime
+import decimal
 import numbers
 from typing import Any, Literal
 
@@ -18,6 +19,7 @@ _TOOLBOX = {'feature': {'restore': {}, 'saveAsImage': {}}}
 # A diverging scale's ends; its middle is the theme's surface, so values near zero recede on any look.
 _DIVERGING = sample('RdBu', 2, reverse=True)
 _MAX_LABELLED_CELLS = 200
+_NUMBERS = (numbers.Real, decimal.Decimal)
 _MAX_LISTED = 20  # column names in an error
 STYLE_KEYWORDS = ('title', 'palette', 'font', 'options', 'theme', 'width', 'height', 'renderer', 'pixel_ratio')
 
@@ -451,7 +453,7 @@ def histogram(
     style = _style(locals())
     data, x = _values(data, x)
     _require('histogram', x=x)
-    values = sorted(v for v in _columns(data, {'x': x})['x'] if _is_number(v))
+    values = sorted(v for v in _columns(data, {'x': x}, plain=True)['x'] if _is_number(v))
     edges = list(bins) if not isinstance(bins, int) else _even_edges(values, bins)
     counts = [0] * (len(edges) - 1)
     for v in values:
@@ -582,7 +584,7 @@ def boxplot(
         groups = _columns(data, _series(data, y))
     boxes, outliers = [], []
     for name, values in groups.items():
-        values = sorted(v for v in values if _is_number(v))
+        values = sorted(v for v in to_plain(values) if _is_number(v))  # plain: Decimals don't mix with floats
         if not values:  # an empty slot, so the group doesn't vanish
             boxes.append([None] * 5)
             continue
@@ -708,7 +710,7 @@ def heatmap(
         columns = _columns(data, {'x': x, 'y': y, 'value': value})
         xs, ys = _unique(map(str, columns['x'])), _unique(map(str, columns['y']))
         cells = [[str(a), str(b), v] for a, b, v in zip(columns['x'], columns['y'], columns['value'])]
-    present = [v for _, _, v in cells if _is_number(v)] or [0]
+    present = [v for v in to_plain([v for _, _, v in cells]) if _is_number(v)] or [0]
     low, high = min(present), max(present)
     diverging = low < 0 < high
     if diverging:
@@ -819,7 +821,7 @@ def pie(
         bar: sizes compared side by side, more accurately.
     """
     style = _style(locals())
-    if values is None and isinstance(data, dict) and all(isinstance(v, numbers.Real) for v in data.values()):
+    if values is None and isinstance(data, dict) and all(isinstance(v, _NUMBERS) for v in data.values()):
         data, values = None, data
     data, values = _values(data, values)
     if isinstance(values, dict):
@@ -1085,7 +1087,7 @@ def _axis_type(values: Any) -> str:
 
 
 def _is_number(v: Any) -> bool:
-    return isinstance(v, numbers.Real) and not isinstance(v, bool) and v == v
+    return isinstance(v, _NUMBERS) and not isinstance(v, bool) and v == v
 
 
 def _even_edges(values: list, n: int) -> list[float]:
