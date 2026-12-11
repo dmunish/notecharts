@@ -148,6 +148,20 @@ def test_pies_name_their_slices_by_the_label_or_the_index():
     assert [r['name'] for r in pie(pd.Series([True, True, False]).value_counts()).options['dataset']['source']] == ['True', 'False']
 
 
+@pytest.mark.parametrize('build, message', [
+    (lambda: bar(FRAME, x='day'), r'bar\(\) needs y'), (lambda: line(), r'line\(\) needs y'),
+    (lambda: line(FRAME, x='day', group='team'), r'line\(\) needs y'),
+    (lambda: scatter(SALES), r'scatter\(\) needs x and y'), (lambda: scatter(FRAME, x='sales'), r'scatter\(\) needs y'),
+    (lambda: histogram(FRAME), r'histogram\(\) needs x'), (lambda: boxplot(FRAME, x='day'), r'boxplot\(\) needs y'),
+    (lambda: heatmap(), r'heatmap\(\) needs x and y and value'), (lambda: heatmap(FRAME, x='day', y='team'), 'needs value'),
+    (lambda: pie(FRAME, names='day'), r'pie\(\) needs values'), (lambda: radar(), r'radar\(\) needs axes and values'),
+    (lambda: radar(values={'A': [1]}), r'radar\(\) needs axes:'),
+])
+def test_a_missing_argument_is_named(build, message):
+    with pytest.raises(TypeError, match=message):
+        build()
+
+
 def test_group_makes_one_series_per_value():
     for chart in (line(LONG, x='epoch', y='loss', group='run'), scatter(LONG, x='epoch', y='loss', group='run')):
         assert [(s['name'], len(s['data'])) for s in chart.options['series']] == [('a', 4), ('b', 4)]
