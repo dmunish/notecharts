@@ -79,9 +79,7 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
         'axisPointer': {'lineStyle': {'color': muted, 'type': 'dashed'}, 'crossStyle': {'color': muted},
                         'label': {'backgroundColor': text, 'color': surface, 'fontSize': 12}},
         'categoryAxis': category,
-        'timeAxis': category,
         'valueAxis': value,
-        'logAxis': value,
         'line': {'symbol': 'circle', 'symbolSize': 8,
                  'lineStyle': {'width': 2.5, 'cap': 'round', 'join': 'round'},
                  'itemStyle': {'borderWidth': 1.5, 'borderColor': surface}, 'emphasis': {'lineStyle': {'width': 3}}},
@@ -300,9 +298,7 @@ _STUDIO = merge(merge(_BASE, _dark(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#232842', 
     'heatmap': {'itemStyle': {'borderWidth': 2, 'borderRadius': 4}},
 } | _furniture(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#3a4060', '#232842', '#7b8cff'))
 
-THEMES: dict[str, dict | str] = {
-    'light': {'backgroundColor': '#ffffff'},
-    'dark': 'dark',  # registered by ECharts itself
+_LOOKS = {
     'notecharts': _NOTECHARTS,
     'notecharts-dark': _NOTECHARTS_DARK,
     'editorial': _EDITORIAL,
@@ -310,4 +306,10 @@ THEMES: dict[str, dict | str] = {
     'paper': _PAPER,
     'paper-dark': _PAPER_DARK,
     'studio': _STUDIO,
+}
+THEMES: dict[str, dict | str] = {
+    'light': {'backgroundColor': '#ffffff'},
+    'dark': 'dark',  # registered by ECharts itself
+    # ECharts styles each axis type by its own key, so dates and log scales would keep its stock grey.
+    **{name: {'timeAxis': look['categoryAxis'], 'logAxis': look['valueAxis'], **look} for name, look in _LOOKS.items()},
 }

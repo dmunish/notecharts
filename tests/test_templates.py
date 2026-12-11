@@ -195,6 +195,13 @@ def test_looks_keep_text_at_least_12px(name):
 
 
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
+def test_looks_style_date_and_log_axes_like_the_others(name):
+    # Four looks left dates to ECharts' dark grey: 2.5:1 on studio's background.
+    assert THEMES[name]['timeAxis'] == THEMES[name]['categoryAxis']
+    assert THEMES[name]['logAxis'] == THEMES[name]['valueAxis']
+
+
+@pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
 def test_looks_colour_the_toolbox_and_zoom_slider(name):
     # Every colour ECharts would otherwise draw in its own blue.
     paths = ['toolbox.iconStyle.borderColor', 'toolbox.emphasis.iconStyle.borderColor',
