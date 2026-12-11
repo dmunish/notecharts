@@ -29,12 +29,12 @@ Readers judge position most accurately, then length, then angle and area, then c
 | ranking | sorted horizontal bars, dot plot | `bar(..., horizontal=True)` on sorted data |
 | magnitude | bars from zero; dots when the values are far from zero | `bar(...)`, `scatter` series on a category axis |
 | deviation from a reference | diverging bars, a target line | [gap to a target](references/patterns.md#show-the-gap-to-a-target), [balance](references/patterns.md#show-the-balance) |
-| part of a whole | sorted bars; a pie for 2–5 parts; a 100% bar per whole | [rank the parts](references/patterns.md#rank-the-parts); `treemap`, `sunburst` when nested |
-| distribution | histogram, boxes with their points, beeswarm | `histogram`, `boxplot`, [points behind the summary](references/patterns.md#show-the-points-behind-the-summary) |
+| part of a whole | sorted bars; a pie for 2–5 parts; a 100% bar per whole | [rank the parts](references/patterns.md#rank-the-parts); [one dot per unit](references/recipes.md#seats-in-parliament); `treemap`, `sunburst` when nested |
+| distribution | histogram, boxes with their points, beeswarm | `histogram`, `boxplot`, [points behind the summary](references/patterns.md#show-the-points-behind-the-summary), [ridgeline](references/recipes.md#fuel-economy-ridges) |
 | correlation | scatter; heatmap for a matrix | `scatter(...)`, `heatmap(df.corr())`, [density](references/patterns.md#show-the-density) |
 | change between two states | slope chart, dumbbell | [movers](references/patterns.md#show-the-movers), [span](references/patterns.md#show-the-span) |
-| where | choropleth of rates, tile map | `map` series ([tile map](references/recipes.md#tile-map--editorial)) |
-| flow or connection | sankey, chord, network | [flows and networks](references/features.md#show-flows-and-networks) |
+| where | choropleth of rates, tile map | `map` series ([tile map](references/recipes.md#tile-map)) |
+| flow or connection | sankey, chord, network | [flows and networks](references/features.md#show-flows-and-networks), [a finished sankey](references/recipes.md#where-the-money-goes) |
 
 ## Rules
 
