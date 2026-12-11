@@ -257,6 +257,22 @@ def test_line_axis_follows_the_data():
     assert axis(['Mon', 'Tue']) == 'category'
 
 
+def test_only_lines_with_isolated_points_ask_for_their_dots():
+    def shown(*args, **kwargs):
+        return [s.get('showSymbol') for s in line(*args, **kwargs).options['series']]
+
+    nan = float('nan')
+    for y in ([5], [1, None, 3], [1, 2, nan, 4], [None, 5, None, 1, 2], pd.Series([1, None, 3], dtype='Int64')):
+        assert shown(y) == ['isolated']
+    for y in ([1, 2, 3], [None, 1, 2, None, 3, 4, None], [None, None]):
+        assert shown(y) == [False]
+    assert shown(x=pd.date_range('2025', periods=3), y={'a': [1, 2, 3], 'b': [1, None, 3]}) == [False, 'isolated']
+    assert shown(x=pd.to_datetime(['2025-01-01', None, '2025-01-03']), y=[1, 2, 3]) == ['isolated']  # a point without an x breaks the line too
+    assert shown({'x': [1, 2, 3], 'y': [1, 2, 3], 'g': list('aab')}, x='x', y='y', group='g') == [False, 'isolated']
+    assert shown(x=list('abc'), y=[1, None, 3]) == [None]  # categories keep ECharts' dots
+    assert shown([1, None, 3], options={'series': {'showSymbol': True}}) == [True]
+
+
 def test_horizontal_bars_put_categories_on_the_y_axis():
     options = bar(FRAME, x='day', y='sales', horizontal=True, stack=True).options
     assert options['yAxis'] == {'type': 'category', 'inverse': True}

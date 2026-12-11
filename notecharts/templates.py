@@ -158,8 +158,8 @@ def line(
     The x axis follows the data: numbers get a numeric axis that starts at the data, dates a
     time axis, and anything else categories in the order given, pandas periods included: call
     to_timestamp() on them for a time axis. On numeric and time axes the lines drop their dots
-    and vertical gridlines, which would crowd dense data. Hovering shows every series' value at
-    that x. The toolbox switches between lines, bars and stacks, and the mouse wheel zooms.
+    and vertical gridlines, which would crowd dense data; only a point with no neighbour to draw
+    a line to keeps its dot. Hovering shows every series' value at that x. The toolbox switches between lines, bars and stacks, and the mouse wheel zooms.
 
     Args:
         data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns
@@ -170,7 +170,8 @@ def line(
             2, ... for data without one.
         y: The y values. For several series: a list of columns, or a dict that names each
             one, {"Train": "loss", "Validation": "val_loss"}, which also takes values without
-            data. Missing values (None, NaN) break the line.
+            data. Missing values (None, NaN) break the line, and a value between two of them
+            is a dot.
         group: A column whose values split the data into one series each, named after the
             value: one per region, run or species. Use it when one column says which series a
             row belongs to.
@@ -987,7 +988,7 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
     axis = {'type': _axis_type(xs) if kind == 'line' else 'category'}
     if axis['type'] != 'category':  # dense numeric or time lines read better without dots and vertical grid
         axis['splitLine'] = {'show': False}
-        series = [s | {'showSymbol': False} for s in series]
+        series = [s | {'showSymbol': 'isolated' if _has_isolated(*points[s['name']]) else False} for s in series]
     if axis['type'] == 'value':  # x values such as years or epochs: no zero baseline, no thousands separator
         axis |= {'scale': True, 'axisLabel': {'formatter': JS('function (v) { return String(v); }')},
                  'axisPointer': {'label': {'formatter': JS('function (p) { return String(p.value); }')}}}
@@ -1003,6 +1004,14 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
                                                               'option': {'bar': {'itemStyle': {'borderWidth': 0}}}}}}),
         'series': [{'type': kind, **s} | ({'stack': 'total'} if stack else {}) for s in series],
     }, len(series), style)
+
+
+def _has_isolated(xs: list, ys: list) -> bool:
+    """Whether a line has a point without a neighbour, which no line reaches: chart.js draws its dot."""
+    if len(ys) > 1 and None not in xs and None not in ys:
+        return False
+    drawn = [False, *(x is not None and y is not None for x, y in zip(xs, ys)), False]
+    return any(here and not before and not after for before, here, after in zip(drawn, drawn[1:], drawn[2:]))
 
 
 def _reject_repeats(data: Any, x: Any, ys: list, group: Any, bars: dict[str, tuple[list, list]]) -> None:
