@@ -140,8 +140,8 @@ class Chart:
         ValueError: theme or renderer is not one of the values above.
 
     Attributes:
-        options: The options as plain JSON values (lists, strings, numbers, dicts), ready to
-            read, edit and pass to a new Chart.
+        options: The options as plain JSON values (lists, strings, numbers, dicts; maps as
+            GeoJSON), ready to read, edit and pass to a new Chart.
 
     Examples:
         A bar chart, written as in the ECharts docs:
@@ -187,8 +187,7 @@ class Chart:
             raise TypeError(f'options must be a dict, got {type(options).__name__}.')
         if not isinstance(theme, dict):
             _choice(theme, ThemeName, 'theme')
-        self._maps: dict[str, Any] = {}
-        self.options = self._name_maps(to_plain(options))
+        self.options = to_plain(options)
         self.width = _css_size(width)
         self.height = _css_size(height)
         self.theme = theme
@@ -338,20 +337,6 @@ class Chart:
     def _repr_html_(self) -> str:
         return self.to_html()
 
-    def _name_maps(self, node: Any) -> Any:
-        """Replace GeoJSON values by names, as ECharts expects, keeping each map once. ``data`` and
-        ``source`` hold data, not options, so they are left as they are."""
-        if isinstance(node, list):
-            return [self._name_maps(item) if isinstance(item, (dict, list)) else item for item in node]
-        if not isinstance(node, dict):
-            return node
-        if isinstance(node.get('type'), str) and node['type'] in _GEOJSON_TYPES:
-            name = 'geojson-' + hashlib.sha1(to_json(node).encode()).hexdigest()[:12]
-            self._maps[name] = node
-            return name
-        return {key: self._name_maps(value) if isinstance(value, (dict, list)) and key not in ('data', 'source')
-                else value for key, value in node.items()}
-
     def widget(self) -> 'ChartWidget':
         """Return the chart as a live widget, which Python can redraw and read clicks from.
 
@@ -377,12 +362,15 @@ class Chart:
         from .widget import ChartWidget
         return ChartWidget(self)
 
-    def _config(self, export: str | None = None, source: Source | None = None) -> dict[str, Any]:
+    def _arguments(self, export: str | None = None, source: Source | None = None) -> tuple[dict[str, Any], str]:
+        """The config and the payload that chart.js's function takes."""
+        maps: dict[str, Any] = {}
+        options = _lift_maps(self.options, maps)  # first, so that no map's own contents count as options
         source = source or ('cache' if export else 'inline' if _offline() else 'cdn')
         theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
-        families = _font_families(self.options, theme)
-        names = [name for name in LIBRARIES if name != 'echarts-gl' or _uses_gl(self.options)]
-        return {
+        families = _font_families(options, theme)
+        names = [name for name in LIBRARIES if name != 'echarts-gl' or _uses_gl(options)]
+        config = {
             'id': f'notecharts-{uuid.uuid4().hex}',
             'libraries': library_urls(names, source),
             'theme': theme,
@@ -395,17 +383,28 @@ class Chart:
             'devicePixelRatio': self.pixel_ratio or _PIXEL_RATIOS.get(export, 2),
             'export': export,
         }
-
-    def _payload(self) -> str:
-        return compress({'options': self.options, 'maps': self._maps})
+        return config, compress({'options': options, 'maps': maps})
 
     def _html(self, export: str | None = None, source: Source | None = None) -> str:
-        config = self._config(export, source)
+        config, payload = self._arguments(export, source)
         style = html.escape(f'width:{self.width};height:{self.height}')
         return (
             f'<div id="{config["id"]}" style="{style}"></div>\n'
-            f'<script>\n({_SCRIPT})({to_json(config)}, {self._payload()});\n</script>'
+            f'<script>\n({_SCRIPT})({to_json(config)}, {payload});\n</script>'
         )
+
+
+def _lift_maps(node: Any, maps: dict[str, Any]) -> Any:
+    """A copy of *node* with each GeoJSON value moved into *maps* and replaced by its name there, as
+    ECharts expects. ``data`` and ``source`` hold data, not options, so they are left as they are."""
+    if isinstance(node, list):
+        return [_lift_maps(item, maps) if isinstance(item, (dict, list)) else item for item in node]
+    if isinstance(node.get('type'), str) and node['type'] in _GEOJSON_TYPES:
+        name = 'geojson-' + hashlib.sha1(to_json(node).encode()).hexdigest()[:12]
+        maps[name] = node
+        return name
+    return {key: _lift_maps(value, maps) if isinstance(value, (dict, list)) and key not in ('data', 'source')
+            else value for key, value in node.items()}
 
 
 def _uses_gl(node: Any) -> bool:

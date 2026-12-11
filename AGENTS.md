@@ -33,7 +33,7 @@ examples/            notebooks used by the README gallery
 `Chart(options)` copies the options with `to_plain`: DataFrames become row objects, numpy/pandas values become lists, dates become ISO strings, and NaN becomes `None`. `Chart._html()` then writes one HTML fragment: a `<div>` and a `<script>` that calls `chart.js`'s function with two arguments:
 
 - **`config`:** JSON with the element id, the URLs of the libraries this chart needs, theme object, fonts (stylesheet, families, weights), renderer, pixel ratio and export format.
-- **`payload`:** `{options, maps}`, compressed by `_codec.compress`. `maps` holds the GeoJSON values lifted out of the options.
+- **`payload`:** `{options, maps}`, compressed by `_codec.compress`. `maps` holds the GeoJSON values lifted out of the options as the chart is drawn.
 
 In the browser, `chart.js`:
 
@@ -84,7 +84,7 @@ Libraries and fonts come from one of three sources (`_assets.Source`): the CDN a
 - **No template placeholders.** `chart.js` is a plain function. Python passes it a JSON `config` and a `payload`, so data is never scanned or substituted as text.
 - **`JS` values** are spliced in as raw JavaScript after JSON encoding (`to_js`), so a payload holding one is evaluated with `new Function`. Every other payload is read with `JSON.parse`, so it also renders where a Content Security Policy forbids eval. `JS` works in every export format, because exports run in a real browser.
 - **Script safety:** everything written into a `<script>` goes through `to_json` / `to_js`, which escape `<`, `>` and `&`. Base64 never contains them, so the compressed string needs no escaping.
-- **Maps:** any dict whose `type` is a GeoJSON type (`FeatureCollection`, `Feature` or a geometry) outside `data` and `source` (data, not options, and the bulk of a large chart) is lifted into the payload's maps, under a content-hash name, and replaced by that name. No ECharts option uses those capitalised types, and a map used twice is embedded once. SVG maps (`{"svg": ...}`) don't identify themselves this way, so they aren't supported until someone needs them.
+- **Maps:** any dict whose `type` is a GeoJSON type (`FeatureCollection`, `Feature` or a geometry) outside `data` and `source` (data, not options, and the bulk of a large chart) is lifted into the payload's maps, under a content-hash name, and replaced by that name. No ECharts option uses those capitalised types, and a map used twice is embedded once. The lifting happens on each draw, in `Chart._arguments`, and `chart.options` keeps the GeoJSON: lifted at construction, `Chart(chart.options)` had only the name and drew nothing. It comes before the search for GL and fonts, so a feature's own `type` or `fontFamily` property doesn't count. SVG maps (`{"svg": ...}`) don't identify themselves this way, so they aren't supported until someone needs them.
 - **Libraries load once per page.** `window.__notecharts` holds a promise per URL, and a library whose global already exists is skipped.
 - **ECharts-GL loads only when used**, because it's 640 KB. `_uses_gl` looks for a `type` ending in `3D` or `GL` or equal to `surface`, or a `globe`, `geo3D`, `mapbox3D` or `grid3D` key, anywhere but inside `data` and `source`, which are data, not options.
 - **RequireJS (classic Jupyter, VS Code):** a UMD bundle registers an anonymous AMD module there instead of a global. So when `define.amd` exists, libraries are fetched and run with `define`, `module`, `exports` and `require` hidden. Otherwise a `<script>` tag is used, which also works for exports' `file://` URLs.

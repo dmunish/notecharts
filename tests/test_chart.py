@@ -86,11 +86,24 @@ def test_geojson_goes_where_the_map_name_goes(run_js):
     assert received['maps'] == {name: GEO}
 
 
-def test_data_that_looks_like_geojson_stays_data():
+def test_a_charts_options_keep_its_maps(run_js):
+    chart = Chart({'geo': {'map': Shape()}})
+    assert chart.options == {'geo': {'map': GEO}}
+    assert run_js(Chart(chart.options))['maps'] == run_js(chart)['maps'] != {}
+
+
+def test_map_contents_are_not_options():
+    feature = {'type': 'Feature', 'geometry': None, 'properties': {'type': 'surface', 'fontFamily': 'Lobster'}}
+    chart = Chart({'geo': {'map': feature}}, theme='light')
+    config, _ = chart._arguments()
+    assert list(config['libraries']) == ['echarts'] and config['fonts'] is None
+
+
+def test_data_that_looks_like_geojson_stays_data(run_js):
     rows = [{'type': 'Point', 'value': i} for i in range(5)]
     chart = Chart({'dataset': {'source': rows}, 'series': [{'type': 'bar', 'data': [{'type': 'Feature'}]}]})
     assert chart.options['dataset']['source'] == rows and chart.options['series'][0]['data'] == [{'type': 'Feature'}]
-    assert chart._maps == {}
+    assert run_js(chart)['maps'] == {}
 
 
 def test_themes_reach_echarts_init(run_js):
@@ -233,9 +246,9 @@ def test_a_chart_resizes_only_when_its_size_changes(run_js):
 
 def test_pixel_ratio_defaults_to_the_screen_then_2_for_images_and_1_for_videos():
     chart = Chart({'series': []})
-    assert [chart._config(export)['devicePixelRatio'] for export in (None, 'png', 'jpeg', 'video')] == [None, 2, 2, 1]
+    assert [chart._arguments(export)[0]['devicePixelRatio'] for export in (None, 'png', 'jpeg', 'video')] == [None, 2, 2, 1]
     given = Chart({'series': []}, pixel_ratio=3)
-    assert {given._config(export)['devicePixelRatio'] for export in (None, 'png', 'video')} == {3}
+    assert {given._arguments(export)[0]['devicePixelRatio'] for export in (None, 'png', 'video')} == {3}
 
 
 @pytest.mark.parametrize('look', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'toolbox' in theme])

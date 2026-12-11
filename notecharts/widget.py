@@ -92,5 +92,5 @@ class ChartWidget(anywidget.AnyWidget):
         self.chart = chart
         with self.hold_sync():
             self.width, self.height = chart.width, chart.height
-            self.config = chart._config()
-            self.payload = json.loads(chart._payload())  # the string itself, not a JS literal
+            self.config, payload = chart._arguments()
+            self.payload = json.loads(payload)  # the string itself, not a JS literal

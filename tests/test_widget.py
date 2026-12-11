@@ -14,7 +14,7 @@ OPTIONS = {'xAxis': {'type': 'category', 'data': list('abcd')}, 'yAxis': {},
 def test_widget_carries_the_chart():
     chart = Chart(OPTIONS, theme='paper', height=300)
     widget = chart.widget()
-    assert widget.payload == json.loads(chart._payload())
+    assert widget.payload == json.loads(chart._arguments()[1])
     assert widget.config['theme'] == THEMES['paper'] and widget.height == '300px'
     assert widget.clicked is None
 
@@ -23,5 +23,5 @@ def test_updating_with_options_keeps_the_size_and_theme():
     widget = Chart(OPTIONS, theme='paper', height=300).widget()
     new = {**OPTIONS, 'series': [{'type': 'line', 'data': [1, 2, 3, 4]}]}
     widget.update(new)
-    assert widget.payload == json.loads(Chart(new)._payload())
+    assert widget.payload == json.loads(Chart(new)._arguments()[1])
     assert widget.chart.theme == 'paper' and widget.height == '300px'

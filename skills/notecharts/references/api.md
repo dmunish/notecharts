@@ -252,7 +252,7 @@ For one chart, set the option instead: `"backgroundColor": "transparent"` (for s
 
 ## Maps
 
-Put the GeoJSON itself where ECharts expects a map name. There is no `registerMap`: notecharts names the map by its content, and a map used twice is embedded once.
+Put the GeoJSON itself where ECharts expects a map name. There is no `registerMap`: notecharts names the map by its content, and a map used twice is embedded once. `chart.options` keeps the GeoJSON, so a map chart's options can be edited into a new `Chart` like any other's.
 
 ```python
 def box(name, x, y):
