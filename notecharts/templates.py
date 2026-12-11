@@ -621,8 +621,10 @@ def heatmap(
 
     Args:
         data: A DataFrame or a dict of columns, read by x, y and value; or, with those left
-            out, a matrix to draw as it is, such as df.corr() or a confusion matrix: its
-            columns across and its index down (numbered rows for a polars frame).
+            out, a matrix to draw as it is: a DataFrame such as df.corr(), its columns across
+            and its index down (numbered rows for a polars frame), or a 2D array or a list of
+            rows, numbered from 0. To label one, such as a confusion matrix, pass
+            pd.DataFrame(matrix, index=labels, columns=labels).
         x: The column labels, along the bottom.
         y: The row labels, down the side, the first at the top.
         value: The cell values. Missing cells stay empty.
@@ -670,7 +672,8 @@ def heatmap(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
-        ValueError: a column isn't in data, or the columns differ in length.
+        ValueError: a column isn't in data, the columns differ in length, or data on its own
+            isn't a matrix.
 
     Examples:
         A correlation matrix:
@@ -679,6 +682,12 @@ def heatmap(
         ...                          "flipper": [181, 217, 195, 186, 221],
         ...                          "mass": [3750, 5200, 3650, 3800, 5100]})
         >>> heatmap(penguins.corr(), title="Correlation")
+
+        A confusion matrix from an array, labelled:
+
+        >>> matrix, labels = np.array([[50, 3], [8, 39]]), ["cat", "dog"]
+        >>> heatmap(pd.DataFrame(matrix, index=labels, columns=labels),
+        ...         title="Actual class (rows) by predicted class (columns)")
 
         A value at each pair of categories:
 
@@ -691,8 +700,8 @@ def heatmap(
     """
     style = _style(locals())
     if data is not None and x is None and y is None and value is None:
-        xs, ys = [str(c) for c in data.columns], [str(i) for i in getattr(data, 'index', range(len(data)))]
-        cells = [[xc, yc, v] for xc, column in zip(xs, data.columns) for yc, v in zip(ys, data[column])]
+        xs, ys, columns = _matrix(data)
+        cells = [[xc, yc, v] for xc, column in zip(xs, columns) for yc, v in zip(ys, column)]
     else:
         _require('heatmap', x=x, y=y, value=value)
         columns = _columns(data, {'x': x, 'y': y, 'value': value})
@@ -1092,6 +1101,20 @@ def _unique(values) -> list:
 def _crowded(labels: list[str]) -> bool:
     """Whether the longest label is wider than its share of a 600 px plot, at about 6.5 px a character."""
     return bool(labels) and max(map(len, labels)) * 6.5 + 4 > 600 / len(labels)
+
+
+def _matrix(data: Any) -> tuple[list[str], list[str], list]:
+    """A matrix's column labels, row labels and columns: a DataFrame's own, or an array's or a list of
+    rows', numbered from 0."""
+    if hasattr(data, 'columns'):
+        return ([str(c) for c in data.columns], [str(i) for i in getattr(data, 'index', range(len(data)))],
+                [data[c] for c in data.columns])
+    rows = to_plain(data)
+    if not (isinstance(rows, list) and rows and all(isinstance(row, list) for row in rows) and len({*map(len, rows)}) == 1
+            and not any(isinstance(v, (list, dict)) for row in rows for v in row)):
+        raise ValueError('heatmap() needs x, y and value, or a matrix: a DataFrame, a 2D array, or a list of rows '
+                         'of equal length.')
+    return [str(i) for i in range(len(rows[0]))], [str(i) for i in range(len(rows))], list(zip(*rows))
 
 
 def _require(template: str, **arguments: Any) -> None:

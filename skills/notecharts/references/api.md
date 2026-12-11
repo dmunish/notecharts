@@ -135,7 +135,7 @@ line(runs, x="step", y="reward", group="seed")              # one series per see
 | `scatter` | `scatter(data, x, y, z=None, *, group)` | Axes fit the data, not zero. With `z`, a 3D scatter. |
 | `histogram` | `histogram(data, x, *, bins=20)` | Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. |
 | `boxplot` | `boxplot(data, x, y)` | Linear-interpolation quartiles, whiskers at 1.5 IQR, outliers as points. One box per `x` group or per `y` column; one with only missing values leaves its slot empty. |
-| `heatmap` | `heatmap(data, x, y, value)` | Or a whole matrix as `data` (`df.corr()`, a confusion matrix); rows are labelled by the index, or numbered for a polars frame, which has none. Values on both sides of zero get a diverging scale centred on zero, where it fades to the theme's background; otherwise the theme's sequential scale. Up to 200 cells are labelled. |
+| `heatmap` | `heatmap(data, x, y, value)` | Or a whole matrix as `data`: `df.corr()`, labelled by its columns and index (a polars frame has none, so its rows are numbered), or a 2D array or a list of rows, numbered from 0. Label an array with `pd.DataFrame(matrix, index=labels, columns=labels)`. Values on both sides of zero get a diverging scale centred on zero, where it fades to the theme's background; otherwise the theme's sequential scale. Up to 200 cells are labelled. |
 | `pie` | `pie(data, names, values)` | Or a dict, `pie({"name": value})`, or a Series, `pie(df["col"].value_counts())`. |
 | `radar` | `radar(data, axes, names, values, max)` | One polygon per row; `max` is a number, a list or `{"axis": max}`. |
 
@@ -145,6 +145,9 @@ scatter(penguins, x="bill", y="mass", group="species")
 histogram(prices, x="close", bins=25)                       # or histogram(prices["close"], bins=25)
 boxplot(penguins, x="species", y="mass")
 heatmap(penguins.corr(numeric_only=True), title="Correlation")
+confusion, labels = np.array([[50, 3], [8, 39]]), ["cat", "dog"]
+heatmap(pd.DataFrame(confusion, index=labels, columns=labels),   # an array alone is numbered 0, 1, ...
+        title="Actual class (rows) by predicted class (columns)")
 pie({"Yes": 62, "No": 30, "Unsure": 8})
 radar(axes=["speed", "power", "skill"], values={"A": [7, 5, 9], "B": [6, 8, 4]}, max=10)
 ```

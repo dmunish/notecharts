@@ -26,7 +26,7 @@ SHARED = [
     ('bar', ['line', 'histogram', 'boxplot', 'pie'], ['data']),
     ('scatter', ['radar'], ['data']),
     ('bar', ['line', 'scatter'], ['group']),
-    ('line', ['scatter', 'boxplot', 'heatmap', 'pie'], ['Raises']),
+    ('line', ['scatter', 'boxplot', 'pie'], ['Raises']),
     ('Chart.to_video', ['Chart.save'], ['fps', 'duration']),
     ('palette', ['gradient'], ['palette', 'reverse', 'lighten', 'saturate', 'alpha']),
 ]
