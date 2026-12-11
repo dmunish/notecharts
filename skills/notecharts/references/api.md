@@ -128,7 +128,7 @@ line(runs, x="step", y="reward", group="seed")              # one series per see
 
 | Template | Signature | Notes |
 |---|---|---|
-| `bar` | `bar(data, x, y, *, group, stack=False, horizontal=False)` | `stack=True` piles series; `horizontal=True` puts the first category on top. |
+| `bar` | `bar(data, x, y, *, group, stack=False, horizontal=False)` | `stack=True` piles series; `horizontal=True` puts the first category on top. One row per bar: a repeated `x` (per `group`) raises `ValueError`, so aggregate first, `df.groupby("day", as_index=False)["sales"].sum()`. |
 | `line` | `line(data, x, y, *, group)` | The x axis follows the data: numbers get a value axis, dates a time axis, anything else categories. Dense lines drop their dots and vertical grid. |
 | `scatter` | `scatter(data, x, y, z=None, *, group)` | Axes fit the data, not zero. With `z`, a 3D scatter. |
 | `histogram` | `histogram(data, x, *, bins=20)` | Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. |
@@ -417,6 +417,7 @@ Unknown keys are always allowed (newer options, extension series), so valid ECha
 | Every date is its own label | The axis is `"category"`; use `"type": "time"`. |
 | A line breaks | A NaN became `null`. That gap is usually honest; `"connectNulls": True` bridges it. |
 | The font doesn't show | Not on Google Fonts under that exact name (`"Source Sans 3"`, not `"Source Sans Pro"`), or a name with a digit isn't quoted. |
+| `ValueError: x has 'Mon' more than once` | `bar` draws one bar per row, and these would cover each other. Aggregate with `groupby`, as the message shows, or pass `group=`. |
 | A palette name fails | `ValueError` names the problem; `browse_palettes()` shows every name. |
 | A qualitative palette repeats | It has fewer colours than series: fewer series, or [highlight one](patterns.md#highlight-one-grey-the-rest). |
 | `ImportError: Chart.widget() needs anywidget` | `pip install "notecharts[widget]"`. |

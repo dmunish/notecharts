@@ -69,6 +69,31 @@ def test_columns_of_different_lengths_are_rejected():
         line(x=['a', 'b', 'c'], y=[1, 2])
 
 
+TIPS = pd.DataFrame({'day': ['Mon', 'Mon', 'Mon', 'Tue'], 'tip': [5, 3, 9, 2], 'time': ['noon', 'night', 'noon', 'noon']})
+
+
+@pytest.mark.parametrize('build, message', [
+    (lambda: bar(TIPS, x='day', y='tip'), "x has 'Mon' more than once, .*"
+     r"df.groupby\('day', as_index=False\)\['tip'\].sum\(\); or pass group="),
+    (lambda: bar(TIPS, x='day', y={'Tips': 'tip'}, horizontal=True, stack=True), "'Mon' more than once"),
+    (lambda: bar(TIPS, x='day', y='tip', group='time', stack=True), "'Mon' more than once in the group 'noon'.*"
+     r"df.groupby\(\['time', 'day'\], as_index=False\)\['tip'\].sum\(\)\.$"),
+    (lambda: bar(x=['a', 'b', 'a'], y=[1, 2, 3]), "'a' more than once, .* to one per bar first; or"),
+    (lambda: bar(x=[1.0, None, np.nan], y=[1, 2, 3], group=['g'] * 3), 'None more than once'),
+    (lambda: TIPS.set_index('day')['tip'].plot.bar(backend='notecharts'), r"groupby\('day'"),
+])
+def test_bars_that_would_cover_each_other_are_rejected(build, message):
+    # ECharts draws them all at the category, so only the last shows: Monday read 9.
+    with pytest.raises(ValueError, match=message):
+        build()
+
+
+def test_repeated_categories_are_fine_while_each_series_has_one_bar_there():
+    bar(TIPS.drop(index=2), x='day', y='tip', group='time')
+    bar(x=['Mon', 'Mon'], y={'a': [5, None], 'b': [None, 3]})  # a missing value draws no bar
+    line(TIPS, x='day', y='tip')
+
+
 def test_group_makes_one_series_per_value():
     for chart in (line(LONG, x='epoch', y='loss', group='run'), scatter(LONG, x='epoch', y='loss', group='run')):
         assert [(s['name'], len(s['data'])) for s in chart.options['series']] == [('a', 4), ('b', 4)]

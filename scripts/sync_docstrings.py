@@ -24,7 +24,7 @@ SHARED = [
     ('bar', TEMPLATES, ['title', 'font', 'options', 'width', 'Returns']),
     ('bar', [t for t in TEMPLATES if t != 'heatmap'], ['data', 'palette']),
     ('bar', ['line', 'scatter'], ['group']),
-    ('bar', ['line', 'scatter', 'boxplot', 'heatmap', 'pie'], ['Raises']),
+    ('line', ['scatter', 'boxplot', 'heatmap', 'pie'], ['Raises']),
     ('Chart.to_video', ['Chart.save'], ['fps', 'duration']),
     ('palette', ['gradient'], ['palette', 'reverse', 'lighten', 'saturate', 'alpha']),
 ]
