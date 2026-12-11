@@ -909,14 +909,15 @@ def radar(
     """
     style = _style(locals())
     if data is not None and values is None:
-        rows = _rows(_columns(data, {name: name for name in axes or getattr(data, 'columns', data) if name != names}))
+        rows = _rows(_columns(data, {str(name): name for name in axes or getattr(data, 'columns', data) if name != names}))
         axes = list(rows[0]) if rows else []
-        labels = _columns(data, {'name': names})['name'] if names else [f'Series {i + 1}' for i in range(len(rows))]
+        labels = _columns(data, {'name': names})['name'] if names is not None else [f'Series {i + 1}' for i in range(len(rows))]
         values = {str(label): list(row.values()) for label, row in zip(labels, rows)}
     else:
         _require('radar', axes=axes, values=values)
     if isinstance(max, dict):
-        limits = [max.get(axis) for axis in axes]
+        limits = {str(axis): limit for axis, limit in max.items()}
+        limits = [limits.get(str(axis)) for axis in axes]
     elif isinstance(max, list):
         limits = max + [None] * (len(axes) - len(max))
     else:
@@ -1005,7 +1006,7 @@ def _reject_repeats(data: Any, x: Any, ys: list, group: Any, bars: dict[str, tup
             example = ', such as series.groupby(level=0).sum()'
         elif hasattr(data, 'groupby') and x is None and group is None:
             example = f', such as df.groupby(level=0)[{columns!r}].sum()'
-        elif hasattr(data, 'groupby') and all(isinstance(ref, str) for ref in [*keys, *ys]):
+        elif hasattr(data, 'groupby') and all(_names_column(data, ref) for ref in [*keys, *ys]):
             example = f', such as df.groupby({by!r}, as_index=False)[{columns!r}].sum()'
         raise ValueError(
             f'{"The index" if x is None else "x"} has {repeated!r} more than once' + (f' in the group {name!r}' if group is not None else '')
@@ -1100,9 +1101,14 @@ def _values(data: Any, values: Any) -> tuple[Any, Any]:
     return data, values
 
 
+def _names_column(data: Any, ref: Any) -> bool:
+    """Whether a reference is a column's name, as any single value is when there is data: "sales", 0, 2024."""
+    return data is not None and (isinstance(ref, str) or not hasattr(ref, '__iter__'))
+
+
 def _name(data: Any, ref: Any) -> str | None:
     """What a reference is called: its column's name, or its own when it is a Series that has one."""
-    name = ref if data is not None and isinstance(ref, str) else getattr(ref, 'name', None)
+    name = ref if _names_column(data, ref) else getattr(ref, 'name', None)
     return None if name is None or name == '' else str(name)
 
 
@@ -1122,7 +1128,7 @@ def _series(data: Any, y: Any) -> dict[str, Any]:
     if isinstance(y, dict):
         return {str(name): ref for name, ref in y.items()}
     if data is not None:
-        return {name: name for name in ([y] if isinstance(y, str) else y)}
+        return {str(name): name for name in ([y] if _names_column(data, y) else y)}
     return {_name(data, y) or 'value': y}
 
 
@@ -1137,7 +1143,7 @@ def _columns(data: Any, refs: dict[str, Any], plain: bool = False) -> dict[str, 
 
 
 def _resolve(data: Any, ref: Any) -> Any:
-    values = data[ref] if data is not None and isinstance(ref, str) else ref
+    values = data[ref] if _names_column(data, ref) else ref
     return values if hasattr(values, 'dtype') else list(values)  # a list can be read twice, a generator can't
 
 
