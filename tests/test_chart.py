@@ -227,6 +227,21 @@ def test_pandas_na_becomes_null_like_nan():
         assert to_plain(pd.Series([value, pd.NA], dtype=dtype)) == [value, None]
 
 
+def test_numpy_dates_become_the_text_of_a_pandas_column_in_every_unit():
+    dates = np.array(['2025-01-02T03:04:05.678901', '2025-01-02T03:04:05', 'NaT', '1960-01-01'], dtype='datetime64[us]')
+    for unit in ('D', 'h', 'm', 's', 'ms', 'us', 'ns'):
+        array = dates.astype(f'datetime64[{unit}]')
+        expected = [None if value is None else value.isoformat() for value in array.astype('datetime64[us]').tolist()]
+        if unit == 'D':  # whole days are dates
+            expected = [text and text[:10] for text in expected]
+        assert to_plain(array) == to_plain(list(array)) == expected
+        assert to_plain({'a': [array.reshape(2, 2)]}) == {'a': [[expected[:2], expected[2:]]]}
+    nanoseconds = np.array(['2025-01-02T03:04:05.678901234', '2025-01-02T03:04:05.1'], dtype='datetime64[ns]')
+    assert to_plain(nanoseconds) == to_plain(pd.Series(nanoseconds)) == to_plain(pd.Series(nanoseconds).array) == [
+        '2025-01-02T03:04:05.678901234', '2025-01-02T03:04:05.100000']
+    assert to_plain(np.array(['1970-01-01T00:00:01.000000001239'], dtype='datetime64[ps]')) == ['1970-01-01T00:00:01.000000001']
+
+
 def test_pandas_periods_and_intervals_become_their_text():
     months = pd.period_range('2025-01', periods=2, freq='M')
     bins = pd.cut([1, 2, 5], 2)

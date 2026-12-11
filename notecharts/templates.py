@@ -1079,7 +1079,7 @@ def _axis_type(values: Any) -> str:
     values = list(values)
     if values and all(_is_number(v) for v in values):
         return 'value'
-    if values and all(isinstance(v, datetime.date) for v in values):
+    if values and all(isinstance(v, datetime.date) or str(getattr(v, 'dtype', '')).startswith('datetime64') for v in values):
         return 'time'
     return 'category'
 

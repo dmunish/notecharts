@@ -62,7 +62,7 @@ Values are converted **by their type**, anywhere in the options:
 | `pandas.DataFrame`, `polars.DataFrame` | row objects `[{"col": v, ...}]`, for `dataset.source`. **A pandas index is dropped**: `df.reset_index()` keeps it. |
 | numpy arrays, pandas and polars Series, Index | lists; a 2D array becomes a list of rows |
 | numpy scalars | numbers |
-| `datetime`, `date`, `pd.Timestamp` | ISO strings without a timezone, which ECharts reads as the viewer's local time |
+| `datetime`, `date`, `pd.Timestamp`, `np.datetime64` | ISO strings without a timezone, which ECharts reads as the viewer's local time |
 | `NaN`, `inf`, `NaT`, `pd.NA` | `null`: a gap in a line, an empty cell elsewhere |
 | `pd.Period`, `pd.Interval` | their text, `"2025Q1"`, `"(0, 10]"`: categories on an axis, in the order given. `.to_timestamp()` turns periods into dates, for a time axis. |
 | tuples | lists |

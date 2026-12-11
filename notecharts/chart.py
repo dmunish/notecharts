@@ -102,8 +102,8 @@ class Chart:
     - A pandas or polars DataFrame becomes rows of {column: value}, for dataset.source. A pandas
       index is dropped: call df.reset_index() to keep it.
     - numpy arrays, Series and Index become lists; a 2D array becomes a list of rows.
-    - datetime, date and Timestamp values become ISO strings, which ECharts reads as the
-      viewer's local time.
+    - datetime, date, Timestamp and numpy datetime64 values become ISO strings, which ECharts
+      reads as the viewer's local time.
     - NaN, inf, NaT and pd.NA become null, which ECharts draws as a gap.
     - pandas Period and Interval values become their text, such as "2025-01" or "(0, 10]".
     - GeoJSON, a GeoDataFrame or a shapely shape becomes a map, wherever ECharts expects a map
