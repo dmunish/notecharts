@@ -156,10 +156,10 @@ def line(
     """Draw lines that show how values change: over time, over training epochs, or along x.
 
     The x axis follows the data: numbers get a numeric axis that starts at the data, dates a
-    time axis, and anything else categories in the order given. On numeric and time axes the
-    lines drop their dots and vertical gridlines, which would crowd dense data. Hovering shows
-    every series' value at that x. The toolbox switches between lines, bars and stacks, and the
-    mouse wheel zooms.
+    time axis, and anything else categories in the order given, pandas periods included: call
+    to_timestamp() on them for a time axis. On numeric and time axes the lines drop their dots
+    and vertical gridlines, which would crowd dense data. Hovering shows every series' value at
+    that x. The toolbox switches between lines, bars and stacks, and the mouse wheel zooms.
 
     Args:
         data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns

@@ -105,6 +105,7 @@ class Chart:
     - datetime, date and Timestamp values become ISO strings, which ECharts reads as the
       viewer's local time.
     - NaN, inf, NaT and pd.NA become null, which ECharts draws as a gap.
+    - pandas Period and Interval values become their text, such as "2025-01" or "(0, 10]".
     - GeoJSON, a GeoDataFrame or a shapely shape becomes a map, wherever ECharts expects a map
       name ("map": geojson). There is no registerMap to call.
     - JS("...") is a JavaScript function, such as a formatter.

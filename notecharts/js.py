@@ -55,7 +55,8 @@ class JS:
 def to_plain(obj: Any) -> Any:
     """A deep copy of *obj* made of JSON types: ``__geo_interface__`` objects as GeoJSON,
     pandas and polars DataFrames as row objects (ECharts' ``dataset.source`` format), arrays and
-    Series as lists, dates as ISO strings, NaN, inf and ``pd.NA`` as ``None`` (an ECharts gap). ``JS`` is kept."""
+    Series as lists, dates as ISO strings, NaN, inf and ``pd.NA`` as ``None`` (an ECharts gap), and
+    pandas periods and intervals as their text. ``JS`` is kept."""
     # Plain values skip the call, which makes large row lists several times faster.
     if isinstance(obj, dict):
         return {k: v if type(v) in _PLAIN or type(v) is float and v - v == 0 else to_plain(v) for k, v in obj.items()}
@@ -78,8 +79,11 @@ def to_plain(obj: Any) -> Any:
         return to_plain(obj.tolist())
     if hasattr(obj, 'to_list') and hasattr(obj, 'dtype'):  # a polars Series
         return _polars_column(obj)
-    if (pd := sys.modules.get('pandas')) and obj is pd.NA:  # it can't be in the data unless pandas is imported
-        return None
+    if pd := sys.modules.get('pandas'):  # these can't be in the data unless pandas is imported
+        if obj is pd.NA:
+            return None
+        if isinstance(obj, (pd.Period, pd.Interval)):
+            return str(obj)
     return obj
 
 

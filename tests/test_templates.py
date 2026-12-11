@@ -187,6 +187,20 @@ def test_a_series_called_x_keeps_its_categories():
     assert bar(x=['a', 'b'], y={'x': [1, 2]}).options['dataset']['source'] == [{'x_': 'a', 'x': 1}, {'x_': 'b', 'x': 2}]
 
 
+@pytest.mark.parametrize('index, labels', [
+    (pd.PeriodIndex(['2025-02', '2025-01', '2025-03'], freq='M'), ['2025-02', '2025-01', '2025-03']),
+    (pd.IntervalIndex.from_breaks([0, 1, 2, 3]), ['(0, 1]', '(1, 2]', '(2, 3]']),
+])
+def test_periods_and_intervals_are_categories_in_the_order_given(index, labels):
+    counts = pd.Series([3, 1, 2], index=index, name='n')
+    frame = counts.rename_axis('when').reset_index()
+    for template in (bar, line):
+        for chart in (template(counts), template(frame, x='when', y='n')):
+            assert chart.options['xAxis']['type'] == 'category'
+            assert [list(row.values()) for row in chart.options['dataset']['source']] == [*map(list, zip(labels, [3, 1, 2]))]
+    assert [row['name'] for row in pie(counts).options['dataset']['source']] == labels
+
+
 def test_pies_name_their_slices_by_the_label_or_the_index():
     rows = [{'name': 'a', 'value': 2}, {'name': 'b', 'value': 1}]
     for chart in (pie({'a': 2, 'b': 1}), pie(values={'a': 2, 'b': 1}), pie(pd.Series(list('aab')).value_counts()),
