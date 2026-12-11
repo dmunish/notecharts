@@ -243,6 +243,10 @@ def test_numpy_dates_become_the_text_of_a_pandas_column_in_every_unit():
     assert to_plain(np.array(['1970-01-01T00:00:01.000000001239'], dtype='datetime64[ps]')) == ['1970-01-01T00:00:01.000000001']
 
 
+def test_ranges_become_lists():
+    assert to_plain({'a': range(3), 'b': [range(0, 4, 2)], 'c': (range(0),)}) == {'a': [0, 1, 2], 'b': [[0, 2]], 'c': [[]]}
+
+
 def test_decimals_become_numbers():
     values = [Decimal('1.5'), Decimal('NaN'), Decimal('-Infinity'), Decimal('sNaN'), Decimal('1e400'), Decimal('0.1')]
     expected = [1.5, None, None, None, None, 0.1]
