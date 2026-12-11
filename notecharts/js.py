@@ -11,6 +11,8 @@ from typing import Any
 # Values already plain, by exact type: subclasses such as numpy's float64 and str_ are converted.
 # A float is plain when finite, which `v - v == 0` tests inline (inf - inf and NaN aren't 0).
 _PLAIN = {str, int, bool, type(None)}
+# numpy's tolist() gives dates finer than Python's microseconds as integers.
+_FINE_DATES = {f'datetime64[{unit}]' for unit in ('ns', 'ps', 'fs', 'as')}
 
 
 class JS:
@@ -76,6 +78,8 @@ def to_plain(obj: Any) -> Any:
     if hasattr(obj, 'to_frame') and hasattr(obj, 'index'):  # a pandas Series (an Index has no .index)
         return _plain_column(obj)
     if hasattr(obj, 'tolist'):
+        if type(obj).__module__ == 'numpy' and str(obj.dtype) in _FINE_DATES:
+            return _fine_dates(obj.astype('datetime64[ns]').astype(str).tolist())
         return to_plain(obj.tolist())
     if hasattr(obj, 'to_list') and hasattr(obj, 'dtype'):  # a polars Series
         return _polars_column(obj)
@@ -85,6 +89,14 @@ def to_plain(obj: Any) -> Any:
         if isinstance(obj, (pd.Period, pd.Interval)):
             return str(obj)
     return obj
+
+
+def _fine_dates(texts: Any) -> Any:
+    """numpy's nanosecond texts, in lists as deep as the array, written as isoformat() writes a pandas Timestamp:
+    nine digits only when the last three aren't zero, and no fraction at a whole second."""
+    if isinstance(texts, list):
+        return [_fine_dates(text) for text in texts]
+    return None if texts == 'NaT' else texts.removesuffix('000').removesuffix('.000000')
 
 
 def _plain_column(column: Any) -> list:

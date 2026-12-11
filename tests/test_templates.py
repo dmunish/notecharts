@@ -255,6 +255,9 @@ def test_line_axis_follows_the_data():
     assert axis([1, 2]) == 'value'
     assert axis([datetime.date(2024, 1, 1), datetime.date(2024, 1, 2)]) == 'time'
     assert axis(['Mon', 'Tue']) == 'category'
+    for unit in ('ns', 'us', 'D'):
+        dates = np.array(['2025-01-01', '2025-01-02'], dtype=f'datetime64[{unit}]')
+        assert axis(dates) == axis(list(dates)) == 'time'
 
 
 def test_only_lines_with_isolated_points_ask_for_their_dots():
