@@ -227,6 +227,21 @@ def test_pandas_na_becomes_null_like_nan():
         assert to_plain(pd.Series([value, pd.NA], dtype=dtype)) == [value, None]
 
 
+def test_pandas_periods_and_intervals_become_their_text():
+    months = pd.period_range('2025-01', periods=2, freq='M')
+    bins = pd.cut([1, 2, 5], 2)
+    assert to_plain({'a': months[0], 'b': [pd.Period('2025Q1')], 'c': pd.Interval(0, 1)}) == {
+        'a': '2025-01', 'b': ['2025Q1'], 'c': '(0, 1]'}
+    assert to_plain(months) == to_plain(months.to_series()) == ['2025-01', '2025-02']
+    assert to_plain(pd.Series(bins)) == to_plain(list(bins)) == ['(0.996, 3.0]', '(0.996, 3.0]', '(3.0, 5.0]']
+    assert to_plain(pd.Series([months[0], pd.NaT], dtype='period[M]')) == ['2025-01', None]
+
+
+def test_values_without_a_json_form_are_not_guessed():
+    with pytest.raises(TypeError, match='object is not JSON serializable'):
+        Chart({'title': {'text': object()}}).to_html()
+
+
 def test_polars_frames_convert_column_by_column_exactly_as_row_by_row():
     n = 6
     seconds = [datetime.datetime(1999, 12, 31, 23, 59, 58) + datetime.timedelta(seconds=i) for i in range(n)]

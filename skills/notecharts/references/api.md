@@ -64,6 +64,7 @@ Values are converted **by their type**, anywhere in the options:
 | numpy scalars | numbers |
 | `datetime`, `date`, `pd.Timestamp` | ISO strings without a timezone, which ECharts reads as the viewer's local time |
 | `NaN`, `inf`, `NaT`, `pd.NA` | `null`: a gap in a line, an empty cell elsewhere |
+| `pd.Period`, `pd.Interval` | their text, `"2025Q1"`, `"(0, 10]"`: categories on an axis, in the order given. `.to_timestamp()` turns periods into dates, for a time axis. |
 | tuples | lists |
 | GeoJSON dicts, GeoDataFrames, shapely shapes | a map, named automatically: see [maps](#maps) |
 | `JS("...")` | raw JavaScript: see [JS](#js) |
@@ -130,7 +131,7 @@ line(runs, x="step", y="reward", group="seed")              # one series per see
 | Template | Signature | Notes |
 |---|---|---|
 | `bar` | `bar(data, x, y, *, group, stack=False, horizontal=False)` | `stack=True` piles series; `horizontal=True` puts the first category on top. One row per bar: a repeated `x` (per `group`) raises `ValueError`, so aggregate first, `df.groupby("day", as_index=False)["sales"].sum()`. |
-| `line` | `line(data, x, y, *, group)` | The x axis follows the data: numbers get a value axis, dates a time axis, anything else categories. Dense lines drop their dots and vertical grid. |
+| `line` | `line(data, x, y, *, group)` | The x axis follows the data: numbers get a value axis, dates a time axis, anything else categories (pandas periods too). Dense lines drop their dots and vertical grid. |
 | `scatter` | `scatter(data, x, y, z=None, *, group)` | Axes fit the data, not zero. With `z`, a 3D scatter. |
 | `histogram` | `histogram(data, x, *, bins=20)` | Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. |
 | `boxplot` | `boxplot(data, x, y)` | Linear-interpolation quartiles, whiskers at 1.5 IQR, outliers as points. One box per `x` group or per `y` column; one with only missing values leaves its slot empty. |
