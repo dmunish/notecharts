@@ -62,11 +62,12 @@ bar(x=["2024", "2025"], y={name: list(values) for name, values in sales.items()}
 ```python
 # But this: one line per item, labelled at both ends, coloured by direction
 Chart({
+    "title": {"text": "Apples jumped from last to first"},
     "tooltip": {},
     "xAxis": {"type": "category", "data": ["2024", "2025"], "position": "top",
               "boundaryGap": False, "splitLine": {"show": True}},
     "yAxis": {"show": False, "scale": True},
-    "grid": {"left": 130, "right": 130, "top": 60, "bottom": 30},
+    "grid": {"left": 130, "right": 130, "top": 100, "bottom": 30},
     "series": [{
         "type": "line", "name": name, "symbolSize": 10, "lineStyle": {"width": 3},
         "color": ACCENT if end > start else DOWN,
@@ -101,6 +102,7 @@ bar(scores, x="skill", y=["before", "after"], horizontal=True, **LOOK)
 scores = scores.sort_values("after")      # category axes run bottom to top
 ends = {"symbolSize": 16, "label": {"show": True, "formatter": "{@[0]}", "fontSize": 14}}
 Chart({
+    "title": {"text": "Writing improved the most, by 52 points"},
     "tooltip": {},
     "legend": {"data": ["Before", "After"]},
     "yAxis": {"type": "category", "data": scores["skill"]},
@@ -142,6 +144,7 @@ teams = teams.assign(base=teams["actual"].clip(upper=target), short=(-gap).where
 segment = {"type": "bar", "stack": "target", "barWidth": "45%"}
 difference = {"show": True, "position": "top", "fontSize": 14, "fontWeight": 600, "color": "inherit"}
 Chart({
+    "title": {"text": "Two of four teams beat the target"},
     "dataset": {"source": teams},
     "tooltip": {"trigger": "axis"},
     "xAxis": {"type": "category"},
@@ -191,6 +194,7 @@ parts = [("Neutral", -half), ("Disagree", -survey["Disagree"]), ("Strongly disag
          ("Neutral", half), ("Agree", survey["Agree"]), ("Strongly agree", survey["Strongly agree"])]
 percent = JS("v => Math.abs(v) + '%'")
 Chart({
+    "title": {"text": "Pay and workload draw the most disagreement"},
     "tooltip": {"valueFormatter": percent},
     "legend": {"data": levels},
     "yAxis": {"type": "category", "data": survey["question"]},
@@ -224,6 +228,7 @@ def index(values):
 
 grew = {"show": True, "formatter": "{a} {c}", "fontWeight": 600, "color": "inherit"}
 Chart({
+    "title": {"text": "Users grew faster than revenue"},
     "tooltip": {"trigger": "axis"},
     "xAxis": {"type": "category", "data": quarters, "boundaryGap": False},
     "yAxis": {"name": "Index, Q1 23 = 100", "scale": True},
@@ -278,6 +283,7 @@ fill = {"type": "line", "stack": "gap", "symbol": "none", "lineStyle": {"width":
         "tooltip": {"show": False}}
 label = {"show": True, "formatter": "{a}", "fontWeight": 600, "color": "inherit"}
 Chart({
+    "title": {"text": "Online sales passed stores in 2020"},
     "tooltip": {"trigger": "axis"},
     "xAxis": {"type": "time"},
     "yAxis": {"name": "Share of sales (%)"},
@@ -317,6 +323,7 @@ highlight = {by_year.columns[0]: ACCENT, by_year.columns[-1]: ACCENT2}
 peak_label = {"symbol": "circle", "symbolSize": 0, "data": [{"type": "max"}],
               "label": {"formatter": "{a}", "position": "top", "fontSize": 14, "fontWeight": 600, "color": "inherit"}}
 Chart({
+    "title": {"text": "The pollen peak moved from July to May"},
     "tooltip": {"trigger": "axis"},
     "xAxis": {"type": "category", "data": MONTHS, "boundaryGap": False},
     "yAxis": {"name": "Pollen index"},
@@ -366,6 +373,7 @@ for start, end, high in falls:
     below[start:end] = (high - price[start:end]).clip(lower=0)      # date slices include the end
 
 Chart({
+    "title": {"text": "Both dips were won back within a month"},
     "tooltip": {"trigger": "axis"},
     "xAxis": {"type": "time", "axisLabel": {"hideOverlap": True}},
     "yAxis": {"min": price.min() // 10 * 10},           # stacked series make ECharts reach for zero
@@ -405,6 +413,7 @@ full = sales.reindex(years)                                      # missing years
 near_gap = full.isna() | full.shift(1).isna() | full.shift(-1).isna()
 bridge = full.interpolate(limit_area="inside").where(near_gap)   # only spans the gaps
 Chart({
+    "title": {"text": "Sales data is missing for 2017 to 2020"},
     "tooltip": {"trigger": "axis"},
     "xAxis": {"type": "category", "boundaryGap": False,
               "data": [{"value": str(y), "textStyle": {"color": MUTED, "fontStyle": "italic"}} if pd.isna(full[y])
@@ -445,6 +454,7 @@ points = lambda x, y: list(zip(x, y))
 band = {"type": "line", "stack": "interval", "symbol": "none", "lineStyle": {"width": 0}, "silent": True,
         "tooltip": {"show": False}}
 Chart({
+    "title": {"text": "Sales are on course for about 180 by June 2026"},
     "tooltip": {"trigger": "axis"},
     "xAxis": {"type": "time"},
     "yAxis": {"scale": True},
@@ -488,6 +498,7 @@ line(x=[str(year) for year in years], y={name: growth[name] for name in names}, 
 # But this: one line in colour and labelled; the rest grey, still there for comparison
 focus = "Cedar"
 Chart({
+    "title": {"text": "Cedar has gone nowhere since 2015"},
     "tooltip": {"trigger": "axis"},
     "xAxis": {"type": "category", "data": years, "boundaryGap": False},
     "yAxis": {"scale": True},
@@ -622,13 +633,14 @@ hexagon = JS(f"""(params, api) => {{
     return {{type: 'polygon', shape: {{points}}, style: {{fill: api.visual('color')}}}};
 }}""")
 Chart({
+    "title": {"text": "The points form two clusters"},
     "tooltip": {"formatter": JS("p => p.value[2] + ' points'")},
     "xAxis": {"type": "value", "min": 0, "max": 10},
     "yAxis": {"type": "value", "min": 0, "max": 10},
-    "grid": {"left": 70, "right": 50, "top": 30, "bottom": 90},          # a square plot area
+    "grid": {"left": 70, "right": 50, "top": 84, "bottom": 90},          # a square plot area
     "visualMap": {"dimension": 2, "min": 1, "max": max(c[2] for c in cells), "inRange": {"color": palette("Plasma", 7)}},
     "series": [{"type": "custom", "renderItem": hexagon, "data": cells, "encode": {"x": 0, "y": 1}, "clip": True}],
-}, **(LOOK | {"width": 560, "height": 560}))
+}, **(LOOK | {"width": 560, "height": 614}))
 ```
 
 - Hexagons in data units tile exactly; they look regular when both axes span similar ranges on a square plot. Otherwise rescale one variable.
@@ -656,7 +668,7 @@ boxplot(waits, x="clinic", y="minutes", **LOOK)
 # But this: the same boxes, every point jittered on top, and n in each label
 size = waits.groupby("clinic")["clinic"].transform("size")
 waits["clinic"] = waits["clinic"] + "\nn = " + size.astype(str)
-options = boxplot(waits, x="clinic", y="minutes").options
+options = boxplot(waits, x="clinic", y="minutes", title="East's box rests on 12 visits").options
 options["xAxis"]["jitter"] = 50
 options["series"][0] |= {"colorBy": "series", "color": INK}          # one colour: the groups are labelled
 options["series"].append({"type": "scatter", "data": waits[["clinic", "minutes"]].values.tolist(),
@@ -684,6 +696,7 @@ revenue = pd.DataFrame({"region": ["Northern region", "Southern region", "Easter
 # Not this: "axisLabel": {"rotate": 45}, and the y-axis name turned sideways ("nameLocation": "middle").
 # But this: labels wrapped onto two lines, the axis title horizontal above the axis
 Chart({
+    "title": {"text": "The north earns twice as much as the centre"},
     "dataset": {"source": revenue},
     "xAxis": {"type": "category", "axisLabel": {"interval": 0, "width": 80, "overflow": "break", "lineHeight": 16}},
     "yAxis": {"name": "Revenue ($M)", "nameTextStyle": {"align": "left", "padding": [0, 0, 6, -30]}},
@@ -711,6 +724,7 @@ line(orders, x="month", y="orders", **LOOK)
 # But this: every value written on its point as 38.2k; the tooltip adds the exact figure
 compact = "new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1}).format"
 Chart({
+    "title": {"text": "Orders passed 66,000 in June"},
     "tooltip": {"trigger": "axis", "valueFormatter": JS("v => v.toLocaleString('en') + ' orders'")},
     "xAxis": {"type": "category", "data": orders["month"]},
     "yAxis": {"axisLabel": {"formatter": JS(f"v => {compact}(v).toLowerCase()")}},
@@ -740,6 +754,7 @@ bar(visitors, x="site", y=["new", "returning"], stack=True, horizontal=True, pal
 ```python
 # But this: the second series hatched over a pale fill: differs in pattern and lightness, not just hue
 Chart({
+    "title": {"text": "New visitors make up 78% at site C"},
     "tooltip": {"trigger": "axis", "valueFormatter": JS("v => v + '%'")},
     "legend": {"data": ["New", "Returning"]},
     "yAxis": {"type": "category", "data": visitors["site"], "inverse": True},
@@ -778,6 +793,7 @@ top = sources.sort_values(ascending=False)
 top = pd.concat([top[:5], pd.Series({"Other": top[5:].sum()})])
 share = (top / top.sum() * 100).round(1)
 Chart({
+    "title": {"text": "Search brings almost half of all visits"},
     "tooltip": {"valueFormatter": JS("v => v + '% of visits'")},
     "yAxis": {"type": "category", "data": share.index, "inverse": True, "axisLabel": {"fontSize": 13}},
     "xAxis": {"type": "value", "show": False},

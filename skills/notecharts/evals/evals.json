@@ -72,6 +72,19 @@
         "Sorts the questions by net agreement",
         "Uses a diverging palette with a grey middle, not red against green"
       ]
+    },
+    {
+      "id": 7,
+      "name": "showpiece-from-monitoring-data",
+      "prompt": "This is going at the top of our engineering blog post about the traffic spike, so make it look great: rng = np.random.default_rng(1); t = pd.date_range('2026-03-02 09:00', periods=360, freq='10s'); m = np.arange(360) / 6; df = pd.DataFrame({'time': t, 'reads': 40 + 55 * ((m > 22) & (m < 41)) + rng.normal(0, 2, 360), 'writes': 12 + 9 * ((m > 25) & (m < 38)) + rng.normal(0, 1, 360), 'cache': 20 + 30 * np.exp(-((m - 30) / 6) ** 2) + rng.normal(0, 1.5, 360), 'auth': 0.4 + rng.normal(0, 0.05, 360), 'admin': 0.1 + rng.normal(0, 0.02, 360)}). Values are requests per second. Use notecharts.",
+      "expectations": [
+        "With the title covered, the image could not be mistaken for a panel of a monitoring dashboard: not thin coloured lines over a labelled grid with a legend",
+        "One element clearly dominates: a headline number or a filled shape covering about half the frame",
+        "Smooths or aggregates the ten-second noise, and folds or drops the two near-zero series while saying so",
+        "Writes the values the title is about on the chart, and the title's claim matches them",
+        "Keeps the honesty rules: areas start at zero, a time axis, no text under 12 px",
+        "Renders the chart to an image and looks at it before answering"
+      ]
     }
   ]
 }
