@@ -142,6 +142,8 @@ class Chart:
     Attributes:
         options: The options as plain JSON values (lists, strings, numbers, dicts; maps as
             GeoJSON), ready to read, edit and pass to a new Chart.
+        width, height: The size as CSS, such as "600px". Set either to a number or a CSS size
+            to change the chart.
 
     Examples:
         A bar chart, written as in the ECharts docs:
@@ -188,11 +190,14 @@ class Chart:
         if not isinstance(theme, dict):
             _choice(theme, ThemeName, 'theme')
         self.options = to_plain(options)
-        self.width = _css_size(width)
-        self.height = _css_size(height)
+        self.width = width
+        self.height = height
         self.theme = theme
         self.renderer = _choice(renderer, Renderer, 'renderer')
         self.pixel_ratio = pixel_ratio
+
+    def __setattr__(self, name: str, value: Any) -> None:  # a size set later is CSS too, wherever it is read
+        super().__setattr__(name, _css_size(value) if name in ('width', 'height') else value)
 
     def to_html(self) -> str:
         """Return the chart as an HTML fragment, a <div> and a <script>, to put in a web page.
