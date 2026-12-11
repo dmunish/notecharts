@@ -199,10 +199,10 @@ Chart({
 
 ## Fuel economy ridges
 
-**Pattern:** a distribution that shifts over time. **Look:** clean web on a warm surface, in Outfit. **Features:** one line series per row with its own `areaStyle.origin`, a gradient shared by every row, a scatter of medians.
+**Pattern:** a distribution that shifts over time. **Look:** clean web on a warm surface, in Outfit. **Features:** one line series per row with its own `areaStyle.origin`, a gradient shared by every row.
 
 - Twelve histograms would need twelve panels. Overlapping ridges put every year on one x axis, so the drift to the right is one movement, and the two humps of the early years stay visible where a line of averages would hide them.
-- Each curve has the same area, so a tall ridge means similar cars, not more cars. The dot marks the median, which is what the title claims.
+- Each curve has the same area, so a tall ridge means similar cars, not more cars. The title names the data and leaves the shapes to speak; a claim about the typical car would need its median drawn.
 - Every row spans the same x range, so the one gradient gives each mpg the same colour in all of them: position and colour say the same thing.
 - A rim in the surface colour separates the rows, as a border would, without adding a line. Heights have no axis, because only the shapes are compared.
 
@@ -219,7 +219,7 @@ def density(values, bandwidth=2):
     return np.exp(-((mpg[:, None] - values.to_numpy()) / bandwidth) ** 2 / 2).mean(axis=1) / bandwidth / 2.507
 
 
-years, medians = [*map(str, by_year.groups)][:-1] + ["1981–82"], by_year.median()    # the file dates both years 1982
+years = [*map(str, by_year.groups)][:-1] + ["1981–82"]                  # the file dates both years 1982
 curves = np.array([density(v) for _, v in by_year]) * 22              # tall enough to overlap the row above
 rows = np.arange(len(years))[::-1]                                    # the first year on top
 RAMP = palette("agSunset", 5, reverse=True)
@@ -230,8 +230,7 @@ hidden = {"show": False}
 Chart({
     "backgroundColor": PAPER,
     "textStyle": {"fontFamily": "Outfit"},
-    "title": {"text": f"The typical car went from {medians.iloc[0]:.0f} to {medians.iloc[-1]:.0f} miles per gallon",
-              "subtext": f"{len(cars)} models by fuel economy, one row per model year; the dot is the median",
+    "title": {"text": "Fuel economy of new cars, 1970–1982", "subtext": f"{len(cars)} models, one row per model year",
               "textStyle": {"fontSize": 24, "fontWeight": 600, "color": INK}, "subtextStyle": {"fontSize": 14, "color": MUTED}},
     "grid": {"left": 80, "right": 24, "top": 96, "bottom": 40, "outerBoundsMode": "none"},
     "xAxis": {"min": 5, "max": 50, "splitLine": hidden,
@@ -239,16 +238,10 @@ Chart({
     "yAxis": {"min": 0, "max": len(years) + 1.6, "interval": 1, "splitLine": hidden, "axisLabel": {
         "color": INK, "fontSize": 13, "verticalAlign": "bottom", "margin": 16,
         "formatter": JS(f"v => {json.dumps(years[::-1])}[v] ?? ''")}},
-    "series": [
-        *[{"type": "line", "name": year, "data": np.column_stack([mpg, row + curve]).round(3), "symbol": "none",
-           "silent": True, "z": 3 + i, "lineStyle": {"color": PAPER, "width": 2},
-           "areaStyle": {"color": heat, "opacity": 0.95, "origin": int(row)}}
-          for i, (year, row, curve) in enumerate(zip(years, rows, curves))],
-        {"type": "scatter", "z": 30, "symbolSize": 9, "data": np.column_stack([medians, rows + 0.12]),
-         "itemStyle": {"color": PAPER, "borderColor": INK, "borderWidth": 2, "opacity": 1},
-         "tooltip": {"formatter": JS("p => 'median ' + p.value[0] + ' mpg'")}},
-    ],
-    "tooltip": TOOLTIP,
+    "series": [{"type": "line", "name": year, "data": np.column_stack([mpg, row + curve]).round(3), "symbol": "none",
+                "silent": True, "z": 3 + i, "lineStyle": {"color": PAPER, "width": 2},
+                "areaStyle": {"color": heat, "opacity": 0.95, "origin": int(row)}}
+               for i, (year, row, curve) in enumerate(zip(years, rows, curves))],
 }, width=720, height=640)
 ```
 
