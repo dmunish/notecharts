@@ -131,7 +131,7 @@ line(runs, x="step", y="reward", group="seed")              # one series per see
 | Template | Signature | Notes |
 |---|---|---|
 | `bar` | `bar(data, x, y, *, group, stack=False, horizontal=False)` | `stack=True` piles series; `horizontal=True` puts the first category on top. One row per bar: a repeated `x` (per `group`) raises `ValueError`, so aggregate first, `df.groupby("day", as_index=False)["sales"].sum()`. |
-| `line` | `line(data, x, y, *, group)` | The x axis follows the data: numbers get a value axis, dates a time axis, anything else categories (pandas periods too). Dense lines drop their dots and vertical grid. |
+| `line` | `line(data, x, y, *, group)` | The x axis follows the data: numbers get a value axis, dates a time axis, anything else categories (pandas periods too). Dense lines drop their dots and vertical grid; a point with gaps on both sides keeps its dot (`"showSymbol": "isolated"` in its options, which notecharts adds to ECharts' true and false). |
 | `scatter` | `scatter(data, x, y, z=None, *, group)` | Axes fit the data, not zero. With `z`, a 3D scatter. |
 | `histogram` | `histogram(data, x, *, bins=20)` | Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. |
 | `boxplot` | `boxplot(data, x, y)` | Linear-interpolation quartiles, whiskers at 1.5 IQR, outliers as points. One box per `x` group or per `y` column; one with only missing values leaves its slot empty. |

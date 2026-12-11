@@ -10,9 +10,10 @@ import urllib.error
 import zipfile
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
-from notecharts import Chart, JS, _assets, _export, _video, scatter
+from notecharts import Chart, JS, _assets, _export, _video, line, scatter
 from notecharts import chart as chart_module
 from notecharts._assets import LIBRARIES
 
@@ -355,6 +356,67 @@ def test_every_format_exports_and_displays(fmt, magic):
     assert image.startswith(magic)
     shown = {'png': image._repr_png_, 'jpeg': image._repr_jpeg_, 'svg': image._repr_svg_}[fmt]()
     assert shown is not None
+
+
+DOT = re.compile(r'<path d="M1 0A1 1[^>]*transform="matrix\(([^)]*)\)"')
+
+
+def dots(svg: str) -> list[str]:
+    """Each dot's size and position."""
+    return DOT.findall(svg)
+
+
+def draw_isolated(data, **kwargs) -> tuple[list[str], list[str]]:
+    """A line's dots, and those it has with a dot at every point."""
+    size = {'width': 500, 'height': 300}
+    every = {'series': {**kwargs.pop('series', {}), 'showSymbol': True}}
+    options = {'series': {k: v for k, v in every['series'].items() if k != 'showSymbol'}}
+    return tuple(dots(line(data, options=o, **size, **kwargs).to_image('svg').decode()) for o in (options, every))
+
+
+@needs_browser
+@pytest.mark.parametrize('y, isolated', [
+    ([5], [0]), ([1, None, 3], [0, 1]), ([4, None, 1, 2, None, 3], [0, 3]), ([None, 4, None, 1, 2], [0]),
+    ([1, 2, 3], []), ([None, 1, 2, None, 3, 4], []),
+])
+def test_points_without_a_neighbour_keep_their_dot(y, isolated):
+    shown, every = draw_isolated(y)
+    assert shown == [every[i] for i in isolated]  # counted among the points that have a value
+
+
+@needs_browser
+def test_isolated_dots_follow_the_options_the_groups_and_the_stack():
+    shown, every = draw_isolated([1, None, 3, 4], series={'symbolSize': 20})
+    assert shown == every[:1] and shown[0].startswith('10,0,0,10,')
+    shown, every = draw_isolated([1, None, 3, 4], series={'connectNulls': True})
+    assert shown == [] and len(every) == 3  # bridged, so every point is on the line
+    long = {'t': pd.date_range('2025', periods=3).tolist() * 2, 'v': [1, 2, 3, 4, None, 6], 'run': list('aaabbb')}
+    shown, every = draw_isolated(long, x='t', y='v', group='run')
+    assert shown == every[3:]
+    shown, every = draw_isolated({'a': [1, 2, 3], 'b': [1, None, 3]}, y=['a', 'b'], series={'stack': 'total', 'areaStyle': {}})
+    assert shown == every[3:]  # at the top of the stack, where the line would be
+
+
+@needs_browser
+def test_hovering_still_draws_a_dot_on_a_line_with_isolated_points(tmp_path):
+    path = tmp_path / 'chart.html'
+    line([1, 2, 3, None, 5], renderer='svg', width=500, height=300, options={'animation': False}).save(path)
+    page = path.read_text(encoding='utf-8').replace('</body>', '''<script>
+    (function wait() {
+        const chart = window.echarts && echarts.getInstanceByDom(document.querySelector('div'));
+        if (!chart || !chart.getOption()) return setTimeout(wait, 10);
+        const count = () => { chart.getZr().flush();
+                              return document.querySelectorAll('svg path[d^="M1 0A1 1"]').length; };
+        const counts = [count()];
+        for (const type of ['highlight', 'downplay']) {
+            chart.dispatchAction({ type, seriesIndex: 0, dataIndex: 1 });
+            counts.push(count());
+        }
+        document.body.append(Object.assign(document.createElement('pre'), { id: 'counts', textContent: counts }));
+    })();
+    </script></body>''')
+    dom = _export._with_browser(lambda browser: browser.load(page))
+    assert '<pre id="counts">1,2,1</pre>' in dom
 
 
 @needs_browser
