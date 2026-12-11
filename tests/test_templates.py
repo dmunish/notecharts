@@ -154,7 +154,12 @@ def test_a_series_array_or_list_as_data_is_the_values():
     def same(chart, expected):
         assert to_js(chart.options) == to_js(expected.options)
 
+    same(histogram(range(4), bins=2), histogram([0, 1, 2, 3], bins=2))
+    same(boxplot(range(4)), boxplot([0, 1, 2, 3]))
+    same(line(x=range(3), y={'a': range(3)}), line(x=[0, 1, 2], y={'a': [0, 1, 2]}))
+    same(radar(axes=['a', 'b'], values={'r': range(2)}), radar(axes=['a', 'b'], values={'r': [0, 1]}))
     for template in (bar, line):
+        same(template(range(3)), template([0, 1, 2]))
         same(template(SALES), template(FRAME, x='day', y='sales'))
         for values in ([3, 1, 2], (3, 1, 2), np.array([3, 1, 2])):
             same(template(values), template(x=[0, 1, 2], y=[3, 1, 2]))

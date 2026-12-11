@@ -1137,7 +1137,7 @@ def _require(template: str, **arguments: Any) -> None:
 def _values(data: Any, values: Any) -> tuple[Any, Any]:
     """*data* and the values a template draws from it. A Series, array or list given as *data* is those
     values itself, recognised by its type: it has one dimension, where a table has two."""
-    if values is None and (isinstance(data, (list, tuple)) or len(getattr(data, 'shape', ())) == 1):
+    if values is None and (isinstance(data, (list, tuple, range)) or len(getattr(data, 'shape', ())) == 1):
         return None, data
     return data, values
 
