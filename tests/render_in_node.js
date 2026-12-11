@@ -5,14 +5,18 @@ const vm = require('vm');
 const html = require('fs').readFileSync(0, 'utf8');
 const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
-const result = { options: null, maps: {}, theme: null, error: null, fonts: [], resizes: 0 };
+const result = { options: null, maps: {}, theme: null, error: null, fonts: [], resizes: 0, frames: 0 };
+let frames = 0;
+const draw = () => { if (++frames < 3) window.requestAnimationFrame(draw); };  // as ECharts-GL does
 const element = { clientWidth: 600, clientHeight: 400, set textContent(text) { result.error = text; } };
 const window = {
+    requestAnimationFrame() {},  // headless, a page may be given no frame before its time is up
     'echarts-gl': {},
     echarts: {
         init: (el, theme) => {
             result.theme = theme;
-            return { setOption: (options) => { result.options = options; }, resize() { result.resizes++; }, getDataURL: () => '' };
+            return { setOption: (options) => { result.options = options; window.requestAnimationFrame(draw); },
+                     resize() { result.resizes++; }, getDataURL: () => { result.frames = frames; return ''; } };
         },
         registerMap: (name, geo) => { result.maps[name] = geo; },
         getInstanceByDom: () => null,
@@ -31,7 +35,7 @@ const context = {
     // As in a browser: observe() reports the current size at once, then each change
     ResizeObserver: class { constructor(callback) { this.callback = callback; }
                             observe(el) { this.callback(); el.clientWidth = 500; this.callback(); } },
-    requestAnimationFrame: setImmediate, setTimeout,
+    requestAnimationFrame: setImmediate, setTimeout, performance: {},
 };
 const codeGeneration = { strings: process.argv[2] !== 'no-eval' };  // as a strict Content Security Policy
 Promise.resolve(vm.runInNewContext(script, vm.createContext(context, { codeGeneration }))).then(() => {
