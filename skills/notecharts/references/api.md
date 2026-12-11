@@ -209,15 +209,15 @@ Chart({
 
 A chart's colour variants come from the same palette with different keywords, so they stay one set of hues:
 
-| Variant | Call | In |
+| Variant | Call | For, or used in |
 |---|---|---|
-| a fade under a line | `gradient([c, c + "00"], alpha=0.5)` | [stock explorer](recipes.md#stock-explorer--clean-web) |
-| a gradient's light and dark ends | `palette(name, n, lighten=0.3)`, `palette(name, n, lighten=-0.3, saturate=-0.1)` | [neon pie](recipes.md#neon-pie--clean-web-dark) |
-| a glow | `palette(name, n, lighten=-0.2, alpha=0.8)` as `shadowColor` | [neon pie](recipes.md#neon-pie--clean-web-dark) |
-| a stop that sinks into the surface | `palette(name, n, lighten=-0.5, alpha=0)` | [glowing radar](recipes.md#glowing-radar--clean-web-dark) |
-| a rim that separates nodes on dark | `palette(name, n, lighten=0.4, saturate=-0.3)` | [dependency network](recipes.md#dependency-network--clean-web-dark) |
-| the brightest colour for what matters | `reverse=True` | [dependency network](recipes.md#dependency-network--clean-web-dark) |
-| a ramp between your own colours | `palette(["#e9eff5", "#1f4e79"], 5)` | [tile map](recipes.md#tile-map--editorial) |
+| a fade under a line | `gradient([c, c + "00"], alpha=0.5)` | [clean web](looks.md#clean-web) |
+| a gradient's light and dark ends | `palette(name, n, lighten=0.15)`, `palette(name, n, lighten=-0.15)` | [neon donut](recipes.md#neon-donut) |
+| a glow | `palette(name, n, lighten=-0.2, alpha=0.8)` as `shadowColor` | [neon donut](recipes.md#neon-donut) |
+| a stop that sinks into the surface | `palette(name, n, lighten=-0.5, alpha=0)` | the far end of a gradient fill |
+| a rim that separates nodes on dark | `palette(name, n, lighten=0.4, saturate=-0.3)` | [dependency network](recipes.md#dependency-network) |
+| the brightest colour for what matters | `reverse=True` | [dependency network](recipes.md#dependency-network) |
+| a ramp between your own colours | `palette(["#e9eff5", "#1f4e79"], 5)` | [tile map](recipes.md#tile-map) |
 
 `browse_palettes(palettes=None, *, n=6, mode="discrete", height=50, width=250)` shows all 185 palettes as swatches, or some (`browse_palettes(["Viridis", "Teal"], n=8)`), or a custom blend (`browse_palettes(["#003566", "#ffc300"])`); `mode="gradient"` shows strips. Clicking a swatch or name copies it.
 
@@ -273,7 +273,7 @@ Chart({
 - It works in `series.map`, `geo.map`, and ECharts-GL's `geo3D.map` and `map3D`.
 - `data` names match each feature's `properties.name`; `"nameProperty": "NAME_EN"` picks another property.
 - Points or routes on a map: put the map on `geo`, then series with `"coordinateSystem": "geo"` and `[lon, lat, value]` data.
-- GeoJSON is drawn as longitude and latitude, squashed vertically by `aspectScale` 0.75. Set `"aspectScale": 1` for shapes in plain coordinates, as in [the tile map](recipes.md#tile-map--editorial). Size a map with `layoutCenter` and `layoutSize`: setting `top`, `bottom`, `left` and `right` together stretches it.
+- GeoJSON is drawn as longitude and latitude, squashed vertically by `aspectScale` 0.75. Set `"aspectScale": 1` for shapes in plain coordinates, as in [the tile map](recipes.md#tile-map). Size a map with `layoutCenter` and `layoutSize`: setting `top`, `bottom`, `left` and `right` together stretches it.
 - SVG maps (`{"svg": ...}`) aren't supported.
 
 ```python
@@ -298,7 +298,7 @@ Chart({
 }, width=600, height=500, theme="notecharts")
 ```
 
-Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D points), `graphGL`, `lines3D`, `map3D`, `polygons3D`, `flowGL`. A finished one: [the noise cloud](recipes.md#noise-cloud-in-3d--studio).
+Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D points), `graphGL`, `lines3D`, `map3D`, `polygons3D`, `flowGL`. A finished one: [the noise cloud](recipes.md#noise-cloud-in-3d).
 
 ## Export
 

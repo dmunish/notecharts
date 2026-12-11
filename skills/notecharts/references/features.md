@@ -21,6 +21,7 @@ What to draw comes from [patterns.md](patterns.md); how it looks comes from [loo
 | style parts of a label | [rich text](#annotate) | `label.rich`, `{style\|text}` |
 | draw small multiples or a table of charts | [matrix](#lay-out-small-multiples-and-tables) **v6** | `matrix`, `coordinateSystem: "matrix"`, `coord` |
 | show who connects to whom, and how much | [flows and networks](#show-flows-and-networks) | `chord` **v6**, `sankey`, `graph` |
+| show open, high, low and close prices | `candlestick` with `"trigger": "axis"` | `data`: `[open, close, low, high]`, not OHLC order |
 | show parts nested in parts | [hierarchies](#show-flows-and-networks) | `treemap`, `sunburst`, `tree` |
 | let readers select, filter, highlight | [exploration](#let-readers-explore) | `brush`, `emphasis.focus`, `legend.selectedMode`, `axisPointer` |
 | sync crosshairs and zoom across panels | [several panels](#several-panels) | `axisPointer.link`, `dataZoom.xAxisIndex` |
@@ -102,7 +103,7 @@ Small options that separate a finished chart from a default one. Each is cheap; 
 
 - **Labels at the edge:** `"label": {"alignTo": "edge", "edgeDistance": 10, "formatter": "{b}\n{d}%"}` lines labels up in two neat columns with their leader lines.
 - **Small slices:** group anything under about 3% into "Other" rather than letting labels collide; `"minShowLabelAngle": 5` hides the labels of slivers that remain.
-- **Gaps between slices:** `"padAngle": 2` (degrees) separates slices without a border colour, so it works on any surface.
+- **Gaps between slices:** `"padAngle": 2` (degrees) separates slices without a border colour, so it works on any surface. Being an angle, the gap widens towards the rim: barely on a donut, visibly on a full pie.
 - **Donut centre:** the total or the key share as a centred rich-text `title` ([looks.md](looks.md#studio)).
 
 ### Several panels
@@ -261,7 +262,7 @@ Chart({
 
 **Matrix (v6)** is a table layout. Its `x` and `y` give the column and row headers (hide them for plain panels). Anything with `"coordinateSystem": "matrix"` and a `coord` of `[column, row]` fills that cell: a grid with its axes, a pie, a title. The [small multiples pattern](patterns.md#show-each-one-on-its-own) is a worked example. Give each grid `"outerBoundsMode": "none"`, so every plot is the same size whether or not its axis labels show, and share axis limits, a linked axis pointer and zoom across the panels ([several panels](#several-panels)).
 
-With matrix headers and a `heatmap` in its cells (`"coordinateSystem": "matrix"`, data `[column, row, value]`), a matrix is also a table of coloured values: a correlation or confusion matrix with real header cells. Rows nest by giving `y.data` items `children`. A `grid` list with pixel or percent positions still works for irregular layouts, such as the [KPI strip](recipes.md#kpi-strip--paper).
+With matrix headers and a `heatmap` in its cells (`"coordinateSystem": "matrix"`, data `[column, row, value]`), a matrix is also a table of coloured values: a correlation or confusion matrix with real header cells. Rows nest by giving `y.data` items `children`. A `grid` list with pixel or percent positions still works for irregular layouts, such as the [two-panel figure](looks.md#academic).
 
 ## Show flows and networks
 
@@ -329,7 +330,7 @@ Chart({
 ## Draw anything
 
 - **`pictorialBar`:** bars drawn with a symbol: repeated (`"symbolRepeat": True`) for unit charts, or a custom path (`"symbol": "path://..."`) for icons ([paper look](looks.md#paper)).
-- **`custom` series:** `renderItem` is a JavaScript function, written with `JS`. It receives each data item and returns shapes (rect, circle, polygon, text, or a group of them) in pixel space via `api.coord`. The histogram template is one, and so is the [forest plot](recipes.md#forest-plot--academic).
+- **`custom` series:** `renderItem` is a JavaScript function, written with `JS`. It receives each data item and returns shapes (rect, circle, polygon, text, or a group of them) in pixel space via `api.coord`. The histogram template is one, and so is the [radial weather year](recipes.md#seattle-day-by-day).
 - **`graphic`:** free shapes and text at fixed positions, outside the data.
 
 ECharts 6's published custom series (violin, contour, bar range, line range, segmented doughnut, stage) are separate JavaScript packages that register themselves with ECharts. notecharts doesn't load them, so `renderItem: "violin"` fails. Draw the shape with a `custom` series and a `JS` `renderItem` instead, or use the `boxplot` template for distributions.
