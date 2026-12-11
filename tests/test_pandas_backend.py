@@ -38,6 +38,11 @@ def test_a_series_plots_its_values_over_its_index():
     same(unnamed, bar(pd.DataFrame({'index': [0, 1], 'value': [3, 1]}), x='index', y=['value']))
 
 
+def test_a_multiindex_labels_bars_with_every_level():
+    totals = pd.DataFrame({'a': ['x', 'x'], 'b': [1, 2], 'n': [3, 4]}).groupby(['a', 'b']).sum()
+    assert [row['index'] for row in totals.plot.bar(backend='notecharts').options['dataset']['source']] == [['x', 1], ['x', 2]]
+
+
 def test_column_names_that_are_not_strings_still_name_columns():
     frame = pd.DataFrame({2023: [1, 2], 2024: [3, 4]}, index=pd.Index(['a', 'b'], name='k'))
     chart = frame.plot.bar(backend='notecharts')

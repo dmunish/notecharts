@@ -41,11 +41,13 @@ def bar(
     toolbox switches between bars, lines and stacks, and the mouse wheel zooms.
 
     Args:
-        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
-            other data arguments name its columns; without it, they are the values themselves:
-            lists, arrays or Series.
+        data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns
+            the other data arguments name. Or the values to draw on their own: a Series such as
+            df["sales"], an array or a list. Without data, the other arguments are the values
+            themselves: lists, arrays or Series.
         x: The categories, one bar or group of bars each, in the order given. Each appears
-            once, or once per group: aggregate repeated rows first.
+            once, or once per group: aggregate repeated rows first. By default, the pandas
+            index, or 0, 1, 2, ... for data without one.
         y: The bar heights. For several series, side by side: a list of columns, or a dict
             that names each one, {"Sales": "sales_usd", "Costs": "costs_usd"}, which also takes
             values without data.
@@ -107,6 +109,10 @@ def bar(
         ...                      "costs": [90, 110, 120]})
         >>> bar(week, x="day", y="sales")
 
+        A Series over its index, such as the counts of each value in a column:
+
+        >>> bar(pd.Series(["cat", "dog", "cat"]).value_counts())
+
         Two series side by side, then stacked into totals:
 
         >>> bar(week, x="day", y=["sales", "costs"])
@@ -154,10 +160,12 @@ def line(
     mouse wheel zooms.
 
     Args:
-        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
-            other data arguments name its columns; without it, they are the values themselves:
-            lists, arrays or Series.
-        x: The x values: numbers, dates or categories.
+        data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns
+            the other data arguments name. Or the values to draw on their own: a Series such as
+            df["sales"], an array or a list. Without data, the other arguments are the values
+            themselves: lists, arrays or Series.
+        x: The x values: numbers, dates or categories. By default, the pandas index, or 0, 1,
+            2, ... for data without one.
         y: The y values. For several series: a list of columns, or a dict that names each
             one, {"Train": "loss", "Validation": "val_loss"}, which also takes values without
             data. Missing values (None, NaN) break the line.
@@ -229,6 +237,11 @@ def line(
         >>> prices = pd.DataFrame({"date": pd.date_range("2025-01-01", periods=5),
         ...                        "close": [101, 103, 102, 106, 105]})
         >>> line(prices, x="date", y="close")
+
+        A Series over its index, and a list over 0, 1, 2, ...:
+
+        >>> line(prices.set_index("date")["close"])
+        >>> line([0.9, 0.5, 0.35, 0.3])
 
     See Also:
         bar: the same data as bars, to compare categories.
@@ -359,10 +372,12 @@ def histogram(
     several groups, use boxplot().
 
     Args:
-        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
-            other data arguments name its columns; without it, they are the values themselves:
-            lists, arrays or Series.
-        x: The values to count. Missing values (None, NaN) are left out.
+        data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns
+            the other data arguments name. Or the values to draw on their own: a Series such as
+            df["sales"], an array or a list. Without data, the other arguments are the values
+            themselves: lists, arrays or Series.
+        x: The values to count, whose name labels the axis. Missing values (None, NaN) are left
+            out.
         bins: The number of equal-width bins between the smallest and largest value, or the
             bin edges: [0, 10, 50, 100]. Values outside the edges are left out.
         title: Text above the chart. Without one, the chart moves up into its space.
@@ -411,6 +426,10 @@ def histogram(
         >>> scores = pd.DataFrame({"score": [52, 61, 64, 68, 70, 71, 75, 78, 83, 91]})
         >>> histogram(scores, x="score", bins=5)
 
+        A column, an array or a list on its own:
+
+        >>> histogram(scores["score"], bins=5)
+
         Bins of your own:
 
         >>> histogram(scores, x="score", bins=[50, 60, 70, 80, 90, 100])
@@ -420,13 +439,14 @@ def histogram(
         bar: values per category, already counted.
     """
     style = _style(locals())
+    data, x = _values(data, x)
     values = sorted(v for v in _columns(data, {'x': x})['x'] if _is_number(v))
     edges = list(bins) if not isinstance(bins, int) else _even_edges(values, bins)
     counts = [0] * (len(edges) - 1)
     for v in values:
         if edges[0] <= v <= edges[-1]:
             counts[min(bisect.bisect_right(edges, v) - 1, len(counts) - 1)] += 1
-    name = x if isinstance(x, str) else None
+    name = _name(data, x)
     return _chart({
         # The axis ends on the outer bin edges, which ECharts labels in full: round them like the ticks.
         'xAxis': {'type': 'value', 'min': edges[0], 'max': edges[-1], 'splitLine': {'show': False},
@@ -468,9 +488,10 @@ def boxplot(
     outliers. Missing values (None, NaN) are left out.
 
     Args:
-        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
-            other data arguments name its columns; without it, they are the values themselves:
-            lists, arrays or Series.
+        data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns
+            the other data arguments name. Or the values to draw on their own: a Series such as
+            df["sales"], an array or a list. Without data, the other arguments are the values
+            themselves: lists, arrays or Series.
         x: The groups: one box per value, in order of first appearance. Without it, one box
             per y column.
         y: The values. With x, one column, split into the groups. Without x, a column for a
@@ -537,6 +558,7 @@ def boxplot(
         histogram: one distribution in detail.
     """
     style = _style(locals())
+    data, y = _values(data, y)
     if x is not None:
         columns = _columns(data, {'group': x, 'y': y})
         groups: dict[str, list] = {}
@@ -700,11 +722,13 @@ def pie(
     and percentage, and the legend lists the slices.
 
     Args:
-        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
-            other data arguments name its columns; without it, they are the values themselves:
-            lists, arrays or Series.
-        names: The slice labels.
-        values: The slice sizes; or, on its own, a dict of {label: size}.
+        data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns
+            the other data arguments name. Or the values to draw on their own: a Series such as
+            df["sales"], an array or a list. Without data, the other arguments are the values
+            themselves: lists, arrays or Series.
+        names: The slice labels. By default, the pandas index of the sizes, as value_counts()
+            makes it.
+        values: The slice sizes; or, on its own, a dict of {label: size}, which data takes too.
         title: Text above the chart. Without one, the chart moves up into its space.
         palette: The series colours: a palette name, a list of colours, or palette()
             keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
@@ -751,7 +775,11 @@ def pie(
         ValueError: the columns differ in length.
 
     Examples:
-        >>> pie(values={"Yes": 62, "No": 30, "Unsure": 8})
+        >>> pie({"Yes": 62, "No": 30, "Unsure": 8})
+
+        How often each value occurs in a column:
+
+        >>> pie(pd.Series(["Yes", "No", "Yes"]).value_counts())
 
         From a DataFrame:
 
@@ -762,9 +790,17 @@ def pie(
         bar: sizes compared side by side, more accurately.
     """
     style = _style(locals())
+    if values is None and isinstance(data, dict) and all(isinstance(v, numbers.Real) for v in data.values()):
+        data, values = None, data
+    data, values = _values(data, values)
     if isinstance(values, dict):
         names, values = list(values), list(values.values())
+    values = _resolve(data, values)
+    if names is None:
+        names = _index([values])
     columns = _columns(data, {'name': names, 'value': values})
+    if names is not None:  # ECharts names slices by strings and numbers only, and leaves True and False blank
+        columns['name'] = [str(name) for name in columns['name']]
     encode = {'value': 'value'} | ({'itemName': 'name'} if names is not None else {})
     return _chart({
         'dataset': {'source': _rows(columns)},
@@ -886,19 +922,24 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
     def flip(a, b):  # horizontal charts put categories on the y axis
         return (b, a) if horizontal else (a, b)
 
-    xs = _resolve(data, x)
-    xs = xs if hasattr(xs, 'dtype') else list(xs)  # read twice: as given for the axis type, and plain
+    data, y = _values(data, y)
+    refs = _series(data, y) if group is None else {'y': y}
+    ys = {name: _resolve(data, ref) for name, ref in refs.items()}
+    xs = _resolve(data, x) if x is not None else _index([data, *ys.values()])
+    if xs is None:
+        xs = range(max(map(len, ys.values()), default=0))
     if group is None:
-        x_name = x if data is not None and isinstance(x, str) else 'x'
-        refs = _series(data, y)
-        columns = _columns(data, {x_name: xs, **refs}, plain=True)
+        x_name = _name(data, xs if x is None else x) or 'x'
+        while x_name in refs:  # a series called x must not replace the categories
+            x_name += '_'
+        columns = _columns(data, {x_name: xs, **ys}, plain=True)
         source = {'dataset': {'source': _rows(columns)}}
         points = {name: (columns[x_name], columns[name]) for name in refs}
         series = [{'name': name, 'encode': dict(zip('xy', flip(x_name, name)))} for name in refs]
     else:
         names = [str(g) for g in _resolve(data, group)]
-        columns = _columns(data, {'x': xs, 'y': y, 'group': names}, plain=True)
-        refs, source, points = {'y': y}, {}, {}
+        columns = _columns(data, {'x': xs, **ys, 'group': names}, plain=True)
+        source, points = {}, {}
         for name, a, b in zip(names, columns['x'], columns['y']):
             categories, heights = points.setdefault(name, ([], []))
             categories.append(a)
@@ -938,12 +979,16 @@ def _reject_repeats(data: Any, x: Any, ys: list, group: Any, bars: dict[str, tup
         seen: set = set()
         repeated = next(c for c in drawn if c in seen or seen.add(c))
         keys = [x] if group is None else [group, x]
+        by, columns = (refs[0] if len(refs) == 1 else refs for refs in (keys, ys))
         example = ''
-        if hasattr(data, 'groupby') and all(isinstance(ref, str) for ref in [*keys, *ys]):
-            by, columns = (refs[0] if len(refs) == 1 else refs for refs in (keys, ys))
+        if data is None and x is None and group is None:
+            example = ', such as series.groupby(level=0).sum()'
+        elif hasattr(data, 'groupby') and x is None and group is None:
+            example = f', such as df.groupby(level=0)[{columns!r}].sum()'
+        elif hasattr(data, 'groupby') and all(isinstance(ref, str) for ref in [*keys, *ys]):
             example = f', such as df.groupby({by!r}, as_index=False)[{columns!r}].sum()'
         raise ValueError(
-            f'x has {repeated!r} more than once' + (f' in the group {name!r}' if group is not None else '')
+            f'{"The index" if x is None else "x"} has {repeated!r} more than once' + (f' in the group {name!r}' if group is not None else '')
             + ', and its bars would cover each other. Aggregate the rows to one per bar first' + example
             + ('.' if group is not None else '; or pass group= to draw a series for each value of another column.'))
 
@@ -1021,19 +1066,44 @@ def _crowded(labels: list[str]) -> bool:
     return bool(labels) and max(map(len, labels)) * 6.5 + 4 > 600 / len(labels)
 
 
+def _values(data: Any, values: Any) -> tuple[Any, Any]:
+    """*data* and the values a template draws from it. A Series, array or list given as *data* is those
+    values itself, recognised by its type: it has one dimension, where a table has two."""
+    if values is None and (isinstance(data, (list, tuple)) or len(getattr(data, 'shape', ())) == 1):
+        return None, data
+    return data, values
+
+
+def _name(data: Any, ref: Any) -> str | None:
+    """What a reference is called: its column's name, or its own when it is a Series that has one."""
+    name = ref if data is not None and isinstance(ref, str) else getattr(ref, 'name', None)
+    return None if name is None or name == '' else str(name)
+
+
+def _index(columns: list) -> Any:
+    """The pandas index that *columns* share, as a Series named as reset_index() would, or None when
+    none of them has one."""
+    indexes = [column.index for column in columns if hasattr(column, 'iloc')]  # a DataFrame or a Series
+    if any(not index.equals(indexes[0]) for index in indexes):
+        raise ValueError('The Series have different indexes, so their values have no x in common: pass x=.')
+    if not indexes:
+        return None
+    return indexes[0].to_series(name='index' if indexes[0].name is None else indexes[0].name)
+
+
 def _series(data: Any, y: Any) -> dict[str, Any]:
     """Series name to column reference."""
     if isinstance(y, dict):
         return {str(name): ref for name, ref in y.items()}
     if data is not None:
         return {name: name for name in ([y] if isinstance(y, str) else y)}
-    return {'value': y}
+    return {_name(data, y) or 'value': y}
 
 
 def _columns(data: Any, refs: dict[str, Any], plain: bool = False) -> dict[str, list]:
     """Each reference resolved to a list: a column of *data*, or the given values. *plain* gives
     the values as ``Chart`` sends them, which is much faster for large DataFrame columns."""
-    convert = (lambda v: to_plain(v if hasattr(v, 'dtype') else list(v))) if plain else list
+    convert = to_plain if plain else list
     columns = {name: convert(_resolve(data, ref)) for name, ref in refs.items() if ref is not None}
     if len({len(c) for c in columns.values()}) > 1:
         raise ValueError(f'Columns differ in length: { {name: len(c) for name, c in columns.items()} }')
@@ -1041,7 +1111,8 @@ def _columns(data: Any, refs: dict[str, Any], plain: bool = False) -> dict[str, 
 
 
 def _resolve(data: Any, ref: Any) -> Any:
-    return data[ref] if data is not None and isinstance(ref, str) else ref
+    values = data[ref] if data is not None and isinstance(ref, str) else ref
+    return values if hasattr(values, 'dtype') else list(values)  # a list can be read twice, a generator can't
 
 
 def _rows(columns: dict[str, list]) -> list[dict]:

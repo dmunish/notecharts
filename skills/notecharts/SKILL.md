@@ -115,11 +115,11 @@ scatter(penguins, x="bill_length", y="body_mass", group="species")  # z="depth" 
 histogram(penguins, x="body_mass", bins=20)
 boxplot(penguins, x="species", y="body_mass")
 heatmap(penguins.corr(numeric_only=True))                 # or heatmap(df, x=..., y=..., value=...)
-pie(values={"Apples": 40, "Pears": 25})
+pie({"Apples": 40, "Pears": 25})                         # or pie(df["fruit"].value_counts())
 radar(axes=["speed", "quality", "cost"], values={"Alpha": [80, 70, 60], "Beta": [65, 90, 75]}, max=100)
 ```
 
-- **Data rule:** with `data` (a pandas or polars DataFrame, or a dict of columns), `x`/`y`/… are column names; without it, they are the values themselves. A list of `y` columns makes one series each; a dict `{"Label": "column"}` names them. `bar` takes one row per bar: aggregate with `groupby` first.
+- **Data rule:** with `data` (a pandas or polars DataFrame, or a dict of columns), `x`/`y`/… are column names; without it, they are the values themselves. A Series, array or list as `data` is the values to draw (`histogram(df["price"])`, `bar(df["city"].value_counts())`), and `x` left out is the pandas index, or 0, 1, 2, …. A list of `y` columns makes one series each; a dict `{"Label": "column"}` names them. `bar` takes one row per bar: aggregate with `groupby` first.
 - **Shared keywords:** `title`, `palette`, `font`, `options` (deep-merged on top), plus every `Chart` keyword (`width`, `height`, `theme`, …). Templates default to `theme="notecharts"` and `width=700`.
 - **pandas `.plot`:** after `pd.options.plotting.backend = "notecharts"`, `df.plot(...)` returns the same templates' charts; unsupported pandas keywords raise.
 - **Beyond a template:** its `.options` are plain ECharts options. Print them, then extend them into `Chart(...)`.
