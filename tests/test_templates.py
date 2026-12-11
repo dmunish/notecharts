@@ -80,7 +80,9 @@ TIPS = pd.DataFrame({'day': ['Mon', 'Mon', 'Mon', 'Tue'], 'tip': [5, 3, 9, 2], '
      r"df.groupby\(\['time', 'day'\], as_index=False\)\['tip'\].sum\(\)\.$"),
     (lambda: bar(x=['a', 'b', 'a'], y=[1, 2, 3]), "'a' more than once, .* to one per bar first; or"),
     (lambda: bar(x=[1.0, None, np.nan], y=[1, 2, 3], group=['g'] * 3), 'None more than once'),
-    (lambda: TIPS.set_index('day')['tip'].plot.bar(backend='notecharts'), r"groupby\('day'"),
+    (lambda: TIPS.set_index('day')['tip'].plot.bar(backend='notecharts'),
+     r"The index has 'Mon' more than once, .*df.groupby\(level=0\)\['tip'\].sum\(\)"),
+    (lambda: bar(TIPS.set_index('day')['tip']), r'The index has .*series.groupby\(level=0\).sum\(\)'),
 ])
 def test_bars_that_would_cover_each_other_are_rejected(build, message):
     # ECharts draws them all at the category, so only the last shows: Monday read 9.
@@ -92,6 +94,58 @@ def test_repeated_categories_are_fine_while_each_series_has_one_bar_there():
     bar(TIPS.drop(index=2), x='day', y='tip', group='time')
     bar(x=['Mon', 'Mon'], y={'a': [5, None], 'b': [None, 3]})  # a missing value draws no bar
     line(TIPS, x='day', y='tip')
+
+
+DAYS = pd.Index(['Mon', 'Tue', 'Wed', 'Thu'], name='day')
+SALES = pd.Series([1, 2, 3, 4], index=DAYS, name='sales')
+
+
+def test_a_series_array_or_list_as_data_is_the_values():
+    def same(chart, expected):
+        assert to_js(chart.options) == to_js(expected.options)
+
+    for template in (bar, line):
+        same(template(SALES), template(FRAME, x='day', y='sales'))
+        for values in ([3, 1, 2], (3, 1, 2), np.array([3, 1, 2])):
+            same(template(values), template(x=[0, 1, 2], y=[3, 1, 2]))
+        same(template(pl.Series('sales', [3, 1])), template(x=[0, 1], y={'sales': [3, 1]}))
+        same(template(pd.Series([3, 1])), template(x=pd.Series([0, 1], name='index'), y=[3, 1]))
+    same(histogram(SALES, bins=2), histogram(FRAME, x='sales', bins=2))
+    same(histogram([1, 2, 4]), histogram(x=[1, 2, 4]))
+    same(boxplot(SALES), boxplot(FRAME, y='sales'))
+    same(pie(SALES), pie(FRAME, names='day', values='sales'))
+    same(pie(np.array([3, 1])), pie(values=[3, 1]))
+
+
+def test_x_is_the_pandas_index_or_else_a_count():
+    def rows(chart):
+        return chart.options['dataset']['source']
+
+    indexed = FRAME.set_index('day')
+    for template in (bar, line):
+        assert rows(template(indexed, y='sales')) == rows(template(FRAME, x='day', y='sales'))
+        assert rows(template(y={'A': SALES})) == rows(template(FRAME, x='day', y={'A': 'sales'}))
+        for data in (pl.DataFrame({'sales': [3, 1]}), {'sales': [3, 1]}, {'sales': np.array([3, 1])}):
+            assert rows(template(data, y='sales')) == [{'x': 0, 'sales': 3}, {'x': 1, 'sales': 1}]
+        assert rows(template(y=(v for v in [3, 1]))) == [{'x': 0, 'value': 3}, {'x': 1, 'value': 1}]
+    assert line(indexed, y='sales', group='team').options['series'][0]['data'] == [['Mon', 1]]
+    assert line(pd.Series([1, 2], index=pd.date_range('2025', periods=2))).options['xAxis']['type'] == 'time'
+    with pytest.raises(ValueError, match='different indexes'):
+        line(y={'a': SALES, 'b': SALES[::-1]})
+
+
+def test_a_series_called_x_keeps_its_categories():
+    assert bar(x=['a', 'b'], y={'x': [1, 2]}).options['dataset']['source'] == [{'x_': 'a', 'x': 1}, {'x_': 'b', 'x': 2}]
+
+
+def test_pies_name_their_slices_by_the_label_or_the_index():
+    rows = [{'name': 'a', 'value': 2}, {'name': 'b', 'value': 1}]
+    for chart in (pie({'a': 2, 'b': 1}), pie(values={'a': 2, 'b': 1}), pie(pd.Series(list('aab')).value_counts()),
+                  pie(pd.DataFrame({'n': [2, 1]}, index=['a', 'b']), values='n')):
+        assert chart.options['dataset']['source'] == rows
+        assert chart.options['series'][0]['encode'] == {'value': 'value', 'itemName': 'name'}
+    # ECharts leaves a slice named true or false blank.
+    assert [r['name'] for r in pie(pd.Series([True, True, False]).value_counts()).options['dataset']['source']] == ['True', 'False']
 
 
 def test_group_makes_one_series_per_value():

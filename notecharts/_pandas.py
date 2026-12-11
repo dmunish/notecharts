@@ -22,9 +22,6 @@ def plot(data: Any, kind: str = 'line', x: Any = None, y: Any = None, **kwargs: 
     if hasattr(data, 'to_frame'):  # a Series plots its values over its index
         y = str(data.name) if data.name is not None else 'value'
         data = data.to_frame(y)
-    if x is None and kind in ('line', 'area', 'bar', 'barh', 'pie'):
-        data = data.reset_index()
-        x = data.columns[0]
     data = data.rename(columns=str)  # templates take a str reference as a column name
     x = None if x is None else str(x)
     ys = [str(c) for c in data.select_dtypes('number').columns if str(c) != x] if y is None else (

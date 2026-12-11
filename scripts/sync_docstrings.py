@@ -22,7 +22,9 @@ TEMPLATES = [name for name, f in vars(templates).items()
 SHARED = [
     ('Chart', TEMPLATES, ['theme', 'height', 'renderer', 'pixel_ratio']),
     ('bar', TEMPLATES, ['title', 'font', 'options', 'width', 'Returns']),
-    ('bar', [t for t in TEMPLATES if t != 'heatmap'], ['data', 'palette']),
+    ('bar', [t for t in TEMPLATES if t != 'heatmap'], ['palette']),
+    ('bar', ['line', 'histogram', 'boxplot', 'pie'], ['data']),
+    ('scatter', ['radar'], ['data']),
     ('bar', ['line', 'scatter'], ['group']),
     ('line', ['scatter', 'boxplot', 'heatmap', 'pie'], ['Raises']),
     ('Chart.to_video', ['Chart.save'], ['fps', 'duration']),

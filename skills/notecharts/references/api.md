@@ -117,11 +117,12 @@ Chart({
 
 Templates turn a DataFrame into a `Chart` with plain, readable options. They cover what notebooks plot every day, and charts where building the options is the hard part (bins, quartiles, correlation scales).
 
-**One data rule:** with `data` (a pandas or polars DataFrame, or a dict of equal-length columns), each reference is a column name; without it, each reference is the values themselves. For `y`, a list makes one series per column and a dict `{"Name": reference}` names them. `group="column"` (bar, line, scatter) makes one series per value of that column. Columns of different lengths raise `ValueError`.
+**One data rule:** with `data` (a pandas or polars DataFrame, or a dict of equal-length columns), each reference is a column name; without it, each reference is the values themselves. A Series, array or list as `data` is the values to draw: the `y` of `bar`, `line` and `boxplot`, the `x` of `histogram`, the `values` of `pie`; a Series' name names the series. Left out, the `x` of `bar` and `line` is the pandas index, or 0, 1, 2, … for data without one, and the `names` of `pie` are the index. For `y`, a list makes one series per column and a dict `{"Name": reference}` names them. `group="column"` (bar, line, scatter) makes one series per value of that column. Columns of different lengths raise `ValueError`.
 
 ```python
 bar(week, x="day", y="sales")                               # columns of week
 bar(x=["Mon", "Tue"], y=[3, 5])                             # plain values
+bar(penguins["species"].value_counts())                     # a Series over its index
 bar(week, x="day", y={"Revenue": "sales", "Spend": "costs"})  # two named series
 line(runs, x="step", y="reward", group="seed")              # one series per seed
 ```
@@ -134,16 +135,16 @@ line(runs, x="step", y="reward", group="seed")              # one series per see
 | `histogram` | `histogram(data, x, *, bins=20)` | Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. |
 | `boxplot` | `boxplot(data, x, y)` | Linear-interpolation quartiles, whiskers at 1.5 IQR, outliers as points. One box per `x` group or per `y` column. |
 | `heatmap` | `heatmap(data, x, y, value)` | Or a whole matrix as `data` (`df.corr()`, a confusion matrix); rows are labelled by the index, or numbered for a polars frame, which has none. Values on both sides of zero get a diverging scale centred on zero, where it fades to the theme's background; otherwise the theme's sequential scale. Up to 200 cells are labelled. |
-| `pie` | `pie(data, names, values)` | Or `values={"name": value}`. |
+| `pie` | `pie(data, names, values)` | Or a dict, `pie({"name": value})`, or a Series, `pie(df["col"].value_counts())`. |
 | `radar` | `radar(data, axes, names, values, max)` | One polygon per row; `max` is a number, a list or `{"axis": max}`. |
 
 ```python
 line(history, x="epoch", y=["loss", "val_loss"], title="Training")
 scatter(penguins, x="bill", y="mass", group="species")
-histogram(prices, x="close", bins=25)
+histogram(prices, x="close", bins=25)                       # or histogram(prices["close"], bins=25)
 boxplot(penguins, x="species", y="mass")
 heatmap(penguins.corr(numeric_only=True), title="Correlation")
-pie(values={"Yes": 62, "No": 30, "Unsure": 8})
+pie({"Yes": 62, "No": 30, "Unsure": 8})
 radar(axes=["speed", "power", "skill"], values={"A": [7, 5, 9], "B": [6, 8, 4]}, max=10)
 ```
 
@@ -180,7 +181,7 @@ week.set_index("day").plot.bar(y=["sales", "costs"], stacked=True, title="Sales 
 | `hist`, `box` | `histogram` (one `y`, `bins` default 10, as in pandas), `boxplot` (`by=` groups one `y`) |
 | `kde`, `hexbin` | `NotImplementedError` |
 
-The index is the x axis (or the slice names) unless `x` is given, and `y` defaults to every numeric column. `title`, `stacked`, `color`, `legend`, `xlabel`, `ylabel`, `bins` and `by` translate; template keywords (`theme`, `options`, `palette`, …) pass through; any other pandas keyword raises `TypeError`. `df.hist(column=...)` and `df.boxplot()` work too.
+As in the templates, the index is the x axis (or the slice names) unless `x` is given; `y` defaults to every numeric column. `title`, `stacked`, `color`, `legend`, `xlabel`, `ylabel`, `bins` and `by` translate; template keywords (`theme`, `options`, `palette`, …) pass through; any other pandas keyword raises `TypeError`. `df.hist(column=...)` and `df.boxplot()` work too.
 
 Templates add only what a theme can't: the dataset, encodings, axis types, the tooltip trigger, a toolbox (save at 3×, restore; `bar` and `line` also switch line, bar and stack) and wheel zoom on `bar` and `line`. The look is the theme's, so `theme="light"` gives stock ECharts with the same data.
 
