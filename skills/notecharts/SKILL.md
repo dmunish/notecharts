@@ -157,7 +157,7 @@ Prefer `dataset` + `encode` for DataFrames; plain `data` lists when items need t
 ```python
 chart = bar(df, x="day", y="sales")
 chart.to_image("png")      # bytes; displays as an image when it's the cell's last expression
-chart.save("chart.svg")    # format from the suffix: .html, .png, .jpeg or .svg (not .jpg)
+chart.save("chart.svg")    # format from the suffix: .html, .png, .jpg or .svg
 chart.save("chart.html")   # a whole page that embeds ECharts and the fonts, so it opens offline
 chart.save("chart.mp4")    # the animation, recorded: .gif, .mp4 or .webp; to_video() for bytes
 ```

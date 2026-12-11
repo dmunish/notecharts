@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from .widget import ChartWidget
 
 Renderer = Literal['canvas', 'svg']
-ImageFormat = Literal['png', 'jpeg', 'svg']
+ImageFormat = Literal['png', 'jpeg', 'jpg', 'svg']
 VideoFormat = Literal['gif', 'mp4', 'webp']
 SaveFormat = Literal['html', ImageFormat, VideoFormat]
 
@@ -207,7 +207,7 @@ class Chart:
         """
         return self._html()
 
-    def to_image(self, format: Literal['png', 'jpeg', 'svg'] = 'png') -> Image:
+    def to_image(self, format: Literal['png', 'jpeg', 'jpg', 'svg'] = 'png') -> Image:
         """Render the chart as an image.
 
         The chart is drawn in a headless Chromium-based browser on this machine, with animation
@@ -222,7 +222,7 @@ class Chart:
         Args:
             format: The image format:
                 "png" (default): for notebooks, documents, slides and the web.
-                "jpeg": smaller for busy images, but text gets fuzzy edges.
+                "jpeg" or "jpg": smaller for busy images, but text gets fuzzy edges.
                 "svg": vector, for papers and print; it scales without blurring and its
                     text stays selectable.
 
@@ -242,7 +242,7 @@ class Chart:
         See Also:
             save: write an image, a video or a page to a file.
         """
-        format = _choice(format, ImageFormat, 'format')
+        format = 'jpeg' if _choice(format, ImageFormat, 'format') == 'jpg' else format
         return Image(render_image(_PAGE.format(self._html(export=format))), format, self.width, self.height)
 
     def to_video(self, format: Literal['gif', 'mp4', 'webp'] = 'gif', *, fps: float = 25,
@@ -298,7 +298,7 @@ class Chart:
         return Video(data, format, self.width, self.height)
 
     def save(self, path: str | os.PathLike,
-             format: Literal['png', 'jpeg', 'svg', 'gif', 'mp4', 'webp', 'html'] | None = None, *,
+             format: Literal['png', 'jpeg', 'jpg', 'svg', 'gif', 'mp4', 'webp', 'html'] | None = None, *,
              fps: float = 25, duration: float | None = None) -> None:
         """Write the chart to a file: an image, a video, or a web page that opens offline.
 
@@ -307,8 +307,8 @@ class Chart:
 
         Args:
             path: The file to write.
-            format: The file format. By default, path's suffix: ".png", ".jpeg", ".svg",
-                ".gif", ".mp4", ".webp" or ".html". ".jpg" isn't recognised: use ".jpeg".
+            format: The file format. By default, path's suffix: ".png", ".jpeg" or ".jpg",
+                ".svg", ".gif", ".mp4", ".webp" or ".html".
             fps: Frames per second.
             duration: Seconds to record. By default, until nothing moves and a playing
                 timeline has reached its last period, then one second more, so the finished
@@ -316,7 +316,8 @@ class Chart:
                 ripples or ECharts-GL's autoRotate, needs it.
 
         Raises:
-            ValueError: the format is not one of those above.
+            ValueError: the format is not one of those above, or path has no suffix to tell it
+                from.
             RuntimeError: as for to_image() and to_video().
 
         Examples:
@@ -325,7 +326,10 @@ class Chart:
             >>> chart.save("sales.html")
             >>> chart.save("figure", format="svg")
         """
-        format = _choice(format or Path(path).suffix.lstrip('.').lower(), SaveFormat, 'format')
+        format = format or Path(path).suffix.lstrip('.').lower()
+        if not format:
+            raise ValueError(f"Can't tell the format from {str(path)!r}: add a suffix, such as .png, or pass format=.")
+        _choice(format, SaveFormat, 'format')
         if format == 'html':
             data = _PAGE.format(self._html(source='inline')).encode()
         elif format in get_args(VideoFormat):
