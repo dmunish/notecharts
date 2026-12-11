@@ -42,7 +42,7 @@ penguins["flipper"] = (150 + penguins["mass"] * 0.012 + rng.normal(0, 4, 120)).r
 | `renderer` | `"canvas"` (default; fastest with large data) or `"svg"` (vector exports, crisp text). |
 | `pixel_ratio` | pixel density. By default the screen's own in the notebook, 2 for PNG/JPEG and the toolbox's `saveAsImage`, and 1 for videos, whose every frame costs time in proportion to its pixels. A number applies everywhere: 3 for print, 2 for crisp video. |
 
-A bad `theme`, `renderer` or image format raises `ValueError` listing the allowed values; options that aren't a dict raise `TypeError`. Attributes: `chart.options` (the plain, JSON-ready copy), `width`, `height`, `theme`, `renderer`, `pixel_ratio`.
+A bad `theme`, `renderer` or image format raises `ValueError` listing the allowed values; options that aren't a dict raise `TypeError`. Attributes: `chart.options` (the plain, JSON-ready copy), `width`, `height`, `theme`, `renderer`, `pixel_ratio`. Each can be set afterwards: `chart.width = 600`.
 
 A chart displays as a cell's last expression; elsewhere, use `display(chart)`. It resizes with its container.
 

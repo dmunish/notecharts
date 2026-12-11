@@ -8,6 +8,7 @@ import polars as pl
 import pytest
 
 from notecharts import Chart, JS
+from notecharts import chart as chart_module
 from notecharts._codec import _extract_tables
 from notecharts.js import to_plain
 from notecharts.themes import THEMES, ThemeName
@@ -178,6 +179,16 @@ def test_user_options_are_never_modified():
 def test_size_numbers_are_pixels_and_attributes_escaped():
     html = Chart({}, width=600, height='300px"><b').to_html()
     assert 'width:600px;' in html and '"><b' not in html
+
+
+def test_a_size_set_later_reaches_every_output(monkeypatch):
+    monkeypatch.setattr(chart_module, 'render_image', lambda page: page.encode())
+    monkeypatch.setattr(chart_module, 'encode', lambda format, fps, frames: b'')
+    chart = Chart({})
+    chart.width, chart.height = 600, ' 50vh '
+    assert (chart.width, chart.height) == ('600px', '50vh')
+    assert 'width:600px;height:50vh' in chart.to_html() and b'width:600px;height:50vh' in chart.to_image()
+    assert chart.to_image().size == chart.to_video().size == {'width': 600}
 
 
 @pytest.mark.parametrize('kwargs', [{'theme': 'blue'}, {'renderer': 'webgl'}])
