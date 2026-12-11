@@ -1,6 +1,7 @@
 """Python values to JavaScript source that is safe to place inside an HTML ``<script>``."""
 
 import datetime
+import decimal
 import json
 import math
 import re
@@ -57,7 +58,7 @@ class JS:
 def to_plain(obj: Any) -> Any:
     """A deep copy of *obj* made of JSON types: ``__geo_interface__`` objects as GeoJSON,
     pandas and polars DataFrames as row objects (ECharts' ``dataset.source`` format), arrays and
-    Series as lists, dates as ISO strings, NaN, inf and ``pd.NA`` as ``None`` (an ECharts gap), and
+    Series as lists, dates as ISO strings, decimals as floats, NaN, inf and ``pd.NA`` as ``None`` (an ECharts gap), and
     pandas periods and intervals as their text. ``JS`` is kept."""
     # Plain values skip the call, which makes large row lists several times faster.
     if isinstance(obj, dict):
@@ -66,6 +67,8 @@ def to_plain(obj: Any) -> Any:
         return [v if type(v) in _PLAIN or type(v) is float and v - v == 0 else to_plain(v) for v in obj]
     if isinstance(obj, float):
         return obj if math.isfinite(obj) else None
+    if isinstance(obj, decimal.Decimal):
+        return to_plain(float(obj)) if obj.is_finite() else None
     if isinstance(obj, (datetime.date, datetime.time)):
         return obj.isoformat() if obj == obj else None  # pandas NaT is a date that isn't equal to itself
     if hasattr(obj, '__geo_interface__'):  # GeoDataFrames, shapely geometries

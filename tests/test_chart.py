@@ -1,6 +1,7 @@
 import datetime
 import json
 import typing
+from decimal import Decimal
 
 import numpy as np
 import pandas as pd
@@ -240,6 +241,14 @@ def test_numpy_dates_become_the_text_of_a_pandas_column_in_every_unit():
     assert to_plain(nanoseconds) == to_plain(pd.Series(nanoseconds)) == to_plain(pd.Series(nanoseconds).array) == [
         '2025-01-02T03:04:05.678901234', '2025-01-02T03:04:05.100000']
     assert to_plain(np.array(['1970-01-01T00:00:01.000000001239'], dtype='datetime64[ps]')) == ['1970-01-01T00:00:01.000000001']
+
+
+def test_decimals_become_numbers():
+    values = [Decimal('1.5'), Decimal('NaN'), Decimal('-Infinity'), Decimal('sNaN'), Decimal('1e400'), Decimal('0.1')]
+    expected = [1.5, None, None, None, None, 0.1]
+    assert to_plain({'a': values[0], 'b': [values]}) == {'a': 1.5, 'b': [expected]}
+    assert to_plain(pd.Series(values)) == to_plain(np.array(values, dtype=object)) == expected
+    assert to_plain(pl.Series([Decimal('1.5'), None])) == [1.5, None]
 
 
 def test_pandas_periods_and_intervals_become_their_text():
