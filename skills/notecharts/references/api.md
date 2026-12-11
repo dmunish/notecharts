@@ -63,7 +63,7 @@ Values are converted **by their type**, anywhere in the options:
 | numpy arrays, pandas and polars Series, Index | lists; a 2D array becomes a list of rows |
 | numpy scalars | numbers |
 | `datetime`, `date`, `pd.Timestamp` | ISO strings without a timezone, which ECharts reads as the viewer's local time |
-| `NaN`, `inf`, `NaT` | `null`: a gap in a line, an empty cell elsewhere |
+| `NaN`, `inf`, `NaT`, `pd.NA` | `null`: a gap in a line, an empty cell elsewhere |
 | tuples | lists |
 | GeoJSON dicts, GeoDataFrames, shapely shapes | a map, named automatically: see [maps](#maps) |
 | `JS("...")` | raw JavaScript: see [JS](#js) |

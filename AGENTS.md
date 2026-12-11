@@ -30,7 +30,7 @@ examples/            notebooks used by the README gallery
 
 ## Pipeline
 
-`Chart(options)` copies the options with `to_plain`: DataFrames become row objects, numpy/pandas values become lists, dates become ISO strings, and NaN becomes `None`. `Chart._html()` then writes one HTML fragment: a `<div>` and a `<script>` that calls `chart.js`'s function with two arguments:
+`Chart(options)` copies the options with `to_plain`: DataFrames become row objects, numpy/pandas values become lists, dates become ISO strings, and NaN, NaT and `pd.NA` become `None`. `Chart._html()` then writes one HTML fragment: a `<div>` and a `<script>` that calls `chart.js`'s function with two arguments:
 
 - **`config`:** JSON with the element id, the URLs of the libraries this chart needs, theme object, fonts (stylesheet, families, weights), renderer, pixel ratio and export format.
 - **`payload`:** `{options, maps}`, compressed by `_codec.compress`. `maps` holds the GeoJSON values lifted out of the options as the chart is drawn.

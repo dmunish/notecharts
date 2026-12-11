@@ -197,6 +197,25 @@ def test_pies_name_their_slices_by_the_label_or_the_index():
     assert [r['name'] for r in pie(pd.Series([True, True, False]).value_counts()).options['dataset']['source']] == ['True', 'False']
 
 
+NULLABLE = pd.DataFrame({'day': pd.Series(['Mon', 'Tue', 'Wed', pd.NA], dtype='string'),
+                         'n': pd.Series([1, pd.NA, 3, 4], dtype='Int64'), 'f': pd.Series([0.5, 1.5, pd.NA, 2.5], dtype='Float64'),
+                         'flag': pd.Series([True, False, pd.NA, True], dtype='boolean')})
+
+
+@pytest.mark.parametrize('build', [
+    lambda f: bar(f, x='day', y=['n', 'f']), lambda f: bar(f, x='day', y='n', group='flag'), lambda f: bar(f['n']),
+    lambda f: line(f, x='n', y='f'), lambda f: line(f, x='day', y='n', group='flag'),
+    lambda f: scatter(f, x='n', y='f', group='day'), lambda f: histogram(f, x='n', bins=2), lambda f: boxplot(f, x='flag', y='f'),
+    lambda f: boxplot(f, y=['n', 'f']), lambda f: heatmap(f, x='day', y='flag', value='n'), lambda f: heatmap(f[['n', 'f']]),
+    lambda f: pie(f, names='day', values='n'), lambda f: radar(f, axes=['n', 'f'], names='day'),
+])
+def test_nullable_columns_draw_like_columns_with_none(build):
+    def drawn(frame):
+        return to_js(build(frame).options).replace('<NA>', 'None').replace('\\u003cNA\\u003e', 'None')
+    expected = NULLABLE.astype(object).mask(NULLABLE.isna(), None)
+    assert drawn(NULLABLE) == drawn(expected)
+
+
 @pytest.mark.parametrize('build, message', [
     (lambda: bar(FRAME, x='day'), r'bar\(\) needs y'), (lambda: line(), r'line\(\) needs y'),
     (lambda: line(FRAME, x='day', group='team'), r'line\(\) needs y'),
