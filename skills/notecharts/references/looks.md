@@ -4,7 +4,7 @@ A pattern ([patterns.md](patterns.md)) decides what a chart says. A look decides
 
 notecharts ships five looks. Use them when they fit. When nothing fits (a brand, a reference image, a style none of them has), [design one](#design-a-look): the built-in looks are worked examples of that method, and their [reasons](#reference-looks) are written down so you can reuse them.
 
-**Contents:** [choose a look](#choose-a-look) · [what a look is made of](#what-a-look-is-made-of) · [design a look](#design-a-look) · [dark variants](#dark-variants) · [check it by looking](#check-it-by-looking) · [reference looks](#reference-looks) · [fonts](#fonts)
+**Contents:** [choose a look](#choose-a-look) · [compose the chart](#compose-the-chart) · [what a look is made of](#what-a-look-is-made-of) · [design a look](#design-a-look) · [dark variants](#dark-variants) · [check it by looking](#check-it-by-looking) · [reference looks](#reference-looks) · [fonts](#fonts)
 
 ## Choose a look
 
@@ -18,7 +18,29 @@ Pick by where the chart ends up and how long its reader has. Use one look per de
 | [Paper](#paper) | `"paper"`, `"paper-dark"` | Oswald | slides, one-pagers, KPI cards | glances; one number or shape |
 | [Studio](#studio) | `"studio"` | Bricolage Grotesque | social posts, landing pages, showpieces | is caught first, informed second |
 
-No destination given? Use the default `"notecharts"`. Asked for "clean", "minimal" or "like a slide"? Use `"paper"`. "For the paper" or "publication-ready"? Use `"academic"`. "Make it pop" or "for Twitter"? Use `"studio"`. A dark notebook or app? Use the `-dark` variant. A brand, a reference image, or a style not in this table: design one.
+No destination given? `"notecharts"` for exploring; for a chart to be shown, the look that suits the subject. Asked for "clean", "minimal" or "like a slide"? Use `"paper"`. "For the paper" or "publication-ready"? Use `"academic"`. "Make it pop" or "for Twitter"? Use `"studio"`. A dark notebook or app? Use the `-dark` variant. A brand, a reference image, or a style not in this table: design one.
+
+## Compose the chart
+
+A look changes how a chart is dressed, not what it is. Templates draw thin marks on a labelled grid with even margins, because that form is best for looking values up, and it reads as a dashboard in every theme. For a chart made to explain or to show, make these decisions before styling anything:
+
+1. **Edit the data.** Draw it at the scale of the point: medians per half minute, not every ten-second sample; weeks, not days. Fold what is too small to see into a neighbour or "other", and say so in its name. Keep totals whole.
+2. **Pick one thing to dominate.** Either a number three or four times larger than any other text, or one shape that fills half the frame. Everything else gets quieter, not just smaller.
+3. **Write the values, then drop the axis.** Tag the one to three values the title is about. If nobody needs to read the others, hide the value axis and its gridlines; hover still has them. If someone does, keep the axis.
+4. **Give the marks weight.** Filled layers instead of thin lines, one dot per unit instead of a pie, dozens of hairline bars instead of six slabs, ridges instead of a row of histograms.
+5. **Use the whole frame.** Run areas to the edges (`"grid": {"left": 0, "right": 0, "outerBoundsMode": "none"}`), put the headline in the space the data leaves empty, and the name of a layer on the layer.
+6. **Then finish**, with one colour idea: a ramp, a single accent, or a few hues on a surface that belongs with them. A gradient or a glow on a chart that skipped steps 1 to 5 is a dashboard with a glow.
+
+| Instead of | Try | Recipe |
+|---|---|---|
+| several thin lines that add up | filled layers, two tagged values | [traffic in layers](recipes.md#traffic-in-layers) |
+| a histogram per group | overlapping ridges | [fuel economy ridges](recipes.md#fuel-economy-ridges) |
+| a year of daily values on a line | a circle, or a shape over the year | [Seattle](recipes.md#seattle-day-by-day), [daylight](recipes.md#hours-of-daylight) |
+| a pie or a stacked bar of counts | one dot per unit | [seats](recipes.md#seats-in-parliament) |
+| a waterfall or a table of costs | flows, with one path in colour | [where the money goes](recipes.md#where-the-money-goes) |
+| a few plain shares | a donut around its total | [neon donut](recipes.md#neon-donut) |
+
+Composing has a cost: exact values get harder to read. Keep the plain form for exploring, for monitoring, and for papers and reports whose readers look values up. The [rules marked always](../SKILL.md#always) hold either way.
 
 ## What a look is made of
 
@@ -106,7 +128,7 @@ mono = THEMES["paper-dark"] | {                           # 7. nearest layout: p
               "subtextStyle": {"fontSize": 12, "color": MUTED}},
     "legend": {"top": 72, "left": 22, "itemWidth": 14, "itemHeight": 10, "itemGap": 20,   # 6. frame
                "textStyle": {"fontSize": 12, "color": MUTED}},
-    "categoryAxis": {"axisLine": {"lineStyle": {"color": MUTED}}, "axisTick": {"show": False},
+    "categoryAxis": {"axisLine": {"lineStyle": {"color": MUTED}}, "axisTick": {"show": False},   # timeAxis for dates
                      "axisLabel": {"fontSize": 12, "color": MUTED, "margin": 12}},
     "valueAxis": {"axisLine": {"show": False}, "splitLine": {"lineStyle": {"color": RULE}},
                   "axisLabel": {"fontSize": 12, "color": MUTED, "margin": 12}},

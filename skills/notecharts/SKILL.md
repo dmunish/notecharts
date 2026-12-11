@@ -11,13 +11,14 @@ notecharts renders [Apache ECharts](https://echarts.apache.org) in notebooks. An
 
 Copy this list into your notes and work through it for every chart someone else will see:
 
-1. **Explore or explain?** Exploring alone: a template, its defaults and tooltips are enough, and the [rules](#rules) still apply. Explaining: one point per chart, and as many charts as there are conclusions. Interaction (hover, zoom, a timeline) only helps where the reader will have the chart live, in a notebook or an HTML page, and needs more than one view; an image keeps only what's drawn.
+1. **Explore, explain or show?** Exploring alone: a template, its defaults and tooltips are enough, and the [rules](#rules) still apply. Explaining: one point per chart, and as many charts as there are conclusions. Showing (a landing page, a post, a portfolio, a report's cover, "make it beautiful"): one point, and the chart is composed like a poster. Interaction (hover, zoom, a timeline) only helps where the reader will have the chart live, in a notebook or an HTML page, and needs more than one view; an image keeps only what's drawn.
 2. **Choose the chart** by the relationship the point is about ([below](#choose-the-chart)).
 3. **Find the pattern.** If the situation is in [patterns.md](references/patterns.md) (movers, gaps to a target, Likert scales, growth, forecasts, highlight one, small multiples, …), adapt its "but this" code.
-4. **Choose the look** by where the chart ends up ([looks.md](references/looks.md#choose-a-look)); `"notecharts"` when nothing is said.
-5. **Build it.** A template when one fits; otherwise `Chart({...})` with [the baseline](references/features.md#the-baseline) and the [features](references/features.md) the point needs.
-6. **Render it and look at the image:** `chart.save("check.png")`, then open the PNG. Code that looks right still collides, hides the point or falls back to the wrong font ([what to check](references/looks.md#check-it-by-looking)).
-7. **Before you show it**, answer the [six questions](#before-you-show-it). Fix and render again until each is yes.
+4. **Choose the look** by where the chart ends up ([looks.md](references/looks.md#choose-a-look)); when nothing is said, `"notecharts"` for exploring, and for the rest the look that suits the subject.
+5. **Compose it**, unless you are exploring: decide what dominates, what goes and what fills the frame ([how](references/looks.md#compose-the-chart)). A theme changes colours and fonts, never the form; thin lines on a labelled grid look like a monitoring dashboard in every look. Start from the nearest [recipe](references/recipes.md).
+6. **Build it.** A template when one fits; otherwise `Chart({...})` with [the baseline](references/features.md#the-baseline) and the [features](references/features.md) the point needs.
+7. **Render it and look at the image:** `chart.save("check.png")`, then open the PNG. Code that looks right still collides, hides the point or falls back to the wrong font ([what to check](references/looks.md#check-it-by-looking)).
+8. **Before you show it**, answer the [seven questions](#before-you-show-it). Fix and render again until each is yes.
 
 ## Choose the chart
 
@@ -38,7 +39,9 @@ Readers judge position most accurately, then length, then angle and area, then c
 
 ## Rules
 
-Each rule fixes a silent way charts mislead or slow readers. They hold in every look and every pattern; this table is their only statement.
+This section is their only statement. The first table is about honesty and legibility, and holds in every look, pattern and showpiece. The second makes ordinary charts easy to read; a [composed chart](references/looks.md#compose-the-chart) may trade one of those away when something on the chart does its job better, such as written values in place of gridlines.
+
+### Always
 
 | Rule | Why | How |
 |---|---|---|
@@ -46,28 +49,33 @@ Each rule fixes a silent way charts mislead or slow readers. They hold in every 
 | Up means more | a reversed value axis reads as the opposite trend | no `inverse` on value axes (`inverse` on a category axis, to put the first item on top, is fine) |
 | Dates on a time axis | category axes space irregular dates evenly | `"xAxis": {"type": "time"}` with `[date, value]` pairs or a date column |
 | Ordered x gets a line; categories never do | a line between categories invents a trend | lines for time and ordered bins; bars or dots for categories |
-| Lines wider than tall | slopes are what's read | about 2:1 for long time series |
-| Sort unordered categories by value | the ranking shows at a glance | keep natural orders (months, ratings, age bands); sort boxes by median |
 | Missing is not zero | `fillna(0)` invents values | leave NaN in; it becomes a gap ([pattern](references/patterns.md#show-whats-missing)) |
 | Normalise before comparing groups | totals mostly show which group is bigger | per capita, per 1,000, share; maps show rates, never raw counts |
-| Plot the quantity the point is about | readers won't subtract two lines or sum a stack in their heads | plot the difference, share or change itself |
 | Stack only what adds up | sums of rates mean nothing; only the bottom layer has a flat baseline | stack counts and money; otherwise lines or small multiples |
-| Grouped bars: few series, tight groups | past about 3 series the clusters blur | `"barGap": "10%"`; more series: small multiples |
 | One y-axis | two scales make any two lines look related | [index to a common start](references/patterns.md#compare-growth-on-one-scale) |
-| Log axis for skew and ratios | a few giants flatten the rest | `"type": "log"` when values span 100× or more; dots or lines, not bars |
 | Scale bubbles by area | `symbolSize` is a diameter: double it, quadruple the area | `"symbolSize": JS("v => Math.sqrt(v[2]) * 4")`; never `visualMap` `inRange.symbolSize` |
-| Fade dense scatters | overlap hides where points pile up | from ~1k points `"symbolSize": 4, "itemStyle": {"opacity": 0.3}`; past ~5k [hexbin](references/patterns.md#show-the-density) |
-| Try two or three bin widths | one width can hide or invent peaks | `histogram(df, x="price", bins=10)`, then 30, then 60 |
 | No 3D for 2D data | perspective distorts every value | 3D only for a real third dimension the reader can rotate |
 | Smooth only monotonically | plain smoothing overshoots, drawing peaks that never happened | `"smooth": True` always with `"smoothMonotone": "x"`, or don't smooth |
-| At most about 7 colours | past that, readers keep checking the key | [highlight one, grey the rest](references/patterns.md#highlight-one-grey-the-rest), fold into "Other", or facet |
-| Hue must mean something | a hue per bar implies a difference that isn't there | one series, one hue; `"colorBy": "data"` only when colour encodes a variable |
+| Hue must mean something | a hue per bar implies a difference that isn't there | one series, one hue; `"colorBy": "data"` only when colour encodes a variable; a gradient within one mark is finish, and fine |
 | Same thing, same colour | readers carry colour meaning between charts | fix each category's colour across all charts; never reuse it for something else |
 | Sequential runs light to dark; diverging needs a real centre | hue order doesn't read as quantity; rainbows draw false boundaries | `palette("Viridis", n)`; `palette("RdBu", n)` centred on 0 or the average |
 | Never colour alone | 1 in 12 men confuse some hues; printers go grey | a second cue: label, pattern, shape; never red against green ([pattern](references/patterns.md#dont-rely-on-colour-alone)) |
+| Text ≥ 12 px, horizontal | small or rotated text gets skipped | [wrap, shorten or flip the axis](references/patterns.md#make-labels-easy-to-read); the heatmap template rotates column labels only when they can't fit |
+
+### Unless the composition does better
+
+| Rule | Why | How |
+|---|---|---|
+| Lines wider than tall | slopes are what's read | about 2:1 for long time series |
+| Sort unordered categories by value | the ranking shows at a glance | keep natural orders (months, ratings, age bands); sort boxes by median |
+| Plot the quantity the point is about | readers won't subtract two lines or sum a stack in their heads | plot the difference, share or change itself |
+| Grouped bars: few series, tight groups | past about 3 series the clusters blur | `"barGap": "10%"`; more series: small multiples |
+| Log axis for skew and ratios | a few giants flatten the rest | `"type": "log"` when values span 100× or more; dots or lines, not bars |
+| Fade dense scatters | overlap hides where points pile up | from ~1k points `"symbolSize": 4, "itemStyle": {"opacity": 0.3}`; past ~5k [hexbin](references/patterns.md#show-the-density) |
+| Try two or three bin widths | one width can hide or invent peaks | `histogram(df, x="price", bins=10)`, then 30, then 60 |
+| At most about 7 colours | past that, readers keep checking the key | [highlight one, grey the rest](references/patterns.md#highlight-one-grey-the-rest), fold into "Other", or facet |
 | Name series on the chart | a legend makes readers match colours back and forth | lines: `endLabel` up to ~5; past that, [highlight one, grey the rest](references/patterns.md#highlight-one-grey-the-rest) or facet, even when exploring; a legend only where labels can't sit (bars, areas, scatter groups) |
 | Bar values at the bar end | mid-bar text breaks the length | inside the end (`"insideTop"`/`"insideRight"`) when every bar holds its label in a colour that contrasts with the bar; just outside (`"top"`/`"right"`) otherwise; every bar labelled: hide the value axis |
-| Text ≥ 12 px, horizontal | small or rotated text gets skipped | [wrap, shorten or flip the axis](references/patterns.md#make-labels-easy-to-read); the heatmap template rotates column labels only when they can't fit |
 | Labels over lines get a halo | gridlines and other series cut through text | `"textBorderColor"`: the background, `"textBorderWidth": 3` |
 | Gridlines faint, across the value axis only | the eye reads values along them, nothing else | the looks do this; none at all when every value is labelled |
 | Round for people | extra digits are noise | 2–3 significant digits, `27%` not `27.03%`; units in the axis name or tooltip |
@@ -78,8 +86,9 @@ Each rule fixes a silent way charts mislead or slow readers. They hold in every 
 2. **Does the title say it**, and does the chart literally show what the title claims? A finding as the title when the chart makes one point for someone; plain words for what the data is on dashboards, live data and exploration ([titles](references/patterns.md#say-the-point-in-the-title)).
 3. **Does the eye land on the point?** Its context is quieter: grey, thinner or fainter. If every series matters, colour them all and name them on the chart.
 4. **Is every label direct, horizontal and at least 12 px**, with no legend an end label could replace?
-5. **Is anything misleading?** A bar axis not at zero, gaps drawn through, dates on a category axis, two y-axes, stacked rates, raw totals where rates belong.
+5. **Is it honest?** No bar axis off zero, gaps drawn through, dates on a category axis, two y-axes, stacked rates, raw totals where rates belong.
 6. **Does it survive export and greyscale?** Key values written on, a second cue besides colour, and alt text for an exported image: the point in one sentence, then what is plotted.
+7. **Is it more than a dashboard panel?** For a chart meant to explain or show, cover the title: if what's left could come from any monitoring tool, the theme changed and the form didn't. [Compose it](references/looks.md#compose-the-chart) again. (When exploring, or for an actual dashboard, that is the right form.)
 
 ## Templates
 
