@@ -35,7 +35,7 @@ MONTHS = list(calendar.month_abbr)[1:]
 | Forecasts, estimates, an incomplete latest period | [Show what's uncertain](#show-whats-uncertain) |
 | Many lines, one matters | [Highlight one, grey the rest](#highlight-one-grey-the-rest) |
 | Many lines, each matters | [Show each one on its own](#show-each-one-on-its-own) |
-| Any chart made for someone else | [Say the point in the title](#say-the-point-in-the-title) |
+| A title: a finding for a reader, plain words in a notebook | [Say the point in the title](#say-the-point-in-the-title), [or name the data](#or-name-the-data) |
 | Thousands of overlapping points | [Show the density](#show-the-density) |
 | Distributions summarised as boxes or means | [Show the points behind the summary](#show-the-points-behind-the-summary) |
 | Long category names | [Make labels easy to read](#make-labels-easy-to-read) |
@@ -413,7 +413,7 @@ full = sales.reindex(years)                                      # missing years
 near_gap = full.isna() | full.shift(1).isna() | full.shift(-1).isna()
 bridge = full.interpolate(limit_area="inside").where(near_gap)   # only spans the gaps
 Chart({
-    "title": {"text": "Sales data is missing for 2017 to 2020"},
+    "title": {"text": "Sales by year, 2014–2023"},
     "tooltip": {"trigger": "axis"},
     "xAxis": {"type": "category", "boundaryGap": False,
               "data": [{"value": str(y), "textStyle": {"color": MUTED, "fontStyle": "italic"}} if pd.isna(full[y])
@@ -454,7 +454,7 @@ points = lambda x, y: list(zip(x, y))
 band = {"type": "line", "stack": "interval", "symbol": "none", "lineStyle": {"width": 0}, "silent": True,
         "tooltip": {"show": False}}
 Chart({
-    "title": {"text": "Sales are on course for about 180 by June 2026"},
+    "title": {"text": "Monthly sales and forecast"},
     "tooltip": {"trigger": "axis"},
     "xAxis": {"type": "time"},
     "yAxis": {"scale": True},
@@ -561,13 +561,13 @@ Chart({
 ### Say the point in the title
 
 **Title = first thing read, so make it the takeaway.** "Subscribers by plan" names the data; "Annual plans overtook monthly plans in July" says what to see, and key words coloured like their lines say where.
-**When:** a chart made to make one point for someone else: a story, a report, a slide.
+**When:** a finished chart that makes one point for someone else: a story, a report, a slide. **Not while working:** a notebook chart gets a [plain title](#or-name-the-data).
 
 ```python
 monthly = [52, 51, 50, 48, 47, 45, 43, 42, 40, 39, 37, 36]
 annual = [20, 24, 28, 33, 37, 41, 46, 50, 53, 57, 60, 64]
 
-# Not this: a label for a title, and a legend to decode
+# Not this, for a reader: a title that leaves the point to them, and a legend to decode
 line(x=MONTHS, y={"Monthly": monthly, "Annual": annual}, title="Subscribers by plan", **LOOK)
 ```
 
@@ -595,9 +595,19 @@ Chart({
 
 - Title: short statement, sentence case, one line. Never a question.
 - Check the claim against the chart: it must describe what's literally drawn ("91% never used it" over bars of 9% = rewrite).
-- **A descriptive title** says plainly what the data is, in a few exact words: "Checkout API latency", "Streams by hour of day", "Commits in 2025". Use one when the point isn't fixed: dashboards and live data (the trend changes, the title mustn't lie tomorrow), charts the reader explores, figures whose caption carries the point. Plain, not vague: "Data overview" and "Chart 1" are not titles.
 - **Subtitle: usually none.** Add one only when it says something important the chart can't: the measure behind a finding title, what 100 means on an index, what a band is, a scale that differs. One short line. Never the axis names again, the legend in words, or instructions ("hover for details").
 - Source and caveats: small, grey, bottom.
+
+#### Or name the data
+
+**A plain title says what is plotted, in a few exact words:** "Validation loss by learning rate", "Confusion matrix, test set", "Residuals against fitted values", "Checkout API latency", "Commits in 2025".
+**When:** the point isn't fixed or isn't the title's to make:
+
+- **Notebook work:** loss curves, metrics, distributions, correlations, model checks. The cell gets rerun on new data, and a finding typed into its title is then wrong without anyone noticing.
+- **Dashboards and live data:** the trend changes tomorrow.
+- **Charts the reader explores,** and figures whose caption carries the point.
+
+Add what tells this run from the last one (model, split, dates) when there will be several. Plain, not vague: "Data overview" and "Chart 1" are not titles. The chart still highlights and labels its point; only the title stays neutral. The patterns on this page use both kinds.
 
 ---
 
@@ -637,7 +647,7 @@ hexagon = JS(f"""(params, api) => {{
     return {{type: 'polygon', shape: {{points}}, style: {{fill: api.visual('color')}}}};
 }}""")
 Chart({
-    "title": {"text": "The points form two clusters"},
+    "title": {"text": "Density of 4,800 points"},
     "tooltip": {"formatter": JS("p => p.value[2] + ' points'")},
     "xAxis": {"type": "value", "min": 0, "max": 10},
     "yAxis": {"type": "value", "min": 0, "max": 10},
@@ -672,7 +682,7 @@ boxplot(waits, x="clinic", y="minutes", **LOOK)
 # But this: the same boxes, every point jittered on top, and n in each label
 size = waits.groupby("clinic")["clinic"].transform("size")
 waits["clinic"] = waits["clinic"] + "\nn = " + size.astype(str)
-options = boxplot(waits, x="clinic", y="minutes", title="East's box rests on 12 visits").options
+options = boxplot(waits, x="clinic", y="minutes", title="Waiting time by clinic, minutes").options
 options["xAxis"]["jitter"] = 50
 options["series"][0] |= {"colorBy": "series", "color": INK}          # one colour: the groups are labelled
 options["series"].append({"type": "scatter", "data": waits[["clinic", "minutes"]].values.tolist(),
@@ -728,7 +738,7 @@ line(orders, x="month", y="orders", **LOOK)
 # But this: every value written on its point as 38.2k; the tooltip adds the exact figure
 compact = "new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1}).format"
 Chart({
-    "title": {"text": "Orders passed 66,000 in June"},
+    "title": {"text": "Orders by month"},
     "tooltip": {"trigger": "axis", "valueFormatter": JS("v => v.toLocaleString('en') + ' orders'")},
     "xAxis": {"type": "category", "data": orders["month"]},
     "yAxis": {"axisLabel": {"formatter": JS(f"v => {compact}(v).toLowerCase()")}},
@@ -758,7 +768,7 @@ bar(visitors, x="site", y=["new", "returning"], stack=True, horizontal=True, pal
 ```python
 # But this: the second series hatched over a pale fill: differs in pattern and lightness, not just hue
 Chart({
-    "title": {"text": "New visitors make up 78% at site C"},
+    "title": {"text": "New and returning visitors by site"},
     "tooltip": {"trigger": "axis", "valueFormatter": JS("v => v + '%'")},
     "legend": {"data": ["New", "Returning"]},
     "yAxis": {"type": "category", "data": visitors["site"], "inverse": True},
@@ -797,7 +807,7 @@ top = sources.sort_values(ascending=False)
 top = pd.concat([top[:5], pd.Series({"Other": top[5:].sum()})])
 share = (top / top.sum() * 100).round(1)
 Chart({
-    "title": {"text": "Search brings almost half of all visits"},
+    "title": {"text": "Visits by source"},
     "tooltip": {"valueFormatter": JS("v => v + '% of visits'")},
     "yAxis": {"type": "category", "data": share.index, "inverse": True, "axisLabel": {"fontSize": 13}},
     "xAxis": {"type": "value", "show": False},

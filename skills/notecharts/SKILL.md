@@ -83,7 +83,7 @@ This section is their only statement. The first table is about honesty and legib
 ## Before you show it
 
 1. **One point?** Could a reader say it after five seconds, without hovering?
-2. **Does the title say it**, and does the chart literally show what the title claims? A finding as the title when the chart makes one point for someone; plain words for what the data is on dashboards, live data and exploration ([titles](references/patterns.md#say-the-point-in-the-title)).
+2. **Does the title say it**, and does the chart literally show what the title claims? A finding as the title when the chart makes one point for someone; plain words for what the data is in notebook work (loss curves, distributions, model checks), on dashboards and for live data, where the next run would make a finding false ([which title](references/patterns.md#or-name-the-data)).
 3. **Does the eye land on the point?** Its context is quieter: grey, thinner or fainter. If every series matters, colour them all and name them on the chart.
 4. **Is every label direct, horizontal and at least 12 px**, with no legend an end label could replace?
 5. **Is it honest?** No bar axis off zero, gaps drawn through, dates on a category axis, two y-axes, stacked rates, raw totals where rates belong.
