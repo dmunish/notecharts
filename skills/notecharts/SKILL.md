@@ -146,7 +146,7 @@ Chart({
 `Chart(options, *, width="100%", height=500, theme="notecharts", renderer="canvas", pixel_ratio=None)`. Numbers are pixels. `pixel_ratio` defaults to the screen's in the notebook, 2 for images and 1 for videos. The chart displays as a cell's last expression or with `display(chart)`, and the options dict is never modified. Python values stand in for JSON, **recognised by type**:
 
 - pandas and polars DataFrames become row objects (for `dataset.source`, with `encode` picking columns by name); `df.reset_index()` keeps a pandas index.
-- numpy arrays and Series become lists; dates become ISO strings; NaN, inf and NaT become `null` (a gap).
+- numpy arrays and Series become lists; dates become ISO strings; NaN, inf, NaT and `pd.NA` become `null` (a gap).
 - GeoJSON, GeoDataFrames and shapely shapes go **where the map name goes**: `"map": gdf`. There is no `registerMap`.
 - `JS("...")` is raw JavaScript for formatters, `renderItem` and other functions. It runs in the notebook: only trusted code.
 

@@ -220,6 +220,13 @@ def test_dataframes_convert_column_by_column_exactly_as_row_by_row():
     assert to_plain(duplicated) == to_plain(duplicated.to_dict('records'))
 
 
+def test_pandas_na_becomes_null_like_nan():
+    assert to_plain({'a': pd.NA, 'b': [1, pd.NA, {'c': pd.NA}], 'c': np.array([pd.NA, 2], dtype=object)}) == {
+        'a': None, 'b': [1, None, {'c': None}], 'c': [None, 2]}
+    for dtype, value in (('Int64', 3), ('Float64', 1.5), ('boolean', True), ('string', 'x')):
+        assert to_plain(pd.Series([value, pd.NA], dtype=dtype)) == [value, None]
+
+
 def test_polars_frames_convert_column_by_column_exactly_as_row_by_row():
     n = 6
     seconds = [datetime.datetime(1999, 12, 31, 23, 59, 58) + datetime.timedelta(seconds=i) for i in range(n)]

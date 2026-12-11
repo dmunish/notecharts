@@ -104,7 +104,7 @@ class Chart:
     - numpy arrays, Series and Index become lists; a 2D array becomes a list of rows.
     - datetime, date and Timestamp values become ISO strings, which ECharts reads as the
       viewer's local time.
-    - NaN, inf and NaT become null, which ECharts draws as a gap.
+    - NaN, inf, NaT and pd.NA become null, which ECharts draws as a gap.
     - GeoJSON, a GeoDataFrame or a shapely shape becomes a map, wherever ECharts expects a map
       name ("map": geojson). There is no registerMap to call.
     - JS("...") is a JavaScript function, such as a formatter.
