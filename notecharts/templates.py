@@ -44,7 +44,8 @@ def bar(
         data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
             other data arguments name its columns; without it, they are the values themselves:
             lists, arrays or Series.
-        x: The categories, one bar or group of bars each, in the order given.
+        x: The categories, one bar or group of bars each, in the order given. Each appears
+            once, or once per group: aggregate repeated rows first.
         y: The bar heights. For several series, side by side: a list of columns, or a dict
             that names each one, {"Sales": "sales_usd", "Costs": "costs_usd"}, which also takes
             values without data.
@@ -98,7 +99,8 @@ def bar(
         make.
 
     Raises:
-        ValueError: the columns differ in length.
+        ValueError: the columns differ in length, or a series would have two bars at one
+            category; the message shows how to aggregate them.
 
     Examples:
         >>> week = pd.DataFrame({"day": ["Mon", "Tue", "Wed"], "sales": [120, 200, 150],
@@ -120,6 +122,11 @@ def bar(
         ...     "series": {"label": {"show": True, "position": "top"}},
         ...     "yAxis": {"name": "USD"},
         ... })
+
+        Rows that repeat a category, aggregated to one bar each first:
+
+        >>> tips = pd.DataFrame({"day": ["Mon", "Mon", "Tue"], "tip": [5, 3, 2]})
+        >>> bar(tips.groupby("day", as_index=False)["tip"].sum(), x="day", y="tip")
 
     See Also:
         line: the same data as lines, for change over time.
@@ -879,20 +886,26 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
     def flip(a, b):  # horizontal charts put categories on the y axis
         return (b, a) if horizontal else (a, b)
 
+    xs = _resolve(data, x)
+    xs = xs if hasattr(xs, 'dtype') else list(xs)  # read twice: as given for the axis type, and plain
     if group is None:
         x_name = x if data is not None and isinstance(x, str) else 'x'
         refs = _series(data, y)
-        xs = _resolve(data, x)
-        xs = xs if hasattr(xs, 'dtype') else list(xs)  # read twice: as given for the axis type, and plain
         columns = _columns(data, {x_name: xs, **refs}, plain=True)
         source = {'dataset': {'source': _rows(columns)}}
+        points = {name: (columns[x_name], columns[name]) for name in refs}
         series = [{'name': name, 'encode': dict(zip('xy', flip(x_name, name)))} for name in refs]
     else:
-        columns = _columns(data, {'x': x, 'y': y, 'group': group})
-        xs, source, pairs = columns['x'], {}, {}
-        for a, b, g in zip(columns['x'], columns['y'], columns['group']):
-            pairs.setdefault(str(g), []).append(list(flip(a, b)))
-        series = [{'name': name, 'data': points} for name, points in pairs.items()]
+        names = [str(g) for g in _resolve(data, group)]
+        columns = _columns(data, {'x': xs, 'y': y, 'group': names}, plain=True)
+        refs, source, points = {'y': y}, {}, {}
+        for name, a, b in zip(names, columns['x'], columns['y']):
+            categories, heights = points.setdefault(name, ([], []))
+            categories.append(a)
+            heights.append(b)
+        series = [{'name': name, 'data': [*map(list, zip(*flip(*xy)))]} for name, xy in points.items()]
+    if kind == 'bar':
+        _reject_repeats(data, x, list(refs.values()), group, points)
     axis = {'type': _axis_type(xs) if kind == 'line' else 'category'}
     if axis['type'] != 'category':  # dense numeric or time lines read better without dots and vertical grid
         axis['splitLine'] = {'show': False}
@@ -912,6 +925,27 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
                                                               'option': {'bar': {'itemStyle': {'borderWidth': 0}}}}}}),
         'series': [{'type': kind, **s} | ({'stack': 'total'} if stack else {}) for s in series],
     }, len(series), style)
+
+
+def _reject_repeats(data: Any, x: Any, ys: list, group: Any, bars: dict[str, tuple[list, list]]) -> None:
+    """Raise when a series of *bars*, as (categories, heights) by name, has two at one category: ECharts
+    draws the second over the first. A missing height draws no bar, and a list, such as a pandas
+    MultiIndex entry, is always a category of its own."""
+    for name, (categories, heights) in bars.items():
+        drawn = [c for c, height in zip(categories, heights) if height is not None and not isinstance(c, list)]
+        if len(set(drawn)) == len(drawn):
+            continue
+        seen: set = set()
+        repeated = next(c for c in drawn if c in seen or seen.add(c))
+        keys = [x] if group is None else [group, x]
+        example = ''
+        if hasattr(data, 'groupby') and all(isinstance(ref, str) for ref in [*keys, *ys]):
+            by, columns = (refs[0] if len(refs) == 1 else refs for refs in (keys, ys))
+            example = f', such as df.groupby({by!r}, as_index=False)[{columns!r}].sum()'
+        raise ValueError(
+            f'x has {repeated!r} more than once' + (f' in the group {name!r}' if group is not None else '')
+            + ', and its bars would cover each other. Aggregate the rows to one per bar first' + example
+            + ('.' if group is not None else '; or pass group= to draw a series for each value of another column.'))
 
 
 def _chart(base: dict, n_colors: int | None, style: dict[str, Any]) -> Chart:
