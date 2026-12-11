@@ -122,6 +122,33 @@ def test_columns_can_have_names_that_are_not_strings(build):
     assert to_js(build(numbered.to_dict('list'), int).options) == expected
 
 
+@pytest.mark.parametrize('data', [FRAME, pl.from_dict(FRAME.to_dict('list')), FRAME.to_dict('list')], ids=['pandas', 'polars', 'dict'])
+@pytest.mark.parametrize('build', [
+    lambda f: bar(f, x='day', y='sale'), lambda f: bar(f, x='sale', y='sales'), lambda f: line(f, x='day', y=['costs', 'sale']),
+    lambda f: line(f, y={'a': 'sale'}), lambda f: scatter(f, x='sales', y='costs', group='sale'),
+    lambda f: histogram(f, x='sale'), lambda f: boxplot(f, x='day', y='sale'), lambda f: heatmap(f, x='day', y='team', value='sale'),
+    lambda f: pie(f, names='sale', values='sales'), lambda f: radar(f, axes=['sale']), lambda f: radar(f, axes=['sales'], names='sale'),
+])
+def test_a_column_that_does_not_exist_is_named_beside_those_that_do(build, data):
+    with pytest.raises(ValueError, match="^data has no column 'sale'. It has 'day', 'sales', 'costs', 'team'.$"):
+        build(data)
+
+
+def test_the_first_level_of_a_multiindex_finds_its_column():
+    sums = FRAME.groupby('day').agg({'sales': ['sum', 'max']}).reset_index()
+    assert bar(sums, x='day', y={'a': sums['sales', 'sum']}).options['dataset']['source'][0] == {'day': 'Mon', 'a': 1}
+
+
+def test_errors_shorten_long_lists_of_columns():
+    with pytest.raises(ValueError, match="^data has no column 0. It has 'c0', .*, 'c19' and 480 more.$"):
+        bar(pl.DataFrame({f'c{i}': [1] for i in range(500)}), x='c0', y=0)
+
+
+def test_a_column_name_needs_data_with_columns():
+    with pytest.raises(ValueError, match="'day' looks like a column, but there is no data"):
+        bar(SALES, x='day')
+
+
 def test_a_series_array_or_list_as_data_is_the_values():
     def same(chart, expected):
         assert to_js(chart.options) == to_js(expected.options)
