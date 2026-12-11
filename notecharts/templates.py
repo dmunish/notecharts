@@ -18,6 +18,7 @@ _TOOLBOX = {'feature': {'restore': {}, 'saveAsImage': {}}}
 # A diverging scale's ends; its middle is the theme's surface, so values near zero recede on any look.
 _DIVERGING = sample('RdBu', 2, reverse=True)
 _MAX_LABELLED_CELLS = 200
+_MAX_LISTED = 20  # column names in an error
 STYLE_KEYWORDS = ('title', 'palette', 'font', 'options', 'theme', 'width', 'height', 'renderer', 'pixel_ratio')
 
 # Rounds to 2 decimals; adding 0 turns the -0 that rounding leaves on tiny negatives into 0.
@@ -102,8 +103,8 @@ def bar(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
-        ValueError: the columns differ in length, or a series would have two bars at one
-            category; the message shows how to aggregate them.
+        ValueError: a column isn't in data, the columns differ in length, or a series would
+            have two bars at one category; the message shows how to aggregate them.
 
     Examples:
         >>> week = pd.DataFrame({"day": ["Mon", "Tue", "Wed"], "sales": [120, 200, 150],
@@ -217,7 +218,7 @@ def line(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
-        ValueError: the columns differ in length.
+        ValueError: a column isn't in data, or the columns differ in length.
 
     Examples:
         >>> history = pd.DataFrame({"epoch": [1, 2, 3, 4], "loss": [0.9, 0.5, 0.35, 0.3],
@@ -321,7 +322,7 @@ def scatter(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
-        ValueError: the columns differ in length.
+        ValueError: a column isn't in data, or the columns differ in length.
 
     Examples:
         >>> penguins = pd.DataFrame({
@@ -428,6 +429,7 @@ def histogram(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
+        ValueError: a column isn't in data.
 
     Examples:
         >>> scores = pd.DataFrame({"score": [52, 61, 64, 68, 70, 71, 75, 78, 83, 91]})
@@ -549,7 +551,7 @@ def boxplot(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
-        ValueError: the columns differ in length.
+        ValueError: a column isn't in data, or the columns differ in length.
 
     Examples:
         >>> penguins = pd.DataFrame({
@@ -664,7 +666,7 @@ def heatmap(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
-        ValueError: the columns differ in length.
+        ValueError: a column isn't in data, or the columns differ in length.
 
     Examples:
         A correlation matrix:
@@ -785,7 +787,7 @@ def pie(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
-        ValueError: the columns differ in length.
+        ValueError: a column isn't in data, or the columns differ in length.
 
     Examples:
         >>> pie({"Yes": 62, "No": 30, "Unsure": 8})
@@ -894,6 +896,7 @@ def radar(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
+        ValueError: a column isn't in data.
 
     Examples:
         >>> players = pd.DataFrame({"player": ["Ana", "Ben"], "speed": [7, 6], "power": [5, 8],
@@ -1143,6 +1146,14 @@ def _columns(data: Any, refs: dict[str, Any], plain: bool = False) -> dict[str, 
 
 
 def _resolve(data: Any, ref: Any) -> Any:
+    if data is None and isinstance(ref, str):
+        raise ValueError(f'{ref!r} looks like a column, but there is no data to take it from.')
+    if _names_column(data, ref) and (isinstance(data, dict) or hasattr(data, 'columns')):
+        columns = getattr(data, 'columns', data)
+        if ref not in columns:  # asked of the pandas Index itself, whose MultiIndex finds a first level too
+            names = list(columns)
+            more = f' and {len(names) - _MAX_LISTED} more' if len(names) > _MAX_LISTED else ''
+            raise ValueError(f'data has no column {ref!r}. It has {", ".join(map(repr, names[:_MAX_LISTED]))}{more}.')
     values = data[ref] if _names_column(data, ref) else ref
     return values if hasattr(values, 'dtype') else list(values)  # a list can be read twice, a generator can't
 
