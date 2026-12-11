@@ -101,6 +101,7 @@ def bar(
         make.
 
     Raises:
+        TypeError: a needed argument is missing; the message names it.
         ValueError: the columns differ in length, or a series would have two bars at one
             category; the message shows how to aggregate them.
 
@@ -215,6 +216,7 @@ def line(
         make.
 
     Raises:
+        TypeError: a needed argument is missing; the message names it.
         ValueError: the columns differ in length.
 
     Examples:
@@ -318,6 +320,7 @@ def scatter(
         make.
 
     Raises:
+        TypeError: a needed argument is missing; the message names it.
         ValueError: the columns differ in length.
 
     Examples:
@@ -341,6 +344,7 @@ def scatter(
         Chart: the ECharts options written by hand.
     """
     style = _style(locals())
+    _require('scatter', x=x, y=y)
     columns = _columns(data, {'x': x, 'y': y, 'z': z, 'group': group})
     groups = columns.pop('group', None)
     points: dict[str | None, list] = {}
@@ -422,6 +426,9 @@ def histogram(
         the ECharts options built: copy and edit them into a Chart for changes options= can't
         make.
 
+    Raises:
+        TypeError: a needed argument is missing; the message names it.
+
     Examples:
         >>> scores = pd.DataFrame({"score": [52, 61, 64, 68, 70, 71, 75, 78, 83, 91]})
         >>> histogram(scores, x="score", bins=5)
@@ -440,6 +447,7 @@ def histogram(
     """
     style = _style(locals())
     data, x = _values(data, x)
+    _require('histogram', x=x)
     values = sorted(v for v in _columns(data, {'x': x})['x'] if _is_number(v))
     edges = list(bins) if not isinstance(bins, int) else _even_edges(values, bins)
     counts = [0] * (len(edges) - 1)
@@ -540,6 +548,7 @@ def boxplot(
         make.
 
     Raises:
+        TypeError: a needed argument is missing; the message names it.
         ValueError: the columns differ in length.
 
     Examples:
@@ -559,6 +568,7 @@ def boxplot(
     """
     style = _style(locals())
     data, y = _values(data, y)
+    _require('boxplot', y=y)
     if x is not None:
         columns = _columns(data, {'group': x, 'y': y})
         groups: dict[str, list] = {}
@@ -653,6 +663,7 @@ def heatmap(
         make.
 
     Raises:
+        TypeError: a needed argument is missing; the message names it.
         ValueError: the columns differ in length.
 
     Examples:
@@ -673,10 +684,11 @@ def heatmap(
         scatter: the points behind a correlation.
     """
     style = _style(locals())
-    if x is None and y is None and value is None:
+    if data is not None and x is None and y is None and value is None:
         xs, ys = [str(c) for c in data.columns], [str(i) for i in getattr(data, 'index', range(len(data)))]
         cells = [[xc, yc, v] for xc, column in zip(xs, data.columns) for yc, v in zip(ys, data[column])]
     else:
+        _require('heatmap', x=x, y=y, value=value)
         columns = _columns(data, {'x': x, 'y': y, 'value': value})
         xs, ys = _unique(map(str, columns['x'])), _unique(map(str, columns['y']))
         cells = [[str(a), str(b), v] for a, b, v in zip(columns['x'], columns['y'], columns['value'])]
@@ -772,6 +784,7 @@ def pie(
         make.
 
     Raises:
+        TypeError: a needed argument is missing; the message names it.
         ValueError: the columns differ in length.
 
     Examples:
@@ -795,6 +808,7 @@ def pie(
     data, values = _values(data, values)
     if isinstance(values, dict):
         names, values = list(values), list(values.values())
+    _require('pie', values=values)
     values = _resolve(data, values)
     if names is None:
         names = _index([values])
@@ -878,6 +892,9 @@ def radar(
         the ECharts options built: copy and edit them into a Chart for changes options= can't
         make.
 
+    Raises:
+        TypeError: a needed argument is missing; the message names it.
+
     Examples:
         >>> players = pd.DataFrame({"player": ["Ana", "Ben"], "speed": [7, 6], "power": [5, 8],
         ...                         "skill": [9, 4]})
@@ -891,11 +908,13 @@ def radar(
         bar: the same values grouped by measure, easier to read exactly.
     """
     style = _style(locals())
-    if values is None:
+    if data is not None and values is None:
         rows = _rows(_columns(data, {name: name for name in axes or getattr(data, 'columns', data) if name != names}))
         axes = list(rows[0]) if rows else []
         labels = _columns(data, {'name': names})['name'] if names else [f'Series {i + 1}' for i in range(len(rows))]
         values = {str(label): list(row.values()) for label, row in zip(labels, rows)}
+    else:
+        _require('radar', axes=axes, values=values)
     if isinstance(max, dict):
         limits = [max.get(axis) for axis in axes]
     elif isinstance(max, list):
@@ -923,6 +942,7 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
         return (b, a) if horizontal else (a, b)
 
     data, y = _values(data, y)
+    _require(kind, y=y)
     refs = _series(data, y) if group is None else {'y': y}
     ys = {name: _resolve(data, ref) for name, ref in refs.items()}
     xs = _resolve(data, x) if x is not None else _index([data, *ys.values()])
@@ -1064,6 +1084,12 @@ def _unique(values) -> list:
 def _crowded(labels: list[str]) -> bool:
     """Whether the longest label is wider than its share of a 600 px plot, at about 6.5 px a character."""
     return bool(labels) and max(map(len, labels)) * 6.5 + 4 > 600 / len(labels)
+
+
+def _require(template: str, **arguments: Any) -> None:
+    """Raise when an argument the template can't do without is left out."""
+    if missing := [name for name, value in arguments.items() if value is None]:
+        raise TypeError(f'{template}() needs {" and ".join(missing)}: the name of a column in data, or the values themselves.')
 
 
 def _values(data: Any, values: Any) -> tuple[Any, Any]:
