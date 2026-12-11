@@ -485,35 +485,40 @@ Chart({
 **When:** many series, the point is about one or two; also one bar, point or slice among many.
 
 ```python
-years = list(range(2010, 2025))
 rng = np.random.default_rng(3)
-names = ["Atlas", "Birch", "Cedar", "Delta", "Ember", "Fjord", "Gale", "Haven"]
-growth = pd.DataFrame({name: 100 + rng.normal(1.5, 4, len(years)).cumsum() for name in names}, index=years).round(1)
+epochs = np.arange(41)
+loss = pd.DataFrame(index=epochs)                       # validation loss, one column per run
+for rate in ["1e-5", "3e-5", "1e-4", "3e-4", "1e-3", "3e-3", "1e-2", "3e-2"]:
+    size = np.log10(float(rate))
+    floor, speed = 0.35 + 0.12 * (size + 3) ** 2, 0.02 * 10 ** (0.4 * (size + 5))
+    loss[rate] = floor + (2.3 - floor) * np.exp(-speed * epochs) + rng.normal(0, 0.008 * (size + 6), 41)
+loss = loss.round(3)
 
 # Not this: eight colours and a legend to decode
-line(x=[str(year) for year in years], y={name: growth[name] for name in names}, **LOOK)
+line(x=epochs, y={name: loss[name] for name in loss}, **LOOK)
 ```
 
 ```python
-# But this: one line in colour and labelled; the rest grey, still there for comparison
-focus = "Cedar"
+# But this: the best run in colour and labelled; the rest grey, still there for comparison
+best = loss.iloc[-1].idxmin()
 Chart({
-    "title": {"text": "Cedar has gone nowhere since 2015"},
-    "tooltip": {"trigger": "axis"},
-    "xAxis": {"type": "category", "data": years, "boundaryGap": False},
-    "yAxis": {"scale": True},
+    "title": {"text": "Validation loss by learning rate"},
+    "tooltip": {"trigger": "axis", "order": "valueAsc"},
+    "xAxis": {"type": "category", "data": epochs, "boundaryGap": False, "axisLabel": {"interval": 9},
+              "name": "Epoch", "nameLocation": "middle", "nameGap": 32},
+    "yAxis": {"min": 0},
     "grid": {"right": 80},
     "series": [{
-        "type": "line", "name": name, "data": growth[name], "symbol": "none",
-        "color": ACCENT if name == focus else GREY, "z": 3 if name == focus else 2,
-        "lineStyle": {"width": 3 if name == focus else 1.5},
-        "endLabel": {"show": name == focus, "formatter": "{a}", "fontWeight": 600, "color": "inherit"},
+        "type": "line", "name": name, "data": loss[name], "symbol": "none",
+        "color": ACCENT if name == best else GREY, "z": 3 if name == best else 2,
+        "lineStyle": {"width": 3 if name == best else 1.5},
+        "endLabel": {"show": name == best, "formatter": "{a}", "fontWeight": 600, "color": "inherit"},
         "emphasis": {"focus": "series"},
-    } for name in names],
+    } for name in loss],
 }, **LOOK)
 ```
 
-- Focus on top (`z`), thicker, the one saturated colour. Name it in the title: [say the point](#say-the-point-in-the-title).
+- Focus on top (`z`), thicker, the one saturated colour. The code picks it, so a rerun highlights the new best run and the plain title stays true. For a reader, name it in the [title](#say-the-point-in-the-title).
 - `emphasis.focus: "series"`: hover brings any grey line forward, nothing lost.
 - **Up to ~5 series that all matter:** colour them all and still [name them on the chart](../SKILL.md#rules): `"endLabel": {"show": True, "formatter": "{a}"}` on each, `"labelLayout": {"moveOverlap": "shiftY"}`, room in `grid.right`.
 - Bars: series colour `GREY`, focus item `{"value": v, "itemStyle": {"color": ACCENT}}`.
@@ -525,22 +530,21 @@ Chart({
 
 ```python
 # Not this: the same eight lines, all in colour (see above). But this:
-order = growth.iloc[-1].sort_values(ascending=False).index       # panels sorted by the latest value
-low, high = growth.min().min() // 10 * 10, -(-growth.max().max() // 10) * 10   # one scale for every panel
+order = loss.iloc[-1].sort_values().index                        # panels sorted by final loss, best first
 cells = {name: [i % 4, i // 4] for i, name in enumerate(order)}  # [column, row] of each panel
 Chart({
     "matrix": {"x": {"show": False, "data": [0, 1, 2, 3]}, "y": {"show": False, "data": [0, 1]},
                "body": {"itemStyle": {"borderWidth": 0}}, "backgroundStyle": {"borderWidth": 0},
                "left": 30, "right": 20, "top": 10, "bottom": 20},
-    "title": [{"text": name, "coordinateSystem": "matrix", "coord": cell, "left": 16, "top": 8,
+    "title": [{"text": f"lr = {name}", "coordinateSystem": "matrix", "coord": cell, "left": 16, "top": 8,
                "textStyle": {"fontSize": 14}} for name, cell in cells.items()],
     "grid": [{"coordinateSystem": "matrix", "coord": cell, "top": 44, "bottom": 30, "left": 16, "right": 16,
               "outerBoundsMode": "none"} for cell in cells.values()],      # identical plots, labels outside
-    "xAxis": [{"gridIndex": i, "type": "category", "data": years, "boundaryGap": False,
-               "axisLabel": {"show": row == 1, "interval": 7}} for i, (col, row) in enumerate(cells.values())],
-    "yAxis": [{"gridIndex": i, "min": low, "max": high, "splitNumber": 2, "axisLabel": {"show": col == 0}}
+    "xAxis": [{"gridIndex": i, "type": "category", "data": epochs, "boundaryGap": False,
+               "axisLabel": {"show": row == 1, "interval": 19}} for i, (col, row) in enumerate(cells.values())],
+    "yAxis": [{"gridIndex": i, "min": 0, "max": 2.4, "interval": 0.8, "axisLabel": {"show": col == 0}}
               for i, (col, row) in enumerate(cells.values())],
-    "series": [{"type": "line", "xAxisIndex": i, "yAxisIndex": i, "data": growth[other], "symbol": "none",
+    "series": [{"type": "line", "xAxisIndex": i, "yAxisIndex": i, "data": loss[other], "symbol": "none",
                 "silent": other != name, "z": 3 if other == name else 2, "color": ACCENT if other == name else GREY,
                 "lineStyle": {"width": 2.5 if other == name else 1, "opacity": 1 if other == name else 0.5}}
                for i, name in enumerate(order) for other in order],
