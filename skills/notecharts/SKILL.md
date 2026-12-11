@@ -114,7 +114,7 @@ bar(df.sort_values("sales"), x="day", y="sales", horizontal=True)
 scatter(penguins, x="bill_length", y="body_mass", group="species")  # z="depth" for 3D
 histogram(penguins, x="body_mass", bins=20)
 boxplot(penguins, x="species", y="body_mass")
-heatmap(penguins.corr(numeric_only=True))                 # or heatmap(df, x=..., y=..., value=...)
+heatmap(penguins.corr(numeric_only=True))                 # or a 2D array; or heatmap(df, x=..., y=..., value=...)
 pie({"Apples": 40, "Pears": 25})                         # or pie(df["fruit"].value_counts())
 radar(axes=["speed", "quality", "cost"], values={"Alpha": [80, 70, 60], "Beta": [65, 90, 75]}, max=100)
 ```

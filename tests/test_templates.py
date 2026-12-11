@@ -509,6 +509,27 @@ def test_polars_frames_build_the_same_charts_as_pandas():
         assert to_js(build(*frames['polars']).options) == to_js(build(*frames['pandas']).options)
 
 
+@pytest.mark.parametrize('matrix', [
+    np.array([[5, 1, 0], [2, 7, 3]]), [[5, 1, 0], [2, 7, 3]], ((5, 1, 0), (2, 7, 3)), [np.array([5, 1, 0]), [2, 7, 3]],
+])
+def test_heatmap_draws_an_array_or_rows_as_a_matrix(matrix):
+    expected = heatmap(pd.DataFrame([[5, 1, 0], [2, 7, 3]]))
+    assert to_js(heatmap(matrix).options) == to_js(expected.options)
+    assert expected.options['xAxis']['data'] == ['0', '1', '2'] and expected.options['yAxis']['data'] == ['0', '1']
+
+
+def test_heatmap_leaves_missing_cells_of_an_array_empty():
+    assert heatmap(np.array([[1, np.nan]])).options['series'][0]['data'] == [['0', '0', 1], ['1', '0', None]]
+
+
+@pytest.mark.parametrize('data', [
+    np.array([1, 2]), [1, 2], [[1, 2], [3]], np.zeros((2, 2, 2)), [], pd.Series([1, 2]), {'a': [1], 'b': [2]}, [[1, 2], 'ab'],
+], ids=['1D', 'list', 'ragged', '3D', 'empty', 'Series', 'dict', 'text'])
+def test_heatmap_rejects_what_is_not_a_matrix(data):
+    with pytest.raises(ValueError, match=r'heatmap\(\) needs x, y and value, or a matrix'):
+        heatmap(data)
+
+
 def test_heatmap_numbers_the_rows_of_a_matrix_without_an_index():
     matrix = pl.DataFrame({'a': [1.0, 0.5], 'b': [0.5, 1.0]})
     assert heatmap(matrix).options['yAxis']['data'] == ['0', '1']
