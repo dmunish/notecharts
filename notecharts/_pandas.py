@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pandas as pd
+
 from . import templates
 from ._merge import merge
 from .chart import Chart
@@ -20,12 +22,10 @@ def plot(data: Any, kind: str = 'line', x: Any = None, y: Any = None, **kwargs: 
         raise NotImplementedError(f'notecharts has no {kind!r} chart; try {_UNSUPPORTED_KINDS[kind]} instead.')
     kwargs = _changed(kwargs)  # accessors such as df.plot.scatter pass their own defaults (s=None, c=None)
     if hasattr(data, 'to_frame'):  # a Series plots its values over its index
-        y = str(data.name) if data.name is not None else 'value'
+        y = data.name if data.name is not None else 'value'
         data = data.to_frame(y)
-    data = data.rename(columns=str)  # templates take a str reference as a column name
-    x = None if x is None else str(x)
-    ys = [str(c) for c in data.select_dtypes('number').columns if str(c) != x] if y is None else (
-        [str(y)] if isinstance(y, (str, int)) else [str(c) for c in y])
+    ys = ([c for c in data.select_dtypes('number').columns if c != x] if y is None
+          else [y] if pd.api.types.is_scalar(y) else list(y))
 
     style: dict[str, Any] = {k: kwargs.pop(k) for k in list(kwargs) if k in STYLE_KEYWORDS}
     extra: dict[str, Any] = {}
@@ -61,7 +61,7 @@ def plot(data: Any, kind: str = 'line', x: Any = None, y: Any = None, **kwargs: 
     if kind == 'hist' and by is None:
         return templates.histogram(data, x=_one(ys, kind), bins=bins, **style)
     if kind == 'box' and by is not None:
-        return templates.boxplot(data, x=str(by), y=_one(ys, kind), **style)
+        return templates.boxplot(data, x=by, y=_one(ys, kind), **style)
     if kind == 'box':
         return templates.boxplot(data, y=ys, **style)
     raise ValueError(f"notecharts can't draw kind={kind!r}" + (' with by=' if kind == 'hist' else ''))
@@ -85,7 +85,7 @@ def _changed(kwargs: dict, **defaults: Any) -> dict:
     return {k: v for k, v in kwargs.items() if v != defaults.get(k)}
 
 
-def _one(ys: list, kind: str) -> str:
+def _one(ys: list, kind: str) -> Any:
     if len(ys) != 1:
         raise ValueError(f'kind={kind!r} draws one column; pick it with y= (got {ys})')
     return ys[0]

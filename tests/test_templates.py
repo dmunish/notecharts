@@ -100,6 +100,28 @@ DAYS = pd.Index(['Mon', 'Tue', 'Wed', 'Thu'], name='day')
 SALES = pd.Series([1, 2, 3, 4], index=DAYS, name='sales')
 
 
+@pytest.mark.parametrize('build', [
+    lambda f, c: bar(f, x=c(0), y=c(1)),
+    lambda f, c: bar(f, x=c(0), y=c(1), group=c(3), stack=True),
+    lambda f, c: line(f, x=c(0), y=[c(1), c(2)]),
+    lambda f, c: line(f, x=c(0), y={'a': c(1)}),
+    lambda f, c: scatter(f, x=c(1), y=c(2), group=c(0)),
+    lambda f, c: histogram(f, x=c(1)),
+    lambda f, c: boxplot(f, x=c(0), y=c(1)),
+    lambda f, c: boxplot(f, y=[c(1), c(2)]),
+    lambda f, c: heatmap(f, x=c(0), y=c(3), value=c(1)),
+    lambda f, c: pie(f, names=c(0), values=c(1)),
+    lambda f, c: radar(f, axes=[c(1), c(2)], names=c(0), max={c(1): 5}),
+    lambda f, c: radar(f, names=c(0)) if c(0) == 0 else radar(f, axes=['1', '2', '3'], names='0'),
+])
+def test_columns_can_have_names_that_are_not_strings(build):
+    numbered = pd.DataFrame({0: ['a', 'b'], 1: [1, 2], 2: [3, 4], 3: [5, 6]})
+    expected = to_js(build(numbered.rename(columns=str), str).options)
+    assert to_js(build(numbered, int).options) == expected
+    assert to_js(build(numbered, np.int64).options) == expected
+    assert to_js(build(numbered.to_dict('list'), int).options) == expected
+
+
 def test_a_series_array_or_list_as_data_is_the_values():
     def same(chart, expected):
         assert to_js(chart.options) == to_js(expected.options)

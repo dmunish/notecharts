@@ -47,6 +47,8 @@ def test_column_names_that_are_not_strings_still_name_columns():
     frame = pd.DataFrame({2023: [1, 2], 2024: [3, 4]}, index=pd.Index(['a', 'b'], name='k'))
     chart = frame.plot.bar(backend='notecharts')
     assert chart.options['dataset']['source'] == [{'k': 'a', '2023': 1, '2024': 3}, {'k': 'b', '2023': 2, '2024': 4}]
+    colored = frame.plot.bar(backend='notecharts', y=[2024, 2023], color={2023: 'red', 2024: 'blue'})
+    assert colored.options['color'] == ['blue', 'red']
 
 
 def test_pandas_keywords_translate_and_template_keywords_pass_through():
