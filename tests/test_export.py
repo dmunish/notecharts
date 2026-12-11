@@ -358,6 +358,21 @@ def test_every_format_exports_and_displays(fmt, magic):
 
 
 @needs_browser
+def test_jpg_is_jpeg(tmp_path):
+    chart = Chart(OPTIONS, width=300, height=200)
+    chart.save(tmp_path / 'chart.JPG')
+    chart.save(tmp_path / 'chart', format='jpg')
+    image = chart.to_image('jpg')
+    assert image.format == 'jpeg' and image._repr_jpeg_()
+    assert (tmp_path / 'chart.JPG').read_bytes() == (tmp_path / 'chart').read_bytes() == image == chart.to_image('jpeg')
+
+
+def test_a_path_without_a_suffix_asks_for_the_format(tmp_path):
+    with pytest.raises(ValueError, match="Can't tell the format from .*chart'.* pass format="):
+        Chart(OPTIONS).save(tmp_path / 'chart')
+
+
+@needs_browser
 @pytest.mark.parametrize('ratio, size', [(None, (800, 600)), (1, (400, 300)), (3, (1200, 900))])
 def test_saved_png_is_scaled_by_pixel_ratio(tmp_path, ratio, size):
     path = tmp_path / 'chart.png'
@@ -504,7 +519,7 @@ def test_video_errors_reach_python():
 def test_save_picks_a_video_by_its_suffix(tmp_path):
     Chart(OPTIONS, width=300, height=200).save(tmp_path / 'chart.mp4', duration=0.4)
     assert (tmp_path / 'chart.mp4').read_bytes()[4:8] == b'ftyp'
-    with pytest.raises(ValueError, match='Supported: html, png, jpeg, svg, gif, mp4, webp'):
+    with pytest.raises(ValueError, match='Supported: html, png, jpeg, jpg, svg, gif, mp4, webp'):
         Chart(OPTIONS).save(tmp_path / 'chart.avi')
 
 
