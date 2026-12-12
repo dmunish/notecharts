@@ -29,7 +29,8 @@ function notecharts(config, payload) {
         return r;
     }
 
-    function readDeltas(r) {  // a count, then zigzag-coded differences
+    // A count, then zigzag-coded differences
+    function readDeltas(r) {
         const ints = new Array(r.uvarint());
         for (let i = 0, value = 0; i < ints.length; i++) {
             const z = r.uvarint();
@@ -40,7 +41,8 @@ function notecharts(config, payload) {
 
     const twoDigits = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
 
-    function dateText(days) {  // YYYY-MM-DD of a day count since 1970 (H. Hinnant's civil_from_days)
+    // YYYY-MM-DD of a day count since 1970 (H. Hinnant's civil_from_days)
+    function dateText(days) {
         const z = days + 719468, era = Math.floor(z / 146097), doe = z - era * 146097;
         const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
         const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100)), mp = Math.floor((5 * doy + 2) / 153);
@@ -48,7 +50,8 @@ function notecharts(config, payload) {
         return `${String(year).padStart(4, '0')}-${twoDigits[month]}-${twoDigits[doy - Math.floor((153 * mp + 2) / 5) + 1]}`;
     }
 
-    function timeTexts(counts, unit, suffix) {  // as Python's isoformat() wrote them
+    // As Python's isoformat() wrote them
+    function timeTexts(counts, unit, suffix) {
         let lastDay = NaN, date = '';
         return counts.map(count => {
             const seconds = unit === 0 ? count * 86400 : unit === 1 ? count : Math.floor(count / 1e6);
@@ -62,16 +65,19 @@ function notecharts(config, payload) {
     }
 
     function readValues(r, kind, n) {
-        if (kind === 0) {  // integers at a decimal scale
+        // Integers at a decimal scale
+        if (kind === 0) {
             const scale = 10 ** r.byte();
             return readDeltas(r).map(v => v / scale);
         }
         if (kind === 1) return Array.from({ length: n }, r.float64);
-        if (kind === 2) {  // dictionary-coded strings
+        // Dictionary-coded strings
+        if (kind === 2) {
             const strings = Array.from({ length: r.uvarint() }, r.string);
             return Array.from({ length: n }, () => strings[r.uvarint()]);
         }
-        const unit = r.byte(), suffix = r.string();  // ISO timestamps
+        // ISO timestamps
+        const unit = r.byte(), suffix = r.string();
         return timeTexts(readDeltas(r), unit, suffix);
     }
 
@@ -117,7 +123,8 @@ function notecharts(config, payload) {
     async function decode(text) {
         const inflated = new Blob([fromBase64(text)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
         const r = reader(new Uint8Array(await new Response(inflated).arrayBuffer()));
-        const javascript = r.byte() === 1;  // only JS values need eval, which a strict CSP forbids
+        // Only JS values need eval, which a strict CSP forbids
+        const javascript = r.byte() === 1;
         const source = utf8.decode(r.take(r.uint32()));
         const tree = javascript ? new Function('return ' + source)() : JSON.parse(source);
         const tables = Array.from({ length: r.uvarint() }, () => readTable(r));
@@ -155,7 +162,8 @@ function notecharts(config, payload) {
         if (!fonts) return;
         const href = fonts.stylesheet;
         if (href && !document.querySelector(`link[href="${href}"]`)) {
-            await new Promise(resolve => {  // fonts Google doesn't serve fail here; they may be local
+            // Fonts Google doesn't serve fail here; they may be local
+            await new Promise(resolve => {
                 const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
                 link.onload = link.onerror = resolve;
                 document.head.appendChild(link);
@@ -237,7 +245,8 @@ function notecharts(config, payload) {
         })());
     }
 
-    function publish(id, text) {  // read back by notecharts/_export.py from the DOM dump
+    // Read back by notecharts/_export.py from the DOM dump
+    function publish(id, text) {
         const out = Object.assign(document.createElement('pre'), { id, textContent: text });
         document.body.appendChild(out);
     }
@@ -253,12 +262,15 @@ function notecharts(config, payload) {
             await fonts;
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 
-            const existing = window.echarts.getInstanceByDom(el);  // a widget redrawing its chart
+            // A widget redrawing its chart
+            const existing = window.echarts.getInstanceByDom(el);
             const chart = existing || window.echarts.init(el, config.theme, {
                 renderer: config.renderer, devicePixelRatio: config.devicePixelRatio,
             });
-            if (config.export && config.export !== 'video') {  // capture the final frame, not one mid-animation
-                const base = options.baseOption || options;  // a timeline's options sit under baseOption
+            // Capture the final frame, not one mid-animation
+            if (config.export && config.export !== 'video') {
+                // A timeline's options sit under baseOption
+                const base = options.baseOption || options;
                 base.animation = false;
                 [].concat(base.series || []).forEach(series => { series.animation = false; });
             }

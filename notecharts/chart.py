@@ -22,7 +22,10 @@ ImageFormat = Literal['png', 'jpeg', 'jpg', 'svg']
 VideoFormat = Literal['gif', 'mp4', 'webp']
 SaveFormat = Literal['html', ImageFormat, VideoFormat]
 
-_SCRIPT = Path(__file__).with_name('chart.js').read_text(encoding='utf-8')
+# One line: every chart's output carries a copy, and a notebook stores each output line as a JSON line of its own.
+_SCRIPT = ' '.join(
+    line for line in map(str.strip, Path(__file__).with_name('chart.js').read_text(encoding='utf-8').splitlines())
+    if line and not line.startswith('//'))
 _PAGE = '''<!DOCTYPE html>
 <html>
 <head>
@@ -401,8 +404,8 @@ class Chart:
         config, payload = self._arguments(export, source)
         style = html.escape(f'width:{self.width};height:{self.height}')
         return (
-            f'<div id="{config["id"]}" style="{style}"></div>\n'
-            f'<script>\n({_SCRIPT})({to_json(config)}, {payload});\n</script>'
+            f'<div id="{config["id"]}" style="{style}"></div>'
+            f'<script>({_SCRIPT})({to_json(config)},{payload});</script>'
         )
 
 
