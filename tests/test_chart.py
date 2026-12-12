@@ -148,6 +148,13 @@ def test_options_without_jscode_render_where_eval_is_forbidden(run_js):
     assert 'Code generation from strings disallowed' in run_js(jscode, eval=False)['error']
 
 
+def test_a_fragment_is_one_compact_line(run_js):
+    chart = Chart({'series': [{'type': 'bar', 'data': [1, 2]}]})
+    html = chart.to_html()
+    assert '\n' not in html and '"renderer":"canvas"' in html
+    assert run_js(chart)['options'] == chart.options  # a comment left at a line's end would swallow the rest
+
+
 def test_strings_cannot_close_the_script_tag(run_js):
     options = {'title': {'text': '</script><script>alert(1)</script> & <b>'}}
     chart = Chart(options)

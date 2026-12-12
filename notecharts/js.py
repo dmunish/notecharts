@@ -129,7 +129,7 @@ def _polars_column(column: Any) -> list:
 
 def to_json(obj: Any) -> str:
     """Script-safe JSON."""
-    return _script_safe(json.dumps(obj))
+    return _script_safe(json.dumps(obj, separators=(',', ':')))
 
 
 def to_js(obj: Any) -> str:
@@ -143,7 +143,7 @@ def to_js(obj: Any) -> str:
         snippets.append(value.js)
         return f'{token}:{len(snippets) - 1}'
 
-    text = _script_safe(json.dumps(obj, default=placeholder))
+    text = _script_safe(json.dumps(obj, default=placeholder, separators=(',', ':')))
     return re.sub(f'"{token}:(\\d+)"', lambda m: snippets[int(m[1])], text)
 
 
