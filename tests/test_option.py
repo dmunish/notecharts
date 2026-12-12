@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip('pyright')
+pytestmark = pytest.mark.slow
 
 
 def test_valid_options_type_check_and_wrong_values_do_not():

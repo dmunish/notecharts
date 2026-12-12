@@ -34,6 +34,7 @@ def has_browser() -> bool:
 
 
 needs_browser = pytest.mark.skipif(not has_browser(), reason='no Chromium-based browser installed')
+slow = pytest.mark.slow
 
 
 def test_browser_from_environment(monkeypatch):
@@ -219,6 +220,7 @@ def test_a_program_that_exits_at_once_is_not_a_browser():
 
 
 @needs_browser
+@slow
 def test_exports_reuse_one_browser_until_it_has_been_idle(monkeypatch):
     monkeypatch.setattr(_export, '_IDLE_SECONDS', 0.5)
     Chart(OPTIONS).to_image()
@@ -230,6 +232,7 @@ def test_exports_reuse_one_browser_until_it_has_been_idle(monkeypatch):
 
 
 @needs_browser
+@slow
 def test_exports_skip_websocket_clients_utf8_check(monkeypatch):
     import websocket._abnf
     _export._close_shared()  # the setting is fixed when the browser's socket opens
@@ -242,6 +245,7 @@ def test_exports_skip_websocket_clients_utf8_check(monkeypatch):
 
 
 @needs_browser
+@slow
 def test_a_dead_browser_is_replaced(monkeypatch):
     Chart(OPTIONS).to_image()
     _export._shared.process.kill()
@@ -376,8 +380,9 @@ def draw_isolated(data, **kwargs) -> tuple[list[str], list[str]]:
 
 @needs_browser
 @pytest.mark.parametrize('y, isolated', [
-    ([5], [0]), ([1, None, 3], [0, 1]), ([4, None, 1, 2, None, 3], [0, 3]), ([None, 4, None, 1, 2], [0]),
-    ([1, 2, 3], []), ([None, 1, 2, None, 3, 4], []),
+    ([4, None, 1, 2, None, 3], [0, 3]),
+    *(pytest.param(y, isolated, marks=slow) for y, isolated in [
+        ([5], [0]), ([1, None, 3], [0, 1]), ([None, 4, None, 1, 2], [0]), ([1, 2, 3], []), ([None, 1, 2, None, 3, 4], [])]),
 ])
 def test_points_without_a_neighbour_keep_their_dot(y, isolated):
     shown, every = draw_isolated(y)
@@ -385,6 +390,7 @@ def test_points_without_a_neighbour_keep_their_dot(y, isolated):
 
 
 @needs_browser
+@slow
 def test_isolated_dots_follow_the_options_the_groups_and_the_stack():
     shown, every = draw_isolated([1, None, 3, 4], series={'symbolSize': 20})
     assert shown == every[:1] and shown[0].startswith('10,0,0,10,')
@@ -398,6 +404,7 @@ def test_isolated_dots_follow_the_options_the_groups_and_the_stack():
 
 
 @needs_browser
+@slow
 def test_hovering_a_line_with_isolated_points_keeps_its_dots(tmp_path):
     path = tmp_path / 'chart.html'
     line([1, 2, 3, None, 5], renderer='svg', width=500, height=300, options={'animation': False}).save(path)
@@ -514,7 +521,7 @@ def test_missing_ffmpeg_names_the_extra(monkeypatch):
 
 @needs_browser
 @needs_ffmpeg
-@pytest.mark.parametrize('fmt', ['gif', 'mp4', 'webp'])
+@pytest.mark.parametrize('fmt', ['gif', pytest.param('mp4', marks=slow), pytest.param('webp', marks=slow)])
 def test_every_video_format_exports_and_plays(fmt):
     video = Chart(OPTIONS, width=300, height=200).to_video(fmt, duration=0.4)
     assert {'gif': video[:6] == b'GIF89a', 'mp4': video[4:8] == b'ftyp', 'webp': video[8:12] == b'WEBP'}[fmt]
@@ -523,6 +530,7 @@ def test_every_video_format_exports_and_plays(fmt):
 
 @needs_browser
 @needs_ffmpeg
+@slow
 def test_videos_play_the_entry_animation_then_hold_its_end():
     frames = gif_frames(Chart(OPTIONS, width=300, height=200, pixel_ratio=2).to_video('gif'))
     assert frames[0] != frames[-1]  # the bars grew
@@ -533,6 +541,7 @@ def test_videos_play_the_entry_animation_then_hold_its_end():
 
 @needs_browser
 @needs_ffmpeg
+@slow
 def test_videos_are_the_same_every_time():
     chart = Chart(RACE, width=300, height=200)
     assert chart.to_video('gif') == chart.to_video('gif')
@@ -540,6 +549,7 @@ def test_videos_are_the_same_every_time():
 
 @needs_browser
 @needs_ffmpeg
+@slow
 def test_a_timeline_plays_once():
     frames = gif_frames(Chart(RACE, width=300, height=200).to_video('gif'))
     assert 1.5 * 25 < len(frames) < 4 * 25  # two changes, the last animations and a second, not a second pass
@@ -547,6 +557,7 @@ def test_a_timeline_plays_once():
 
 @needs_browser
 @needs_ffmpeg
+@slow
 def test_duration_sets_the_length():
     assert len(gif_frames(Chart(OPTIONS, width=300, height=200).to_video('gif', fps=10, duration=2))) == 20
     assert len(gif_frames(Chart(OPTIONS, width=300, height=200).to_video('gif', fps=10, duration=0.01))) == 1
@@ -554,6 +565,7 @@ def test_duration_sets_the_length():
 
 @needs_browser
 @needs_ffmpeg
+@slow
 def test_endless_motion_needs_a_duration(monkeypatch):
     monkeypatch.setattr(_export, '_LONGEST_SECONDS', 1)
     ripple = {'xAxis': {}, 'yAxis': {}, 'series': [{'type': 'effectScatter', 'data': [[1, 2], [3, 4]]}]}
@@ -563,6 +575,7 @@ def test_endless_motion_needs_a_duration(monkeypatch):
 
 @needs_browser
 @needs_ffmpeg
+@slow
 def test_transparent_backgrounds_become_white():
     frames = gif_frames(Chart(OPTIONS, width=300, height=200, theme={}).to_video('gif', duration=0.2))
     assert frames[0][:3] == b'\xff\xff\xff'
@@ -570,6 +583,7 @@ def test_transparent_backgrounds_become_white():
 
 @needs_browser
 @needs_ffmpeg
+@slow
 def test_video_errors_reach_python():
     broken = {'series': JS('(function () { throw new Error("boom"); })()')}
     with pytest.raises(RuntimeError, match='failed to render: boom'):
@@ -578,6 +592,7 @@ def test_video_errors_reach_python():
 
 @needs_browser
 @needs_ffmpeg
+@slow
 def test_save_picks_a_video_by_its_suffix(tmp_path):
     Chart(OPTIONS, width=300, height=200).save(tmp_path / 'chart.mp4', duration=0.4)
     assert (tmp_path / 'chart.mp4').read_bytes()[4:8] == b'ftyp'
@@ -586,6 +601,7 @@ def test_save_picks_a_video_by_its_suffix(tmp_path):
 
 
 @needs_browser
+@slow
 def test_the_bundled_ffmpeg_encodes(monkeypatch):
     pytest.importorskip('imageio_ffmpeg')
     monkeypatch.setattr(_video.shutil, 'which', lambda name: None)
@@ -594,5 +610,6 @@ def test_the_bundled_ffmpeg_encodes(monkeypatch):
 
 @needs_browser
 @needs_ffmpeg
+@slow
 def test_videos_default_to_one_pixel_per_css_pixel():
     assert len(gif_frames(Chart(OPTIONS, width=300, height=200).to_video('gif', duration=0.2))[0]) == 300 * 200 * 3
