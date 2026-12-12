@@ -7,7 +7,7 @@ import polars as pl
 import pytest
 
 from notecharts import bar, boxplot, heatmap, histogram, line, pie, radar, scatter
-from notecharts.js import to_js
+from notecharts.js import JS, to_js
 from notecharts.templates import _NUMBER
 from notecharts.themes import THEMES
 
@@ -290,18 +290,22 @@ def test_line_axis_follows_the_data():
 
 def test_only_lines_with_isolated_points_ask_for_their_dots():
     def shown(*args, **kwargs):
-        return [s.get('showSymbol') for s in line(*args, **kwargs).options['series']]
+        return [s['symbol'].js.split('Set(')[1][:-2] if isinstance(s.get('symbol'), JS) else s.get('showSymbol')
+                for s in line(*args, **kwargs).options['series']]
 
     nan = float('nan')
-    for y in ([5], [1, None, 3], [1, 2, nan, 4], [None, 5, None, 1, 2], pd.Series([1, None, 3], dtype='Int64')):
-        assert shown(y) == ['isolated']
+    for y, isolated in [([5], '[0]'), ([1, None, 3], '[0, 2]'), ([1, 2, nan, 4], '[3]'), ([None, 5, None, 1, 2], '[1]'),
+                        (pd.Series([1, None, 3], dtype='Int64'), '[0, 2]')]:
+        assert shown(y) == [isolated]
     for y in ([1, 2, 3], [None, 1, 2, None, 3, 4, None], [None, None]):
         assert shown(y) == [False]
-    assert shown(x=pd.date_range('2025', periods=3), y={'a': [1, 2, 3], 'b': [1, None, 3]}) == [False, 'isolated']
-    assert shown(x=pd.to_datetime(['2025-01-01', None, '2025-01-03']), y=[1, 2, 3]) == ['isolated']  # a point without an x breaks the line too
-    assert shown({'x': [1, 2, 3], 'y': [1, 2, 3], 'g': list('aab')}, x='x', y='y', group='g') == [False, 'isolated']
+    assert shown(x=pd.date_range('2025', periods=3), y={'a': [1, 2, 3], 'b': [1, None, 3]}) == [False, '[0, 2]']
+    assert shown(x=pd.to_datetime(['2025-01-01', None, '2025-01-03']), y=[1, 2, 3]) == ['[0, 2]']  # a point without an x breaks the line too
+    assert shown({'x': [1, 2, 3], 'y': [1, 2, 3], 'g': list('aab')}, x='x', y='y', group='g') == [False, '[0]']
     assert shown(x=list('abc'), y=[1, None, 3]) == [None]  # categories keep ECharts' dots
     assert shown([1, None, 3], options={'series': {'showSymbol': True}}) == [True]
+    for own in ({'symbol': 'diamond'}, {'connectNulls': True}):  # the dots are the user's, or no gap is left
+        assert shown([1, None, 3], options={'series': own}) == [False]
 
 
 def test_horizontal_bars_put_categories_on_the_y_axis():

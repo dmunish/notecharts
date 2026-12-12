@@ -228,30 +228,6 @@ function notecharts(config, payload) {
         };
     }
 
-    // ── Lines without dots, except at isolated points ─────────────────────
-
-    function keepIsolatedDots() {
-        // ECharts draws every dot of a line or none, and a point with no neighbour has no line either. With
-        // "showSymbol": "isolated", the connected points have no symbol while the series is drawn, and get it
-        // back afterwards, because hovering makes its dot from it.
-        if (loading.isolated) return;
-        loading.isolated = true;
-        const eachLine = (ecModel, change) => ecModel.eachSeriesByType('line', series => {
-            if (series.get('showSymbol') === 'isolated') change(series.getData(), series);
-        });
-        window.echarts.registerUpdateLifecycle('series:beforeupdate', ecModel => eachLine(ecModel, (data, series) => {
-            const points = data.getLayout('points') || [], symbol = data.getVisual('symbol'), drawn = [];
-            for (let i = 0; i < points.length / 2; i++) if (!isNaN(points[2 * i]) && !isNaN(points[2 * i + 1])) drawn.push(i);
-            const gap = series.get('connectNulls') ? Infinity : 1;
-            drawn.forEach((i, n) => {
-                if (!(i - drawn[n - 1] <= gap || drawn[n + 1] - i <= gap)) data.setItemVisual(i, 'symbol', symbol);
-            });
-            data.setVisual({ symbol: 'none', connectedSymbol: symbol });
-        }));
-        window.echarts.registerUpdateLifecycle('series:afterupdate', ecModel => eachLine(ecModel, data =>
-            data.setVisual('symbol', data.getVisual('connectedSymbol'))));
-    }
-
     // ── Rendering ─────────────────────────────────────────────────────────
 
     function element() {
@@ -277,7 +253,6 @@ function notecharts(config, payload) {
             await fonts;
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 
-            keepIsolatedDots();
             const existing = window.echarts.getInstanceByDom(el);  // a widget redrawing its chart
             const chart = existing || window.echarts.init(el, config.theme, {
                 renderer: config.renderer, devicePixelRatio: config.devicePixelRatio,

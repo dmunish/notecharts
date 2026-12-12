@@ -398,7 +398,7 @@ def test_isolated_dots_follow_the_options_the_groups_and_the_stack():
 
 
 @needs_browser
-def test_hovering_still_draws_a_dot_on_a_line_with_isolated_points(tmp_path):
+def test_hovering_a_line_with_isolated_points_keeps_its_dots(tmp_path):
     path = tmp_path / 'chart.html'
     line([1, 2, 3, None, 5], renderer='svg', width=500, height=300, options={'animation': False}).save(path)
     page = path.read_text(encoding='utf-8').replace('</body>', '''<script>
@@ -416,7 +416,7 @@ def test_hovering_still_draws_a_dot_on_a_line_with_isolated_points(tmp_path):
     })();
     </script></body>''')
     dom = _export._with_browser(lambda browser: browser.load(page))
-    assert '<pre id="counts">1,2,1</pre>' in dom
+    assert '<pre id="counts">1,1,1</pre>' in dom
 
 
 @needs_browser
