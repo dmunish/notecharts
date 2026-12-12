@@ -20,7 +20,6 @@ const window = {
         },
         registerMap: (name, geo) => { result.maps[name] = geo; },
         getInstanceByDom: () => null,
-        registerUpdateLifecycle() {},
     },
 };
 const document = {
