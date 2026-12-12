@@ -167,7 +167,11 @@ uv sync --group dev
 .venv\Scripts\python -m pytest tests
 ```
 
-Tests need Node ≥ 22 (for `DecompressionStream('deflate-raw')`) for the tests that run `chart.js`, a Chromium-based browser for the export tests, and anywidget (in the dev group) for the widget tests. Each group is skipped when its tool is missing. `run_js(chart, eval=False)` runs `chart.js` as a strict Content Security Policy would. Every bug fix gets a test that fails without the fix.
+Tests need Node ≥ 22 (for `DecompressionStream('deflate-raw')`) for the tests that run `chart.js`, a Chromium-based browser for the export tests, and anywidget (in the dev group) for the widget tests. Each group is skipped when its tool is missing.
+
+The default run (about a minute) leaves out tests marked `slow`, which took four of its five minutes: rendering every skill example in a browser, pyright over the option stub, all but one video format, the browser's lifecycle and the isolated-dot cases in a browser. Run them with `-m slow`, and everything with `-m ""`, after changing the skill, `option.pyi`, `_export.py` or `_video.py`, and before a release. A new test is slow only when it needs a browser or a tool and another test already covers its area; one real export per feature stays in the default run, as the only proof that exporting works. `test_templates_render_with_style_keywords` takes the looks in turn, one per template, so every template and every look renders without running all their pairs.
+
+`run_js(chart, eval=False)` runs `chart.js` as a strict Content Security Policy would. Every bug fix gets a test that fails without the fix.
 
 To build, run `uv build`. The backend is `uv_build`, which packs the source tree as it is. setuptools staged files in `build/` and never deleted stale ones, so a wheel once shipped the deleted `templates/` package beside `templates.py`. `uv_build` needs a static version, so bump it in `pyproject.toml` (`uv version --bump minor`).
 
