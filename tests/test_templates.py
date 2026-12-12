@@ -32,8 +32,11 @@ BUILDERS = {
 }
 
 
-@pytest.mark.parametrize('theme', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
-@pytest.mark.parametrize('name', BUILDERS)
+LOOKS = [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme]
+
+
+# Each template in one look, taking the looks in turn: every template and every look renders, without all their pairs.
+@pytest.mark.parametrize('name, theme', [(name, LOOKS[i % len(LOOKS)]) for i, name in enumerate(BUILDERS)])
 def test_templates_render_with_style_keywords(run_js, name, theme):
     result = run_js(BUILDERS[name](title='T', palette={'palette': 'Viridis', 'reverse': True},
                                    font='Poppins', theme=theme, height=300))

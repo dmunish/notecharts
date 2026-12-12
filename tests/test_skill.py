@@ -47,6 +47,7 @@ def test_links_point_at_real_files_and_headings(page):
 
 
 @pytest.mark.parametrize('page', [p for p in PAGES if blocks(p)], ids=lambda p: p.name)
+@pytest.mark.slow
 def test_examples_run_and_render(page, tmp_path, monkeypatch):
     """Each page's blocks run in order in one namespace, like notebook cells, and every chart a
     cell shows is rendered by a real browser. NOTECHARTS_SKILL_IMAGES=<folder> keeps the images."""

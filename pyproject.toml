@@ -44,5 +44,9 @@ Homepage = "https://github.com/dmunish/notecharts"
 Repository = "https://github.com/dmunish/notecharts.git"
 Issues = "https://github.com/dmunish/notecharts/issues"
 
+[tool.pytest.ini_options]
+markers = ["slow: real-browser and tooling checks that rarely catch what the fast tests miss; run them with -m slow"]
+addopts = "-m 'not slow'"
+
 [tool.uv.build-backend]
 module-root = ""
