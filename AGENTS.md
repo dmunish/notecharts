@@ -24,6 +24,7 @@ notecharts/
   palette/           palette()/gradient() (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md (workflow, chart choice, rules, API overview); references/ patterns, looks, features, recipes, api; evals/
 scripts/             generate_option.py, which writes option.pyi from the ECharts docs; sync_docstrings.py, which copies shared docstring entries
+benchmarks/          payload.py: payload size and encode/decode time on real datasets, codec against JSON, deflate and zstd (decode.js times chart.js's decoder)
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node with stubs
 examples/            notebooks used by the README gallery
 ```
@@ -63,7 +64,7 @@ Libraries and fonts come from one of three sources (`_assets.Source`): the CDN a
 - **Never mutate user input.** Work on the `to_plain` copy.
 - **Lossless or untouched.** An optimization such as the columnar codec must either reproduce the data exactly or leave it alone.
 - **Consistent public API.** Use snake_case Python names, and use `Literal` aliases for enumerated parameters. All templates should accept data the same way.
-- **The skill follows the API.** When the public API or a default changes, update its docstrings and `skills/notecharts` in the same docs commit. `tests/test_skill.py` runs every page's code blocks in order like notebook cells, renders every chart they show in a real browser (`NOTECHARTS_SKILL_IMAGES=<folder>` keeps the PNGs, so they can be looked at), checks every link and heading anchor, and lints the examples against the skill's rules.
+- **The skill follows the API.** When the public API or a default changes, update its docstrings and `skills/notecharts` in the same commit as the change. `tests/test_skill.py` runs every page's code blocks in order like notebook cells, renders every chart they show in a real browser (`NOTECHARTS_SKILL_IMAGES=<folder>` keeps the PNGs, so they can be looked at), checks every link and heading anchor, and lints the examples against the skill's rules.
 - **Each rule in the skill is stated once,** in SKILL.md's Rules section and its "Before you show it" questions; the references link there instead of rephrasing. Rules restated in three files drifted until the examples contradicted them. A new rule that code can check gets a check in `RULES` in `tests/test_skill.py`. Patterns take every colour from the six roles each look defines in looks.md (`ACCENT`, `ACCENT2`, `GREY`, `DOWN`, `INK`, `MUTED`), so they work in any look, light or dark.
 - **Form before theme.** Agents that followed the skill kept producing dashboards: nearly all its examples were thin marks on a labelled grid, and every check asked only whether a chart was wrong. Recolouring such a chart, or adding glow, leaves a dashboard; changing its form with the default font and palette does not. So looks.md has a composing step, the rules separate what always holds from what a composition may trade away, and each recipe has a form of its own. Keep the recipes varied, and look at them side by side when adding one.
 - **Comments are rare.** Write them only for why something is done, never for what the code does. Put lessons that apply generally in this file instead.
@@ -184,5 +185,5 @@ Format: `[<tag>] <scope>: <one-line description>`, imperative mood, lowercase, n
 - **Example:** `[fix] codec: keep nested objects out of columnar tables`
 - **The description is truly one line.** Add a detail paragraph (`git commit -m "<one line>" -m "<detail>"`) only when it earns its place: the why, a non-obvious behaviour change, or a measured result. Don't restate the diff.
 - **Themed commits:** split work into one commit per theme, such as the codec or the templates, when the files separate easily. If one file mixes themes, commit them together rather than splitting hunks. A change's tests go in the same commit.
-- **Docs go last, separately:** commit README and AGENTS.md changes in their own commit(s) after the code.
+- **Docs ride with their code:** when possible, a change and the docs that describe it (README, AGENTS.md, the skill) land in the same commit, so no commit leaves them disagreeing. Docs that span several changes, or describe none, get a `[docs]` commit of their own.
 - Commit straight to `main`; this project ships through releases, not branches.
