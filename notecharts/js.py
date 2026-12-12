@@ -144,7 +144,8 @@ def to_js(obj: Any) -> str:
         return f'{token}:{len(snippets) - 1}'
 
     text = _script_safe(json.dumps(obj, default=placeholder, separators=(',', ':')))
-    return re.sub(f'"{token}:(\\d+)"', lambda m: snippets[int(m[1])], text)
+    # The newline ends a // comment at a snippet's end, which would swallow the rest of the options.
+    return re.sub(f'"{token}:(\\d+)"', lambda m: snippets[int(m[1])] + '\n', text)
 
 
 def _script_safe(text: str) -> str:
