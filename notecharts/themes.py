@@ -1,7 +1,7 @@
 """Built-in themes: ECharts theme objects, the same format as ECharts' Theme Builder exports.
 
-"light" and "dark" are stock ECharts. The rest are notecharts' looks, each with a Google Font:
-"notecharts" (the default, clean web, with "notecharts-dark"), "editorial", "academic", "paper" and "studio".
+"echarts" and "echarts-dark" are stock ECharts. The rest are notecharts' looks, each with a Google Font:
+"light" (the default, clean web, with "dark"), "editorial", "academic", "ink" and "studio".
 """
 
 import copy
@@ -10,8 +10,8 @@ from typing import Any, Literal
 from ._merge import merge
 from .palette import PaletteName, palette
 
-ThemeName = Literal['light', 'dark', 'notecharts', 'notecharts-dark', 'editorial', 'academic',
-                    'paper', 'paper-dark', 'studio']
+ThemeName = Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                    'echarts', 'echarts-dark']
 
 # Ten hues, ordered so the first few differ in both hue and lightness and stay apart for readers with
 # any common colour-vision deficiency (simulated, the closest pair of the first six is still ΔE 11).
@@ -298,66 +298,89 @@ _STUDIO = merge(merge(_BASE, _dark(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#232842', 
 } | _furniture(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#3a4060', '#232842', '#7b8cff'))
 
 _LOOKS = {
-    'notecharts': _NOTECHARTS,
-    'notecharts-dark': _NOTECHARTS_DARK,
+    'light': _NOTECHARTS,
+    'dark': _NOTECHARTS_DARK,
     'editorial': _EDITORIAL,
     'academic': _ACADEMIC,
-    'paper': _PAPER,
-    'paper-dark': _PAPER_DARK,
+    'ink': _PAPER,
+    'ink-dark': _PAPER_DARK,
     'studio': _STUDIO,
 }
 THEMES: dict[str, dict | str] = {
-    'light': {'backgroundColor': '#ffffff'},
-    'dark': 'dark',  # registered by ECharts itself
     # ECharts styles each axis type by its own key, so dates and log scales would keep its stock grey.
     **{name: {'timeAxis': look['categoryAxis'], 'logAxis': look['valueAxis'], **look} for name, look in _LOOKS.items()},
+    'echarts': {'backgroundColor': '#ffffff'},
+    'echarts-dark': 'dark',  # registered by ECharts itself
 }
 
 
 def theme(
-    base: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                  'studio', 'light', 'dark'] | dict = 'notecharts',
+    base: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                  'echarts', 'echarts-dark'] | dict = 'light',
     overrides: dict | None = None,
     /,
     *,
     font: str | None = None,
     colors: PaletteName | str | list[str] | None = None,
 ) -> dict:
-    """Return a built-in look, or any ECharts theme, adjusted, as a dict for theme=.
+    """Return a look with its font, colours or any of its keys changed, as a theme dict for theme=.
 
-    Use it to change a look's font or colours, or any of its keys, for every chart that uses
-    it. Options still override the theme, so use options= for one chart's changes. The result
-    is a plain ECharts theme dict, a copy, which prints, edits and saves like any dict.
+    Use it to restyle every chart that uses the look: pass the result to theme=, or to
+    set_defaults(theme=...) for a whole notebook. For one chart's changes, use options=
+    instead, which override any theme. The result is a plain ECharts theme dict, a copy, so it
+    prints, edits and saves like any dict, and the built-in look stays as it was.
 
     Args:
-        base: The look to start from: a theme name, as for Chart(), or an ECharts theme dict.
-            "dark" is drawn by ECharts itself and has no dict to adjust, so it isn't
+        base: The look to start from, by name or as an ECharts theme dict, such as JSON from
+            the ECharts Theme Builder. By default "light". The names:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "echarts", "echarts-dark": ECharts' own looks.
+            "echarts-dark" is drawn by ECharts itself and has no dict to adjust, so it isn't
             accepted.
-        overrides: ECharts theme keys merged over the look, key by key, so
-            {"title": {"textStyle": {"fontSize": 22}}} changes the title's size and keeps the
-            rest of its style.
+        overrides: ECharts theme keys merged over the look, as a dict, because theme keys
+            are ECharts' camelCase: {"title": {"textStyle": {"fontSize": 22}}} changes the
+            title's size and keeps the rest of its style. Dicts merge key by key and other
+            values replace. By default, none.
         font: A font family for every text the look styles, title included, loaded from
-            Google Fonts, such as "Inter". Quote a name that contains a digit: "'Source Serif
-            4'". By default, the look's own.
-        colors: The series colours: a palette name, sampled to as many colours as the look
-            has, or a list of colours. By default, the look's own.
+            Google Fonts, such as "Inter" or "Poppins". A look with a second font for its
+            title, such as editorial's serif, loses it; set the title's back in overrides.
+            Quote a name that contains a digit: "'Source Serif 4'". By default, the look's
+            own.
+        colors: The series colours, in order: a palette name, sampled to as many colours
+            as the look has, or a list of colours. Names are case-insensitive, and
+            browse_palettes() shows all 185. By default, the look's own.
 
     Returns:
         The theme, as a new dict.
 
     Raises:
-        ValueError: base is not a theme name, or is "dark".
+        ValueError: base is not a theme name, or is "echarts-dark".
 
     Examples:
         >>> bar(x=["a", "b", "c"], y=[3, 1, 2], theme=theme("editorial", font="Inter"))
 
-        A bigger title, and the series in Set2's colours:
+        The series in a palette's colours:
 
-        >>> theme("academic", {"title": {"textStyle": {"fontSize": 22}}}, colors="Set2")
+        >>> theme("light", colors="Set2")
+
+        A bigger title, keeping the rest of its style:
+
+        >>> theme("academic", {"title": {"textStyle": {"fontSize": 22}}})
+
+        One look for every chart in the notebook:
+
+        >>> set_defaults(theme=theme("dark", font="Inter"))
+        >>> set_defaults()
 
     See Also:
+        set_defaults: use the look for every chart, not just one.
+        Chart.with_options: a chart's copy with a new theme or more options.
         palette: colours for the colors argument, or for any colour option.
-        Chart.with_options: a chart's copy with a new theme or options.
     """
     if isinstance(base, str):
         look = THEMES.get(base)

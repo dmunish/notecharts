@@ -20,8 +20,8 @@ TEMPLATES = [name for name, f in vars(templates).items()
              if inspect.isfunction(f) and f.__module__ == templates.__name__ and not name.startswith('_')]
 # (source, targets, parameters or whole sections)
 SHARED = [
-    ('Chart', TEMPLATES, ['theme', 'height', 'renderer', 'pixel_ratio']),
-    ('bar', TEMPLATES, ['title', 'font', 'options', 'width', 'Returns']),
+    ('Chart', TEMPLATES, ['width', 'height', 'theme']),
+    ('bar', TEMPLATES, ['title', 'options', 'Returns']),
     ('bar', [t for t in TEMPLATES if t != 'heatmap'], ['palette']),
     ('bar', ['line', 'histogram', 'boxplot', 'pie'], ['data']),
     ('scatter', ['radar'], ['data']),

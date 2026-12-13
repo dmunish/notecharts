@@ -43,6 +43,8 @@ _GENERIC_FONTS = {'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'sys
                   'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong',
                   'inherit', 'initial', 'unset'}
 _PIXEL_RATIOS = {None: None, 'video': 1}  # None: ECharts takes the screen's
+_DEFAULTS = {'width': 700, 'height': 500, 'theme': 'light', 'renderer': 'canvas', 'pixel_ratio': 'auto'}
+_defaults = dict(_DEFAULTS)
 _GL_COMPONENTS = {'globe', 'geo3D', 'mapbox3D', 'grid3D'}
 _GEOJSON_TYPES = {'FeatureCollection', 'Feature', 'GeometryCollection', 'Point', 'MultiPoint',
                   'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'}
@@ -124,33 +126,38 @@ class Chart:
 
     Args:
         options: The ECharts options. They are copied, never modified.
-        width: The chart's width: a number of pixels, or a CSS size such as "100%" or "60vh".
-            Default "100%", the width of the output cell. Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
-            percentage needs a parent with a height, which a notebook cell doesn't have, so
-            give a number.
-        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
-            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
-            "notecharts-dark": the same on a dark background.
+        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
+            fills the output cell or the page. By default 700, or what set_defaults() set.
+            Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
+            what set_defaults() set. A percentage needs a parent with a height, which a
+            notebook cell doesn't have, so give a number.
+        theme: The look: colours, fonts, axes and spacing. Options override it. By default
+            "light", or the one set_defaults() set. One of:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
             "editorial": a serif title over a sans body; for articles and reports.
             "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
             "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "light", "dark": ECharts' own looks.
-            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
-            (https://echarts.apache.org/en/theme-builder.html).
-        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
-            "canvas" (default): fastest, and the one for large data.
+            "echarts", "echarts-dark": ECharts' own looks.
+            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
+            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
+        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages. By
+            default "canvas", or what set_defaults() set:
+            "canvas": fastest, and the one for large data.
             "svg": vector shapes, so text stays crisp when zoomed or printed.
             Exports choose for themselves: SVG files are drawn as SVG, everything else on a
             canvas.
-        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
-            2 for images and 1 for videos, whose recording time grows with their pixels. A
-            number applies everywhere: 3 for print, 2 for a sharp video.
+        pixel_ratio: Pixels drawn per CSS pixel. By default "auto", or what set_defaults()
+            set:
+            "auto": the screen's own in the notebook, 2 for images and 1 for videos, whose
+                recording time grows with their pixels.
+            A number applies everywhere: 3 for print, 2 for a sharp video.
 
     Raises:
         TypeError: options is not a dict.
-        ValueError: theme or renderer is not one of the values above.
+        ValueError: theme, renderer or pixel_ratio is not one of the values above.
 
     Attributes:
         options: The options as plain JSON values (lists, strings, numbers, dicts; maps as
@@ -191,12 +198,12 @@ class Chart:
         self,
         options: Option | dict[str, Any],
         *,
-        width: str | int = '100%',
-        height: str | int = 500,
-        theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                       'studio', 'light', 'dark'] | dict = 'notecharts',
-        renderer: Literal['canvas', 'svg'] = 'canvas',
-        pixel_ratio: float | None = None,
+        width: str | int | None = None,
+        height: str | int | None = None,
+        theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                       'echarts', 'echarts-dark'] | dict | None = None,
+        renderer: Literal['canvas', 'svg'] | None = None,
+        pixel_ratio: float | Literal['auto'] | None = None,
     ):
         self._set(options, width, height, theme, renderer, pixel_ratio)
         check(self.options)
@@ -204,14 +211,10 @@ class Chart:
     def _set(self, options: Any, width: Any, height: Any, theme: Any, renderer: Any, pixel_ratio: Any) -> None:
         if not isinstance(options, dict):
             raise TypeError(f'options must be a dict, got {type(options).__name__}.')
-        if not isinstance(theme, dict):
-            _choice(theme, ThemeName, 'theme')
         self.options = to_plain(options)
-        self.width = width
-        self.height = height
-        self.theme = theme
-        self.renderer = _choice(renderer, Renderer, 'renderer')
-        self.pixel_ratio = pixel_ratio
+        settings = _settings(width=width, height=height, theme=theme, renderer=renderer, pixel_ratio=pixel_ratio)
+        for name, value in settings.items():
+            setattr(self, name, _default(name, value))
         self._layout = None  # a template's layout step, which with_options runs again after merging
 
     def with_options(
@@ -221,47 +224,72 @@ class Chart:
         *,
         width: str | int | None = None,
         height: str | int | None = None,
-        theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                       'studio', 'light', 'dark'] | dict | None = None,
+        theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                       'echarts', 'echarts-dark'] | dict | None = None,
         renderer: Literal['canvas', 'svg'] | None = None,
-        pixel_ratio: float | None = None,
+        pixel_ratio: float | Literal['auto'] | None = None,
     ) -> 'Chart':
-        """Return a copy of the chart with options merged in and settings changed.
+        """Return a copy of the chart with more options merged in, or a new size or look.
 
-        Use it to refine a chart a template made, or to make variants of one chart, such as a
-        dark one or a wide one for a slide, without building it again. The chart itself is left
-        as it is, so one already shown doesn't change.
+        Use it to refine a chart a template made, with ECharts options the template's keywords
+        don't cover, or to make variants of one chart without building it again: a dark one,
+        a wide one for a slide, an SVG one for print. The chart itself is left as it is, so one
+        already shown in a cell doesn't change.
 
-        Options merge as a template's options= does, so bar(df, options=o) and
+        Options merge exactly as a template's options= does, so bar(df, options=o) and
         bar(df).with_options(o) are the same chart. A template's layout follows the merged
-        options: a title added here gets the band above the plot that the chart had given up.
+        options: a title added here gets back the band above the plot that a chart without
+        one gives up.
 
         Args:
-            options: ECharts options merged over the chart's own. Dicts merge key by key and
-                other values replace; a "series" dict applies to every series.
+            options: ECharts options merged over the chart's own, for anything else to change:
+                {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values replace;
+                a "series" dict applies to every series. By default, none.
             width: The new width: a number of pixels, or a CSS size such as "100%". By
-                default, the chart's.
+                default, the chart's own.
             height: The new height: a number of pixels, or a CSS size. By default, the
-                chart's.
-            theme: The new look, a theme name or an ECharts theme dict, as for Chart(). By
-                default, the chart's.
-            renderer: "canvas" or "svg", as for Chart(). By default, the chart's.
-            pixel_ratio: Pixels drawn per CSS pixel, as for Chart(). By default, the chart's.
+                chart's own.
+            theme: The new look, by name or as an ECharts theme dict, such as one from
+                theme(). By default, the chart's own. The names:
+                "light": Google Sans and quiet axes; for notebooks and apps.
+                "dark": the same on a dark background.
+                "editorial": a serif title over a sans body; for articles and reports.
+                "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+                "ink", "ink-dark": Oswald and greys; for slides, up to three series.
+                "studio": Bricolage Grotesque on a dark surface; for social posts.
+                "echarts", "echarts-dark": ECharts' own looks.
+            renderer: How the chart is drawn in the notebook and in saved pages. By default,
+                the chart's own:
+                "canvas": fastest, and the one for large data.
+                "svg": vector shapes, so text stays crisp when zoomed or printed.
+            pixel_ratio: Pixels drawn per CSS pixel. By default, the chart's own:
+                "auto": the screen's own in the notebook, 2 for images and 1 for videos.
+                A number applies everywhere: 3 for print, 2 for a sharp video.
 
         Returns:
-            A new Chart.
+            A new Chart, which shows itself as a cell's last expression.
 
         Raises:
             TypeError: options is not a dict.
-            ValueError: theme or renderer is not one Chart() takes.
+            ValueError: theme, renderer or pixel_ratio is not one of the values above.
 
         Examples:
             >>> chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150])
-            >>> chart.with_options({"yAxis": {"name": "USD"}, "title": {"text": "Sales"}})
-            >>> chart.with_options(theme="notecharts-dark", width=1000)
+            >>> chart.with_options({"title": {"text": "Sales"}, "yAxis": {"name": "USD"}})
+
+            Labels on every bar, through a "series" dict:
+
+            >>> chart.with_options({"series": {"label": {"show": True, "position": "top"}}})
+
+            Variants of the same chart, for a dark slide and for print:
+
+            >>> chart.with_options(theme="dark", width=1000, height=500)
+            >>> chart.with_options(renderer="svg", pixel_ratio=3)
 
         See Also:
-            theme: a look adjusted for theme=.
+            theme: a look with its font, colours or keys changed, for theme=.
+            set_defaults: the size and look of every chart after it, not one.
+            Chart: a chart from ECharts options written in full.
         """
         if options is not None and not isinstance(options, dict):
             raise TypeError(f'options must be a dict, got {type(options).__name__}.')
@@ -476,7 +504,7 @@ class Chart:
             } if families else None,
             # The SVG renderer ignores getDataURL's type, so raster images need canvas.
             'renderer': self.renderer if export is None else ('svg' if export == 'svg' else 'canvas'),
-            'devicePixelRatio': self.pixel_ratio or _PIXEL_RATIOS.get(export, 2),
+            'devicePixelRatio': _PIXEL_RATIOS.get(export, 2) if self.pixel_ratio == 'auto' else self.pixel_ratio,
             'export': export,
         }
         return config, compress({'options': options, 'maps': maps})
@@ -537,6 +565,93 @@ def _font_families(*sources: Any) -> list[str]:
     for source in sources:
         walk(source)
     return list(found)
+
+
+def set_defaults(
+    *,
+    width: str | int | None = None,
+    height: str | int | None = None,
+    theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                   'echarts', 'echarts-dark'] | dict | None = None,
+    renderer: Literal['canvas', 'svg'] | None = None,
+    pixel_ratio: float | Literal['auto'] | None = None,
+) -> None:
+    """Set the size and look that every chart made after it takes, unless it gives its own.
+
+    Use it once at the top of a notebook instead of on every call: theme="academic" and a
+    fixed size for a paper, width="100%" for charts that fill an app's page. It applies to
+    Chart() and every template, and a chart's own argument still wins. Charts already made
+    keep what they were made with.
+
+    Only appearance can be set this way, never what a chart says, such as its bins or axis
+    types, so a cell draws the same data the same way in any notebook.
+
+    Each call changes only the settings it gives. Called with none, it restores the built-in
+    defaults.
+
+    Args:
+        width: The width of charts: a number of pixels, or a CSS size such as "100%", which
+            fills the output cell or the page. Built in: 700, which suits a notebook. Images
+            and videos need a number.
+        height: The height of charts: a number of pixels, or a CSS size. Built in: 500.
+        theme: The look, by name or as an ECharts theme dict, such as one from theme().
+            Built in: "light". The names:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
+            "editorial": a serif title over a sans body; for articles and reports.
+            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
+            "studio": Bricolage Grotesque on a dark surface; for social posts.
+            "echarts", "echarts-dark": ECharts' own looks.
+        renderer: How charts are drawn in the notebook and in saved pages. Built in:
+            "canvas".
+            "canvas": fastest, and the one for large data.
+            "svg": vector shapes, so text stays crisp when zoomed or printed.
+        pixel_ratio: Pixels drawn per CSS pixel. Built in: "auto".
+            "auto": the screen's own in the notebook, 2 for images and 1 for videos.
+            A number applies everywhere: 3 for print, 2 for a sharp video.
+
+    Raises:
+        ValueError: theme, renderer or pixel_ratio is not one of the values above.
+
+    Examples:
+        >>> set_defaults(theme="academic", width=600, height=360)
+        >>> bar(x=["a", "b", "c"], y=[3, 1, 2])
+
+        Back to the built-in defaults:
+
+        >>> set_defaults()
+
+        Charts that fill the width of an app's page, in one font:
+
+        >>> set_defaults(width="100%", theme=theme("light", font="Inter"))
+        >>> set_defaults()
+
+    See Also:
+        theme: a look with its font, colours or keys changed, to set here.
+        Chart.with_options: one chart's copy with other settings, leaving the rest alone.
+    """
+    given = {name: value for name, value in _settings(width=width, height=height, theme=theme, renderer=renderer,
+                                                      pixel_ratio=pixel_ratio).items() if value is not None}
+    _defaults.update(given or _DEFAULTS)
+
+
+def _settings(**settings: Any) -> dict[str, Any]:
+    """*settings* checked: None stands for the default."""
+    if settings['theme'] is not None and not isinstance(settings['theme'], dict):
+        _choice(settings['theme'], ThemeName, 'theme')
+    if settings['renderer'] is not None:
+        _choice(settings['renderer'], Renderer, 'renderer')
+    ratio = settings['pixel_ratio']
+    number = isinstance(ratio, (int, float)) and not isinstance(ratio, bool)
+    if not (ratio is None or ratio == 'auto' or number and ratio > 0):
+        raise ValueError(f'Invalid pixel_ratio {ratio!r}. Supported: "auto" or a positive number.')
+    return settings
+
+
+def _default(name: str, value: Any) -> Any:
+    """*value*, or the default set_defaults() set for *name* when it is None."""
+    return _defaults[name] if value is None else value
 
 
 def _offline() -> bool:

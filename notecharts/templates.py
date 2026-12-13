@@ -8,7 +8,7 @@ import numbers
 from typing import Any, Literal
 
 from ._merge import merge
-from .chart import Chart
+from .chart import Chart, _default
 from .js import JS, to_plain
 from .option import Option
 from .palette import PaletteName
@@ -21,7 +21,7 @@ _DIVERGING = sample('RdBu', 2, reverse=True)
 _MAX_LABELLED_CELLS = 200
 _NUMBERS = (numbers.Real, decimal.Decimal)
 _MAX_LISTED = 20  # column names in an error
-STYLE_KEYWORDS = ('title', 'palette', 'font', 'options', 'theme', 'width', 'height', 'renderer', 'pixel_ratio')
+STYLE_KEYWORDS = ('title', 'palette', 'options', 'theme', 'width', 'height')
 
 # Rounds to 2 decimals; adding 0 turns the -0 that rounding leaves on tiny negatives into 0.
 _NUMBER = JS("function (v) { return v == null ? '' : (Math.round(v * 100) / 100 + 0).toLocaleString(); }")
@@ -31,11 +31,10 @@ def bar(
     data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, stack: bool = False,
     horizontal: bool = False,
     title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
-    font: str | None = None, options: Option | dict[str, Any] | None = None,
-    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                   'studio', 'light', 'dark'] | dict = 'notecharts',
-    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
-    pixel_ratio: float | None = None,
+    options: Option | dict[str, Any] | None = None,
+    theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                   'echarts', 'echarts-dark'] | dict | None = None,
+    width: str | int | None = None, height: str | int | None = None,
 ) -> Chart:
     """Draw bars that compare a value across categories.
 
@@ -69,34 +68,26 @@ def bar(
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
-        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
-            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
         options: ECharts options merged over the ones built, for anything the keywords don't
             cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
             replace; a "series" dict applies to every series.
-        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
-            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
-            "notecharts-dark": the same on a dark background.
+        theme: The look: colours, fonts, axes and spacing. Options override it. By default
+            "light", or the one set_defaults() set. One of:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
             "editorial": a serif title over a sans body; for articles and reports.
             "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
             "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "light", "dark": ECharts' own looks.
-            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
-            (https://echarts.apache.org/en/theme-builder.html).
-        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
-            700, which suits a notebook. Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
-            percentage needs a parent with a height, which a notebook cell doesn't have, so
-            give a number.
-        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
-            "canvas" (default): fastest, and the one for large data.
-            "svg": vector shapes, so text stays crisp when zoomed or printed.
-            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
-            canvas.
-        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
-            2 for images and 1 for videos, whose recording time grows with their pixels. A
-            number applies everywhere: 3 for print, 2 for a sharp video.
+            "echarts", "echarts-dark": ECharts' own looks.
+            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
+            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
+            fills the output cell or the page. By default 700, or what set_defaults() set.
+            Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
+            what set_defaults() set. A percentage needs a parent with a height, which a
+            notebook cell doesn't have, so give a number.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its options attribute holds
@@ -149,11 +140,10 @@ def bar(
 def line(
     data: Any = None, x: Any = None, y: Any = None, *, group: Any = None,
     title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
-    font: str | None = None, options: Option | dict[str, Any] | None = None,
-    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                   'studio', 'light', 'dark'] | dict = 'notecharts',
-    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
-    pixel_ratio: float | None = None,
+    options: Option | dict[str, Any] | None = None,
+    theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                   'echarts', 'echarts-dark'] | dict | None = None,
+    width: str | int | None = None, height: str | int | None = None,
 ) -> Chart:
     """Draw lines that show how values change: over time, over training epochs, or along x.
 
@@ -186,34 +176,26 @@ def line(
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
-        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
-            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
         options: ECharts options merged over the ones built, for anything the keywords don't
             cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
             replace; a "series" dict applies to every series.
-        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
-            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
-            "notecharts-dark": the same on a dark background.
+        theme: The look: colours, fonts, axes and spacing. Options override it. By default
+            "light", or the one set_defaults() set. One of:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
             "editorial": a serif title over a sans body; for articles and reports.
             "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
             "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "light", "dark": ECharts' own looks.
-            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
-            (https://echarts.apache.org/en/theme-builder.html).
-        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
-            700, which suits a notebook. Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
-            percentage needs a parent with a height, which a notebook cell doesn't have, so
-            give a number.
-        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
-            "canvas" (default): fastest, and the one for large data.
-            "svg": vector shapes, so text stays crisp when zoomed or printed.
-            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
-            canvas.
-        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
-            2 for images and 1 for videos, whose recording time grows with their pixels. A
-            number applies everywhere: 3 for print, 2 for a sharp video.
+            "echarts", "echarts-dark": ECharts' own looks.
+            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
+            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
+            fills the output cell or the page. By default 700, or what set_defaults() set.
+            Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
+            what set_defaults() set. A percentage needs a parent with a height, which a
+            notebook cell doesn't have, so give a number.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its options attribute holds
@@ -261,11 +243,10 @@ def line(
 def scatter(
     data: Any = None, x: Any = None, y: Any = None, z: Any = None, *, group: Any = None,
     title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
-    font: str | None = None, options: Option | dict[str, Any] | None = None,
-    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                   'studio', 'light', 'dark'] | dict = 'notecharts',
-    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
-    pixel_ratio: float | None = None,
+    options: Option | dict[str, Any] | None = None,
+    theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                   'echarts', 'echarts-dark'] | dict | None = None,
+    width: str | int | None = None, height: str | int | None = None,
 ) -> Chart:
     """Draw points that show how two variables relate, or three in 3D.
 
@@ -290,34 +271,26 @@ def scatter(
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
-        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
-            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
         options: ECharts options merged over the ones built, for anything the keywords don't
             cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
             replace; a "series" dict applies to every series.
-        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
-            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
-            "notecharts-dark": the same on a dark background.
+        theme: The look: colours, fonts, axes and spacing. Options override it. By default
+            "light", or the one set_defaults() set. One of:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
             "editorial": a serif title over a sans body; for articles and reports.
             "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
             "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "light", "dark": ECharts' own looks.
-            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
-            (https://echarts.apache.org/en/theme-builder.html).
-        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
-            700, which suits a notebook. Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
-            percentage needs a parent with a height, which a notebook cell doesn't have, so
-            give a number.
-        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
-            "canvas" (default): fastest, and the one for large data.
-            "svg": vector shapes, so text stays crisp when zoomed or printed.
-            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
-            canvas.
-        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
-            2 for images and 1 for videos, whose recording time grows with their pixels. A
-            number applies everywhere: 3 for print, 2 for a sharp video.
+            "echarts", "echarts-dark": ECharts' own looks.
+            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
+            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
+            fills the output cell or the page. By default 700, or what set_defaults() set.
+            Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
+            what set_defaults() set. A percentage needs a parent with a height, which a
+            notebook cell doesn't have, so give a number.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its options attribute holds
@@ -368,11 +341,10 @@ def scatter(
 def histogram(
     data: Any = None, x: Any = None, *, bins: int | list = 20,
     title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
-    font: str | None = None, options: Option | dict[str, Any] | None = None,
-    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                   'studio', 'light', 'dark'] | dict = 'notecharts',
-    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
-    pixel_ratio: float | None = None,
+    options: Option | dict[str, Any] | None = None,
+    theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                   'echarts', 'echarts-dark'] | dict | None = None,
+    width: str | int | None = None, height: str | int | None = None,
 ) -> Chart:
     """Draw how one variable's values are distributed, as counts in bins.
 
@@ -397,34 +369,26 @@ def histogram(
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
-        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
-            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
         options: ECharts options merged over the ones built, for anything the keywords don't
             cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
             replace; a "series" dict applies to every series.
-        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
-            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
-            "notecharts-dark": the same on a dark background.
+        theme: The look: colours, fonts, axes and spacing. Options override it. By default
+            "light", or the one set_defaults() set. One of:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
             "editorial": a serif title over a sans body; for articles and reports.
             "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
             "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "light", "dark": ECharts' own looks.
-            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
-            (https://echarts.apache.org/en/theme-builder.html).
-        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
-            700, which suits a notebook. Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
-            percentage needs a parent with a height, which a notebook cell doesn't have, so
-            give a number.
-        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
-            "canvas" (default): fastest, and the one for large data.
-            "svg": vector shapes, so text stays crisp when zoomed or printed.
-            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
-            canvas.
-        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
-            2 for images and 1 for videos, whose recording time grows with their pixels. A
-            number applies everywhere: 3 for print, 2 for a sharp video.
+            "echarts", "echarts-dark": ECharts' own looks.
+            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
+            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
+            fills the output cell or the page. By default 700, or what set_defaults() set.
+            Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
+            what set_defaults() set. A percentage needs a parent with a height, which a
+            notebook cell doesn't have, so give a number.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its options attribute holds
@@ -488,11 +452,10 @@ def histogram(
 def boxplot(
     data: Any = None, x: Any = None, y: Any = None, *,
     title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
-    font: str | None = None, options: Option | dict[str, Any] | None = None,
-    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                   'studio', 'light', 'dark'] | dict = 'notecharts',
-    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
-    pixel_ratio: float | None = None,
+    options: Option | dict[str, Any] | None = None,
+    theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                   'echarts', 'echarts-dark'] | dict | None = None,
+    width: str | int | None = None, height: str | int | None = None,
 ) -> Chart:
     """Draw box-and-whisker plots that compare the distributions of several groups.
 
@@ -520,34 +483,26 @@ def boxplot(
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
-        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
-            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
         options: ECharts options merged over the ones built, for anything the keywords don't
             cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
             replace; a "series" dict applies to every series.
-        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
-            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
-            "notecharts-dark": the same on a dark background.
+        theme: The look: colours, fonts, axes and spacing. Options override it. By default
+            "light", or the one set_defaults() set. One of:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
             "editorial": a serif title over a sans body; for articles and reports.
             "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
             "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "light", "dark": ECharts' own looks.
-            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
-            (https://echarts.apache.org/en/theme-builder.html).
-        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
-            700, which suits a notebook. Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
-            percentage needs a parent with a height, which a notebook cell doesn't have, so
-            give a number.
-        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
-            "canvas" (default): fastest, and the one for large data.
-            "svg": vector shapes, so text stays crisp when zoomed or printed.
-            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
-            canvas.
-        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
-            2 for images and 1 for videos, whose recording time grows with their pixels. A
-            number applies everywhere: 3 for print, 2 for a sharp video.
+            "echarts", "echarts-dark": ECharts' own looks.
+            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
+            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
+            fills the output cell or the page. By default 700, or what set_defaults() set.
+            Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
+            what set_defaults() set. A percentage needs a parent with a height, which a
+            notebook cell doesn't have, so give a number.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its options attribute holds
@@ -610,11 +565,10 @@ def boxplot(
 def heatmap(
     data: Any = None, x: Any = None, y: Any = None, value: Any = None, *,
     title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
-    font: str | None = None, options: Option | dict[str, Any] | None = None,
-    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                   'studio', 'light', 'dark'] | dict = 'notecharts',
-    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
-    pixel_ratio: float | None = None,
+    options: Option | dict[str, Any] | None = None,
+    theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                   'echarts', 'echarts-dark'] | dict | None = None,
+    width: str | int | None = None, height: str | int | None = None,
 ) -> Chart:
     """Draw a grid of cells coloured by value: a matrix, or a value at each pair of categories.
 
@@ -640,34 +594,26 @@ def heatmap(
             complete all 185, and browse_palettes() shows them. Good ones:
             sequential, for low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             diverging, for both sides of a midpoint: "RdBu", "PuOr", "BrBG".
-        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
-            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
         options: ECharts options merged over the ones built, for anything the keywords don't
             cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
             replace; a "series" dict applies to every series.
-        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
-            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
-            "notecharts-dark": the same on a dark background.
+        theme: The look: colours, fonts, axes and spacing. Options override it. By default
+            "light", or the one set_defaults() set. One of:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
             "editorial": a serif title over a sans body; for articles and reports.
             "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
             "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "light", "dark": ECharts' own looks.
-            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
-            (https://echarts.apache.org/en/theme-builder.html).
-        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
-            700, which suits a notebook. Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
-            percentage needs a parent with a height, which a notebook cell doesn't have, so
-            give a number.
-        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
-            "canvas" (default): fastest, and the one for large data.
-            "svg": vector shapes, so text stays crisp when zoomed or printed.
-            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
-            canvas.
-        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
-            2 for images and 1 for videos, whose recording time grows with their pixels. A
-            number applies everywhere: 3 for print, 2 for a sharp video.
+            "echarts", "echarts-dark": ECharts' own looks.
+            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
+            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
+            fills the output cell or the page. By default 700, or what set_defaults() set.
+            Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
+            what set_defaults() set. A percentage needs a parent with a height, which a
+            notebook cell doesn't have, so give a number.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its options attribute holds
@@ -740,11 +686,10 @@ def heatmap(
 def pie(
     data: Any = None, names: Any = None, values: Any = None, *,
     title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
-    font: str | None = None, options: Option | dict[str, Any] | None = None,
-    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                   'studio', 'light', 'dark'] | dict = 'notecharts',
-    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
-    pixel_ratio: float | None = None,
+    options: Option | dict[str, Any] | None = None,
+    theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                   'echarts', 'echarts-dark'] | dict | None = None,
+    width: str | int | None = None, height: str | int | None = None,
 ) -> Chart:
     """Draw slices that show the parts of a whole.
 
@@ -768,34 +713,26 @@ def pie(
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
-        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
-            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
         options: ECharts options merged over the ones built, for anything the keywords don't
             cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
             replace; a "series" dict applies to every series.
-        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
-            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
-            "notecharts-dark": the same on a dark background.
+        theme: The look: colours, fonts, axes and spacing. Options override it. By default
+            "light", or the one set_defaults() set. One of:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
             "editorial": a serif title over a sans body; for articles and reports.
             "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
             "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "light", "dark": ECharts' own looks.
-            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
-            (https://echarts.apache.org/en/theme-builder.html).
-        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
-            700, which suits a notebook. Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
-            percentage needs a parent with a height, which a notebook cell doesn't have, so
-            give a number.
-        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
-            "canvas" (default): fastest, and the one for large data.
-            "svg": vector shapes, so text stays crisp when zoomed or printed.
-            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
-            canvas.
-        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
-            2 for images and 1 for videos, whose recording time grows with their pixels. A
-            number applies everywhere: 3 for print, 2 for a sharp video.
+            "echarts", "echarts-dark": ECharts' own looks.
+            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
+            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
+            fills the output cell or the page. By default 700, or what set_defaults() set.
+            Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
+            what set_defaults() set. A percentage needs a parent with a height, which a
+            notebook cell doesn't have, so give a number.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its options attribute holds
@@ -848,11 +785,10 @@ def radar(
     data: Any = None, axes: list | None = None, names: Any = None, values: dict | None = None,
     max: float | list | dict | None = None, *,
     title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
-    font: str | None = None, options: Option | dict[str, Any] | None = None,
-    theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
-                   'studio', 'light', 'dark'] | dict = 'notecharts',
-    width: str | int = 700, height: str | int = 500, renderer: Literal['canvas', 'svg'] = 'canvas',
-    pixel_ratio: float | None = None,
+    options: Option | dict[str, Any] | None = None,
+    theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
+                   'echarts', 'echarts-dark'] | dict | None = None,
+    width: str | int | None = None, height: str | int | None = None,
 ) -> Chart:
     """Draw one polygon per item over several measures, to compare a few items' profiles.
 
@@ -877,34 +813,26 @@ def radar(
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
-        font: A font family for all text, such as "Inter", loaded from Google Fonts. By
-            default, the theme's. Quote a name that contains a digit: "'Source Serif 4'".
         options: ECharts options merged over the ones built, for anything the keywords don't
             cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
             replace; a "series" dict applies to every series.
-        theme: The look: colours, fonts, axes and spacing. Options override it. One of:
-            "notecharts" (default): Google Sans and quiet axes; for notebooks and apps.
-            "notecharts-dark": the same on a dark background.
+        theme: The look: colours, fonts, axes and spacing. Options override it. By default
+            "light", or the one set_defaults() set. One of:
+            "light": Google Sans and quiet axes; for notebooks and apps.
+            "dark": the same on a dark background.
             "editorial": a serif title over a sans body; for articles and reports.
             "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "paper", "paper-dark": Oswald and greys; for slides, up to three series.
+            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
             "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "light", "dark": ECharts' own looks.
-            Or an ECharts theme dict, such as JSON from the ECharts Theme Builder
-            (https://echarts.apache.org/en/theme-builder.html).
-        width: The chart's width: a number of pixels, or a CSS size such as "100%". Default
-            700, which suits a notebook. Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. Default 500. A
-            percentage needs a parent with a height, which a notebook cell doesn't have, so
-            give a number.
-        renderer: How the chart is drawn in the notebook, in to_html() and in saved pages:
-            "canvas" (default): fastest, and the one for large data.
-            "svg": vector shapes, so text stays crisp when zoomed or printed.
-            Exports choose for themselves: SVG files are drawn as SVG, everything else on a
-            canvas.
-        pixel_ratio: Pixels drawn per CSS pixel. By default the screen's own in the notebook,
-            2 for images and 1 for videos, whose recording time grows with their pixels. A
-            number applies everywhere: 3 for print, 2 for a sharp video.
+            "echarts", "echarts-dark": ECharts' own looks.
+            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
+            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
+        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
+            fills the output cell or the page. By default 700, or what set_defaults() set.
+            Images and videos need a number.
+        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
+            what set_defaults() set. A percentage needs a parent with a height, which a
+            notebook cell doesn't have, so give a number.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its options attribute holds
@@ -1059,8 +987,6 @@ def _chart(base: dict, n_colors: int | None, style: dict[str, Any]) -> Chart:
     style = dict(style)
     if (title := style.pop('title')) is not None:
         base['title'] = {'text': title}
-    if (font := style.pop('font')) is not None:
-        base['textStyle'] = {'fontFamily': font}
     if (spec := style.pop('palette', None)) is not None and n_colors:
         base['color'] = _colors(spec, n_colors)
     if 'legend' in base:  # ECharts reads a component's subtype from the option only, never the theme
@@ -1099,6 +1025,7 @@ def _colors(spec: Any, n: int) -> list[str]:
 
 def _surface(theme: ThemeName | dict) -> str:
     """The background colour of a theme given by name or as an object; white when it doesn't say."""
+    theme = _default('theme', theme)
     theme = THEMES.get(theme, theme) if isinstance(theme, str) else theme
     return theme.get('backgroundColor', '#ffffff') if isinstance(theme, dict) else '#ffffff'
 

@@ -39,10 +39,9 @@ LOOKS = [name for name, theme in THEMES.items() if isinstance(theme, dict) and '
 @pytest.mark.parametrize('name, theme', [(name, LOOKS[i % len(LOOKS)]) for i, name in enumerate(BUILDERS)])
 def test_templates_render_with_style_keywords(run_js, name, theme):
     result = run_js(BUILDERS[name](title='T', palette={'palette': 'Viridis', 'reverse': True},
-                                   font='Poppins', theme=theme, height=300))
+                                   theme=theme, height=300))
     assert result['error'] is None
     assert result['options']['title'] == {'text': 'T'}
-    assert result['options']['textStyle'] == {'fontFamily': 'Poppins'}
     assert result['theme']['title']  # the theme carries the styling
 
 
@@ -362,7 +361,7 @@ def test_heatmap_uses_a_centred_diverging_scale_only_across_zero():
     assert correlation['inRange']['color'] and 'inRange' not in counts  # the theme's gradientColor
 
 
-@pytest.mark.parametrize('theme', ['notecharts', 'notecharts-dark', 'studio', {'backgroundColor': '#202020'}])
+@pytest.mark.parametrize('theme', ['light', 'dark', 'studio', {'backgroundColor': '#202020'}])
 def test_heatmap_centres_its_diverging_scale_on_the_theme_surface(theme):
     # A pale middle glares on a dark card; the surface makes values near zero recede on any look.
     colors = heatmap(x=['a', 'b'], y=['c', 'd'], value=[-1, 1], theme=theme).options['visualMap']['inRange']['color']
@@ -399,7 +398,7 @@ def test_boxes_share_one_colour():
 
 
 def test_theme_grid_uses_echarts_6_outer_bounds():
-    grid = THEMES['notecharts']['grid']
+    grid = THEMES['light']['grid']
     assert 'containLabel' not in grid  # deprecated in ECharts 6
     assert (grid['outerBoundsMode'], grid['outerBoundsContain']) == ('same', 'axisLabel')
 
@@ -495,13 +494,13 @@ def test_looks_draw_gauge_text_readable_on_their_surface(name):
 @pytest.mark.parametrize('name', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'title' in theme])
 def test_looks_keep_the_series_they_are_for_apart(name):
     # Paper is monochrome and meant for three series at most; its old mid and light greys ran together (ΔE 21).
-    colors = THEMES[name]['color'][:3 if name.startswith('paper') else 4]
+    colors = THEMES[name]['color'][:3 if name.startswith('ink') else 4]
     assert min(_delta_e(a, b) for i, a in enumerate(colors) for b in colors[i + 1:]) >= 24
 
 
-@pytest.mark.parametrize('name', ['paper', 'paper-dark'])
-def test_paper_keeps_its_series_colours_grey(name):
-    # Lightness ranks importance in paper; a coloured series reads as a highlight nobody asked for.
+@pytest.mark.parametrize('name', ['ink', 'ink-dark'])
+def test_ink_keeps_its_series_colours_grey(name):
+    # Lightness ranks importance in ink; a coloured series reads as a highlight nobody asked for.
     chroma = [(a * a + b * b) ** 0.5 for _, a, b in map(_lab, THEMES[name]['color'])]
     assert max(chroma) <= 10
 
@@ -591,7 +590,7 @@ def test_heatmap_numbers_the_rows_of_a_matrix_without_an_index():
 
 @pytest.mark.parametrize('build', [lambda: line(FRAME, x='day', y='sales'), lambda: bar(FRAME, x='day', y='sales')])
 def test_lines_switched_to_bars_drop_the_dot_ring(build):
-    assert THEMES['notecharts']['line']['itemStyle']['borderWidth'] > 0  # the ring a switched series would keep
+    assert THEMES['light']['line']['itemStyle']['borderWidth'] > 0  # the ring a switched series would keep
     magic = build().options['toolbox']['feature']['magicType']
     assert magic['option']['bar']['itemStyle']['borderWidth'] == 0
 

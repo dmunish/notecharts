@@ -96,7 +96,7 @@ def test_a_charts_options_keep_its_maps(run_js):
 
 def test_map_contents_are_not_options():
     feature = {'type': 'Feature', 'geometry': None, 'properties': {'type': 'surface', 'fontFamily': 'Lobster'}}
-    chart = Chart({'geo': {'map': feature}}, theme='light')
+    chart = Chart({'geo': {'map': feature}}, theme='echarts')
     config, _ = chart._arguments()
     assert list(config['libraries']) == ['echarts'] and config['fonts'] is None
 
@@ -109,13 +109,13 @@ def test_data_that_looks_like_geojson_stays_data(run_js):
 
 
 def test_themes_reach_echarts_init(run_js):
-    assert run_js(Chart({}, theme='notecharts'))['theme'] == THEMES['notecharts']
-    assert run_js(Chart({}, theme='dark'))['theme'] == 'dark'
+    assert run_js(Chart({}, theme='light'))['theme'] == THEMES['light']
+    assert run_js(Chart({}, theme='echarts-dark'))['theme'] == 'dark'
     assert run_js(Chart({}, theme={'color': ['#123456']}))['theme'] == {'color': ['#123456']}
 
 
 def test_fonts_load_from_the_options_and_the_theme_in_every_weight(run_js):
-    [href] = run_js(Chart({'title': {'textStyle': {'fontFamily': "'Source Serif 4', serif"}}}, theme='paper'))['fonts']
+    [href] = run_js(Chart({'title': {'textStyle': {'fontFamily': "'Source Serif 4', serif"}}}, theme='ink'))['fonts']
     assert 'family=Source%20Serif%204:wght@300;400;500;600;700;800' in href
     assert 'family=Oswald:wght@' in href and 'serif:' not in href
 
@@ -129,7 +129,7 @@ def test_exports_switch_animation_off_for_timelines_too(run_js):
 
 
 def test_charts_take_the_notecharts_look_by_default():
-    assert Chart({}).theme == 'notecharts'
+    assert Chart({}).theme == 'light'
 
 
 def test_every_theme_name_is_a_theme():
@@ -331,12 +331,12 @@ def test_every_look_saves_toolbox_images_at_twice_the_pixels(look):
 
 
 def test_with_options_copies_the_chart_and_keeps_its_settings():
-    chart = Chart({'series': [{'type': 'bar', 'data': [1, 2]}]}, width=600, height=300, theme='paper',
+    chart = Chart({'series': [{'type': 'bar', 'data': [1, 2]}]}, width=600, height=300, theme='ink',
                   renderer='svg', pixel_ratio=3)
     copy = chart.with_options({'series': {'label': {'show': True}}})
     assert copy is not chart and chart.options == {'series': [{'type': 'bar', 'data': [1, 2]}]}
     assert copy.options['series'] == [{'type': 'bar', 'data': [1, 2], 'label': {'show': True}}]
-    assert (copy.width, copy.height, copy.theme, copy.renderer, copy.pixel_ratio) == ('600px', '300px', 'paper', 'svg', 3)
+    assert (copy.width, copy.height, copy.theme, copy.renderer, copy.pixel_ratio) == ('600px', '300px', 'ink', 'svg', 3)
     wide = chart.with_options(width=1200, theme='studio')
     assert (wide.width, wide.theme, wide.options) == ('1200px', 'studio', chart.options)
     with pytest.raises(ValueError):
@@ -352,10 +352,10 @@ def test_theme_adjusts_a_copy_of_a_look():
     assert look['textStyle']['fontFamily'] == look['title']['textStyle']['fontFamily'] == 'Inter'
     assert look['color'][0] == '#66c2a5' and len(look['color']) == len(THEMES['editorial']['color'])
     assert THEMES['editorial']['title']['textStyle']['fontSize'] == 24  # the look itself is untouched
-    assert theme('light', font='Inter')['textStyle'] == {'fontFamily': 'Inter'}
+    assert theme('echarts', font='Inter')['textStyle'] == {'fontFamily': 'Inter'}
     assert theme({'color': ['#000']}, colors=['#111', '#222'])['color'] == ['#111', '#222']
     with pytest.raises(ValueError, match='drawn by ECharts itself'):
-        theme('dark')
+        theme('echarts-dark')
     with pytest.raises(ValueError, match='Invalid theme'):
         theme('nope')
 
@@ -395,3 +395,33 @@ def test_with_options_checks_only_what_it_merges_in():
         chart.with_options({'title': {}}, width=300)
     with pytest.warns(OptionWarning, match='yaxis'):
         chart.with_options({'yaxis': {}})
+
+
+def test_charts_and_templates_share_one_default_size():
+    from notecharts import bar
+    assert (Chart({}).width, Chart({}).height) == ('700px', '500px')
+    assert (bar(x=['a'], y=[1]).width, bar(x=['a'], y=[1]).height) == ('700px', '500px')
+
+
+def test_set_defaults_changes_what_later_charts_take_and_restores_with_no_arguments():
+    from notecharts import bar, set_defaults
+    shown = Chart({})
+    try:
+        set_defaults(theme='academic', width=600)
+        set_defaults(renderer='svg', pixel_ratio=2)
+        made = bar(x=['a'], y=[1])
+        assert (made.theme, made.width, made.height, made.renderer, made.pixel_ratio) == ('academic', '600px', '500px', 'svg', 2)
+        assert Chart({}, theme='studio').theme == 'studio'  # a chart's own argument wins
+        assert shown.theme == 'light'  # a chart keeps what it was made with
+    finally:
+        set_defaults()
+    assert (Chart({}).theme, Chart({}).width, Chart({}).pixel_ratio) == ('light', '700px', 'auto')
+
+
+@pytest.mark.parametrize('kwargs', [{'theme': 'paper'}, {'renderer': 'webgl'}, {'pixel_ratio': 0}, {'pixel_ratio': 'high'}])
+def test_set_defaults_rejects_what_chart_rejects(kwargs):
+    from notecharts import set_defaults
+    with pytest.raises(ValueError):
+        set_defaults(**kwargs)
+    with pytest.raises(ValueError):
+        Chart({}, **kwargs)

@@ -53,12 +53,12 @@ def test_column_names_that_are_not_strings_still_name_columns():
 
 def test_pandas_keywords_translate_and_template_keywords_pass_through():
     chart = FRAME.plot.barh(backend='notecharts', title='T', color={'costs': 'red', 'sales': 'blue'}, legend=False,
-                            xlabel='Day', ylabel='USD', theme='paper', options={'legend': {'top': 0}})
+                            xlabel='Day', ylabel='USD', theme='ink', options={'legend': {'top': 0}})
     assert chart.options['title'] == {'text': 'T'}
     assert chart.options['color'] == ['blue', 'red']
     assert chart.options['legend'] == {'show': False, 'type': 'scroll', 'top': 0}
     assert chart.options['yAxis']['name'] == 'Day' and chart.options['xAxis']['name'] == 'USD'
-    assert chart.theme == 'paper'
+    assert chart.theme == 'ink'
 
 
 def test_hist_and_boxplot_methods_accept_pandas_defaults():
