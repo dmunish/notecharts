@@ -70,3 +70,26 @@ def test_colours_keep_their_own_opacity():
     assert palette('#f008', 1, lighten=-0.5) == ['rgba(128, 0, 0, 0.533)']
     stops = gradient(['#4e79a7', '#4e79a700'], alpha=0.4)['colorStops']
     assert (stops[0]['color'], stops[-1]['color']) == ('rgba(78, 121, 167, 0.4)', 'rgba(78, 121, 167, 0)')
+
+
+def test_n_defaults_to_a_palettes_own_colours_and_scales_ask_for_it():
+    assert palette('Set2') == SET2
+    assert palette(['#000', '#fff']) == ['#000000', '#ffffff'] and palette('#f00') == ['#ff0000']
+    with pytest.raises(ValueError, match=r"say how many: palette\('Viridis', 5\)"):
+        palette('Viridis')
+
+
+def test_r_names_run_a_palette_backwards_everywhere():
+    assert palette('Viridis_r', 4) == palette('Viridis', 4, reverse=True) == palette('viridis_R', 4)
+    assert palette('Set2_r') == SET2[::-1]
+    assert palette('Viridis_r', 4, reverse=True) == palette('Viridis', 4)
+    assert gradient('Teal_r') == gradient('Teal', reverse=True)
+
+
+def test_browser_filters_by_kind(monkeypatch):
+    shown = []
+    monkeypatch.setattr(_browser, 'display', lambda html: shown.append(html.data))
+    browse_palettes(type='diverging')
+    assert 'RdBu' in shown[0] and 'Viridis' not in shown[0] and 'Set2' not in shown[0]
+    with pytest.raises(ValueError):
+        browse_palettes(type='cyclic')

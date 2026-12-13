@@ -6,7 +6,7 @@ import pandas as pd
 import polars as pl
 import pytest
 
-from notecharts import bar, boxplot, heatmap, histogram, line, pie, radar, scatter
+from notecharts import bar, boxplot, heatmap, histogram, line, palette, pie, radar, scatter
 from notecharts.js import JS, to_js
 from notecharts.templates import _NUMBER
 from notecharts.themes import THEMES
@@ -38,7 +38,7 @@ LOOKS = [name for name, theme in THEMES.items() if isinstance(theme, dict) and '
 # Each template in one look, taking the looks in turn: every template and every look renders, without all their pairs.
 @pytest.mark.parametrize('name, theme', [(name, LOOKS[i % len(LOOKS)]) for i, name in enumerate(BUILDERS)])
 def test_templates_render_with_style_keywords(run_js, name, theme):
-    result = run_js(BUILDERS[name](title='T', palette={'palette': 'Viridis', 'reverse': True},
+    result = run_js(BUILDERS[name](title='T', palette='Viridis_r',
                                    theme=theme, height=300))
     assert result['error'] is None
     assert result['options']['title'] == {'text': 'T'}
@@ -618,3 +618,7 @@ def test_grid_keys_the_user_gave_stay_theirs():
     assert chart.options['grid'] == {'top': 10, 'left': 5, 'bottom': 24}
     assert chart.with_options({'title': {'text': 'T'}}).options['grid'] == {'top': 10, 'left': 5, 'bottom': 24}
     assert line(x=[1, 2], y=[3, 4], options={'grid': [{}, {}]}).with_options({'title': {}}).options['grid'] == [{}, {}]
+
+
+def test_palette_names_reverse_with_r_in_templates():
+    assert bar(FRAME, x='day', y=['sales', 'costs'], palette='Viridis_r').options['color'] == palette('Viridis', 2, reverse=True)

@@ -30,7 +30,7 @@ _NUMBER = JS("function (v) { return v == null ? '' : (Math.round(v * 100) / 100 
 def bar(
     data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, stack: bool = False,
     horizontal: bool = False,
-    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
@@ -61,10 +61,11 @@ def bar(
         horizontal: Lay the bars sideways, first category at the top, which leaves room for
             long labels.
         title: Text above the chart. Without one, the chart moves up into its space.
-        palette: The series colours: a palette name, a list of colours, or palette()
-            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
-            theme's colours. Names are case-insensitive; editors complete all 185, and
-            browse_palettes() shows them. Good ones, by what the colour shows:
+        palette: The series colours: a palette name, sampled to one colour per series, or a
+            list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
+            theme's colours. Names are case-insensitive, and "_r" runs one backwards,
+            "Viridis_r"; editors complete all 185, and browse_palettes() shows them. Good
+            ones, by what the colour shows:
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
@@ -139,7 +140,7 @@ def bar(
 
 def line(
     data: Any = None, x: Any = None, y: Any = None, *, group: Any = None,
-    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
@@ -169,10 +170,11 @@ def line(
             value: one per region, run or species. Use it when one column says which series a
             row belongs to.
         title: Text above the chart. Without one, the chart moves up into its space.
-        palette: The series colours: a palette name, a list of colours, or palette()
-            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
-            theme's colours. Names are case-insensitive; editors complete all 185, and
-            browse_palettes() shows them. Good ones, by what the colour shows:
+        palette: The series colours: a palette name, sampled to one colour per series, or a
+            list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
+            theme's colours. Names are case-insensitive, and "_r" runs one backwards,
+            "Viridis_r"; editors complete all 185, and browse_palettes() shows them. Good
+            ones, by what the colour shows:
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
@@ -242,7 +244,7 @@ def line(
 
 def scatter(
     data: Any = None, x: Any = None, y: Any = None, z: Any = None, *, group: Any = None,
-    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
@@ -264,10 +266,11 @@ def scatter(
             value: one per region, run or species. Use it when one column says which series a
             row belongs to.
         title: Text above the chart. Without one, the chart moves up into its space.
-        palette: The series colours: a palette name, a list of colours, or palette()
-            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
-            theme's colours. Names are case-insensitive; editors complete all 185, and
-            browse_palettes() shows them. Good ones, by what the colour shows:
+        palette: The series colours: a palette name, sampled to one colour per series, or a
+            list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
+            theme's colours. Names are case-insensitive, and "_r" runs one backwards,
+            "Viridis_r"; editors complete all 185, and browse_palettes() shows them. Good
+            ones, by what the colour shows:
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
@@ -340,7 +343,7 @@ def scatter(
 
 def histogram(
     data: Any = None, x: Any = None, *, bins: int | list = 20,
-    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
@@ -362,10 +365,11 @@ def histogram(
         bins: The number of equal-width bins between the smallest and largest value, or the
             bin edges: [0, 10, 50, 100]. Values outside the edges are left out.
         title: Text above the chart. Without one, the chart moves up into its space.
-        palette: The series colours: a palette name, a list of colours, or palette()
-            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
-            theme's colours. Names are case-insensitive; editors complete all 185, and
-            browse_palettes() shows them. Good ones, by what the colour shows:
+        palette: The series colours: a palette name, sampled to one colour per series, or a
+            list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
+            theme's colours. Names are case-insensitive, and "_r" runs one backwards,
+            "Viridis_r"; editors complete all 185, and browse_palettes() shows them. Good
+            ones, by what the colour shows:
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
@@ -451,7 +455,7 @@ def histogram(
 
 def boxplot(
     data: Any = None, x: Any = None, y: Any = None, *,
-    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
@@ -476,10 +480,11 @@ def boxplot(
             single box, a list of columns for a box each, or a dict that names each box,
             {"Before": "score_before", "After": "score_after"}.
         title: Text above the chart. Without one, the chart moves up into its space.
-        palette: The series colours: a palette name, a list of colours, or palette()
-            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
-            theme's colours. Names are case-insensitive; editors complete all 185, and
-            browse_palettes() shows them. Good ones, by what the colour shows:
+        palette: The series colours: a palette name, sampled to one colour per series, or a
+            list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
+            theme's colours. Names are case-insensitive, and "_r" runs one backwards,
+            "Viridis_r"; editors complete all 185, and browse_palettes() shows them. Good
+            ones, by what the colour shows:
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
@@ -564,7 +569,7 @@ def boxplot(
 
 def heatmap(
     data: Any = None, x: Any = None, y: Any = None, value: Any = None, *,
-    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
@@ -587,11 +592,11 @@ def heatmap(
         y: The row labels, down the side, the first at the top.
         value: The cell values. Missing cells stay empty.
         title: Text above the chart. Without one, the chart moves up into its space.
-        palette: The colour scale, low to high: a palette name, a list of colours, or
-            palette() keywords as a dict, {"palette": "Viridis", "reverse": True}. By default,
-            the theme's scale; values on both sides of zero get a diverging scale centred on
-            zero, where it fades into the background. Names are case-insensitive; editors
-            complete all 185, and browse_palettes() shows them. Good ones:
+        palette: The colour scale, low to high: a palette name, or a list of colours. By
+            default, the theme's scale; values on both sides of zero get a diverging scale
+            centred on zero, where it fades into the background. Names are
+            case-insensitive, and "_r" runs one backwards, "RdBu_r"; editors complete all
+            185, and browse_palettes() shows them. Good ones:
             sequential, for low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             diverging, for both sides of a midpoint: "RdBu", "PuOr", "BrBG".
         options: ECharts options merged over the ones built, for anything the keywords don't
@@ -685,7 +690,7 @@ def heatmap(
 
 def pie(
     data: Any = None, names: Any = None, values: Any = None, *,
-    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
@@ -706,10 +711,11 @@ def pie(
             makes it.
         values: The slice sizes; or, on its own, a dict of {label: size}, which data takes too.
         title: Text above the chart. Without one, the chart moves up into its space.
-        palette: The series colours: a palette name, a list of colours, or palette()
-            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
-            theme's colours. Names are case-insensitive; editors complete all 185, and
-            browse_palettes() shows them. Good ones, by what the colour shows:
+        palette: The series colours: a palette name, sampled to one colour per series, or a
+            list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
+            theme's colours. Names are case-insensitive, and "_r" runs one backwards,
+            "Viridis_r"; editors complete all 185, and browse_palettes() shows them. Good
+            ones, by what the colour shows:
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
@@ -784,7 +790,7 @@ def pie(
 def radar(
     data: Any = None, axes: list | None = None, names: Any = None, values: dict | None = None,
     max: float | list | dict | None = None, *,
-    title: str | None = None, palette: PaletteName | str | list[str] | dict | None = None,
+    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
@@ -806,10 +812,11 @@ def radar(
         max: Each axis's maximum: one number for all, a list in axis order, or a dict of
             {axis: maximum}. By default, ECharts chooses each from the data.
         title: Text above the chart. Without one, the chart moves up into its space.
-        palette: The series colours: a palette name, a list of colours, or palette()
-            keywords as a dict, {"palette": "Viridis", "reverse": True}. By default, the
-            theme's colours. Names are case-insensitive; editors complete all 185, and
-            browse_palettes() shows them. Good ones, by what the colour shows:
+        palette: The series colours: a palette name, sampled to one colour per series, or a
+            list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
+            theme's colours. Names are case-insensitive, and "_r" runs one backwards,
+            "Viridis_r"; editors complete all 185, and browse_palettes() shows them. Good
+            ones, by what the colour shows:
             categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
             order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
             distance from a midpoint: "RdBu", "PuOr", "BrBG".
@@ -1018,9 +1025,7 @@ def _bands(own: frozenset | None) -> Any:
 
 def _colors(spec: Any, n: int) -> list[str]:
     """Colours from a ``palette`` keyword: ready colours as given, else *n* sampled."""
-    if isinstance(spec, list):
-        return spec
-    return sample(n=n, **spec) if isinstance(spec, dict) else sample(spec, n)
+    return spec if isinstance(spec, list) else sample(spec, n)
 
 
 def _surface(theme: ThemeName | dict) -> str:
