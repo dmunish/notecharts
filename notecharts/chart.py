@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, Literal, get_args
 from ._assets import FONT_WEIGHTS, LIBRARIES, Source, embed_fonts, font_stylesheet, library_urls
 from ._codec import compress
 from ._export import render_image, render_video
+from ._merge import merge
 from ._video import encode
 from .js import to_json, to_plain
 from .option import Option
@@ -201,6 +202,71 @@ class Chart:
         self.theme = theme
         self.renderer = _choice(renderer, Renderer, 'renderer')
         self.pixel_ratio = pixel_ratio
+        self._layout = None  # a template's layout step, which with_options runs again after merging
+
+    def with_options(
+        self,
+        options: Option | dict[str, Any] | None = None,
+        /,
+        *,
+        width: str | int | None = None,
+        height: str | int | None = None,
+        theme: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                       'studio', 'light', 'dark'] | dict | None = None,
+        renderer: Literal['canvas', 'svg'] | None = None,
+        pixel_ratio: float | None = None,
+    ) -> 'Chart':
+        """Return a copy of the chart with options merged in and settings changed.
+
+        Use it to refine a chart a template made, or to make variants of one chart, such as a
+        dark one or a wide one for a slide, without building it again. The chart itself is left
+        as it is, so one already shown doesn't change.
+
+        Options merge as a template's options= does, so bar(df, options=o) and
+        bar(df).with_options(o) are the same chart. A template's layout follows the merged
+        options: a title added here gets the band above the plot that the chart had given up.
+
+        Args:
+            options: ECharts options merged over the chart's own. Dicts merge key by key and
+                other values replace; a "series" dict applies to every series.
+            width: The new width: a number of pixels, or a CSS size such as "100%". By
+                default, the chart's.
+            height: The new height: a number of pixels, or a CSS size. By default, the
+                chart's.
+            theme: The new look, a theme name or an ECharts theme dict, as for Chart(). By
+                default, the chart's.
+            renderer: "canvas" or "svg", as for Chart(). By default, the chart's.
+            pixel_ratio: Pixels drawn per CSS pixel, as for Chart(). By default, the chart's.
+
+        Returns:
+            A new Chart.
+
+        Raises:
+            TypeError: options is not a dict.
+            ValueError: theme or renderer is not one Chart() takes.
+
+        Examples:
+            >>> chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150])
+            >>> chart.with_options({"yAxis": {"name": "USD"}, "title": {"text": "Sales"}})
+            >>> chart.with_options(theme="notecharts-dark", width=1000)
+
+        See Also:
+            theme: a look adjusted for theme=.
+        """
+        if options is not None and not isinstance(options, dict):
+            raise TypeError(f'options must be a dict, got {type(options).__name__}.')
+        given = to_plain(options or {})
+        merged = merge(self.options, given)
+        layout = self._layout
+        if layout is not None:
+            merged, layout = layout(merged, given)
+        chart = Chart(merged, width=self.width if width is None else width,
+                      height=self.height if height is None else height,
+                      theme=self.theme if theme is None else theme,
+                      renderer=renderer or self.renderer,
+                      pixel_ratio=self.pixel_ratio if pixel_ratio is None else pixel_ratio)
+        chart._layout = layout
+        return chart
 
     def __setattr__(self, name: str, value: Any) -> None:  # a size set later is CSS too, wherever it is read
         super().__setattr__(name, _css_size(value) if name in ('width', 'height') else value)

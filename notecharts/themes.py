@@ -4,12 +4,11 @@
 "notecharts" (the default, clean web, with "notecharts-dark"), "editorial", "academic", "paper" and "studio".
 """
 
-from __future__ import annotations
-
-from typing import Literal
+import copy
+from typing import Any, Literal
 
 from ._merge import merge
-from .palette import palette
+from .palette import PaletteName, palette
 
 ThemeName = Literal['light', 'dark', 'notecharts', 'notecharts-dark', 'editorial', 'academic',
                     'paper', 'paper-dark', 'studio']
@@ -313,3 +312,77 @@ THEMES: dict[str, dict | str] = {
     # ECharts styles each axis type by its own key, so dates and log scales would keep its stock grey.
     **{name: {'timeAxis': look['categoryAxis'], 'logAxis': look['valueAxis'], **look} for name, look in _LOOKS.items()},
 }
+
+
+def theme(
+    base: Literal['notecharts', 'notecharts-dark', 'editorial', 'academic', 'paper', 'paper-dark',
+                  'studio', 'light', 'dark'] | dict = 'notecharts',
+    overrides: dict | None = None,
+    /,
+    *,
+    font: str | None = None,
+    colors: PaletteName | str | list[str] | None = None,
+) -> dict:
+    """Return a built-in look, or any ECharts theme, adjusted, as a dict for theme=.
+
+    Use it to change a look's font or colours, or any of its keys, for every chart that uses
+    it. Options still override the theme, so use options= for one chart's changes. The result
+    is a plain ECharts theme dict, a copy, which prints, edits and saves like any dict.
+
+    Args:
+        base: The look to start from: a theme name, as for Chart(), or an ECharts theme dict.
+            "dark" is drawn by ECharts itself and has no dict to adjust, so it isn't
+            accepted.
+        overrides: ECharts theme keys merged over the look, key by key, so
+            {"title": {"textStyle": {"fontSize": 22}}} changes the title's size and keeps the
+            rest of its style.
+        font: A font family for every text the look styles, title included, loaded from
+            Google Fonts, such as "Inter". Quote a name that contains a digit: "'Source Serif
+            4'". By default, the look's own.
+        colors: The series colours: a palette name, sampled to as many colours as the look
+            has, or a list of colours. By default, the look's own.
+
+    Returns:
+        The theme, as a new dict.
+
+    Raises:
+        ValueError: base is not a theme name, or is "dark".
+
+    Examples:
+        >>> bar(x=["a", "b", "c"], y=[3, 1, 2], theme=theme("editorial", font="Inter"))
+
+        A bigger title, and the series in Set2's colours:
+
+        >>> theme("academic", {"title": {"textStyle": {"fontSize": 22}}}, colors="Set2")
+
+    See Also:
+        palette: colours for the colors argument, or for any colour option.
+        Chart.with_options: a chart's copy with a new theme or options.
+    """
+    if isinstance(base, str):
+        look = THEMES.get(base)
+        if look is None:
+            raise ValueError(f'Invalid theme {base!r}. Supported: {", ".join(THEMES)}.')
+        if not isinstance(look, dict):
+            raise ValueError(f'The {base!r} theme is drawn by ECharts itself and has no dict to adjust. '
+                             f'Pass theme={base!r} as it is, or start from a notecharts look.')
+        base = look
+    result = copy.deepcopy(base)
+    if font is not None:
+        _set_fonts(result, font)
+        result.setdefault('textStyle', {})['fontFamily'] = font
+    if colors is not None:
+        result['color'] = colors if isinstance(colors, list) else palette(colors, len(result.get('color') or _COLORS))
+    return merge(result, overrides or {})
+
+
+def _set_fonts(node: Any, font: str) -> None:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == 'fontFamily':
+                node[key] = font
+            else:
+                _set_fonts(value, font)
+    elif isinstance(node, list):
+        for item in node:
+            _set_fonts(item, font)

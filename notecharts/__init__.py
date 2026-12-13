@@ -9,7 +9,8 @@ Two ways to make a chart:
   and build ordinary options that chart.options shows, to read and adapt.
 
 Colour: palette() and gradient() return colours for any colour option; browse_palettes() shows
-the 185 palettes. JS("...") puts a JavaScript function, such as a formatter, into options.
+the 185 palettes. theme() adjusts a look, its font, colours or any key, for theme=.
+chart.with_options() returns a copy of a chart with options merged in or settings changed. JS("...") puts a JavaScript function, such as a formatter, into options.
 
 A chart shows itself as a cell's last expression. chart.save("chart.png") writes an image,
 a video (".mp4", ".gif", ".webp") or an offline web page (".html"); install_browser() gets a
@@ -30,10 +31,11 @@ from .js import JS
 from .option import Option
 from .palette import browse_palettes, gradient, palette
 from .templates import bar, boxplot, heatmap, histogram, line, pie, radar, scatter
+from .themes import theme
 
 __version__ = _version(__name__)
 __all__ = [
     "Chart", "JS", "Option",
-    "palette", "gradient", "browse_palettes", "install_browser",
+    "theme", "palette", "gradient", "browse_palettes", "install_browser",
     "bar", "line", "scatter", "histogram", "boxplot", "heatmap", "pie", "radar",
 ]

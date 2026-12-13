@@ -1065,12 +1065,29 @@ def _chart(base: dict, n_colors: int | None, style: dict[str, Any]) -> Chart:
         base['color'] = _colors(spec, n_colors)
     if 'legend' in base:  # ECharts reads a component's subtype from the option only, never the theme
         base['legend']['type'] = 'scroll'
-    # Reclaim the bands the theme keeps for a title and a legend.
-    grid = ({} if 'title' in base else {'top': 40}) | (
-        {'bottom': 80} if 'visualMap' in base else {} if base.get('legend', {}).get('show') else {'bottom': 24})
-    if 'xAxis' in base and grid:
-        base['grid'] = grid
-    return Chart(merge(base, style.pop('options') or {}), **style)
+    given = style.pop('options') or {}
+    options, layout = _bands(frozenset())(merge(base, given), given)
+    chart = Chart(options, **style)
+    chart._layout = layout
+    return chart
+
+
+def _bands(own: frozenset | None) -> Any:
+    """A layout step that reclaims the bands the theme keeps for a title and a legend, decided from
+    the merged options so that options added later (Chart.with_options) are fitted too. *own* holds
+    the grid keys the user has given, which stay theirs; None when the user gave a whole grid list."""
+    def fit(options: dict, given: dict) -> tuple[dict, Any]:
+        grid = given.get('grid')
+        mine = None if own is None or isinstance(grid, list) else own | set(grid or ())
+        if mine is None or 'xAxis' not in options or isinstance(options.get('grid', {}), list):
+            return options, _bands(mine)
+        bands = ({} if 'title' in options else {'top': 40}) | (
+            {'bottom': 80} if 'visualMap' in options
+            else {} if (options.get('legend') or {}).get('show') else {'bottom': 24})
+        grid = {k: v for k, v in (options.get('grid') or {}).items() if k in mine or k not in ('top', 'bottom')}
+        grid |= {k: v for k, v in bands.items() if k not in mine}
+        return {**{k: v for k, v in options.items() if k != 'grid'}, **({'grid': grid} if grid else {})}, _bands(mine)
+    return fit
 
 
 def _colors(spec: Any, n: int) -> list[str]:

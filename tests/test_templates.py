@@ -594,3 +594,28 @@ def test_lines_switched_to_bars_drop_the_dot_ring(build):
     assert THEMES['notecharts']['line']['itemStyle']['borderWidth'] > 0  # the ring a switched series would keep
     magic = build().options['toolbox']['feature']['magicType']
     assert magic['option']['bar']['itemStyle']['borderWidth'] == 0
+
+
+@pytest.mark.parametrize('name', BUILDERS)
+def test_options_given_later_build_the_same_chart_as_options_given_at_once(name):
+    options = {'title': {'text': 'Later'}, 'yAxis': {'name': 'USD'}, 'series': {'label': {'show': True}}}
+    at_once, later = BUILDERS[name](options=options), BUILDERS[name]().with_options(options)
+    assert to_js(later.options) == to_js(at_once.options)  # JS values compare by identity
+
+
+def test_a_title_added_later_gets_back_the_band_the_chart_gave_up():
+    chart = line(x=[1, 2], y=[3, 4])
+    assert chart.options['grid'] == {'top': 40, 'bottom': 24}
+    titled = chart.with_options({'title': {'text': 'T'}})
+    assert titled.options['grid'] == {'bottom': 24}
+    assert line(x=[1, 2], y=[3, 4], options={'title': {'text': 'T'}}).options['grid'] == {'bottom': 24}
+    shown = titled.with_options({'legend': {'show': True}})
+    assert 'grid' not in shown.options
+    assert chart.options['grid'] == {'top': 40, 'bottom': 24}  # the original is untouched
+
+
+def test_grid_keys_the_user_gave_stay_theirs():
+    chart = line(x=[1, 2], y=[3, 4], options={'grid': {'top': 10, 'left': 5}})
+    assert chart.options['grid'] == {'top': 10, 'left': 5, 'bottom': 24}
+    assert chart.with_options({'title': {'text': 'T'}}).options['grid'] == {'top': 10, 'left': 5, 'bottom': 24}
+    assert line(x=[1, 2], y=[3, 4], options={'grid': [{}, {}]}).with_options({'title': {}}).options['grid'] == [{}, {}]
