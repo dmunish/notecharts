@@ -324,6 +324,31 @@ def test_a_variable_font_is_embedded_once_for_all_its_weights(monkeypatch):
     assert b'font-weight: 300 800;' in css and b'font-weight: 400 400;' in css
 
 
+def test_an_svg_embeds_the_faces_its_text_uses(monkeypatch, tmp_path):
+    def face(weight, latin, file):
+        return (b"@font-face { font-family: 'Inter'; font-weight: %d; src: url(https://fonts.gstatic.com/%b); "
+                b"unicode-range: %b; }" % (weight, file, b'U+0000-00FF' if latin else b'U+0400-045F, U+0490-0491'))
+
+    css = face(400, True, b'regular') + face(400, False, b'cyrillic') + face(700, True, b'bold') + face(800, True, b'heavy')
+    monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
+    monkeypatch.setattr(_assets, '_fetch', lambda url: css if 'googleapis' in url else url.rsplit('/', 1)[1].encode())
+    text = '<text style="font-family:Inter, sans-serif;font-weight:{};">{}</text>'.format
+    svg = ('<svg width="9" height="9">' + text(400, 'Mon &amp; Tue') + text('bold', 'A') + text(600, 'b')
+           + text(400, '') + '<text style="font-family:Georgia;">Д</text></svg>').encode()
+    embedded = _assets.embed_fonts(svg, ['Inter'])
+    assert embedded.startswith(b'<svg width="9" height="9"><style>@font-face') and embedded.endswith(svg[26:])
+    # 600 is drawn in the nearest weight, 700; no text is Cyrillic in Inter, and none is 800
+    assert re.findall(rb'base64,(\w+)', embedded) == [b'cmVndWxhcg', b'Ym9sZA']
+    assert _assets.embed_fonts(svg, ['Lato']) == svg
+
+
+@needs_browser
+def test_an_exported_svg_carries_its_fonts():
+    svg = Chart({'title': {'text': 'Hamburgefonstiv', 'textStyle': {'fontFamily': 'Lobster'}}}, width=400,
+                height=100).to_image('svg')
+    assert b"font-family: 'Lobster';" in svg and b'url(data:font/woff2;base64,' in svg
+
+
 def test_offline_exports_still_use_installed_fonts(monkeypatch, tmp_path, run_js):
     monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
     monkeypatch.setattr(chart_module, 'library_urls', lambda names, source: {})  # stubbed in Node

@@ -6,7 +6,7 @@ import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
-from ._assets import FONT_WEIGHTS, LIBRARIES, Source, font_stylesheet, library_urls
+from ._assets import FONT_WEIGHTS, LIBRARIES, Source, embed_fonts, font_stylesheet, library_urls
 from ._codec import compress
 from ._export import render_image, render_video
 from ._video import encode
@@ -234,8 +234,8 @@ class Chart:
             format: The image format:
                 "png" (default): for notebooks, documents, slides and the web.
                 "jpeg" or "jpg": smaller for busy images, but text gets fuzzy edges.
-                "svg": vector, for papers and print; it scales without blurring and its
-                    text stays selectable.
+                "svg": vector, for papers and print; it scales without blurring, its text
+                    stays selectable, and it carries the fonts its text uses.
 
         Returns:
             The image file's bytes, which show the image as a cell's last expression.
@@ -254,7 +254,12 @@ class Chart:
             save: write an image, a video or a page to a file.
         """
         format = 'jpeg' if _choice(format, ImageFormat, 'format') == 'jpg' else format
-        return Image(render_image(_PAGE.format(self._html(export=format))), format, self.width, self.height)
+        config, payload = self._arguments(export=format)
+        image = render_image(_PAGE.format(self._fragment(config, payload)))
+        # An SVG names its fonts, which the page loaded, so it carries them to where they aren't installed.
+        if format == 'svg' and config['fonts']:
+            image = embed_fonts(image, config['fonts']['families'])
+        return Image(image, format, self.width, self.height)
 
     def to_video(self, format: Literal['gif', 'mp4', 'webp'] = 'gif', *, fps: float = 25,
                  duration: float | None = None) -> Video:
@@ -401,7 +406,9 @@ class Chart:
         return config, compress({'options': options, 'maps': maps})
 
     def _html(self, export: str | None = None, source: Source | None = None) -> str:
-        config, payload = self._arguments(export, source)
+        return self._fragment(*self._arguments(export, source))
+
+    def _fragment(self, config: dict[str, Any], payload: str) -> str:
         style = html.escape(f'width:{self.width};height:{self.height}')
         return (
             f'<div id="{config["id"]}" style="{style}"></div>'
