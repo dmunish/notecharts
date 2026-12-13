@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import html
 import os
 import re
 import sys
@@ -42,14 +43,47 @@ def font_stylesheet(families: list[str], source: Source = 'cdn') -> str | None:
     """The Google Fonts stylesheet for *families* in every weight of ``FONT_WEIGHTS``. A local copy
     has the fonts inlined, and is ``None`` when it can't be downloaded (the fonts may still be
     installed locally)."""
-    weights = ';'.join(map(str, FONT_WEIGHTS))
-    url = 'https://fonts.googleapis.com/css2?display=swap&' + '&'.join(
-        f'family={urllib.parse.quote(family)}:wght@{weights}' for family in families)
     try:
-        return _url(url, f'fonts_{hashlib.sha1(url.encode()).hexdigest()[:16]}.woff2.css', source, 'text/css',
-                    _inline_fonts)
+        return _url(*_font_stylesheet(families), source, 'text/css', _inline_fonts)
     except OSError:
         return None
+
+
+def embed_fonts(svg: bytes, families: list[str]) -> bytes:
+    """*svg* with the ``@font-face`` rules its text needs from the cached stylesheet of *families*, so
+    it shows in them where they aren't installed. Only the faces of the weights and scripts its text
+    uses go in: Google Sans in every script is 1.5 MB, its Latin at one weight 40 KB."""
+    try:
+        css = _cached(*_font_stylesheet(families), _inline_fonts).read_text(encoding='utf-8')
+    except OSError:
+        return svg
+    used: dict[tuple[str, int], set[int]] = {}
+    for style, text in re.findall(r'<text[^>]*?style="([^"]*)"[^>]*>([^<]*)', svg.decode()):
+        props = dict(re.findall(r'([\w-]+):([^;]*)', html.unescape(style)))
+        names = [name.strip().strip('\'"') for name in props.get('font-family', '').split(',')]
+        if family := next((name for name in names if name in families), None):
+            weight = props.get('font-weight', '').strip()
+            weight = int(weight) if weight.isdigit() else 700 if weight in ('bold', 'bolder') else 400
+            used.setdefault((family, weight), set()).update(map(ord, html.unescape(text)))
+    faces = []
+    for face in re.findall(r'@font-face \{.*?\}', css, re.S):
+        low, high = map(int, re.search(r'font-weight: (\d+) (\d+);', face).groups())
+        ranges = re.search(r'unicode-range:([^;}]*)', face)
+        faces.append((re.search(r"font-family: '?([^';]+)", face)[1], low, high, face, [
+            (int(a, 16), int(b or a, 16)) for a, b in re.findall(r'U\+([0-9A-F]+)(?:-([0-9A-F]+))?', ranges[1])
+        ] if ranges else None))
+    kept: dict[str, None] = {}
+    for (family, weight), characters in used.items():
+        own = [face for face in faces if face[0] == family]
+        if not own:
+            continue
+        # As a browser does, a missing weight is drawn in the nearest one the family has.
+        nearest = min(own, key=lambda face: abs(weight - min(max(weight, face[1]), face[2])))[1:3]
+        kept.update(dict.fromkeys(face for name, low, high, face, ranges in own if (low, high) == nearest and (
+            ranges is None or any(a <= c <= b for c in characters for a, b in ranges))))
+    if not kept:
+        return svg
+    return re.sub(rb'<svg[^>]*>', lambda m: m[0] + b'<style>' + '\n'.join(kept).encode() + b'</style>', svg, count=1)
 
 
 def cache_dir() -> Path:
@@ -60,6 +94,14 @@ def cache_dir() -> Path:
     else:
         base = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache'))
     return base / 'notecharts'
+
+
+def _font_stylesheet(families: list[str]) -> tuple[str, str]:
+    """The Google Fonts stylesheet's URL for *families*, and the name of its cached copy."""
+    weights = ';'.join(map(str, FONT_WEIGHTS))
+    url = 'https://fonts.googleapis.com/css2?display=swap&' + '&'.join(
+        f'family={urllib.parse.quote(family)}:wght@{weights}' for family in families)
+    return url, f'fonts_{hashlib.sha1(url.encode()).hexdigest()[:16]}.woff2.css'
 
 
 def _inline_fonts(css: bytes) -> bytes:
