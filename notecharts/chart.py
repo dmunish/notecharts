@@ -3,6 +3,7 @@ import hashlib
 import html
 import os
 import uuid
+from collections import Counter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
@@ -309,18 +310,43 @@ class Chart:
     def __setattr__(self, name: str, value: Any) -> None:  # a size set later is CSS too, wherever it is read
         super().__setattr__(name, _css_size(value) if name in ('width', 'height') else value)
 
-    def to_html(self) -> str:
-        """Return the chart as an HTML fragment, a <div> and a <script>, to put in a web page.
+    def to_html(self, *, page: bool = False, inline: bool | None = None) -> str:
+        """Return the chart as HTML: a fragment to put in a web page, or a whole page.
 
-        The fragment loads ECharts from jsDelivr and the fonts from Google Fonts, so the page
-        needs internet. With the environment variable NOTECHARTS_OFFLINE=1 it embeds them
-        instead, which adds 1.5-2.5 MB. For a whole page that opens offline, use
-        save("chart.html").
+        Use a fragment to put the chart in a page of your own, such as a Flask or Dash
+        template or a static site, and a whole page to serve or send the chart on its own.
+        save("chart.html") writes the whole page, built in, to a file.
+
+        Args:
+            page: What to return:
+                False (default): a fragment, a <div> and a <script>, for a page of your own.
+                True: a whole HTML document, which opens in any browser.
+            inline: Where ECharts and the fonts come from. By default, built in for a whole
+                page, and from the internet for a fragment, unless the environment variable
+                NOTECHARTS_OFFLINE=1 is set:
+                False: loaded from jsDelivr and Google Fonts, so the page needs internet,
+                    and the HTML stays a few kilobytes plus the data.
+                True: built into the HTML, which adds 1.5-2.5 MB, so it opens without
+                    internet.
 
         Returns:
-            The HTML fragment.
+            The HTML, as a string.
+
+        Examples:
+            >>> chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150])
+            >>> fragment = chart.to_html()
+
+            A small page for a website, which loads ECharts from the internet:
+
+            >>> page = chart.to_html(page=True, inline=False)
+
+        See Also:
+            save: write the page, or an image or a video, to a file.
+            widget: a chart Python can redraw and read clicks from, in a notebook.
         """
-        return self._html()
+        inline = (page or _offline()) if inline is None else inline
+        fragment = self._html(source='inline' if inline else 'cdn')
+        return _PAGE.format(fragment) if page else fragment
 
     def to_image(self, format: Literal['png', 'jpeg', 'jpg', 'svg'] = 'png') -> Image:
         """Render the chart as an image.
@@ -388,7 +414,8 @@ class Chart:
                 "mp4": the smallest by far, for slides, social posts and pages.
                 "webp": lossless and smaller than a GIF, for the web and GitHub; not every
                     app plays it.
-            fps: Frames per second.
+            fps: Frames per second. By default 25, smooth for a chart's motion; more takes
+                longer to record, and fewer makes a smaller GIF.
             duration: Seconds to record. By default, until nothing moves and a playing
                 timeline has reached its last period, then one second more, so the finished
                 chart can be read before a GIF loops. Endless motion, such as effectScatter
@@ -419,17 +446,19 @@ class Chart:
 
     def save(self, path: str | os.PathLike,
              format: Literal['png', 'jpeg', 'jpg', 'svg', 'gif', 'mp4', 'webp', 'html'] | None = None, *,
-             fps: float = 25, duration: float | None = None) -> None:
+             fps: float | None = None, duration: float | None = None) -> None:
         """Write the chart to a file: an image, a video, or a web page that opens offline.
 
-        Images and videos are made as by to_image() and to_video(). A page embeds ECharts and
-        the fonts (1.5-2.5 MB), so it opens in any browser without internet.
+        Images and videos are made as by to_image() and to_video(), and a page is
+        to_html(page=True): it builds ECharts and the fonts in (1.5-2.5 MB), so it opens in any
+        browser without internet.
 
         Args:
             path: The file to write.
             format: The file format. By default, path's suffix: ".png", ".jpeg" or ".jpg",
                 ".svg", ".gif", ".mp4", ".webp" or ".html".
-            fps: Frames per second.
+            fps: Frames per second. By default 25, smooth for a chart's motion; more takes
+                longer to record, and fewer makes a smaller GIF.
             duration: Seconds to record. By default, until nothing moves and a playing
                 timeline has reached its last period, then one second more, so the finished
                 chart can be read before a GIF loops. Endless motion, such as effectScatter
@@ -438,6 +467,7 @@ class Chart:
         Raises:
             ValueError: the format is not one of those above, or path has no suffix to tell it
                 from.
+            TypeError: fps or duration is given for a format that isn't a video.
             RuntimeError: as for to_image() and to_video().
 
         Examples:
@@ -450,16 +480,28 @@ class Chart:
         if not format:
             raise ValueError(f"Can't tell the format from {str(path)!r}: add a suffix, such as .png, or pass format=.")
         _choice(format, SaveFormat, 'format')
+        video = {name: value for name, value in (('fps', fps), ('duration', duration)) if value is not None}
+        if video and format not in get_args(VideoFormat):
+            raise TypeError(f"{' and '.join(video)} only apply to videos, not to {format!r}.")
         if format == 'html':
-            data = _PAGE.format(self._html(source='inline')).encode()
+            data = self.to_html(page=True).encode()
         elif format in get_args(VideoFormat):
-            data = self.to_video(format, fps=fps, duration=duration)
+            data = self.to_video(format, **video)
         else:
             data = self.to_image(format)
         Path(path).write_bytes(data)
 
     def _repr_html_(self) -> str:
         return self.to_html()
+
+    def __repr__(self) -> str:
+        series = self.options.get('series', self.options.get('baseOption', {}).get('series', []))
+        kinds = Counter(s.get('type', '?') for s in (series if isinstance(series, list) else [series])
+                        if isinstance(s, dict))
+        drawn = ', '.join(kind + (f'×{n}' if n > 1 else '') for kind, n in kinds.items()) or 'no series'
+        size = '×'.join(size.removesuffix('px') for size in (self.width, self.height))
+        theme = repr(self.theme) if isinstance(self.theme, str) else 'custom'
+        return f'<Chart {drawn} · {size} · theme {theme}>'
 
     def widget(self) -> 'ChartWidget':
         """Return the chart as a live widget, which Python can redraw and read clicks from.
