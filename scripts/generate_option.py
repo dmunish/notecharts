@@ -1,4 +1,6 @@
-"""Write notecharts/option.pyi, the editor types and docs for ECharts options, from the ECharts docs' JSON.
+"""Write notecharts/option.pyi, the editor types and docs for ECharts options, and
+notecharts/_option_keys.json, the key index the typo warnings check options against, from the
+ECharts docs' JSON.
 
 Run it when the ECharts version in notecharts/_assets.py changes:
 
@@ -21,6 +23,7 @@ SOURCES = {'option': 'https://echarts.apache.org/en/documents/option.json',
            'option-gl': 'https://echarts.apache.org/en/documents/option-gl.json'}
 DOCS = 'https://echarts.apache.org/en/'
 OUT = Path(__file__).parents[1] / 'notecharts' / 'option.pyi'
+KEYS = OUT.with_name('_option_keys.json')
 DOC_LENGTH = 400
 PRIMITIVES = {'number': 'Number', 'string': 'str', 'boolean': 'bool', 'Color': 'Color',
               'Function': 'JS', 'Date': 'Date'}
@@ -201,7 +204,48 @@ ROOT_DOC = """ECharts options, typed so editors complete and check them.
         >>> Chart(options)"""
 
 
+class Index:
+    """Each object's keys, and each ``type`` variant's, as nodes that identical shapes share.
+
+    A node is ``[keys, variants]``: ``keys`` maps a key to its value's node, and ``variants`` a
+    ``type`` value to its own node, for lists whose items differ by type, such as series. Node 0
+    checks nothing: values that aren't objects, and objects whose keys are free (rich styles)."""
+
+    def __init__(self) -> None:
+        self.nodes: list = [None]
+        self.ids: dict[str, int] = {}
+
+    def add(self, node: list) -> int:
+        key = json.dumps(node, sort_keys=True)
+        if key not in self.ids:
+            self.ids[key] = len(self.nodes)
+            self.nodes.append(node)
+        return self.ids[key]
+
+    def build(self, node: dict) -> int:
+        props = node.get('properties') or {}
+        if props and not all(k.startswith('<') for k in props):
+            return self.add([{k: self.build(child) for k, child in props.items()}, None])
+        items = node.get('items')
+        if isinstance(items, dict) and 'anyOf' in items:
+            variants = {kind: self.build(member) for member in items['anyOf'] if (kind := discriminator(member))}
+            return self.add([{}, variants]) if variants else 0
+        return self.build(items) if isinstance(items, dict) else 0
+
+
+def write_index(option: dict) -> None:
+    index = Index()
+    root = index.build({'properties': option})
+    keys = index.nodes[root][0]
+    # Documented in prose, not as keys: a timeline's baseOption and options, and media's option.
+    keys['baseOption'] = keys['options'] = root
+    keys['media'] = index.add([{'query': 0, 'option': root}, None])
+    KEYS.write_text(json.dumps({'root': root, 'nodes': index.nodes}, separators=(',', ':')), encoding='utf-8', newline='\n')
+    print(f'{KEYS.name}: {len(index.nodes)} nodes, {KEYS.stat().st_size / 1e3:.0f} KB')
+
+
 def main() -> None:
+    write_index(merged_option())
     stub = Stub()
     fields = []
     for key, node in merged_option().items():
