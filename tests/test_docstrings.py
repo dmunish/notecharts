@@ -26,7 +26,7 @@ CLASSES = {'Chart': Chart, 'Image': Image, 'Video': Video, 'ChartWidget': ChartW
 PUBLIC = {name: getattr(notecharts, name) for name in notecharts.__all__ if name != 'Option'} | CLASSES
 PUBLIC |= {f'{name}.{method}': f for name, cls in CLASSES.items() for method, f in vars(cls).items()
            if not method.startswith('_') and inspect.isfunction(f)}
-DOCUMENTED_PARAMETERS = [name for name, obj in PUBLIC.items() if name not in ('Image', 'Video', 'ChartWidget')]
+DOCUMENTED_PARAMETERS = [name for name, obj in PUBLIC.items() if name not in ('Image', 'Video', 'ChartWidget', 'OptionWarning')]
 SKIP_EXAMPLES = {'install_browser'}  # downloads 120 MB
 
 

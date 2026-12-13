@@ -10,6 +10,7 @@ from ._assets import FONT_WEIGHTS, LIBRARIES, Source, embed_fonts, font_styleshe
 from ._codec import compress
 from ._export import render_image, render_video
 from ._merge import merge
+from ._typos import check
 from ._video import encode
 from .js import to_json, to_plain
 from .option import Option
@@ -116,6 +117,11 @@ class Chart:
       name ("map": geojson). There is no registerMap to call.
     - JS("...") is a JavaScript function, such as a formatter.
 
+    ECharts ignores a key it doesn't know, so a typo draws something, just not what was asked.
+    A key or series type that is close to one of ECharts' own, such as itemstyle for itemStyle,
+    raises an OptionWarning that names it; other unknown keys pass quietly, since they may be
+    newer than notecharts or from an extension.
+
     Args:
         options: The ECharts options. They are copied, never modified.
         width: The chart's width: a number of pixels, or a CSS size such as "100%" or "60vh".
@@ -192,6 +198,10 @@ class Chart:
         renderer: Literal['canvas', 'svg'] = 'canvas',
         pixel_ratio: float | None = None,
     ):
+        self._set(options, width, height, theme, renderer, pixel_ratio)
+        check(self.options)
+
+    def _set(self, options: Any, width: Any, height: Any, theme: Any, renderer: Any, pixel_ratio: Any) -> None:
         if not isinstance(options, dict):
             raise TypeError(f'options must be a dict, got {type(options).__name__}.')
         if not isinstance(theme, dict):
@@ -260,11 +270,11 @@ class Chart:
         layout = self._layout
         if layout is not None:
             merged, layout = layout(merged, given)
-        chart = Chart(merged, width=self.width if width is None else width,
-                      height=self.height if height is None else height,
-                      theme=self.theme if theme is None else theme,
-                      renderer=renderer or self.renderer,
-                      pixel_ratio=self.pixel_ratio if pixel_ratio is None else pixel_ratio)
+        chart = Chart.__new__(Chart)
+        chart._set(merged, self.width if width is None else width, self.height if height is None else height,
+                   self.theme if theme is None else theme, renderer or self.renderer,
+                   self.pixel_ratio if pixel_ratio is None else pixel_ratio)
+        check(chart.options, given)  # only what was merged in: the chart's own options were checked when made
         chart._layout = layout
         return chart
 

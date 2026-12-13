@@ -21,9 +21,11 @@ notecharts/
   widget.py          Chart.widget(): an anywidget around chart.js, updated from Python (optional extra)
   option.py          Option, a plain dict at runtime
   option.pyi         GENERATED types and docs for Option; never edit by hand
+  _option_keys.json  GENERATED key index of ECharts' options, which the typo warnings check against
+  _typos.py          OptionWarning: warns about near misses of ECharts' keys and series types
   palette/           palette()/gradient() (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md (workflow, chart choice, rules, API overview); references/ patterns, looks, features, recipes, api; evals/
-scripts/             generate_option.py, which writes option.pyi from the ECharts docs; sync_docstrings.py, which copies shared docstring entries
+scripts/             generate_option.py, which writes option.pyi and _option_keys.json from the ECharts docs; sync_docstrings.py, which copies shared docstring entries
 benchmarks/          payload.py: payload size and encode/decode time on real datasets, codec against JSON, deflate and zstd (decode.js times chart.js's decoder)
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node with stubs
 examples/            notebooks used by the README gallery
@@ -160,6 +162,7 @@ Libraries and fonts come from one of three sources (`_assets.Source`): the CDN a
   - The docs repeat shared pieces (`itemStyle`, `label`) under every series, 29 MB in all. Classes with identical fields are written once, which keeps the stub near 1 MB, so only a `type` variant's own class carries its docs link.
   - Every class allows extra keys (`extra_items=Any`) for options newer than the stub and extension series. Enums are `Literal[...] | str`, because the docs' option lists are incomplete. Number-or-string values also take dates, `data`/`source` take anything, and `map` takes GeoJSON, as notecharts does.
   - `Chart` and the templates take `Option | dict[str, Any]`: a dict built in a variable first is inferred as a plain dict, which a TypedDict rejects. Annotating a variable as `Option` opts in to value checks.
+  - **Typo warnings (`_typos.py`):** ECharts ignores unknown keys without a word, and notebooks run no type checker, so `Chart` walks its options against `_option_keys.json` and raises an `OptionWarning` for a key, or a `type` in a list such as `series`, that is a near miss of a known one (the same name in another case, or `difflib` similarity 0.8). Any other unknown key passes, because it may be newer than the index or from an extension: the check may warn but never rejects. `data` and `source` are never walked, so it costs about 0.2 ms whatever the data's size; loading the index (110 KB, 462 nodes that identical shapes share) about 7 ms, once. `baseOption`, `options` and `media[].option`, documented in prose rather than as keys, point back at the root. The warning points at the user's line, past notecharts' own frames. `with_options` checks only the keys it merges in, so a typo in the original doesn't warn twice. The tests turn `OptionWarning` into an error (`pyproject.toml`), so templates and every docstring and skill example must pass cleanly.
   - `tests/test_option.py` runs pyright over `tests/typed_options.py`, gallery-style options that must check cleanly, plus one wrong value that must not.
 
 ## Development

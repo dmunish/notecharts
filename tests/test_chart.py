@@ -358,3 +358,40 @@ def test_theme_adjusts_a_copy_of_a_look():
         theme('dark')
     with pytest.raises(ValueError, match='Invalid theme'):
         theme('nope')
+
+
+def test_near_misses_of_echarts_keys_and_types_warn_where_the_user_wrote_them():
+    from notecharts import OptionWarning
+    with pytest.warns(OptionWarning) as caught:
+        Chart({'xaxis': {}, 'tooltip': {'formater': 'x'},
+               'series': [{'type': 'bars'}, {'type': 'bar', 'itemstyle': {}, 'emphasis': {'lable': {}}}]})
+    assert [str(w.message) for w in caught] == [
+        "xaxis isn't an ECharts option; did you mean xAxis?",
+        "tooltip.formater isn't an ECharts option; did you mean formatter?",
+        "series[0].type 'bars' isn't a series type; did you mean 'bar'?",
+        "series[1].itemstyle isn't an ECharts option; did you mean itemStyle?",
+        "series[1].emphasis.lable isn't an ECharts option; did you mean label?",
+    ]
+    assert {w.filename for w in caught} == {__file__}
+
+
+def test_unknown_keys_far_from_any_echarts_key_and_data_stay_quiet():
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        Chart({'myExtension': 1, 'series': [{'type': 'wordCloud', 'shape': 'circle'},
+                                             {'type': 'bar', 'data': [{'value': 1, 'itemstyle': {}}]}],
+               'dataset': {'source': [{'xaxis': 1}]},
+               'baseOption': {'timeline': {}}, 'options': [{'title': {}}], 'media': [{'query': {}, 'option': {}}]})
+
+
+def test_with_options_checks_only_what_it_merges_in():
+    from notecharts import OptionWarning
+    with pytest.warns(OptionWarning):
+        chart = Chart({'xaxis': {}})
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        chart.with_options({'title': {}}, width=300)
+    with pytest.warns(OptionWarning, match='yaxis'):
+        chart.with_options({'yaxis': {}})
