@@ -10,15 +10,15 @@ _GRADIENT_STOPS = 5
 
 
 def palette(
-    palette: PaletteName | str | list[str],
-    n: int,
+    colors: PaletteName | str | list[str],
+    n: int | None = None,
     *,
     reverse: bool = False,
     lighten: float = 0.0,
     saturate: float = 0.0,
     alpha: float = 1.0,
 ) -> list[str]:
-    """Return n colours from a named palette or a blend of your own, for any ECharts colour option.
+    """Return colours from a named palette or a blend of your own, for any ECharts colour option.
 
     Use the list for "color" (one colour per series), visualMap.inRange.color (a colour scale),
     or any single colour key. Variants of one palette, lighter, darker or translucent, keep a
@@ -33,13 +33,16 @@ def palette(
     - Distance from a midpoint: a diverging one, such as "RdBu", "PuOr" or "BrBG".
 
     Args:
-        palette: A palette name (case-insensitive; editors complete all 185, and
-            browse_palettes() shows them), one colour, or a list of colours to blend between. Qualitative palettes give their own
-            colours in order, repeating past their size; the others are sampled evenly,
-            leaving out the 10% at each end, which is near white or black. Colours are
-            "#rgb", "#rrggbb", "#rrggbbaa", "rgb()" or "rgba()", and keep their opacity:
-            "#4e79a700" is transparent.
-        n: How many colours.
+        colors: A palette name, one colour, or a list of colours to blend between. Names
+            are case-insensitive; editors complete all 185, and browse_palettes() shows
+            them. A name ending in "_r", such as "Viridis_r", runs the palette backwards.
+            Qualitative palettes give their own colours in order, repeating past their
+            size; the others are sampled evenly, leaving out the 10% at each end, which is
+            near white or black. Colours are "#rgb", "#rrggbb", "#rrggbbaa", "rgb()" or
+            "rgba()", and keep their opacity: "#4e79a700" is transparent.
+        n: How many colours. By default, a qualitative palette's own colours, all of them,
+            or the colours given, one each. A sequential or diverging palette is a scale
+            with no number of its own, so it needs n.
         reverse: Take the colours from the palette's far end first. For a sequential palette
             that is usually the darkest; for a qualitative one, its last colour.
         lighten: How much lighter, from -1 (black) to 1 (white). Negative darkens.
@@ -47,18 +50,24 @@ def palette(
         alpha: Opacity, from 0 (transparent) to 1, multiplying each colour's own.
 
     Returns:
-        n CSS colours: "#rrggbb", or "rgba()" when not fully opaque.
+        CSS colours: "#rrggbb", or "rgba()" when not fully opaque.
 
     Raises:
         ValueError: the palette name or a colour isn't recognised, n isn't a positive
-            integer, or an adjustment is out of its range.
+            integer or is missing for a scale, or an adjustment is out of its range.
 
     Examples:
         >>> palette("Set2", 3)
         ['#66c2a5', '#fc8d62', '#8da0cb']
 
-        A sequential scale for a visualMap:
+        A qualitative palette's own colours, all of them:
 
+        >>> len(palette("Set2"))
+        8
+
+        A sequential scale for a visualMap, and the same scale backwards:
+
+        >>> palette("Viridis_r", 5)
         >>> Chart({"visualMap": {"min": 0, "max": 100, "inRange": {"color": palette("Viridis", 5)}},
         ...        "xAxis": {"type": "category", "data": ["a", "b", "c"]}, "yAxis": {},
         ...        "series": [{"type": "bar", "data": [20, 60, 90]}]})
@@ -73,11 +82,11 @@ def palette(
         gradient: a colour that fades along an area or bar.
         browse_palettes: every palette, as swatches to click and copy.
     """
-    return _colors(palette, n, reverse, lighten, saturate, alpha)
+    return _colors(colors, n, reverse, lighten, saturate, alpha)
 
 
 def gradient(
-    palette: PaletteName | str | list[str],
+    colors: PaletteName | str | list[str],
     *,
     horizontal: bool = False,
     reverse: bool = False,
@@ -93,12 +102,13 @@ def gradient(
     write a diagonal or radial gradient as a dict yourself, as in the ECharts docs.
 
     Args:
-        palette: A palette name (case-insensitive; editors complete all 185, and
-            browse_palettes() shows them), one colour, or a list of colours to blend between. Qualitative palettes give their own
-            colours in order, repeating past their size; the others are sampled evenly,
-            leaving out the 10% at each end, which is near white or black. Colours are
-            "#rgb", "#rrggbb", "#rrggbbaa", "rgb()" or "rgba()", and keep their opacity:
-            "#4e79a700" is transparent.
+        colors: A palette name, one colour, or a list of colours to blend between. Names
+            are case-insensitive; editors complete all 185, and browse_palettes() shows
+            them. A name ending in "_r", such as "Viridis_r", runs the palette backwards.
+            Qualitative palettes give their own colours in order, repeating past their
+            size; the others are sampled evenly, leaving out the 10% at each end, which is
+            near white or black. Colours are "#rgb", "#rrggbb", "#rrggbbaa", "rgb()" or
+            "rgba()", and keep their opacity: "#4e79a700" is transparent.
         horizontal: Run left to right instead of top to bottom.
         reverse: Take the colours from the palette's far end first. For a sequential palette
             that is usually the darkest; for a qualitative one, its last colour.
@@ -130,7 +140,7 @@ def gradient(
     See Also:
         palette: separate colours, one per series or step of a scale.
     """
-    stops = _colors(palette, _GRADIENT_STOPS, reverse, lighten, saturate, alpha)
+    stops = _colors(colors, _GRADIENT_STOPS, reverse, lighten, saturate, alpha)
     return {
         'type': 'linear', 'x': 0, 'y': 0, 'x2': int(horizontal), 'y2': int(not horizontal),
         'colorStops': [{'offset': i / (len(stops) - 1), 'color': c} for i, c in enumerate(stops)],
@@ -138,13 +148,18 @@ def gradient(
 
 
 def _colors(spec, n, reverse, lighten, saturate, alpha) -> list[str]:
-    if not isinstance(n, int) or n <= 0:
-        raise ValueError(f'n must be a positive integer, got {n!r}.')
     for name, amount, low in (('lighten', lighten, -1), ('saturate', saturate, -1), ('alpha', alpha, 0)):
         if not low <= amount <= 1:
             raise ValueError(f'{name} must be in [{low}, 1], got {amount!r}.')
-    source, qualitative = _source(spec)
-    if reverse:
+    source, qualitative, backwards = _source(spec)
+    if n is None:
+        if isinstance(spec, str) and not qualitative and len(source) > 1:
+            raise ValueError(f'{spec!r} is a scale, with no number of colours of its own; '
+                             f'say how many: palette({spec!r}, 5).')
+        n = len(source)
+    if not isinstance(n, int) or isinstance(n, bool) or n <= 0:
+        raise ValueError(f'n must be a positive integer, got {n!r}.')
+    if reverse != backwards:
         source = source[::-1]
     if qualitative:
         picked = [source[i % len(source)] for i in range(n)]
@@ -153,20 +168,27 @@ def _colors(spec, n, reverse, lighten, saturate, alpha) -> list[str]:
     return [to_css(adjust(color, lighten, saturate), alpha) for color in picked]
 
 
-def _source(spec: str | list[str]) -> tuple[list[RGBA], bool]:
-    """The palette's colours, and whether it is qualitative."""
+def _source(spec: str | list[str]) -> tuple[list[RGBA], bool, bool]:
+    """The palette's colours, whether it is qualitative, and whether its name asks for it backwards."""
     if isinstance(spec, str):
-        if name := NAMES.get(spec.lower()):
-            module, attribute = f'palettable.{PALETTES[name]}'.rsplit('.', 1)
-            source = getattr(importlib.import_module(module), attribute)
-            return [(*(c / 255 for c in rgb), 1.0) for rgb in source.colors], source.type == 'qualitative'
+        key = spec.lower()
+        backwards = key.endswith('_r') and key[:-2] in NAMES
+        if name := NAMES.get(key[:-2] if backwards else key):
+            source = palettable(name)
+            return [(*(c / 255 for c in rgb), 1.0) for rgb in source.colors], source.type == 'qualitative', backwards
         try:
-            return [parse(spec)], False
+            return [parse(spec)], False, False
         except ValueError:
             raise ValueError(f'Unknown palette or color {spec!r}; see browse_palettes().') from None
     if isinstance(spec, list) and spec:
-        return [parse(color) for color in spec], False
+        return [parse(color) for color in spec], False, False
     raise TypeError(f'palette must be a name, a color or a non-empty list of colors, got {spec!r}.')
+
+
+def palettable(name: str):
+    """The palettable object behind a catalog *name*, which knows its colours and its type."""
+    module, attribute = f'palettable.{PALETTES[name]}'.rsplit('.', 1)
+    return getattr(importlib.import_module(module), attribute)
 
 
 def _sample(source: list[RGBA], n: int, padding: float) -> list[RGBA]:

@@ -28,7 +28,7 @@ SHARED = [
     ('bar', ['line', 'scatter'], ['group']),
     ('line', ['scatter', 'boxplot', 'pie'], ['Raises']),
     ('Chart.to_video', ['Chart.save'], ['fps', 'duration']),
-    ('palette', ['gradient'], ['palette', 'reverse', 'lighten', 'saturate', 'alpha']),
+    ('palette', ['gradient'], ['colors', 'reverse', 'lighten', 'saturate', 'alpha']),
 ]
 
 

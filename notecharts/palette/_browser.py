@@ -5,7 +5,7 @@ from typing import Literal
 
 from IPython.display import HTML, display
 
-from ._palette import NAMES, palette
+from ._palette import NAMES, palette, palettable
 
 _STYLE = """<style>
 .nc-palettes { display: flex; flex-wrap: wrap; gap: 24px 18px; padding: 12px 4px;
@@ -30,10 +30,9 @@ _COPY = (
 def browse_palettes(
     palettes: str | list[str] | None = None,
     *,
+    type: Literal['qualitative', 'sequential', 'diverging'] | None = None,
     n: int = 6,
     mode: Literal['discrete', 'gradient'] = 'discrete',
-    height: int = 50,
-    width: int = 250,
 ) -> None:
     """Show palettes as swatches in the notebook, to choose one by eye.
 
@@ -43,24 +42,34 @@ def browse_palettes(
     Args:
         palettes: Which to show: None for all 185, a palette name, a list of names, or a list
             of colours to see as one blended palette.
+        type: Show only the palettes of one kind, by what the colour will encode. By
+            default, every kind:
+            "qualitative": categories without an order, such as series.
+            "sequential": order, from low to high, such as a heatmap's scale.
+            "diverging": distance from a midpoint, such as correlations around 0.
         n: How many colours each swatch shows, as palette(name, n) would return them.
         mode: How each palette is drawn:
             "discrete" (default): n separate bands, as series colours look.
             "gradient": a smooth strip, as a colour scale looks.
-        height: Swatch height, in pixels.
-        width: Card width, in pixels.
 
     Raises:
         TypeError: palettes is an empty list, or neither a name nor a list.
+        ValueError: type is not one of the kinds above.
 
     Examples:
         >>> browse_palettes()
+
+        Scales for a heatmap, and a few palettes side by side:
+
+        >>> browse_palettes(type="sequential", mode="gradient")
         >>> browse_palettes(["Viridis", "Teal", "Set2"], n=8)
         >>> browse_palettes(["#003566", "#ffc300"], mode="gradient")
 
     See Also:
         palette: the colours themselves, as a list.
     """
+    if type not in (None, 'qualitative', 'sequential', 'diverging'):
+        raise ValueError(f'Invalid type {type!r}. Supported: "qualitative", "sequential", "diverging".')
     if palettes is None:
         names = sorted(NAMES.values(), key=str.lower)
     elif isinstance(palettes, str):
@@ -69,16 +78,18 @@ def browse_palettes(
         names = palettes if all(str(p).lower() in NAMES for p in palettes) else None
     else:
         raise TypeError('palettes must be None, a name, or a non-empty list of names or colours.')
+    if names is not None and type is not None:
+        names = [name for name in names if palettable(NAMES[name.lower()]).type == type]
     if names is None:  # a custom list of colours
         cards = {'Custom Palette': palette(palettes, max(n, len(palettes)))}
     else:
         cards = {NAMES.get(name.lower(), name): palette(name, n) for name in names}
 
-    body = ''.join(_card(name, colors, mode, height, width) for name, colors in cards.items())
+    body = ''.join(_card(name, colors, mode) for name, colors in cards.items())
     display(HTML(f'{_STYLE}<div class="nc-palettes">{body}</div>'))
 
 
-def _card(name: str, colors: list[str], mode: str, height: int, width: int) -> str:
+def _card(name: str, colors: list[str], mode: str, height: int = 50, width: int = 250) -> str:
     if mode == 'gradient':
         swatches = (f'<div style="height:{height}px;border-radius:10px;'
                     f'background:linear-gradient(90deg, {", ".join(colors)})"></div>')
