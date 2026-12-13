@@ -45,7 +45,7 @@ In the browser, `chart.js`:
 3. waits for the fonts;
 4. registers maps and renders with the theme. It resizes with its container, and shows any error in the chart's place.
 
-Libraries and fonts come from one of three sources (`_assets.Source`): the CDN and Google in notebooks, cached `file://` copies for exports, or `data:` URLs of those copies for `save("x.html")` and `NOTECHARTS_OFFLINE`, which then need no internet.
+Libraries and fonts come from one of three sources (`_assets.Source`): the CDN and Google in notebooks, cached `file://` copies for exports, or `data:` URLs of those copies for whole pages (`to_html(page=True)`, which `save("x.html")` writes) and `NOTECHARTS_OFFLINE`, which then need no internet. `to_html`'s `inline` picks between the CDN and `data:` for either a fragment or a page, so a small online page is possible too. `save` rejects `fps` and `duration` for a format that isn't a video, as the pandas backend rejects keywords it can't honour, and passes them on only when given, so `to_video`'s signature holds the one default.
 
 `to_image` builds the same fragment in export mode, inside the same page template (`_PAGE`) that `save` writes. `_export.render_image` loads it in a headless browser that stays open between exports and reads back the image (or the error) that `chart.js` writes into the DOM.
 

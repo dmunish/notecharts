@@ -425,3 +425,33 @@ def test_set_defaults_rejects_what_chart_rejects(kwargs):
         set_defaults(**kwargs)
     with pytest.raises(ValueError):
         Chart({}, **kwargs)
+
+
+def test_to_html_gives_a_fragment_or_a_page_built_in_or_online(monkeypatch):
+    chart = Chart({'series': [{'type': 'bar', 'data': [1]}]})
+    fragment, page = chart.to_html(), chart.to_html(page=True)
+    assert fragment.startswith('<div') and 'cdn.jsdelivr' in fragment
+    assert page.startswith('<!DOCTYPE html>') and 'data:' in page and 'cdn.jsdelivr' not in page
+    assert 'cdn.jsdelivr' in chart.to_html(page=True, inline=False)
+    monkeypatch.setenv('NOTECHARTS_OFFLINE', '1')
+    assert 'cdn.jsdelivr' not in chart.to_html()
+
+
+@pytest.mark.parametrize('kwargs', [{'fps': 10}, {'duration': 2}])
+def test_save_rejects_video_settings_for_other_formats(tmp_path, kwargs):
+    with pytest.raises(TypeError, match='only apply to videos'):
+        Chart({}).save(tmp_path / 'chart.png', **kwargs)
+
+
+def test_save_passes_only_given_video_settings(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(Chart, 'to_video', lambda self, format, **kwargs: calls.append(kwargs) or b'')
+    Chart({}).save(tmp_path / 'a.gif')
+    Chart({}).save(tmp_path / 'b.mp4', fps=10)
+    assert calls == [{}, {'fps': 10}]
+
+
+def test_charts_describe_themselves_in_one_line():
+    chart = Chart({'series': [{'type': 'bar'}, {'type': 'bar'}, {'type': 'line'}]}, width='100%', theme='dark')
+    assert repr(chart) == "<Chart bar×2, line · 100%×500 · theme 'dark'>"
+    assert repr(Chart({}, theme={'color': ['#000']})) == '<Chart no series · 700×500 · theme custom>'
