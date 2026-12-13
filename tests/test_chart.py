@@ -328,3 +328,33 @@ def test_pixel_ratio_defaults_to_the_screen_then_2_for_images_and_1_for_videos()
 @pytest.mark.parametrize('look', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'toolbox' in theme])
 def test_every_look_saves_toolbox_images_at_twice_the_pixels(look):
     assert THEMES[look]['toolbox']['feature']['saveAsImage'] == {'pixelRatio': 2}
+
+
+def test_with_options_copies_the_chart_and_keeps_its_settings():
+    chart = Chart({'series': [{'type': 'bar', 'data': [1, 2]}]}, width=600, height=300, theme='paper',
+                  renderer='svg', pixel_ratio=3)
+    copy = chart.with_options({'series': {'label': {'show': True}}})
+    assert copy is not chart and chart.options == {'series': [{'type': 'bar', 'data': [1, 2]}]}
+    assert copy.options['series'] == [{'type': 'bar', 'data': [1, 2], 'label': {'show': True}}]
+    assert (copy.width, copy.height, copy.theme, copy.renderer, copy.pixel_ratio) == ('600px', '300px', 'paper', 'svg', 3)
+    wide = chart.with_options(width=1200, theme='studio')
+    assert (wide.width, wide.theme, wide.options) == ('1200px', 'studio', chart.options)
+    with pytest.raises(ValueError):
+        chart.with_options(theme='nope')
+    with pytest.raises(TypeError):
+        chart.with_options([1])
+
+
+def test_theme_adjusts_a_copy_of_a_look():
+    from notecharts import theme
+    look = theme('editorial', {'title': {'textStyle': {'fontSize': 30}}}, font='Inter', colors='Set2')
+    assert look['title']['textStyle']['fontSize'] == 30 and look['title']['textStyle']['fontWeight'] == 600
+    assert look['textStyle']['fontFamily'] == look['title']['textStyle']['fontFamily'] == 'Inter'
+    assert look['color'][0] == '#66c2a5' and len(look['color']) == len(THEMES['editorial']['color'])
+    assert THEMES['editorial']['title']['textStyle']['fontSize'] == 24  # the look itself is untouched
+    assert theme('light', font='Inter')['textStyle'] == {'fontFamily': 'Inter'}
+    assert theme({'color': ['#000']}, colors=['#111', '#222'])['color'] == ['#111', '#222']
+    with pytest.raises(ValueError, match='drawn by ECharts itself'):
+        theme('dark')
+    with pytest.raises(ValueError, match='Invalid theme'):
+        theme('nope')
