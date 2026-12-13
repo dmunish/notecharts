@@ -262,7 +262,7 @@ def test_notebooks_load_libraries_from_cdn_and_exports_from_disk():
 
 def test_offline_charts_embed_the_libraries_and_fonts(monkeypatch, run_js):
     monkeypatch.setenv('NOTECHARTS_OFFLINE', '1')
-    html = Chart(OPTIONS, theme='paper').to_html()
+    html = Chart(OPTIONS, theme='ink').to_html()
     assert 'https://' not in html and 'data:text/javascript;base64,' in html and 'data:text/css;base64,' in html
     assert run_js(Chart(OPTIONS))['error'] is None
 
@@ -281,7 +281,7 @@ def test_a_library_that_cannot_be_downloaded_says_where_it_is_cached(monkeypatch
 @needs_browser
 def test_saved_html_is_a_whole_page_that_needs_no_internet(tmp_path):
     path = tmp_path / 'chart.html'
-    Chart(OPTIONS, theme='paper').save(path)
+    Chart(OPTIONS, theme='ink').save(path)
     page = path.read_text(encoding='utf-8')
     assert page.startswith('<!DOCTYPE html>') and 'https://' not in page
     dom = _export._with_browser(lambda browser: browser.load(page))
@@ -306,7 +306,7 @@ def test_exports_load_fonts_from_disk_with_the_fonts_inlined(monkeypatch, tmp_pa
     monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
     css = b"@font-face { font-family: 'Inter'; font-weight: 400; src: url(https://fonts.gstatic.com/inter.woff2); }"
     monkeypatch.setattr(_assets, '_fetch', lambda url: css if 'googleapis' in url else b'font bytes')
-    exported = Chart(OPTIONS, theme='paper')._html(export='png')
+    exported = Chart(OPTIONS, theme='ink')._html(export='png')
     assert 'fonts.googleapis' not in exported and 'fonts.gstatic' not in exported
     [cached] = tmp_path.glob('fonts_*.css')
     assert cached.as_uri() in exported
@@ -357,7 +357,7 @@ def test_offline_exports_still_use_installed_fonts(monkeypatch, tmp_path, run_js
         raise urllib.error.URLError('offline')
 
     monkeypatch.setattr(_assets, '_fetch', offline)
-    received = run_js(Chart(OPTIONS, theme='paper'), export='png')
+    received = run_js(Chart(OPTIONS, theme='ink'), export='png')
     assert received['error'] is None and received['fonts'] == []
 
 
@@ -432,7 +432,7 @@ def test_isolated_dots_follow_the_options_the_groups_and_the_stack():
 @slow
 def test_hovering_a_line_with_isolated_points_keeps_its_dots(tmp_path):
     path = tmp_path / 'chart.html'
-    line([1, 2, 3, None, 5], renderer='svg', width=500, height=300, options={'animation': False}).save(path)
+    line([1, 2, 3, None, 5], width=500, height=300, options={'animation': False}).with_options(renderer='svg').save(path)
     page = path.read_text(encoding='utf-8').replace('</body>', '''<script>
     (function wait() {
         const chart = window.echarts && echarts.getInstanceByDom(document.querySelector('div'));
@@ -484,7 +484,7 @@ def test_browser_errors_reach_python():
 @needs_browser
 def test_3d_charts_export_after_echarts_gl_has_drawn():
     pil = pytest.importorskip('PIL.Image')
-    chart = scatter(x=[0, 1, 2], y=[0, 2, 1], z=[1, 0, 2], width=400, height=400, theme='light')
+    chart = scatter(x=[0, 1, 2], y=[0, 2, 1], z=[1, 0, 2], width=400, height=400, theme='echarts')
     image = pil.open(io.BytesIO(chart.to_image())).convert('L')
     assert image.crop((0, 0, 400, 40)).getextrema()[0] > 240  # a blank band above the box, not a close-up
 

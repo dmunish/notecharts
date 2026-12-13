@@ -45,8 +45,8 @@ def test_every_parameter_is_documented_in_order(name):
     assert documented == parameters
 
 
-CHOICES = {'theme': ThemeName | dict, 'base': ThemeName | dict, 'renderer': Renderer}
-KEEPS = {'Chart.with_options'}  # None keeps the chart's own setting
+# None stands for the chart's own setting, or the default set_defaults() set.
+CHOICES = {'theme': ThemeName | dict | None, 'base': ThemeName | dict, 'renderer': Renderer | None}
 FORMATS = {'Chart.to_image': ImageFormat, 'Chart.to_video': VideoFormat, 'Chart.save': SaveFormat | None}
 ALIASES = {'ThemeName', 'Renderer', 'ImageFormat', 'VideoFormat', 'SaveFormat'}
 
@@ -59,7 +59,7 @@ def test_signatures_spell_out_their_choices_and_defaults(name):
     hints = {name: p.annotation for name, p in inspect.signature(function).parameters.items()}
     for parameter, expected in CHOICES.items() | ({'format': FORMATS[name]}.items() if name in FORMATS else set()):
         if parameter in hints:
-            assert hints[parameter] == (expected | None if name in KEEPS else expected), parameter
+            assert hints[parameter] == expected, parameter
     node = ast.parse(textwrap.dedent(inspect.getsource(function))).body[0]
     defaults = [d for d in node.args.defaults + node.args.kw_defaults if d is not None]
     assert all(isinstance(d, ast.Constant) for d in defaults)
