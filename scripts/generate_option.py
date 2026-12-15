@@ -240,6 +240,10 @@ def write_index(option: dict) -> None:
     # Documented in prose, not as keys: a timeline's baseOption and options, and media's option.
     keys['baseOption'] = keys['options'] = root
     keys['media'] = index.add([{'query': 0, 'option': root}, None])
+    # Every series takes a colour or a palette of its own (SeriesOption's palette mixin), which the
+    # docs list for a few series only.
+    for variant in index.nodes[keys['series']][1].values():
+        index.nodes[variant][0].setdefault('color', 0)
     KEYS.write_text(json.dumps({'root': root, 'nodes': index.nodes}, separators=(',', ':')), encoding='utf-8', newline='\n')
     print(f'{KEYS.name}: {len(index.nodes)} nodes, {KEYS.stat().st_size / 1e3:.0f} KB')
 
