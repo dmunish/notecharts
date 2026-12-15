@@ -15,7 +15,7 @@ from .palette import PaletteName
 from .palette import palette as sample
 from .themes import THEMES, ThemeName
 
-_TOOLBOX = {'feature': {'restore': {}, 'saveAsImage': {}}}
+_TOOLBOX = {'feature': {'saveAsImage': {}}}
 # A diverging scale's ends; its middle is the theme's surface, so values near zero recede on any look.
 _DIVERGING = sample('RdBu', 2, reverse=True)
 _MAX_LABELLED_CELLS = 200
@@ -40,7 +40,7 @@ def bar(
 
     Use it for a total or a count per category. For change over time, use line(); for how one
     variable is distributed, histogram(). Several series stand side by side, or stack. The
-    toolbox switches between bars, lines and stacks, and the mouse wheel zooms.
+    mouse wheel zooms into the categories, and the toolbox's restore button zooms back out.
 
     Args:
         data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns
@@ -152,8 +152,8 @@ def line(
     time axis, and anything else categories in the order given, pandas periods included: call
     to_timestamp() on them for a time axis. On numeric and time axes the lines drop their dots
     and vertical gridlines, which would crowd dense data; only a point with no neighbour to draw
-    a line to keeps its dot. Hovering shows every series' value at that x. The toolbox switches
-    between lines, bars and stacks, and the mouse wheel zooms.
+    a line to keeps its dot. Hovering shows every series' value at that x. The mouse wheel
+    zooms into the x axis, and the toolbox's restore button zooms back out.
 
     Args:
         data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns
@@ -243,7 +243,7 @@ def line(
 
 
 def scatter(
-    data: Any = None, x: Any = None, y: Any = None, z: Any = None, *, group: Any = None,
+    data: Any = None, x: Any = None, y: Any = None, *, z: Any = None, group: Any = None,
     title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
@@ -568,7 +568,7 @@ def boxplot(
 
 
 def heatmap(
-    data: Any = None, x: Any = None, y: Any = None, value: Any = None, *,
+    data: Any = None, x: Any = None, y: Any = None, *, value: Any = None,
     title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
@@ -788,8 +788,8 @@ def pie(
 
 
 def radar(
-    data: Any = None, axes: list | None = None, names: Any = None, values: dict | None = None,
-    max: float | list | dict | None = None, *,
+    data: Any = None, *, axes: list | None = None, names: Any = None, values: dict | None = None,
+    max: float | list | dict | None = None,
     title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
@@ -938,10 +938,7 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
         'tooltip': {'trigger': 'axis'} | ({'axisPointer': {'type': 'shadow'}} if kind == 'bar' else {}),
         'legend': {'show': len(series) > 1},
         'dataZoom': {'type': 'inside', **({'yAxisIndex': 0} if horizontal else {})},
-        # A line switched to bars keeps the line's style, including the theme's ring round each dot,
-        # which outlines thin bars in the surface colour until they vanish.
-        'toolbox': merge(_TOOLBOX, {'feature': {'magicType': {'type': ['line', 'bar', 'stack'],
-                                                              'option': {'bar': {'itemStyle': {'borderWidth': 0}}}}}}),
+        'toolbox': merge(_TOOLBOX, {'feature': {'restore': {}}}),  # the way back from a zoom
         'series': [{'type': kind, **s} | ({'stack': 'total'} if stack else {}) for s in series],
     }, len(series), style)
 
