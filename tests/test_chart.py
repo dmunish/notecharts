@@ -11,7 +11,7 @@ import pytest
 from notecharts import Chart, JS
 from notecharts import chart as chart_module
 from notecharts._codec import _extract_tables
-from notecharts.js import to_plain
+from notecharts.js import to_js, to_plain
 from notecharts.themes import THEMES, ThemeName
 
 
@@ -455,3 +455,40 @@ def test_charts_describe_themselves_in_one_line():
     chart = Chart({'series': [{'type': 'bar'}, {'type': 'bar'}, {'type': 'line'}]}, width='100%', theme='dark')
     assert repr(chart) == "<Chart bar×2, line · 100%×500 · theme 'dark'>"
     assert repr(Chart({}, theme={'color': ['#000']})) == '<Chart no series · 700×500 · theme custom>'
+
+
+def test_to_python_draws_the_same_chart_and_shortens_long_tables():
+    import notecharts as nc
+    from notecharts import line
+    chart = line(x=list(range(10)), y=list(range(10)), title='T', width=600, theme='ink')
+    namespace = {}
+    exec(chart.to_python(data=True), namespace)
+    exec('drawn = ' + chart.to_python(data=True).split('\n\n', 1)[1], namespace)
+    drawn = namespace['drawn']
+    assert to_js(drawn.options) == to_js(chart.options) and (drawn.width, drawn.theme) == ('600px', 'ink')
+    short = chart.to_python()
+    assert '{"x": 2, "value": 2}' in short and '{"x": 3' not in short and '# ... 7 more, all shown by to_python(data=True)' in short
+    assert short.language == 'python' and short._repr_markdown_().startswith('```python\n')
+    assert Chart({}).to_python() == 'import notecharts as nc\n\nnc.Chart({})'  # built-in settings stay out
+    assert nc.Chart({}, height='60vh', pixel_ratio=2).to_python().endswith('nc.Chart({}, height="60vh", pixel_ratio=2)')
+
+
+def test_to_js_registers_the_theme_and_maps_and_sets_the_options():
+    import subprocess
+    from conftest import NODE
+    if NODE is None:
+        pytest.skip('node is not installed')
+    feature = {'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [0, 0]}, 'properties': {}}
+    chart = Chart({'geo': {'map': feature}, 'series': [{'type': 'bar', 'data': [1, 2]}]}, theme='ink')
+    stub = ('const done = {maps: {}}; const document = {getElementById: () => ({})};'
+            'const echarts = {registerMap: (n, m) => done.maps[n] = m, registerTheme: (n, t) => done.theme = [n, t],'
+            ' init: (dom, theme, opts) => { done.init = [theme, opts]; return {setOption: o => done.option = o}; }};')
+    out = subprocess.run([NODE, '-e', stub + chart.to_js() + '\nconsole.log(JSON.stringify(done));'],
+                         capture_output=True, text=True, encoding='utf-8', check=True).stdout
+    done = json.loads(out)
+    [name] = done['maps']
+    assert done['maps'][name] == feature and done['option']['geo']['map'] == name
+    assert done['theme'] == ['notecharts', THEMES['ink']] and done['init'] == ['notecharts', {'renderer': 'canvas'}]
+    assert done['option']['series'] == chart.options['series']
+    assert 'Oswald' in chart.to_js() and '700px wide, 500px high' in chart.to_js()
+    assert '"dark"' in Chart({}, theme='echarts-dark').to_js() and 'registerTheme' not in Chart({}, theme='echarts').to_js()

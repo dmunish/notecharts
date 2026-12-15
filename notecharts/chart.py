@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import html
+import json
 import os
 import uuid
 from collections import Counter
@@ -8,6 +9,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
 from ._assets import FONT_WEIGHTS, LIBRARIES, Source, embed_fonts, font_stylesheet, library_urls
+from ._code import _ROWS, Code
+from ._code import source as _source
 from ._codec import compress
 from ._export import render_image, render_video
 from ._merge import merge
@@ -490,6 +493,81 @@ class Chart:
         else:
             data = self.to_image(format)
         Path(path).write_bytes(data)
+
+    def to_python(self, *, data: bool = False) -> Code:
+        """Return the code that draws this chart with Chart(), to read, copy and edit.
+
+        Use it to see the ECharts options a template built, and to go on from them when
+        options= or with_options() aren't enough: the code is a plain Chart() call with every
+        option written out, so nothing is hidden and nothing needs the template any more.
+        Settings that differ from the built-in defaults are written too, so the code draws the
+        same chart in any notebook.
+
+        Args:
+            data: Write every row of each table. By default a table longer than a few rows
+                shows its first rows and says how many more there are, so the options stay
+                readable; that code draws only the rows shown.
+
+        Returns:
+            The Python code, a string that shows as highlighted code as a cell's last
+            expression.
+
+        Examples:
+            >>> bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150]).to_python()
+
+            Every row, ready to save as a script:
+
+            >>> code = line(x=list(range(10)), y=list(range(10))).to_python(data=True)
+
+        See Also:
+            to_js: the same chart as JavaScript, for a web page.
+            from_js: Python code from an ECharts example in JavaScript.
+        """
+        built_in = {'width': '700px', 'height': '500px', 'theme': 'light', 'renderer': 'canvas', 'pixel_ratio': 'auto'}
+        settings = []
+        for name, value in built_in.items():
+            if getattr(self, name) != value:
+                value = getattr(self, name)
+                value = int(_pixels(value)) if name in ('width', 'height') and _pixels(value) is not None else value
+                settings.append(f'{name}={_source(value, True, 4)}')
+        options = _source(self.options, True, 0, rows=None if data else _ROWS)
+        return Code('import notecharts as nc\n\nnc.Chart(' + ', '.join([options, *settings]) + ')', 'python')
+
+    def to_js(self) -> Code:
+        """Return the chart as JavaScript for ECharts itself, to put in a web page.
+
+        Use it to hand a chart made in a notebook to a web app or a front-end team: the code
+        draws the same chart with ECharts alone, without notecharts. It registers the chart's
+        theme and maps, as ECharts needs, and names the fonts the page must load and the size
+        the chart's element needs. Every row of data is written.
+
+        Returns:
+            The JavaScript code, a string that shows as highlighted code as a cell's last
+            expression.
+
+        Examples:
+            >>> bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150]).to_js()
+
+        See Also:
+            to_python: the same chart as Python code.
+            to_html: the chart as HTML, which loads ECharts by itself.
+        """
+        maps: dict[str, Any] = {}
+        options = _lift_maps(self.options, maps)
+        theme = THEMES[self.theme] if isinstance(self.theme, str) else self.theme
+        name = {'echarts': None, 'echarts-dark': 'dark'}.get(self.theme, 'notecharts') if isinstance(self.theme, str) else 'notecharts'
+        families = _font_families(options, theme if isinstance(theme, dict) else {})
+        lines = [f'// ECharts {LIBRARIES["echarts"].split("@")[1].split("/")[0]}.'
+                 f' The element needs a size: {self.width} wide, {self.height} high.']
+        if families:
+            lines.append(f'// Fonts to load, such as from Google Fonts: {", ".join(families)}.')
+        lines += [f'echarts.registerMap({json.dumps(n)}, {_source(m, False)});' for n, m in maps.items()]
+        if name == 'notecharts':
+            lines.append(f'echarts.registerTheme("notecharts", {_source(theme, False)});')
+        lines += [f'const chart = echarts.init(document.getElementById("chart"), {json.dumps(name)},'
+                  f' {{renderer: {json.dumps(self.renderer)}}});',
+                  f'chart.setOption({_source(options, False)});']
+        return Code('\n'.join(lines), 'javascript')
 
     def _repr_html_(self) -> str:
         return self.to_html()
