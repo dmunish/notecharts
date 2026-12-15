@@ -342,8 +342,8 @@ def scatter(
 
 
 def histogram(
-    data: Any = None, x: Any = None, *, bins: int | list = 20,
-    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
+    data: Any = None, x: Any = None, *, group: Any = None, bins: int | list = 20,
+    normalize: bool = False, title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
@@ -352,8 +352,9 @@ def histogram(
     """Draw how one variable's values are distributed, as counts in bins.
 
     Each bin holds the values from its left edge up to its right edge, the last bin both edges
-    included. Hovering a bar shows its range and count. To compare the distributions of
-    several groups, use boxplot().
+    included. Hovering a bar shows its range and count. With group=, the groups' histograms
+    overlap, translucent, on the same bins, which suits two or three groups, such as the
+    classes of a model's predictions; for more, use boxplot(), which sets them side by side.
 
     Args:
         data: A pandas or polars DataFrame, or a dict of equal-length columns, whose columns
@@ -362,8 +363,15 @@ def histogram(
             themselves: lists, arrays or Series.
         x: The values to count, whose name labels the axis. Missing values (None, NaN) are left
             out.
+        group: A column whose values split the data into one histogram each, named after the
+            value, such as a label or a treatment. All of them share the same bins, made from
+            every value, so their bars line up.
         bins: The number of equal-width bins between the smallest and largest value, or the
             bin edges: [0, 10, 50, 100]. Values outside the edges are left out.
+        normalize: Draw each bin's share of its group's values instead of its count, so groups
+            of different sizes compare. With bins of unequal widths, a wide bin holds more
+            values for its width alone, so each share is divided by its bin's width instead
+            (a density, as numpy's density=True): then the bars' areas are the shares.
         title: Text above the chart. Without one, the chart moves up into its space.
         palette: The series colours: a palette name, sampled to one colour per series, or a
             list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
@@ -415,6 +423,12 @@ def histogram(
 
         >>> histogram(scores, x="score", bins=[50, 60, 70, 80, 90, 100])
 
+        Two groups on the same bins, as shares, so their sizes don't matter:
+
+        >>> exams = pd.DataFrame({"score": [52, 61, 64, 68, 70, 71, 75, 78, 83, 91, 58, 66, 73],
+        ...                       "class": ["A"] * 10 + ["B"] * 3})
+        >>> histogram(exams, x="score", group="class", bins=5, normalize=True)
+
     See Also:
         boxplot: the distributions of several groups side by side.
         bar: values per category, already counted.
@@ -422,26 +436,27 @@ def histogram(
     style = _style(locals())
     data, x = _values(data, x)
     _require('histogram', x=x)
-    values = sorted(v for v in _columns(data, {'x': x}, plain=True)['x'] if _is_number(v))
+    names = None if group is None else [str(g) for g in _resolve(data, group)]
+    columns = _columns(data, {'x': x} | ({'group': names} if names else {}), plain=True)
+    groups: dict[Any, list] = {}
+    for i, v in enumerate(columns['x']):
+        if _is_number(v):
+            groups.setdefault(names[i] if names else None, []).append(v)
+    values = sorted(v for vs in groups.values() for v in vs)
     edges = list(bins) if not isinstance(bins, int) else _even_edges(values, bins)
-    counts = [0] * (len(edges) - 1)
-    for v in values:
-        if edges[0] <= v <= edges[-1]:
-            counts[min(bisect.bisect_right(edges, v) - 1, len(counts) - 1)] += 1
+    widths = [hi - lo for lo, hi in zip(edges, edges[1:])]
+    density = normalize and max(widths) - min(widths) > 1e-9 * (edges[-1] - edges[0])
     name = _name(data, x)
-    return _chart({
-        # The axis ends on the outer bin edges, which ECharts labels in full: round them like the ticks.
-        'xAxis': {'type': 'value', 'min': edges[0], 'max': edges[-1], 'splitLine': {'show': False},
-                  'axisLabel': {'formatter': _NUMBER, 'hideOverlap': True}}
-                 | ({'name': name, 'nameLocation': 'middle', 'nameGap': 36} if name else {}),
-        'yAxis': {'type': 'value'},
-        'tooltip': {'trigger': 'item', 'formatter': JS(
-            "function (p) { var f = function (v) { return v.toLocaleString(undefined, {maximumFractionDigits: 3}); };"
-            " return f(p.value[0]) + ' – ' + f(p.value[1]) + '<br><b>' + p.value[2].toLocaleString() + '</b>'; }")},
-        'toolbox': _TOOLBOX,
-        'series': [{
-            'type': 'custom', 'name': name or 'count',
-            'data': [[lo, hi, n] for lo, hi, n in zip(edges, edges[1:], counts)],
+    series = []
+    for key, vs in (groups or {None: []}).items():
+        counts = [0] * len(widths)
+        for v in vs:
+            if edges[0] <= v <= edges[-1]:
+                counts[min(bisect.bisect_right(edges, v) - 1, len(counts) - 1)] += 1
+        heights = [n / (len(vs) or 1) / (w if density else 1) for n, w in zip(counts, widths)] if normalize else counts
+        series.append({
+            'type': 'custom', 'name': key if names else name or 'count',
+            'data': [[lo, hi, h] for lo, hi, h in zip(edges, edges[1:], heights)],
             'encode': {'x': [0, 1], 'y': 2},
             # Bars span their bin exactly, with a 1px gap; ECharts has no histogram series.
             'renderItem': JS(
@@ -449,8 +464,26 @@ def histogram(
                 " var a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), 0]);"
                 " return {type: 'rect', shape: {x: a[0] + 0.5, y: a[1], width: Math.max(b[0] - a[0] - 1, 0),"
                 " height: b[1] - a[1]}, style: api.style()}; }"),
-        }],
-    }, 1, style)
+        } | ({'itemStyle': {'opacity': 0.55}} if len(groups) > 1 else {}))
+    height = ("(p.value[2] * 100).toLocaleString(undefined, {maximumFractionDigits: 1}) + '%'" if normalize and not density
+              else 'f(p.value[2])')
+    return _chart({
+        # The axis ends on the outer bin edges, which ECharts labels in full: round them like the ticks.
+        'xAxis': {'type': 'value', 'min': edges[0], 'max': edges[-1], 'splitLine': {'show': False},
+                  'axisLabel': {'formatter': _NUMBER, 'hideOverlap': True}}
+                 | ({'name': name, 'nameLocation': 'middle', 'nameGap': 36} if name else {}),
+        'yAxis': {'type': 'value'} | ({'axisLabel': {'formatter': JS("function (v) { return Math.round(v * 100) + '%'; }")}}
+                                      if normalize and not density else {}),
+        'tooltip': {'trigger': 'item', 'formatter': JS(
+            "function (p) { var f = function (v) { return v.toLocaleString(undefined, {maximumFractionDigits: 3}); };"
+            + (" return p.marker + p.seriesName + '<br>' +" if names else " return")
+            + f" f(p.value[0]) + ' – ' + f(p.value[1]) + '<br><b>' + {height} + '</b>'; }}")},
+        # The axis name sits under the labels, where looks with a bottom legend put it: keep it in the grid.
+        **({'grid': {'outerBoundsContain': 'all'}} if name else {}),
+        'legend': {'show': len(series) > 1},
+        'toolbox': _TOOLBOX,
+        'series': series,
+    }, len(series), style)
 
 
 def boxplot(

@@ -631,3 +631,21 @@ def test_grid_keys_the_user_gave_stay_theirs():
 
 def test_palette_names_reverse_with_r_in_templates():
     assert bar(FRAME, x='day', y=['sales', 'costs'], palette='Viridis_r').options['color'] == palette('Viridis', 2, reverse=True)
+
+
+def test_histogram_groups_share_their_bins_and_overlap():
+    exams = pd.DataFrame({'score': [0, 1, 2, 3, 10, 2], 'class': ['A'] * 5 + ['B']})
+    chart = histogram(exams, x='score', group='class', bins=2)
+    a, b = chart.options['series']
+    assert (a['name'], b['name']) == ('A', 'B') and chart.options['legend']['show']
+    assert [r[:2] for r in a['data']] == [r[:2] for r in b['data']] == [[0, 5], [5, 10]]
+    assert [r[2] for r in a['data']] == [4, 1] and [r[2] for r in b['data']] == [1, 0]
+    assert a['itemStyle']['opacity'] < 1
+    assert 'itemStyle' not in histogram(exams, x='score', bins=2).options['series'][0]
+
+
+def test_histogram_normalizes_to_shares_or_to_a_density_on_unequal_bins():
+    shares = histogram(x=[0, 1, 2, 3], bins=2, normalize=True).options['series'][0]['data']
+    assert [r[2] for r in shares] == [0.5, 0.5]
+    density = histogram(x=[0, 1, 2, 9], bins=[0, 2, 10], normalize=True).options['series'][0]['data']
+    assert [r[2] for r in density] == [0.5 / 2, 0.5 / 8]  # areas are the shares
