@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from notecharts import Chart, JS, palette, bar, boxplot, line, pie, scatter
 
-LOOK = {"width": 640, "height": 400, "theme": "notecharts"}
+LOOK = {"width": 640, "height": 400, "theme": "light"}
 ACCENT, ACCENT2 = "#4766e5", "#f0a02b"   # the point; a second highlight when the point is a contrast
 GREY, DOWN = "#c5cad3", "#e8506b"        # context: everything that isn't the point; losses, shortfalls
 INK, MUTED = "#1c2230", "#687083"        # reference lines; source lines and secondary text
