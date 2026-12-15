@@ -638,3 +638,28 @@ def test_the_bundled_ffmpeg_encodes(monkeypatch):
 @slow
 def test_videos_default_to_one_pixel_per_css_pixel():
     assert len(gif_frames(Chart(OPTIONS, width=300, height=200).to_video('gif', duration=0.2))[0]) == 300 * 200 * 3
+
+
+@needs_browser
+def test_from_js_runs_an_example_and_writes_its_options_as_python():
+    from notecharts import from_js
+    code = from_js('''
+    option = {xAxis: {type: 'category', data: ['a', 'b']}, yAxis: {axisLabel: {formatter: function (v) { return v + ' kg'; }}},
+              series: [{type: 'bar', data: [1, 2], itemStyle: {color: new echarts.graphic.LinearGradient(0, 0, 0, 1,
+                        [{offset: 0, color: '#fff'}, {offset: 1, color: '#000'}])}}]};
+    echarts.registerMap('dot', {type: 'Feature', geometry: {type: 'Point', coordinates: [0, 0]}, properties: {}});
+    option.geo = {map: 'dot'};
+    myChart = echarts.init(document.getElementById('main'), 'dark');
+    myChart.setOption(option);
+    ''')
+    namespace = {}
+    exec(code.replace('nc.Chart(', 'chart = nc.Chart(', 1), namespace)
+    chart = namespace['chart']
+    assert chart.theme == 'echarts-dark' and chart.options['geo']['map']['type'] == 'Feature'
+    assert chart.options['yAxis']['axisLabel']['formatter'].js == "function (v) { return v + ' kg'; }"
+    assert chart.options['series'][0]['itemStyle']['color']['type'] == 'linear'
+    assert 'nc.Chart({"xAxis"' in from_js("{xAxis: {}, series: []}")
+    with pytest.raises(ValueError, match='fetches data from https://echarts.apache.org/examples/data/x.json'):
+        from_js("$.get(ROOT_PATH + '/data/x.json', function (data) { myChart.setOption({}); });")
+    with pytest.raises(ValueError, match='set no option'):
+        from_js('var x = 1;')
