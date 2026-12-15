@@ -34,3 +34,16 @@ def test_updating_with_options_keeps_the_size_and_theme():
     widget.update(new)
     assert widget.payload == json.loads(Chart(new)._arguments()[1])
     assert widget.chart.theme == 'ink' and widget.height == '300px'
+
+
+def test_every_click_calls_back_the_same_item_twice_included():
+    widget = Chart(OPTIONS).widget()
+    calls, callback = [], lambda click: calls.append(click['name'])
+    widget.on_click(callback)
+    click = {'seriesIndex': 0, 'seriesName': None, 'name': 'b', 'dataIndex': 1, 'value': 1}
+    for count in (1, 2):  # as the browser sends it: the same click, and the counter
+        widget.set_state({'clicked': click, '_clicks': count})
+    assert calls == ['b', 'b']
+    widget.on_click(callback, remove=True)
+    widget.set_state({'_clicks': 3})
+    assert calls == ['b', 'b']
