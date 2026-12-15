@@ -380,7 +380,8 @@ def test_unknown_keys_far_from_any_echarts_key_and_data_stay_quiet():
     with warnings.catch_warnings():
         warnings.simplefilter('error')
         Chart({'myExtension': 1, 'series': [{'type': 'wordCloud', 'shape': 'circle'},
-                                             {'type': 'bar', 'data': [{'value': 1, 'itemstyle': {}}]}],
+                                             {'type': 'bar', 'data': [{'value': 1, 'itemstyle': {}}]},
+                                             {'type': 'line', 'color': '#e8506b'}],   # undocumented, works
                'dataset': {'source': [{'xaxis': 1}]},
                'baseOption': {'timeline': {}}, 'options': [{'title': {}}], 'media': [{'query': {}, 'option': {}}]})
 
