@@ -38,7 +38,7 @@ import random
 import pandas as pd
 from notecharts import Chart, JS, palette, line, scatter
 
-LOOK = {"width": 640, "height": 400, "theme": "notecharts"}
+LOOK = {"width": 640, "height": 400, "theme": "light"}
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 regions = {"North": [12, 14, 13, 17, 19, 22, 24, 23, 27, 29, 31, 34],
            "South": [10, 11, 12, 12, 13, 13, 15, 14, 15, 16, 16, 17],
@@ -62,7 +62,7 @@ ZOOM = [{"type": "inside"}]                              # + {"type": "slider"} 
 | Part | Add | Notes |
 |---|---|---|
 | `tooltip` | always | `"trigger": "axis"` for line, bar and candlestick, so one hover reads every series at that x; the default `"item"` for scatter, pie and everything else. `confine` keeps it inside narrow notebook cells, and `"order": "valueDesc"` lists the biggest series first. |
-| `toolbox` | interactive charts | `saveAsImage` at 3× gives a crisp PNG, `dataView` shows the numbers as a table, and `restore` undoes zoom. Line and bar add `"magicType": {"type": ["line", "bar", "stack"]}`. Exports leave the toolbox out. |
+| `toolbox` | interactive charts | `saveAsImage` at 3× gives a crisp PNG, `dataView` shows the numbers as a table, and `restore` undoes zoom. Exports leave the toolbox out. |
 | `dataZoom` | x axes with about 30+ points | Start with `inside` alone: wheel or pinch zoom, and drag to pan, with nothing added to the chart. Add `{"type": "slider"}` only when the data is long (hundreds of points, years of daily values), where readers need the overview strip to see where they are; it costs about 60 px of height. A scatter zooms both axes: `[{"type": "inside", "xAxisIndex": 0}, {"type": "inside", "yAxisIndex": 0}]`. Skip zoom for a dozen categories. |
 | `legend` | two or more series that can't be [named on the chart](../SKILL.md#rules) | `"type": "scroll"` keeps many entries on one row. Lines take [end labels](#annotate) instead; one series needs neither. |
 | `emphasis` | three or more lines or series | `"emphasis": {"focus": "series"}` fades the rest on hover, so one line can be followed through a tangle. |
@@ -302,7 +302,7 @@ Interaction works in the notebook and in HTML exports. Images keep only the firs
 ```python
 Chart({
     "tooltip": TOOLTIP | {"trigger": "axis", "order": "valueDesc", "axisPointer": {"type": "cross"}},
-    "toolbox": {"feature": TOOLBOX["feature"] | {"magicType": {"type": ["line", "bar", "stack"]}}},
+    "toolbox": TOOLBOX,
     "legend": {"top": 8, "type": "scroll"}, "grid": {"top": 48},   # twelve points: no zoom needed
     "xAxis": {"type": "category", "data": MONTHS, "boundaryGap": False}, "yAxis": {},
     "series": [{"type": "line", "name": n, "data": v, "emphasis": {"focus": "series"}}
@@ -329,7 +329,7 @@ Chart({
 
 ## Draw anything
 
-- **`pictorialBar`:** bars drawn with a symbol: repeated (`"symbolRepeat": True`) for unit charts, or a custom path (`"symbol": "path://..."`) for icons ([paper look](looks.md#paper)).
+- **`pictorialBar`:** bars drawn with a symbol: repeated (`"symbolRepeat": True`) for unit charts, or a custom path (`"symbol": "path://..."`) for icons ([ink look](looks.md#ink)).
 - **`custom` series:** `renderItem` is a JavaScript function, written with `JS`. It receives each data item and returns shapes (rect, circle, polygon, text, or a group of them) in pixel space via `api.coord`. The histogram template is one, and so is the [radial weather year](recipes.md#seattle-day-by-day).
 - **`graphic`:** free shapes and text at fixed positions, outside the data.
 
@@ -347,6 +347,8 @@ ECharts 6's published custom series (violin, contour, bar range, line range, seg
 |---|---|
 | `"canvas"` (default) | large data, effects, PNG and JPEG exports (always canvas) |
 | `"svg"` | crisp vector figures (`chart.save("fig.svg")`), small charts, many charts on one page (less memory) |
+
+A template's chart takes it afterwards, `bar(...).with_options(renderer="svg")`, and `set_defaults(renderer="svg")` sets it for every chart.
 
 ECharts-GL (3D, `scatterGL`) always draws with WebGL; see [api.md](api.md#3d-echarts-gl).
 

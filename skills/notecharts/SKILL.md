@@ -14,7 +14,7 @@ Copy this list into your notes and work through it for every chart someone else 
 1. **Explore, explain or show?** Exploring alone: a template, its defaults and tooltips are enough, and the [rules](#rules) still apply. Explaining: one point per chart, and as many charts as there are conclusions. Showing (a landing page, a post, a portfolio, a report's cover, "make it beautiful"): one point, and the chart is composed like a poster. Interaction (hover, zoom, a timeline) only helps where the reader will have the chart live, in a notebook or an HTML page, and needs more than one view; an image keeps only what's drawn.
 2. **Choose the chart** by the relationship the point is about ([below](#choose-the-chart)).
 3. **Find the pattern.** If the situation is in [patterns.md](references/patterns.md) (movers, gaps to a target, Likert scales, growth, forecasts, highlight one, small multiples, …), adapt its "but this" code.
-4. **Choose the look** by where the chart ends up ([looks.md](references/looks.md#choose-a-look)); when nothing is said, `"notecharts"` for exploring, and for the rest the look that suits the subject.
+4. **Choose the look** by where the chart ends up ([looks.md](references/looks.md#choose-a-look)); when nothing is said, `"light"` for exploring, and for the rest the look that suits the subject.
 5. **Compose it**, unless you are exploring: decide what dominates, what goes and what fills the frame ([how](references/looks.md#compose-the-chart)). A theme changes colours and fonts, never the form; thin lines on a labelled grid look like a monitoring dashboard in every look. Start from the nearest [recipe](references/recipes.md).
 6. **Build it.** A template when one fits; otherwise `Chart({...})` with [the baseline](references/features.md#the-baseline) and the [features](references/features.md) the point needs.
 7. **Render it and look at the image:** `chart.save("check.png")`, then open the PNG. Code that looks right still collides, hides the point or falls back to the wrong font ([what to check](references/looks.md#check-it-by-looking)).
@@ -112,7 +112,7 @@ line(runs, x="epoch", y="val_loss", group="run")          # one line per run
 bar(df, x="day", y=["sales", "costs"], stack=True)        # one series per y column
 bar(df.sort_values("sales"), x="day", y="sales", horizontal=True)
 scatter(penguins, x="bill_length", y="body_mass", group="species")  # z="depth" for 3D
-histogram(penguins, x="body_mass", bins=20)
+histogram(penguins, x="body_mass", group="species", normalize=True)   # shares, on shared bins
 boxplot(penguins, x="species", y="body_mass")
 heatmap(penguins.corr(numeric_only=True))                 # or a 2D array; or heatmap(df, x=..., y=..., value=...)
 pie({"Apples": 40, "Pears": 25})                         # or pie(df["fruit"].value_counts())
@@ -120,9 +120,9 @@ radar(axes=["speed", "quality", "cost"], values={"Alpha": [80, 70, 60], "Beta": 
 ```
 
 - **Data rule:** with `data` (a pandas or polars DataFrame, or a dict of columns), `x`/`y`/… are column names; without it, they are the values themselves. A Series, array or list as `data` is the values to draw (`histogram(df["price"])`, `bar(df["city"].value_counts())`), and `x` left out is the pandas index, or 0, 1, 2, …. A list of `y` columns makes one series each; a dict `{"Label": "column"}` names them. `bar` takes one row per bar: aggregate with `groupby` first.
-- **Shared keywords:** `title`, `palette`, `font`, `options` (deep-merged on top), plus every `Chart` keyword (`width`, `height`, `theme`, …). Templates default to `theme="notecharts"` and `width=700`.
+- **Shared keywords:** `title`, `palette` (a name, `"Viridis_r"` reversed, or a list), `options` (deep-merged on top; a `"series"` dict applies to every series), `theme`, `width` and `height`. Arguments past `x` and `y` are keyword-only.
 - **pandas `.plot`:** after `pd.options.plotting.backend = "notecharts"`, `df.plot(...)` returns the same templates' charts; unsupported pandas keywords raise.
-- **Beyond a template:** its `.options` are plain ECharts options. Print them, then extend them into `Chart(...)`.
+- **Later, or beyond a template:** `chart.with_options({...}, theme=..., renderer=...)` returns a copy with more options merged in, the same as `options=`. When a merge can't say it, `chart.to_python()` prints the `Chart(...)` call the template built, to edit.
 
 Every signature: [api.md](references/api.md#templates).
 
@@ -140,17 +140,17 @@ Chart({
     "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v.toLocaleString()")}},
     "series": [{"type": "bar", "encode": {"x": "day", "y": "sales"}, "name": "Sales"},
                {"type": "bar", "encode": {"x": "day", "y": "costs"}, "name": "Costs"}],
-}, width=700, height=400, theme="notecharts")
+}, height=400)
 ```
 
-`Chart(options, *, width="100%", height=500, theme="notecharts", renderer="canvas", pixel_ratio=None)`. Numbers are pixels. `pixel_ratio` defaults to the screen's in the notebook, 2 for images and 1 for videos. The chart displays as a cell's last expression or with `display(chart)`, and the options dict is never modified. Python values stand in for JSON, **recognised by type**:
+`Chart(options, *, width=None, height=None, theme=None, renderer=None, pixel_ratio=None)`: by default 700 × 500 px, `"light"`, `"canvas"` and `"auto"` (the screen's pixel ratio in the notebook, 2 for images and 1 for videos), unless `set_defaults(...)` at the top of the notebook changed them. Numbers are pixels. The chart displays as a cell's last expression or with `display(chart)`, and the options dict is never modified. Python values stand in for JSON, **recognised by type**:
 
 - pandas and polars DataFrames become row objects (for `dataset.source`, with `encode` picking columns by name); `df.reset_index()` keeps a pandas index.
 - numpy arrays and Series become lists; dates become ISO strings; NaN, inf, NaT and `pd.NA` become `null` (a gap); pandas periods and intervals become their text (`"2025-01"`, `"(0, 10]"`).
 - GeoJSON, GeoDataFrames and shapely shapes go **where the map name goes**: `"map": gdf`. There is no `registerMap`.
 - `JS("...")` is raw JavaScript for formatters, `renderItem` and other functions. It runs in the notebook: only trusted code.
 
-Prefer `dataset` + `encode` for DataFrames; plain `data` lists when items need their own style or label. Look keys up at <https://echarts.apache.org/en/option.html> (3D: <https://echarts.apache.org/en/option-gl.html>). Full API, maps, 3D and editor types: [api.md](references/api.md).
+Prefer `dataset` + `encode` for DataFrames; plain `data` lists when items need their own style or label. A near miss of an ECharts key (`"itemstyle"`) raises an `OptionWarning` naming the right one: fix it, since ECharts ignores unknown keys. Look keys up at <https://echarts.apache.org/en/option.html> (3D: <https://echarts.apache.org/en/option-gl.html>). Full API, maps, 3D and editor types: [api.md](references/api.md).
 
 ## Export and live charts
 
@@ -162,21 +162,21 @@ chart.save("chart.html")   # a whole page that embeds ECharts and the fonts, so 
 chart.save("chart.mp4")    # the animation, recorded: .gif, .mp4 or .webp; to_video() for bytes
 ```
 
-- **A social post** is `theme="studio"` laid out at half size with double the pixels: `width=540, height=675, pixel_ratio=2` saves 1080 × 1350 (4:5, the feed's largest format); `540 × 540` for a square. Type sizes: [looks.md](references/looks.md#studio).
+- **A social post** is `theme="studio"` laid out at half size with double the pixels: `width=540, height=675` and `.with_options(pixel_ratio=2)` save 1080 × 1350 (4:5, the feed's largest format); `540 × 540` for a square. Type sizes: [looks.md](references/looks.md#studio).
 - Images render in a local headless Chromium-based browser (`NOTECHARTS_BROWSER` picks one). With none installed (Colab, Docker, a server): `notecharts.install_browser(with_deps=True)` once; `with_deps` installs the system libraries Linux lacks with `apt-get`, and does nothing elsewhere.
 - **A video** records what the options animate: the entry, or a `timeline` with `autoPlay`, played once, then holds the end for a second. MP4 for slides and posts, GIF where only images go. It needs ffmpeg on `PATH` or `pip install "notecharts[video]"`. Details: [api.md](references/api.md#video).
 - The first render in a notebook needs internet (jsDelivr, Google Fonts); exports and saved pages cache both and then work offline.
-- A chart that follows a loop: `handle = display(display_id=True)`, then `handle.update(chart)` each step. A chart that animates between updates and reports clicks: `chart.widget()` (`pip install "notecharts[widget]"`). Details: [api.md](references/api.md#live-charts).
+- A chart that follows a loop: `handle = display(display_id=True)`, then `handle.update(chart)` each step. A chart that animates between updates and reports clicks (`w.on_click(callback)`): `chart.widget()` (`pip install "notecharts[widget]"`). Details: [api.md](references/api.md#live-charts).
 
 ## Styling
 
-- `theme=`: a look, `"notecharts"` (the default) and `"notecharts-dark"`, `"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`; stock ECharts `"light"` or `"dark"`; or a theme dict. Each look brings its own Google Font. Choosing, adapting and designing looks: [looks.md](references/looks.md).
-- `palette("Viridis", 5)` gives colours for `"color"`; `gradient("Plasma")` a gradient for any single colour option. `browse_palettes()` shows all 185.
-- Any `fontFamily` loads from Google Fonts: `"textStyle": {"fontFamily": "Inter"}`, or `font="Inter"` on templates.
+- `theme=`: a look, `"light"` (the default) and `"dark"`, `"editorial"`, `"academic"`, `"ink"`, `"ink-dark"`, `"studio"`; ECharts' stock `"echarts"` or `"echarts-dark"`; or a theme dict, such as `theme("light", font="Inter", colors="Set2")`, which adjusts a look. Each look brings its own Google Font. Choosing, adapting and designing looks: [looks.md](references/looks.md).
+- `palette("Viridis", 5)` gives colours for `"color"` (`palette("Set2")` a qualitative palette's own); `gradient("Plasma")` a gradient for any single colour option. `browse_palettes()` shows all 185.
+- Any `fontFamily` loads from Google Fonts: `"textStyle": {"fontFamily": "Inter"}` for one chart, or `theme("light", font="Inter")` for a whole look.
 
 ## Converting ECharts JavaScript examples
 
-Copy the `option = {...}` object and translate the JavaScript syntax only; never rename current keys:
+`from_js("...")` does it for you: paste the whole example and it returns the `Chart(...)` code (it runs the JavaScript, without network access, so check any `JS` function that reads a variable from outside itself). By hand, copy the `option = {...}` object and translate the JavaScript syntax only; never rename current keys:
 
 | JavaScript | Python |
 |---|---|
@@ -184,7 +184,7 @@ Copy the `option = {...}` object and translate the JavaScript syntax only; never
 | `function (p) { ... }`, `p => ...` | `JS("function (p) { ... }")` |
 | `new echarts.graphic.LinearGradient(0, 0, 0, 1, [...])` | `{"type": "linear", "x": 0, "y": 0, "x2": 0, "y2": 1, "colorStops": [...]}` or `gradient(...)` |
 | `echarts.registerMap('HK', geoJson)` + `map: 'HK'` | `"map": geo_json` |
-| `myChart.setOption(option)` | `Chart(option)` |
+| `myChart.setOption(option)` | `Chart(option)`; the reverse, for a web page, is `chart.to_js()` |
 | data computed in JS loops | compute it in Python, pass lists, arrays or DataFrames |
 | `myChart.on(...)`, `setInterval`, `dispatchAction` | no equivalent; keep the declarative part ([what's not available](references/features.md#not-available-from-python)) |
 

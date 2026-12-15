@@ -4,19 +4,19 @@ Fourteen finished charts, no two with the same form. Each combines a pattern ([p
 
 | Recipe | Shows | Form | Look |
 |---|---|---|---|
-| [Traffic in layers](#traffic-in-layers) | a total and its parts over time | stacked areas, edge to edge | notecharts-dark, own background |
+| [Traffic in layers](#traffic-in-layers) | a total and its parts over time | stacked areas, edge to edge | dark, own background |
 | [Annotated line](#annotated-line) | what changed, and why | line with events and levels | editorial |
-| [Neon donut](#neon-donut) | parts of a whole, few of them | donut with gradients and glow | notecharts-dark |
+| [Neon donut](#neon-donut) | parts of a whole, few of them | donut with gradients and glow | dark |
 | [Fuel economy ridges](#fuel-economy-ridges) | a distribution shifting over years | ridgeline | notecharts, warm surface |
 | [Seattle, day by day](#seattle-day-by-day) | a yearly cycle, two measures | radial bars and bubbles | studio |
 | [Simpson's paradox](#simpsons-paradox) | a trend that reverses by group | scatter, fits and bands, two panels | academic |
 | [Where the money goes](#where-the-money-goes) | a whole split in stages | sankey | notecharts |
-| [Hours of daylight](#hours-of-daylight) | a span changing over the year | areas from night to day | paper |
+| [Hours of daylight](#hours-of-daylight) | a span changing over the year | areas from night to day | ink |
 | [Seats in parliament](#seats-in-parliament) | parts against a threshold | one dot per seat | editorial |
 | [Route to chaos](#route-to-chaos) | structure in 90,000 points | point cloud over a linked panel | academic |
 | [Tile map](#tile-map) | where, with equal regions | map from GeoJSON | editorial |
-| [Dependency network](#dependency-network) | who depends on whom | force-directed graph | notecharts-dark |
-| [Income race](#income-race) | an overtaking, in order | two-line race, recorded as MP4 | notecharts-dark |
+| [Dependency network](#dependency-network) | who depends on whom | force-directed graph | dark |
+| [Income race](#income-race) | an overtaking, in order | two-line race, recorded as MP4 | dark |
 | [Noise cloud in 3D](#noise-cloud-in-3d) | a field in three dimensions | scatter3D, sliced | studio |
 
 ## Setup
@@ -44,7 +44,7 @@ def source(text, color="#666666", font="Libre Franklin"):
 
 ## Traffic in layers
 
-**Pattern:** a total and what it is made of, from noisy monitoring data. **Look:** `notecharts-dark` with its own night background, in Space Grotesk. **Features:** stacked areas, horizontal gradients, `markLine` and `markPoint` as value tags, a rich-text headline.
+**Pattern:** a total and what it is made of, from noisy monitoring data. **Look:** `dark` with its own night background, in Space Grotesk. **Features:** stacked areas, horizontal gradients, `markLine` and `markPoint` as value tags, a rich-text headline.
 
 - The same data as six thin lines over a grid is a monitoring panel. What changes it is the form, before any colour: filled shapes that run edge to edge, one number many times larger than the rest, and two tagged values in place of a y axis. The tags are the two numbers the headline divides, so the claim can be checked.
 - The data is edited before it is styled. Half-minute medians remove the sensor jitter, and three operations too small to see join the bottom layer, whose name says so. The total stays whole.
@@ -109,7 +109,7 @@ Chart({
                        "label": {"formatter": "{b}", "fontSize": 15, "fontWeight": 600, "color": "#ffffff"},
                        "data": [{"name": f"{total[t]:.0f} ops/s", "coord": [t, total[t] + 5]} for t in (calm, peak)]}},
     ],
-}, theme="notecharts-dark", width=760, height=460)
+}, theme="dark", width=760, height=460)
 ```
 
 ## Annotated line
@@ -161,7 +161,7 @@ Chart({
 
 ## Neon donut
 
-**Pattern:** parts of a whole, with few parts. **Look:** `notecharts-dark`. **Features:** a gradient and a glow per slice from one palette, rich-text labels, the total in the centre.
+**Pattern:** parts of a whole, with few parts. **Look:** `dark`. **Features:** a gradient and a glow per slice from one palette, rich-text labels, the total in the centre.
 
 - Three colours per slice, one palette call each: a lightened top left, a darkened bottom right and a translucent glow. The shift is small (±0.15), so each slice keeps its own hue and the ring reads as lit from one side.
 - Each fact appears once: shares on the labels, amounts in the tooltip, the total in the centre. The centre text is a `graphic` at the ring's own centre point, so it is centred exactly.
@@ -194,7 +194,7 @@ Chart({
         "text": f"{{n|${total / 1000:.1f}M}}\n{{c|in {n} funds}}", "align": "center", "verticalAlign": "middle", "rich": {
             "n": {"fontSize": 42, "fontWeight": 700, "fill": "#e4e7ec", "fontFamily": "Google Sans", "align": "center"},
             "c": {"fontSize": 14, "fill": "#9ca3af", "fontFamily": "Google Sans", "align": "center", "padding": [4, 0, 0, 0]}}}}],
-}, theme="notecharts-dark", width=700, height=500)
+}, theme="dark", width=700, height=500)
 ```
 
 ## Fuel economy ridges
@@ -400,7 +400,7 @@ Chart({
 
 ## Hours of daylight
 
-**Pattern:** a span that changes through the year. **Look:** paper. **Features:** areas painted from dark to light over an ink plot, paper's grey ramp as an ordered scale, two measured days, a rich-text headline.
+**Pattern:** a span that changes through the year. **Look:** ink. **Features:** areas painted from dark to light over an ink plot, ink's grey ramp as an ordered scale, two measured days, a rich-text headline.
 
 - The shape is the chart: a lens of paper cut out of the night. Ink, three greys and paper run in order from night through the three twilights to day, which is what a monochrome ramp is for. In June the ink disappears, because the sky never gets fully dark.
 - The accent marks only the two days that the headline divides. Their lengths are written on them, so the ratio can be checked.
@@ -452,7 +452,7 @@ Chart({
                                 for i, side in ((longest, "right"), (shortest, "left"))]}},
     ],
     "graphic": [source("SUNRISE TO SUNSET, GMT ALL YEAR · THE GREYS ARE CIVIL, NAUTICAL AND ASTRONOMICAL TWILIGHT", MUTED, "Oswald") | {"left": 32}],
-}, theme="paper", width=760, height=640)
+}, theme="ink", width=760, height=640)
 ```
 
 ## Seats in parliament
@@ -608,7 +608,7 @@ Chart({
 
 ## Dependency network
 
-**Pattern:** who depends on whom, with the load-bearing nodes made big. **Look:** `notecharts-dark` in Montserrat. **Features:** a force-directed `graph`, `categories` styled from one palette, `emphasis.focus: "adjacency"`, roam and drag.
+**Pattern:** who depends on whom, with the load-bearing nodes made big. **Look:** `dark` in Montserrat. **Features:** a force-directed `graph`, `categories` styled from one palette, `emphasis.focus: "adjacency"`, roam and drag.
 
 - Node area grows with the number of dependents (`symbolSize` is a diameter, so it takes the square root), and the reversed palette gives the brightest colour to the arrays family everything leans on. Utilities, the most numerous, take the dimmest and recede.
 - Every node has a lighter, desaturated rim from the same palette call: on a dark surface it separates touching nodes better than a border in the background colour.
@@ -657,12 +657,12 @@ Chart({
         "lineStyle": {"color": "source", "opacity": 0.5, "curveness": 0.1},
         "emphasis": {"focus": "adjacency", "label": {"show": True}, "lineStyle": {"width": 2.5, "opacity": 1}},
     }],
-}, theme="notecharts-dark", width=760, height=700)
+}, theme="dark", width=760, height=700)
 ```
 
 ## Income race
 
-**Pattern:** an overtaking, told in the order it happened. **Look:** `notecharts-dark`. **Features:** a line race (a long `animationDuration`), end labels whose values count as the lines draw (`valueAnimation`), a palette pair, recorded as MP4.
+**Pattern:** an overtaking, told in the order it happened. **Look:** `dark`. **Features:** a line race (a long `animationDuration`), end labels whose values count as the lines draw (`valueAnimation`), a palette pair, recorded as MP4.
 
 - Two lines and nothing else: the title names both countries, so any other line would be a distraction. End labels name them and carry the value, so there is no legend.
 - The two colours come from one diverging palette (`BlueOrange8`), so they read as a pair of opposites.
@@ -698,7 +698,7 @@ race = Chart({
         "endLabel": {"show": True, "valueAnimation": True, "color": color, "fontWeight": 600,
                      "formatter": JS("p => p.seriesName + '  $' + (p.value[1] / 1000).toFixed(1) + 'k'")},
     } for name, color in [("Russia", ACCENT2), ("Poland", ACCENT)]],
-}, theme="notecharts-dark", width="720px", height="540px", pixel_ratio=2)
+}, theme="dark", width="720px", height="540px", pixel_ratio=2)
 race.save("income-race.mp4")
 race
 ```

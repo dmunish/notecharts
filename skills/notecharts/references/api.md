@@ -2,7 +2,7 @@
 
 Everything notecharts exports, and how it treats the options you give it. What to draw, how it looks and which ECharts features carry it are in [patterns.md](patterns.md), [looks.md](looks.md) and [features.md](features.md). This file is the library itself.
 
-**Contents:** [Chart](#chart) · [Python values](#python-values-in-options) · [JS](#js) · [templates](#templates) · [colour](#colour) · [themes](#themes) · [maps](#maps) · [3D](#3d-echarts-gl) · [export](#export) · [video](#video) · [live charts](#live-charts) · [editor support](#editor-support) · [size and speed](#size-and-speed) · [problems](#problems)
+**Contents:** [Chart](#chart) · [Python values](#python-values-in-options) · [JS](#js) · [templates](#templates) · [colour](#colour) · [themes](#themes) · [maps](#maps) · [3D](#3d-echarts-gl) · [export](#export) · [charts as code](#charts-as-code) · [video](#video) · [live charts](#live-charts) · [editor support](#editor-support) · [size and speed](#size-and-speed) · [problems](#problems)
 
 ## Setup
 
@@ -11,7 +11,7 @@ The examples use these frames.
 ```python
 import numpy as np
 import pandas as pd
-from notecharts import Chart, JS, Option, palette, gradient, browse_palettes
+from notecharts import Chart, JS, Option, palette, gradient, browse_palettes, theme, set_defaults
 from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, radar
 
 rng = np.random.default_rng(0)
@@ -32,19 +32,35 @@ penguins["flipper"] = (150 + penguins["mass"] * 0.012 + rng.normal(0, 4, 120)).r
 
 ## Chart
 
-`Chart(options, *, width="100%", height=500, theme="notecharts", renderer="canvas", pixel_ratio=None)`
+`Chart(options, *, width=None, height=None, theme=None, renderer=None, pixel_ratio=None)`, where `None` is the default: 700 × 500 px, `"light"`, `"canvas"` and `"auto"`, unless [`set_defaults`](#defaults-for-every-chart) changed them.
 
 | Argument | Meaning |
 |---|---|
 | `options` | the ECharts option dict, as in <https://echarts.apache.org/en/option.html>. Copied, never modified. |
-| `width`, `height` | CSS sizes: numbers are pixels, strings pass through (`"100%"`, `"60vh"`). Exports need pixel numbers. |
-| `theme` | a built-in look (`"notecharts"`, `"notecharts-dark"`, `"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`), stock `"light"` or `"dark"`, or an ECharts theme dict. See [themes](#themes). |
+| `width`, `height` | CSS sizes: numbers are pixels, strings pass through (`"100%"` fills the cell, `"60vh"`). Exports need pixel numbers. |
+| `theme` | a built-in look (`"light"`, `"dark"`, `"editorial"`, `"academic"`, `"ink"`, `"ink-dark"`, `"studio"`), ECharts' stock `"echarts"` or `"echarts-dark"`, or an ECharts theme dict, such as one from `theme()`. See [themes](#themes). |
 | `renderer` | `"canvas"` (default; fastest with large data) or `"svg"` (vector exports, crisp text). |
-| `pixel_ratio` | pixel density. By default the screen's own in the notebook, 2 for PNG/JPEG and the toolbox's `saveAsImage`, and 1 for videos, whose every frame costs time in proportion to its pixels. A number applies everywhere: 3 for print, 2 for crisp video. |
+| `pixel_ratio` | pixel density. `"auto"`: the screen's own in the notebook, 2 for PNG/JPEG and the toolbox's `saveAsImage`, and 1 for videos, whose every frame costs time in proportion to its pixels. A number applies everywhere: 3 for print, 2 for crisp video. |
 
-A bad `theme`, `renderer` or image format raises `ValueError` listing the allowed values; options that aren't a dict raise `TypeError`. Attributes: `chart.options` (the plain, JSON-ready copy), `width`, `height`, `theme`, `renderer`, `pixel_ratio`. Each can be set afterwards: `chart.width = 600`.
+A bad `theme`, `renderer` or image format raises `ValueError` listing the allowed values; options that aren't a dict raise `TypeError`. A key that is a near miss of an ECharts key (`"itemstyle"`, `"symbolsize"`, a series `"type": "lines"` for `"line"`) raises an `OptionWarning` that names the key ECharts knows, since ECharts ignores unknown keys silently; other unknown keys pass. Attributes: `chart.options` (the plain, JSON-ready copy), `width`, `height`, `theme`, `renderer`, `pixel_ratio`. Each can be set afterwards: `chart.width = 600`. `repr(chart)` sums it up: `<Chart bar×2, line · 700×500 · theme 'light'>`.
 
 A chart displays as a cell's last expression; elsewhere, use `display(chart)`. It resizes with its container.
+
+**`chart.with_options(options=None, *, width, height, theme, renderer, pixel_ratio)`** returns a copy with more options merged in (the same deep merge as a template's `options=`) or other settings. The chart itself never changes, so one already shown stays as it was. A template's layout runs again, so a title added later gets its room.
+
+```python
+base = bar(week, x="day", y="sales")
+base.with_options({"title": {"text": "Sales"}}, theme="dark", renderer="svg")
+```
+
+### Defaults for every chart
+
+`set_defaults(*, width, height, theme, renderer, pixel_ratio)` sets what every chart made afterwards takes, unless it gives its own: once at the top of a notebook instead of on every call. Each call changes only what it names; `set_defaults()` restores the built-in ones. Only appearance can be set, never bins or axis types, so a cell means the same in any notebook.
+
+```python
+set_defaults(theme="academic", width=600, height=360)
+set_defaults()
+```
 
 ```python
 from IPython.display import display
@@ -80,7 +96,7 @@ Chart({
     "yAxis": [{"scale": True}, {"splitLine": {"show": False}}],
     "series": [{"type": "line", "encode": {"x": "date", "y": "close"}, "showSymbol": False},
                {"type": "bar", "encode": {"x": "date", "y": "volume"}, "yAxisIndex": 1, "itemStyle": {"opacity": 0.3}}],
-}, width=700, height=360, theme="notecharts")
+}, height=360)
 ```
 
 Without `encode`, ECharts maps the first column to the category axis and each later column to a series, in order. Several datasets: `"dataset": [{"source": a}, {"source": b}]` and `"datasetIndex": 1` on a series.
@@ -93,7 +109,7 @@ Chart({
     "xAxis": {"scale": True, "name": "bill (mm)", "nameLocation": "middle", "nameGap": 30},
     "yAxis": {"scale": True, "name": "mass (g)"},
     "series": [{"type": "scatter", "data": penguins[["bill", "mass"]].to_numpy()}],
-}, width=500, height=340, theme="notecharts")
+}, width=500, height=340)
 ```
 
 ## JS
@@ -107,7 +123,7 @@ Chart({
     "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v")}},
     "series": [{"type": "bar", "data": week["sales"] - week["costs"],
                 "itemStyle": {"color": JS("p => p.value < 40 ? '#e8506b' : '#4766e5'")}}],   # never red against green
-}, width=500, height=300, theme="notecharts")
+}, width=500, height=300)
 ```
 
 - String templates often do the job without JavaScript: `"{b}: {c} ({d}%)"`, `"{value} °C"`.
@@ -133,12 +149,12 @@ line(runs, x="step", y="reward", group="seed")              # one series per see
 |---|---|---|
 | `bar` | `bar(data, x, y, *, group, stack=False, horizontal=False)` | `stack=True` piles series; `horizontal=True` puts the first category on top. One row per bar: a repeated `x` (per `group`) raises `ValueError`, so aggregate first, `df.groupby("day", as_index=False)["sales"].sum()`. |
 | `line` | `line(data, x, y, *, group)` | The x axis follows the data: numbers get a value axis, dates a time axis, anything else categories (pandas periods too). Dense lines drop their dots and vertical grid; a point with gaps on both sides keeps its dot, through a `symbol` function, unless `options` sets `symbol`, `showSymbol` or `connectNulls`. |
-| `scatter` | `scatter(data, x, y, z=None, *, group)` | Axes fit the data, not zero. With `z`, a 3D scatter. |
-| `histogram` | `histogram(data, x, *, bins=20)` | Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. |
+| `scatter` | `scatter(data, x, y, *, z, group)` | Axes fit the data, not zero. With `z`, a 3D scatter. |
+| `histogram` | `histogram(data, x, *, group, bins=20, normalize=False)` | Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. `group=` overlaps two or three groups, translucent, on shared bins (past three, `boxplot`). `normalize=True` draws each bin's share of its group, so groups of different sizes compare; unequal `bins` give density instead, share per unit of `x`. |
 | `boxplot` | `boxplot(data, x, y)` | Linear-interpolation quartiles, whiskers at 1.5 IQR, outliers as points. One box per `x` group or per `y` column; one with only missing values leaves its slot empty. |
-| `heatmap` | `heatmap(data, x, y, value)` | Or a whole matrix as `data`: `df.corr()`, labelled by its columns and index (a polars frame has none, so its rows are numbered), or a 2D array or a list of rows, numbered from 0. Label an array with `pd.DataFrame(matrix, index=labels, columns=labels)`. Values on both sides of zero get a diverging scale centred on zero, where it fades to the theme's background; otherwise the theme's sequential scale. Up to 200 cells are labelled. |
+| `heatmap` | `heatmap(data, x, y, *, value)` | Or a whole matrix as `data`: `df.corr()`, labelled by its columns and index (a polars frame has none, so its rows are numbered), or a 2D array or a list of rows, numbered from 0. Label an array with `pd.DataFrame(matrix, index=labels, columns=labels)`. Values on both sides of zero get a diverging scale centred on zero, where it fades to the theme's background; otherwise the theme's sequential scale. Up to 200 cells are labelled. |
 | `pie` | `pie(data, names, values)` | Or a dict, `pie({"name": value})`, or a Series, `pie(df["col"].value_counts())`. |
-| `radar` | `radar(data, axes, names, values, max)` | One polygon per row; `max` is a number, a list or `{"axis": max}`. |
+| `radar` | `radar(data, *, axes, names, values, max)` | One polygon per row; `max` is a number, a list or `{"axis": max}`. |
 
 ```python
 line(history, x="epoch", y=["loss", "val_loss"], title="Training")
@@ -153,7 +169,7 @@ pie({"Yes": 62, "No": 30, "Unsure": 8})
 radar(axes=["speed", "power", "skill"], values={"A": [7, 5, 9], "B": [6, 8, 4]}, max=10)
 ```
 
-**Shared keywords**, on every template: `title`; `palette` (a name, a list of colours, or `palette()` keywords as a dict: `{"palette": "Viridis", "reverse": True}`); `font`; `options`; and every `Chart` keyword. Templates default to `theme="notecharts"` and `width=700`.
+**Shared keywords**, on every template: `title`; `palette` (a name, `"Viridis_r"` reversed, or a list of colours); `options`; `theme`, `width` and `height`, as on `Chart`. A font is part of a look: `theme=theme("light", font="Inter")`. The renderer and pixel ratio are drawing settings: `.with_options(renderer="svg")`, or `set_defaults`. Arguments past `x` and `y` (`names` and `values` on `pie`) are keyword-only.
 
 **`options` adjusts a template.** It is deep-merged on top: dicts merge key by key, anything else replaces. One extra rule: a `"series"` dict applies to every series (a list replaces them).
 
@@ -162,13 +178,12 @@ bar(week, x="day", y=["sales", "costs"],
     options={"series": {"label": {"show": True, "position": "top"}}, "yAxis": {"name": "USD"}})
 ```
 
-**Beyond a template,** take its options, edit them, and build a `Chart`:
+**Later, or beyond a template:** `with_options` merges the same way into a copy, so `bar(d, options=o)` and `bar(d).with_options(o)` are the same chart. When a merge can't say it, such as one series' own change, `chart.to_python()` prints the `Chart(...)` call the template built, to copy into a cell and edit:
 
 ```python
 chart = line(prices, x="date", y="close")
-options = chart.options                                    # plain dicts and lists
-options["series"][0]["markLine"] = {"data": [{"type": "average", "name": "Average"}]}
-Chart(options, width=700, height=400, theme="notecharts")
+chart.with_options({"series": {"markLine": {"data": [{"type": "average", "name": "Average"}]}}}, height=400)
+chart.to_python()                                          # Chart({...}, ...) as code
 ```
 
 **pandas' `.plot`** builds the same templates once notecharts is its backend:
@@ -188,29 +203,29 @@ week.set_index("day").plot.bar(y=["sales", "costs"], stacked=True, title="Sales 
 
 As in the templates, the index is the x axis (or the slice names) unless `x` is given; `y` defaults to every numeric column. `title`, `stacked`, `color`, `legend`, `xlabel`, `ylabel`, `bins` and `by` translate; template keywords (`theme`, `options`, `palette`, …) pass through; any other pandas keyword raises `TypeError`. `df.hist(column=...)` and `df.boxplot()` work too.
 
-Templates add only what a theme can't: the dataset, encodings, axis types, the tooltip trigger, a toolbox (save at 3×, restore; `bar` and `line` also switch line, bar and stack) and wheel zoom on `bar` and `line`. The look is the theme's, so `theme="light"` gives stock ECharts with the same data.
+Templates add only what a theme can't: the dataset, encodings, axis types, the tooltip trigger, a toolbox (save as image; `bar` and `line` also restore, the way back from their wheel zoom) and wheel zoom on `bar` and `line`. The look is the theme's, so `theme="echarts"` gives stock ECharts with the same data.
 
 ## Colour
 
-`palette(palette, n, *, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> list[str]` returns `n` CSS colours (`#rrggbb`, or `rgba()` below full opacity) for `color`, `visualMap.inRange.color` or any colour key.
+`palette(colors, n=None, *, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> list[str]` returns `n` CSS colours (`#rrggbb`, or `rgba()` below full opacity) for `color`, `visualMap.inRange.color` or any colour key.
 
-- `palette` is a name (case-insensitive), one colour, or a list of colours to blend between. Colours keep their opacity: `"#4e79a700"` is transparent, and a blend fades between opacities too.
-- Qualitative palettes (Tableau, Set2, Dark2, Bold, Safe) hand out their own colours in order, repeating past their size. Sequential and diverging ones (Viridis, Blues, RdBu) are sampled evenly, skipping 10% at each end, where they are near white or black.
+- `colors` is a name (case-insensitive; `_r` at the end runs it backwards, as in matplotlib: `"Viridis_r"`), one colour, or a list of colours to blend between. Colours keep their opacity: `"#4e79a700"` is transparent, and a blend fades between opacities too.
+- Qualitative palettes (Tableau, Set2, Dark2, Bold, Safe) hand out their own colours in order, repeating past their size; without `n`, all of them. A scale has no size of its own, so a sequential or diverging name needs `n`. Sequential and diverging ones (Viridis, Blues, RdBu) are sampled evenly, skipping 10% at each end, where they are near white or black.
 - `lighten` and `saturate` shift by −1 to 1; `alpha` multiplies each colour's opacity.
 
 ```python
-[palette("Viridis", 5), palette("Set2", 3), palette(["#003566", "#ffc300"], 5),
- palette("Magma", 4, reverse=True, lighten=0.2, alpha=0.8)]
+[palette("Viridis", 5), palette("Set2"), palette(["#003566", "#ffc300"], 5),
+ palette("Magma_r", 4, lighten=0.2, alpha=0.8)]
 ```
 
-`gradient(palette, *, horizontal=False, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> dict` is a five-stop linear gradient, top to bottom or left to right, for any single-colour option (`areaStyle.color`, `itemStyle.color`, `backgroundColor`). It is the dict form of JavaScript's `new echarts.graphic.LinearGradient(0, 0, 0, 1, [...])`; diagonal and radial gradients are dicts too (`{"type": "radial", "x": 0.5, "y": 0.5, "r": 0.5, "colorStops": [...]}`).
+`gradient(colors, *, horizontal=False, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> dict` is a five-stop linear gradient, top to bottom or left to right, for any single-colour option (`areaStyle.color`, `itemStyle.color`, `backgroundColor`). It is the dict form of JavaScript's `new echarts.graphic.LinearGradient(0, 0, 0, 1, [...])`; diagonal and radial gradients are dicts too (`{"type": "radial", "x": 0.5, "y": 0.5, "r": 0.5, "colorStops": [...]}`).
 
 ```python
 Chart({
     "xAxis": {"type": "time"}, "yAxis": {"scale": True}, "tooltip": {"trigger": "axis"},
     "series": [{"type": "line", "data": prices[["date", "close"]].to_numpy(), "showSymbol": False,
                 "areaStyle": {"color": gradient("Teal", alpha=0.5)}}],
-}, width=600, height=300, theme="notecharts")
+}, width=600, height=300)
 ```
 
 A chart's colour variants come from the same palette with different keywords, so they stay one set of hues:
@@ -225,7 +240,7 @@ A chart's colour variants come from the same palette with different keywords, so
 | the brightest colour for what matters | `reverse=True` | [dependency network](recipes.md#dependency-network) |
 | a ramp between your own colours | `palette(["#e9eff5", "#1f4e79"], 5)` | [tile map](recipes.md#tile-map) |
 
-`browse_palettes(palettes=None, *, n=6, mode="discrete", height=50, width=250)` shows all 185 palettes as swatches, or some (`browse_palettes(["Viridis", "Teal"], n=8)`), or a custom blend (`browse_palettes(["#003566", "#ffc300"])`); `mode="gradient"` shows strips. Clicking a swatch or name copies it.
+`browse_palettes(palettes=None, *, type=None, n=6, mode="discrete")` shows all 185 palettes as swatches, those of one kind (`type="sequential"`, `"diverging"` or `"qualitative"`), or some (`browse_palettes(["Viridis", "Teal"], n=8)`), or a custom blend (`browse_palettes(["#003566", "#ffc300"])`); `mode="gradient"` shows strips. Clicking a swatch or name copies it.
 
 | Colour encodes | Kind | Good choices |
 |---|---|---|
@@ -242,19 +257,18 @@ A theme sets defaults and options override them. The built-in looks, and how to 
 - `theme=` takes a name or any ECharts theme dict, such as JSON from the [Theme Builder](https://echarts.apache.org/en/theme-builder.html) (`theme=json.load(open("theme.json"))`).
 - A theme's top-level keys apply to the component or series type of that name: `"title"`, `"legend"`, `"categoryAxis"`, `"valueAxis"`, `"bar"`, `"line"`. `"gradientColor"` is the default sequential scale for `visualMap` and heatmaps.
 - A theme can't set a component's subtype (`legend.type: "scroll"`) or anything that differs per series (glow, hatching, which series is the point): those are options.
-- `THEMES` holds the built-in dicts. Start from one: dict union replaces whole top-level keys, so restate every key you change.
+- `theme(base="light", overrides=None, *, font=None, colors=None)` returns a copy of a look, as a dict, with its font, series colours or any key changed. `overrides` merges deeply, so a key you change keeps its siblings. `"echarts-dark"` is drawn by ECharts itself and has no dict to start from.
 
 ```python
-from notecharts.themes import THEMES
-
-base = THEMES["notecharts"]
-mine = base | {"color": palette("Bold", 8), "legend": base["legend"] | {"icon": "rect"}}
+mine = theme("light", {"legend": {"icon": "rect"}}, font="Inter", colors="Bold")
 bar(week, x="day", y=["sales", "costs"], title="Sales and costs", theme=mine)
 ```
 
+- `set_defaults(theme=mine)` uses it for every chart made afterwards.
+
 For one chart, set the option instead: `"backgroundColor": "transparent"` (for slides), `"color": [...]`.
 
-**Fonts:** every `fontFamily` in the options or theme loads from Google Fonts in weights 300–800 (`font="Inter"` on a template). A name containing a digit must be quoted (`"'Source Serif 4', serif"`), or canvas text falls back to 10 px. Choosing and pairing them: [looks.md](looks.md#fonts).
+**Fonts:** every `fontFamily` in the options or theme loads from Google Fonts in weights 300–800 (`theme(font="Inter")` for a whole look). A name containing a digit must be quoted (`"'Source Serif 4', serif"`), or canvas text falls back to 10 px. Choosing and pairing them: [looks.md](looks.md#fonts).
 
 ## Maps
 
@@ -272,7 +286,7 @@ Chart({
     "series": [{"type": "map", "map": regions, "aspectScale": 1, "layoutCenter": ["42%", "50%"], "layoutSize": 260,
                 "label": {"show": True, "color": "#1c2230", "backgroundColor": "#ffffff", "padding": [3, 6], "borderRadius": 4},
                 "data": [{"name": "North", "value": 80}, {"name": "South", "value": 35}, {"name": "East", "value": 60}]}],
-}, width=500, height=360, theme="notecharts")
+}, width=500, height=360)
 ```
 
 - A real map is the same code with a GeoJSON file (`json.load(open(...))`) or a GeoDataFrame: `"map": gdf`.
@@ -288,7 +302,7 @@ Chart({
     "tooltip": {},
     "series": [{"type": "scatter", "coordinateSystem": "geo", "symbolSize": JS("v => 4 * Math.sqrt(v[2])"),
                 "data": [[0.5, 1.5, 90], [1.4, 0.3, 40], [0.2, 0.6, 25]]}],
-}, width=500, height=360, theme="notecharts")
+}, width=500, height=360)
 ```
 
 ## 3D (ECharts-GL)
@@ -301,7 +315,7 @@ Chart({
     "grid3D": {}, "xAxis3D": {}, "yAxis3D": {}, "zAxis3D": {},
     "visualMap": {"show": False, "dimension": 2, "min": -2.5, "max": 2.5, "inRange": {"color": palette("Viridis", 7)}},
     "series": [{"type": "scatter3D", "data": points, "symbolSize": 5}],
-}, width=600, height=500, theme="notecharts")
+}, width=600)
 ```
 
 Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D points), `graphGL`, `lines3D`, `map3D`, `polygons3D`, `flowGL`. A finished one: [the noise cloud](recipes.md#noise-cloud-in-3d).
@@ -311,21 +325,37 @@ Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D point
 ```python
 chart = bar(week, x="day", y="sales", width=600, height=360)
 chart.save("sales.png")              # format from the suffix: .png, .jpg, .svg or .html
-chart.save("sales.svg")              # vector, for papers (best with renderer="svg")
+chart.with_options(renderer="svg").save("sales.svg")   # vector, for papers
 chart.save("sales.html")             # a whole page, ECharts and fonts inside: opens offline
 chart.save("figure", format="png")   # explicit format
 html = chart.to_html()               # <div> + <script>, for embedding in a page
+page = chart.to_html(page=True, inline=False)   # a small whole page that loads ECharts online
 chart.to_image("png")                # bytes; shows as an image as a cell's last expression
 ```
 
 - Exports use `width` and `height`, so give them in pixels. PNG and JPEG are scaled by `pixel_ratio`, 2 unless given: this one is 1200 × 720.
-- `.jpg` and `.jpeg` are the same format. A path without a suffix needs `format=`.
+- `.jpg` and `.jpeg` are the same format. A path without a suffix needs `format=`. `fps` and `duration` are only for videos: on an image they raise `TypeError`.
 - Images take the background from the option or theme, switch animation off and leave the toolbox out.
 - Exports run the chart in a local headless Chromium-based browser: `$NOTECHARTS_BROWSER`, then the one `install_browser()` downloaded, then browsers on `PATH`, then known install locations (Chrome, Edge, Brave, Chromium, Vivaldi, Opera and others, their beta channels, Snap, Flatpak, Playwright and Puppeteer), skipping any that can't render headless (Edge 158 on Windows can't). The browser stays open between exports and closes after a minute without one. On a machine with none (Colab, Docker, a server), `notecharts.install_browser()` downloads Google's Chrome headless shell once (about 120 MB) into notecharts' cache; run it again to update it. On Linux it may need system libraries too: `install_browser(with_deps=True)` installs the missing ones with `apt-get` first (as root or with password-free `sudo`, as on Colab and in Docker; elsewhere it does nothing), and when it can't, or without it, `install_browser()`'s error prints the `apt-get` command to run yourself.
 
 - The libraries and Google Fonts are downloaded once into a local cache, so exports then work offline.
-- A saved `.html` is a complete page with ECharts and the fonts embedded (1.5–2.5 MB), so it opens anywhere without internet. `to_html()` is a fragment that loads them from jsDelivr and Google Fonts.
+- A saved `.html`, or `to_html(page=True)`, is a complete page with ECharts and the fonts embedded (1.5–2.5 MB), so it opens anywhere without internet. `to_html()` is a fragment that loads them from jsDelivr and Google Fonts. `inline=` picks either way for either one.
 - `NOTECHARTS_OFFLINE=1` (in a notebook: `%env NOTECHARTS_OFFLINE=1`) makes `to_html()` and notebook charts embed them too, for machines without internet. Each chart then carries 1.5–2.5 MB.
+
+## Charts as code
+
+Three methods move a chart between the notebook, Python code and ECharts' own JavaScript. Each returns the code as a string that notebooks show highlighted.
+
+- `chart.to_python(data=False)` is the `Chart(...)` call that draws the chart: the options a template built, and only the settings that differ from the built-in defaults. Long `data` and `source` tables show three rows and a comment; `data=True` writes them all.
+- `chart.to_js()` is the same chart for ECharts alone, for a web page: `echarts.init`, `registerMap` and `registerTheme` for what notecharts did itself, and `setOption`. `JS` values come out as the functions they are.
+- `from_js(js)` turns an ECharts example in JavaScript (the gallery, the docs, a web page) into the Python code that draws it. It runs the code, in the export browser with no network, and keeps the first `setOption`. Functions come back in `JS("...")`; one that reads a variable from outside itself won't find it, so check them.
+
+```python
+from notecharts import from_js
+
+bar(week, x="day", y="sales").to_python()
+from_js("option = {xAxis: {data: ['a', 'b']}, yAxis: {}, series: [{type: 'bar', data: [3, 5]}]};")
+```
 
 ## Video
 
@@ -351,7 +381,7 @@ bar(week, x="day", y="sales", width=600, height=360).to_video("webp", duration=3
 - `to_video(format="gif", fps=25, duration=None)`. Without `duration` it records until nothing moves any more, a playing timeline has reached its last period, and then a second of the finished chart, so a looping GIF can be read. A longer `duration` holds the end longer; a shorter one cuts it.
 - A timeline plays once (`loop` is ignored). Endless motion, such as `effectScatter` ripples or ECharts-GL's `autoRotate`, needs a `duration`: without one the recording stops after 60 s with an error saying so.
 - Which format: **MP4** for slides, social posts and pages (H.264, plays everywhere video does, the smallest by far). **GIF** where only images go: READMEs, chat, email (256 colours a frame; fine for flat colours, banded on gradients and glows). **WebP** for the web and GitHub: lossless and smaller than GIF, but not every app plays it.
-- Frames come from the same browser as images, at `width` × `height` scaled by `pixel_ratio` (1 unless given; `pixel_ratio=2` for slides, at about twice the recording time), with the canvas renderer and without the toolbox. A transparent background becomes white, because GIF has no partial transparency and MP4 none at all.
+- Frames come from the same browser as images, at `width` × `height` scaled by `pixel_ratio` (1 unless given; `.with_options(pixel_ratio=2)` for slides, at about twice the recording time), with the canvas renderer and without the toolbox. A transparent background becomes white, because GIF has no partial transparency and MP4 none at all.
 - A video is the same file every time: the chart runs on a clock notecharts steps, not on real time, so a slow machine takes longer but records the same frames. Recording costs about 20–40 ms a frame that changed; frames where nothing moved cost almost nothing.
 - Encoding uses ffmpeg: the first one with the format's encoder, on `PATH` first (Colab, most Linux images and conda have one), else the one `pip install "notecharts[video]"` installs. `pip install "notecharts[all]"` installs it with the widget.
 
@@ -383,14 +413,15 @@ for step in range(0, 200, 10):
 
 ```python
 w = line(prices, x="date", y="close").widget()   # show w as a cell's last expression
-w.update({**w.chart.options, "series": [{**w.chart.options["series"][0], "areaStyle": {}}]})
+w.update(w.chart.with_options({"series": {"areaStyle": {}}}))
 w.update(bar(week, x="day", y="sales"))           # a Chart replaces size, theme and all
 w.clicked                                         # the last click, or None
+w.on_click(lambda click: print(click["name"]))    # runs on every click, the same bar twice too
 ```
 
 - `update(options)` keeps the widget's size, theme and renderer; `update(chart)` takes the chart's.
 - The new options replace the old ones (`notMerge`), and ECharts animates between them. Give the series the same `id` and `"universalTransition": True` to morph one chart type into another, such as bars into a pie.
-- `clicked` is `{"seriesIndex", "seriesName", "name", "dataIndex", "value"}`. `seriesName` is `None` for a series without a `name`.
+- `clicked` is `{"seriesIndex", "seriesName", "name", "dataIndex", "value"}`. `seriesName` is `None` for a series without a `name`. `on_click(callback)` calls the callback with it on every click, including a second click on the same item, which leaves `clicked` unchanged; `on_click(callback, remove=True)` stops it.
 - `w.chart` is the `Chart` shown now.
 - A widget is drawn by the kernel: a notebook reopened without running it, or exported to HTML, shows no chart there.
 
@@ -402,7 +433,7 @@ In VS Code (Pylance) and PyCharm, option keys complete inside `Chart({...})`, ch
 options: Option = {"title": {"text": "Sales"}, "series": [{"type": "line", "data": [1, 2, 3]}]}
 ```
 
-Unknown keys are always allowed (newer options, extension series), so valid ECharts never fails to type-check. Jupyter's and Colab's own completion don't use these types.
+Unknown keys are always allowed (newer options, extension series), so valid ECharts never fails to type-check. Jupyter's and Colab's own completion don't use these types; in every editor, a near miss of a known key raises an `OptionWarning` when the chart is made.
 
 ## Size and speed
 
@@ -414,6 +445,7 @@ Unknown keys are always allowed (newer options, extension series), so valid ECha
 
 | Symptom | Cause and fix |
 |---|---|
+| `OptionWarning: 'itemstyle' is not an ECharts key; did you mean 'itemStyle'?` | ECharts would ignore the key. Use the name it suggests. |
 | An error in the chart's place | ECharts rejected an option or a `JS` function threw. Check the key at <https://echarts.apache.org/en/option.html>. |
 | Nothing at all | The first render loads libraries from `cdn.jsdelivr.net`: the notebook needs internet. |
 | The chart is 0 px tall | A percentage `height` needs a sized parent. Use pixels. |
@@ -435,7 +467,8 @@ Unknown keys are always allowed (newer options, extension series), so valid ECha
 | `RuntimeError: sudo -n apt-get update failed: ... a password is required` | A notebook can't type `sudo`'s password: run the printed command in a terminal. |
 | `RuntimeError: The chart failed to render: ...` | The JavaScript error: an invalid option or a typo inside `JS(...)`. |
 | `RuntimeError: ... did not render the chart.` or `... did not start headless.` | That browser can't run headless; the lines after the message are its own output. Try another with `NOTECHARTS_BROWSER`. |
-| The image is the wrong size or blurry | Give `width` and `height` in pixels; `pixel_ratio=3` for print. A blurry video: `pixel_ratio=2`. |
+| The image is the wrong size or blurry | Give `width` and `height` in pixels; `.with_options(pixel_ratio=3)` for print, or `set_defaults(pixel_ratio=3)` for all. A blurry video: `pixel_ratio=2`. |
 | The first export is slow | It starts the browser, and downloads the libraries and fonts into the cache once. Later exports reuse both. |
-| A template is almost right | `options={...}` for small changes; else edit `chart.options` into a `Chart`. |
+| A template is almost right | `options={...}`, or `.with_options({...})` later, for small changes; else `chart.to_python()` and edit the code. |
+| A JavaScript example to use | `from_js("...")` prints the Python. |
 | A valid `Option` value is flagged | Remove the annotation, and report it as a notecharts bug. |

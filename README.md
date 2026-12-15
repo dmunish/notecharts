@@ -33,13 +33,13 @@ Click the images above to view how to make them.
 - **ECharts, unchanged:** Options are the ECharts option dict as in the [docs](https://echarts.apache.org/en/option.html), so examples from the gallery and elsewhere run as is.
 - **Python data in place:** wherever ECharts expects JSON, use pandas or polars DataFrames (`"dataset": {"source": df}`), numpy arrays, Series, dates, and GeoJSON or GeoDataFrames (`"map": gdf`).
 - **Palettes:** 185 palettes from [Palettable](https://jiffyclub.github.io/palettable/), as plain colour lists (`palette()`) or gradients (`gradient()`) for any colour option.
-- **Themes:** the polished `"notecharts"` and `"notecharts-dark"` looks, stock ECharts `"light"` and `"dark"`, or any theme from the ECharts Theme Builder.
+- **Themes:** polished `"light"` and `"dark"` looks and five more, `theme()` to change a look's font or colours, ECharts' stock `"echarts"` and `"echarts-dark"`, or any theme from the ECharts Theme Builder.
 - **Templates:** `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar` turn a DataFrame into readable ECharts options in one line.
 - **Agent skill:** [`skills/notecharts`](skills/notecharts/SKILL.md) teaches AI agents to make charts with notecharts.
-- **JavaScript:** `JS` for formatters, tooltips and custom logic.
+- **JavaScript:** `JS` for formatters, tooltips and custom logic. `from_js()` turns an ECharts example in JavaScript into Python, and `chart.to_js()` a chart into JavaScript for a web page.
 - **Fonts:** any `fontFamily` in your options is fetched from Google Fonts.
 - **Live charts:** `chart.widget()` updates in place from Python, animating to the new options, and reports clicks back.
-- **Editor help:** in VS Code and PyCharm, option keys autocomplete, with the ECharts reference on hover. Annotate a variable as `Option` to also check its values.
+- **Editor help:** in VS Code and PyCharm, option keys autocomplete, with the ECharts reference on hover. Annotate a variable as `Option` to also check its values. Everywhere, a misspelt key (`"itemstyle"`) raises an `OptionWarning` naming the right one, where ECharts would ignore it.
 - **Images:** export PNG, JPEG or SVG locally, using a browser you already have.
 - **Works everywhere, stays small:** Jupyter, VS Code and Colab; data is compressed so notebooks don't balloon.
 
@@ -70,31 +70,32 @@ options: Option = {
     "color": palette("Bamako", 2),                        # plain colours from any palette
 }
 
-Chart(options, width=700, height=400, theme="notecharts")
+Chart(options, height=400)
 ```
 
-A chart shows itself as the last line of a cell. `Chart` takes `width` and `height` (numbers are pixels), `theme`, `renderer` (`"canvas"` or `"svg"`) and `pixel_ratio`.
+A chart shows itself as the last line of a cell. `Chart` takes `width` and `height` (numbers are pixels; 700 × 500 by default), `theme`, `renderer` (`"canvas"` or `"svg"`) and `pixel_ratio`. `set_defaults(theme="academic", width=600)` sets them for every chart in the notebook, and `chart.with_options({...}, theme="dark")` returns a copy with more options or other settings.
 
 ### Templates
 One line from data to chart. With a DataFrame, pandas or polars (or a dict of columns), pass column names; without one, pass the values themselves. A list of `y` columns makes one series each, and a dict names them; `group="column"` makes one series per value of a column instead.
 
 ```python
-from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, radar
+from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, radar, theme
 
 line(runs, x="epoch", y="val_loss", group="run")                # numeric x axis; dates get a time axis
 scatter(df, x="height", y="weight", group="species")            # add z= for 3D
 bar(importances, x="feature", y="importance", horizontal=True)
 bar(survey, x="question", y=["agree", "neutral", "disagree"], stack=True, palette="Set2")
 histogram(df, x="returns", bins=40)
+histogram(df, x="returns", group="sector", normalize=True)     # overlapping shares on shared bins
 boxplot(tips, x="day", y="tip")                                 # whiskers at 1.5 IQR, outliers as points
 heatmap(df.corr())                                              # also heatmap(df, x=..., y=..., value=...)
 pie(values={"Apples": 40, "Pears": 25, "Plums": 35})
-radar(df, names="team", max=50_000, theme="notecharts-dark", font="Poppins")
+radar(df, names="team", max=50_000, theme=theme("dark", font="Poppins"))
 ```
 
 `heatmap` picks a diverging colour scale centred on zero when values cross it, as in correlation matrices, fading to the theme's background at zero, and a sequential one otherwise.
 
-Every template accepts `title`, `palette`, `font`, `options` and any `Chart` keyword. `options` is deep-merged over the defaults, and a `"series"` dict in it applies to every series: `options={"series": {"label": {"show": True}}}`. Templates produce plain ECharts options, so `chart.options` shows what was built, ready to copy and adapt.
+Every template accepts `title`, `palette`, `options`, `theme`, `width` and `height`. `options` is deep-merged over the defaults, and a `"series"` dict in it applies to every series: `options={"series": {"label": {"show": True}}}`; `chart.with_options(...)` does the same later. Templates produce plain ECharts options, so `chart.to_python()` prints the `Chart(...)` code that was built, ready to copy and adapt.
 
 pandas' own `.plot` can use the templates too:
 
@@ -103,7 +104,7 @@ import pandas as pd
 pd.options.plotting.backend = "notecharts"
 
 df.plot(x="month", y=["sales", "costs"])                       # line, bar, barh, area, scatter, pie, hist, box
-df.plot.barh(stacked=True, title="Spend", theme="notecharts-dark")
+df.plot.barh(stacked=True, title="Spend", theme="dark")
 ```
 
 pandas keywords with a clear meaning here (`title`, `stacked`, `color`, `legend`, `xlabel`, `ylabel`, `bins`, `by`) are translated, template keywords pass through, and anything else (`figsize`, `logy`, …) raises a `TypeError` instead of being ignored.
@@ -114,16 +115,23 @@ from notecharts import palette, gradient, browse_palettes
 
 browse_palettes()                                      # every palette; click to copy
 palette("Viridis", 5)                                  # ['#482475', ...]
-palette("Set2", 3)                                     # qualitative palettes keep their own colours
+palette("Set2")                                        # qualitative palettes keep their own colours
 palette(["#003566", "#ffc300"], 5)                     # blend your own
-palette("Magma", 4, reverse=True, lighten=0.2, saturate=-0.1, alpha=0.8)
+palette("Magma_r", 4, lighten=0.2, saturate=-0.1, alpha=0.8)   # _r reverses any name
 gradient("Plasma")                                     # an ECharts linear gradient, e.g. for areaStyle.color
 ```
 
-Templates take the same thing: `palette="Viridis"`, a list of colours, or `palette={"palette": "Viridis", "reverse": True}`.
+Templates take a name or a list of colours: `palette="Viridis"`, `palette="Viridis_r"`.
 
 ### Themes
-`theme` is `"notecharts"` (the default) or `"notecharts-dark"` for this library's look, another built-in look (`"editorial"`, `"academic"`, `"paper"`, `"paper-dark"`, `"studio"`), `"light"` or `"dark"` for stock ECharts, or any ECharts theme object, such as one exported from the [Theme Builder](https://echarts.apache.org/en/theme-builder.html).
+`theme` is `"light"` (the default) or `"dark"` for this library's look, another built-in look (`"editorial"`, `"academic"`, `"ink"`, `"ink-dark"`, `"studio"`), `"echarts"` or `"echarts-dark"` for stock ECharts, or any ECharts theme object, such as one exported from the [Theme Builder](https://echarts.apache.org/en/theme-builder.html). `theme()` adjusts a look and returns its dict:
+
+```python
+from notecharts import set_defaults
+
+bar(df, x="day", y="sales", theme=theme("editorial", font="Inter", colors="Set2"))
+set_defaults(theme=theme("dark", {"title": {"textStyle": {"fontSize": 22}}}))   # every chart from here on
+```
 
 ### Maps
 Put the GeoJSON, or a GeoPandas GeoDataFrame, where ECharts expects a map name. There's no `registerMap` step:
@@ -138,6 +146,7 @@ Chart({"geo": {"map": countries_gdf}, "series": [...]})
 w = Chart(options).widget()   # needs notecharts[widget]; show w as a cell's last expression
 w.update(new_options)         # ECharts animates to the new options
 w.clicked                     # the last clicked item, e.g. {'name': 'Tue', 'value': 200, ...}
+w.on_click(print)             # called on every click, the same item twice too
 ```
 
 ### Images and files
@@ -145,7 +154,16 @@ w.clicked                     # the last clicked item, e.g. {'name': 'Tue', 'val
 chart.to_image("png")          # PNG bytes; as a cell's last line, shows the image
 chart.save("chart.svg")        # html, png, jpeg or svg, from the file extension
 chart.save("chart.html")       # a whole page with ECharts and the fonts inside: opens offline
-chart.to_html()                # an embeddable HTML fragment
+chart.to_html()                # an embeddable HTML fragment; to_html(page=True) a whole page
+```
+
+### Code
+```python
+from notecharts import from_js
+
+chart.to_python()              # the Chart(...) call a template built, to copy and edit
+chart.to_js()                  # the same chart for ECharts alone, for a web page
+from_js(gallery_example)       # an ECharts example in JavaScript, as Python
 ```
 
 Images are scaled by `pixel_ratio` and rendered locally in a headless Chromium-based browser that notecharts finds by itself: Chrome, Edge, Brave, Chromium, Vivaldi, Opera and others, including their beta channels, Snap and Flatpak installs, and copies from Playwright or Puppeteer. Browsers that can't run headless, such as Edge 158 on Windows, are skipped. The browser stays open between exports, so only the first one is slow. To use a specific one, set the `NOTECHARTS_BROWSER` environment variable to its path. On a machine without one (Colab, Docker, a server), run `notecharts.install_browser()` once: it downloads Google's Chrome headless shell (about 120 MB) into notecharts' cache. On Linux it may need system libraries too: `notecharts.install_browser(with_deps=True)` installs the missing ones with `apt-get` (as root or with password-free `sudo`, as on Colab and in Docker), and when it can't, its error prints the command to run yourself.

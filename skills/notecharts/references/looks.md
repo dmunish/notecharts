@@ -1,6 +1,6 @@
 # Looks: how the chart sounds
 
-A pattern ([patterns.md](patterns.md)) decides what a chart says. A look decides how it says it: type, colour, finish and frame. A look is an ECharts theme, so it is applied with one argument (`theme="paper"`) and every pattern works in every look. The [rules](../SKILL.md#rules) hold in all of them: style never licenses a truncated bar or a rotated label.
+A pattern ([patterns.md](patterns.md)) decides what a chart says. A look decides how it says it: type, colour, finish and frame. A look is an ECharts theme, so it is applied with one argument (`theme="ink"`) and every pattern works in every look. The [rules](../SKILL.md#rules) hold in all of them: style never licenses a truncated bar or a rotated label.
 
 notecharts ships five looks. Use them when they fit. When nothing fits (a brand, a reference image, a style none of them has), [design one](#design-a-look): the built-in looks are worked examples of that method, and their [reasons](#reference-looks) are written down so you can reuse them.
 
@@ -12,13 +12,13 @@ Pick by where the chart ends up and how long its reader has. Use one look per de
 
 | Look | `theme=` | Font | For | The reader |
 |---|---|---|---|---|
-| [Clean web](#clean-web) | `"notecharts"`, `"notecharts-dark"` | Google Sans | notebooks, apps, internal dashboards | explores, hovers, compares |
+| [Clean web](#clean-web) | `"light"`, `"dark"` | Google Sans | notebooks, apps, internal dashboards | explores, hovers, compares |
 | [Editorial](#editorial) | `"editorial"` | Source Serif 4 / Libre Franklin | articles, reports, briefings | gets one takeaway in five seconds |
 | [Academic](#academic) | `"academic"` | STIX Two Text | papers, theses, posters, print | reads closely, maybe in greyscale |
-| [Paper](#paper) | `"paper"`, `"paper-dark"` | Oswald | slides, one-pagers, KPI cards | glances; one number or shape |
+| [Ink](#ink) | `"ink"`, `"ink-dark"` | Oswald | slides, one-pagers, KPI cards | glances; one number or shape |
 | [Studio](#studio) | `"studio"` | Bricolage Grotesque | social posts, landing pages, showpieces | is caught first, informed second |
 
-No destination given? `"notecharts"` for exploring; for a chart to be shown, the look that suits the subject. Asked for "clean", "minimal" or "like a slide"? Use `"paper"`. "For the paper" or "publication-ready"? Use `"academic"`. "Make it pop" or "for Twitter"? Use `"studio"`. A dark notebook or app? Use the `-dark` variant. A brand, a reference image, or a style not in this table: design one.
+No destination given? `"light"` for exploring; for a chart to be shown, the look that suits the subject. Asked for "clean", "minimal" or "like a slide"? Use `"ink"`. "For the paper" or "publication-ready"? Use `"academic"`. "Make it pop" or "for Twitter"? Use `"studio"`. A dark notebook or app? Use the `-dark` variant. A brand, a reference image, or a style not in this table: design one.
 
 ## Compose the chart
 
@@ -64,8 +64,7 @@ Every snippet assumes this block. Each look's own block then sets `LOOK` and six
 
 ```python
 import pandas as pd
-from notecharts import Chart, JS, gradient, palette, bar, line, pie, scatter
-from notecharts.themes import THEMES
+from notecharts import Chart, JS, gradient, palette, theme, bar, line, pie, scatter
 
 months = pd.date_range("2025-01-01", periods=12, freq="MS")
 sales = pd.DataFrame({
@@ -106,7 +105,7 @@ Decide in this order. Each step constrains the next, and each has a check.
 4. **Type.** One family, or two with distinct jobs (a serif or display headline over a sans). Fix four roles and keep them: title (18–26 px, 600–800), secondary and axis text (12–13 px, 400–500), numbers on marks (bold), source line (12 px, muted). Nothing below 12 px. For data text, prefer a large x-height and figures of equal width, so a column of numbers lines up; canvas text can't switch font features, so check an axis of numbers in the render. Monospace reads technical; geometric sans reads product; serif reads print.
 5. **Finish and furniture, from the destination.** Print and close reading: thin strokes, a frame or baseline, no animation. Screens and glances: fewer gridlines, direct labels, rounded or flat marks. Pick one finish and apply it to every mark type: a look with rounded bars and square heatmap cells looks unfinished.
 6. **Frame.** Decide what sits around the plot (title only, kicker and source, a big number) and where the legend goes, if anywhere. Place the legend where the frame leaves room: under a left-aligned title, or at the bottom under a centred one. A subtitle is the exception, not part of the frame: add it only for something important the title can't carry ([patterns.md](patterns.md#say-the-point-in-the-title)).
-7. **Write it as a theme.** Start from the built-in look whose layout is closest, and replace its tokens. Dict union replaces whole top-level keys, so restate every key you change.
+7. **Write it as a theme.** Start from the built-in look whose layout is closest with `theme(look, overrides, font=, colors=)`, and give only what changes: overrides merge key by key, and `font=` replaces every font the look sets, its title's too.
 
 ### Worked example: hatched monochrome
 
@@ -119,21 +118,16 @@ MUTED, RULE = "#9a968c", "#3a3833"                        # 2. greys from the in
 ```
 
 ```python
-mono = THEMES["paper-dark"] | {                           # 7. nearest layout: paper-dark
-    "color": [INK],                                       # 3. mono: patterns, not hues
+mono = theme("ink-dark", {                               # 7. nearest layout: ink-dark
     "backgroundColor": BG,
-    "textStyle": {"fontFamily": "IBM Plex Mono, monospace", "color": INK},   # 4. type
-    "title": {"left": 28, "top": 24, "itemGap": 6,
-              "textStyle": {"fontSize": 18, "fontWeight": 600, "color": INK},
-              "subtextStyle": {"fontSize": 12, "color": MUTED}},
-    "legend": {"top": 72, "left": 22, "itemWidth": 14, "itemHeight": 10, "itemGap": 20,   # 6. frame
-               "textStyle": {"fontSize": 12, "color": MUTED}},
-    "categoryAxis": {"axisLine": {"lineStyle": {"color": MUTED}}, "axisTick": {"show": False},   # timeAxis for dates
-                     "axisLabel": {"fontSize": 12, "color": MUTED, "margin": 12}},
-    "valueAxis": {"axisLine": {"show": False}, "splitLine": {"lineStyle": {"color": RULE}},
-                  "axisLabel": {"fontSize": 12, "color": MUTED, "margin": 12}},
+    "textStyle": {"color": INK},
+    "title": {"textStyle": {"fontWeight": 600, "color": INK}, "subtextStyle": {"fontSize": 12, "color": MUTED}},
+    "legend": {"top": 72, "icon": "rect", "itemWidth": 14, "itemHeight": 10, "itemGap": 20,   # 6. frame
+               "textStyle": {"color": MUTED}},
+    "categoryAxis": {"axisLine": {"lineStyle": {"color": MUTED}}, "axisLabel": {"color": MUTED}},   # timeAxis for dates
+    "valueAxis": {"splitLine": {"lineStyle": {"color": RULE}}, "axisLabel": {"color": MUTED}},
     "bar": {"barGap": "15%", "itemStyle": {"borderColor": INK, "borderWidth": 1.2, "borderRadius": 0}},  # 5. finish
-}
+}, font="IBM Plex Mono, monospace", colors=[INK])      # 4. type; 3. mono: patterns, not hues
 hatch = {"symbol": "rect", "dashArrayX": [1, 0], "dashArrayY": [2, 4], "rotation": -0.785, "color": INK}
 Chart({
     "title": {"text": "TV rises with age, social media falls", "subtext": "Hours per week, by generation"},
@@ -155,7 +149,7 @@ Patterns (`itemStyle.decal`) and outlines are options, not theme keys: like glow
 A dark variant is designed, not inverted. The built-in `-dark` looks and studio follow these rules:
 
 - **Surface and ink again:** a near-black with a hue, and an off-white ink rather than pure white. Derive the greys again from the new pair; the text hierarchy compresses toward mid-greys.
-- **Same hues, lighter steps:** keep each category's hue so it still means the same thing, and raise its lightness until it passes 3:1 on the dark surface. Blues and browns are the first to fail; `palette(colors, lighten=0.08)` lifts a whole set at once, as `"notecharts-dark"` does.
+- **Same hues, lighter steps:** keep each category's hue so it still means the same thing, and raise its lightness until it passes 3:1 on the dark surface. Blues and browns are the first to fail; `palette(colors, lighten=0.08)` lifts a whole set at once, as `"dark"` does.
 - **Ramps run dark to bright,** so "more" stands out from the background (the built-in dark looks set `gradientColor` this way).
 - **Separation by light, not shadow:** shadows vanish on dark surfaces; a lighter border or a glow separates instead.
 
@@ -185,10 +179,10 @@ The five built-in looks, each with the reasons behind its values. Reuse the reas
 - **From Material 3:** an inverse tooltip (dark on light, light on dark), small radii on bars, gapped and rounded heatmap cells and pie slices: the finish of an app.
 
 ```python
-LOOK = {"width": 640, "height": 400, "theme": "notecharts"}
+LOOK = {"width": 640, "height": 400, "theme": "light"}
 ACCENT, ACCENT2, GREY, DOWN = "#4766e5", "#f0a02b", "#c5cad3", "#e8506b"
 INK, MUTED = "#1c2230", "#687083"
-# notecharts-dark: ACCENT, ACCENT2, DOWN = "#4d6ff9", "#ffaa2e", "#fc5774"; GREY, INK, MUTED = "#4b5263", "#e4e7ec", "#8d95a5"
+# dark: ACCENT, ACCENT2, DOWN = "#4d6ff9", "#ffaa2e", "#fc5774"; GREY, INK, MUTED = "#4b5263", "#e4e7ec", "#8d95a5"
 ```
 
 **Build:** a gradient fill under a single line (`areaStyle` with a top-to-bottom fade); smoothing only when the points are dense, and then [monotone](../SKILL.md#rules); `itemStyle.borderRadius` only on the top segment of stacked bars. **Avoid:** more than six colours (switch to [focus](patterns.md#highlight-one-grey-the-rest)).
@@ -294,7 +288,7 @@ Chart({
 }, theme="academic", width=640, height=360, renderer="svg")
 ```
 
-### Paper
+### Ink
 
 **For** slides, one-pagers and KPI cards, where a chart is glanced at between sentences.
 
@@ -305,10 +299,10 @@ Chart({
 - **Flat finish, a dark tooltip:** nothing competes with the ink, and the tooltip inverts the page so it reads as a layer above it.
 
 ```python
-LOOK = {"width": 640, "height": 400, "theme": "paper"}
+LOOK = {"width": 640, "height": 400, "theme": "ink"}
 ACCENT, ACCENT2, GREY, DOWN = "#22201c", "#e4572e", "#c4c1b8", "#e4572e"
 INK, MUTED = "#22201c", "#6f6c64"
-# paper-dark: ACCENT, GREY, INK, MUTED = "#ece9e2", "#46443f", "#ece9e2", "#8f8c84"
+# ink-dark: ACCENT, GREY, INK, MUTED = "#ece9e2", "#46443f", "#ece9e2", "#8f8c84"
 ```
 
 **Build:**
@@ -348,13 +342,13 @@ Chart({"series": [{
     "progress": {"show": False}, "pointer": {"show": False}, "anchor": {"show": False},
     "axisLine": {"lineStyle": {"width": 18, "color": [[0.73, ACCENT], [1, GREY]]}},
     "axisTick": {"show": True, "splitNumber": 25, "distance": -18, "length": 18,       # ticks cut in the surface
-                 "lineStyle": {"color": THEMES["paper"]["backgroundColor"], "width": 2}},
+                 "lineStyle": {"color": theme("ink")["backgroundColor"], "width": 2}},
     "splitLine": {"show": False}, "axisLabel": {"show": False},
     "detail": {"offsetCenter": [0, 0], "formatter": "{value}%", "fontSize": 48, "fontWeight": 700,
                "color": ACCENT},
     "title": {"offsetCenter": [0, "32%"], "fontSize": 13, "color": MUTED},
     "data": [{"value": 73, "name": "of the $1M quarterly goal"}],
-}]}, theme="paper", width=360, height=320)
+}]}, theme="ink", width=360, height=320)
 ```
 
 ### Studio
@@ -408,7 +402,7 @@ Chart({
 
 Each look loads its font from Google Fonts, and any `fontFamily` in options or a theme loads the same way, in weights 300–800.
 
-- **Change only the title's font:** `"title": {"textStyle": {"fontFamily": "Fraunces"}}`; the whole chart's: `font=` on a template or `textStyle.fontFamily`.
+- **Change only the title's font:** `"title": {"textStyle": {"fontFamily": "Fraunces"}}`; the whole chart's: `textStyle.fontFamily`; a whole look's: `theme("light", font="Inter")`.
 - **Pairings that work:** Fraunces or Source Serif 4 over Inter (editorial); IBM Plex Sans with IBM Plex Mono (technical); DM Sans or Outfit (product); Bebas Neue titles over Inter (posters, titles only).
 
 A custom look reused across a project is defined once, in a module, and imported everywhere.

@@ -19,7 +19,7 @@
       "name": "publication-figure",
       "prompt": "I need a publication-ready figure for my paper: mean response (± SE) at doses 0, 1, 2, 4 and 8 mg for placebo, drug A and drug B. Make it with notecharts and save it.",
       "expectations": [
-        "Uses theme='academic' and saves an SVG (renderer='svg')",
+        "Uses theme='academic' and saves an SVG drawn with renderer='svg' (on a template, through with_options)",
         "Names both axes with units, e.g. 'Dose (mg)'",
         "Leaves the title out of the chart and gives a caption instead, saying what the error bars are (SE)",
         "Tells the groups apart by symbol or pattern as well as colour",
@@ -56,7 +56,7 @@
       "prompt": "Make an Instagram-ready image showing that 37% of our traffic is organic search, with paid 28%, referral 21% and social 14%.",
       "expectations": [
         "Uses theme='studio' or another look chosen for social media",
-        "Exports a 4:5 image at 1080 × 1350 (for example width=540, height=675, pixel_ratio=2)",
+        "Exports a 4:5 image at 1080 × 1350 (for example width=540, height=675 and pixel_ratio=2, through with_options on a template)",
         "Puts the 37% first: a donut with a centred number, or sorted bars with organic highlighted",
         "Names every part on the chart; no legend-only key",
         "Uses larger type than a notebook chart"
