@@ -588,11 +588,20 @@ def test_heatmap_numbers_the_rows_of_a_matrix_without_an_index():
     assert heatmap(matrix).options['yAxis']['data'] == ['0', '1']
 
 
-@pytest.mark.parametrize('build', [lambda: line(FRAME, x='day', y='sales'), lambda: bar(FRAME, x='day', y='sales')])
-def test_lines_switched_to_bars_drop_the_dot_ring(build):
-    assert THEMES['light']['line']['itemStyle']['borderWidth'] > 0  # the ring a switched series would keep
-    magic = build().options['toolbox']['feature']['magicType']
-    assert magic['option']['bar']['itemStyle']['borderWidth'] == 0
+def test_only_charts_that_zoom_keep_a_restore_button():
+    for chart in (bar(FRAME, x='day', y='sales'), line(x=[1, 2], y=[3, 4])):
+        assert chart.options['dataZoom']['type'] == 'inside'
+        assert chart.options['toolbox']['feature'] == {'saveAsImage': {}, 'restore': {}}
+    assert scatter(FRAME, x='sales', y='costs').options['toolbox']['feature'] == {'saveAsImage': {}}
+
+
+def test_arguments_past_what_every_call_has_are_keyword_only():
+    with pytest.raises(TypeError):
+        scatter(None, [1], [2], [3])
+    with pytest.raises(TypeError):
+        heatmap(None, ['a'], ['b'], [1])
+    with pytest.raises(TypeError):
+        radar(FRAME, ['sales'])
 
 
 @pytest.mark.parametrize('name', BUILDERS)
