@@ -2,9 +2,13 @@
   <img src="https://github.com/dmunish/notecharts/blob/main/assets/logo.svg?raw=true" alt="notecharts" width="100%" />
 </p>
 
-[![PyPI](https://img.shields.io/pypi/v/notecharts.svg?style=for-the-badge)](https://pypi.org/project/notecharts)
-[![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
-[![Try on Colab](https://img.shields.io/badge/Try%20on-Colab-F9AB00?style=for-the-badge&labelColor=555555)](https://colab.research.google.com/drive/16kv-MJ4yuTcnSDQelMJm8QyDiaHJuEFz)
+<p align="center">
+  <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/pypi/v/notecharts?style=for-the-badge&labelColor=172221&color=006567&label=pypi&logo=pypi&logoColor=6ad7c3" alt="PyPI" /></a>
+  <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/badge/python-3.10%2B-006567?style=for-the-badge&labelColor=172221&logo=python&logoColor=6ad7c3" alt="Python 3.10+" /></a>
+  <a href="https://echarts.apache.org"><img src="https://img.shields.io/badge/echarts-6-006567?style=for-the-badge&labelColor=172221&logo=apacheecharts&logoColor=6ad7c3" alt="Apache ECharts 6" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-006567?style=for-the-badge&labelColor=172221" alt="MIT License" /></a>
+  <a href="https://colab.research.google.com/drive/16kv-MJ4yuTcnSDQelMJm8QyDiaHJuEFz"><img src="https://img.shields.io/badge/open%20in-colab-d2fc42?style=for-the-badge&labelColor=172221&logo=googlecolab&logoColor=d2fc42" alt="Open in Colab" /></a>
+</p>
 
 **notecharts** brings modern, interactive charts to Jupyter notebooks. Apache ECharts has some of the best charting APIs out there. notecharts just makes it work in Jupyter.
 
