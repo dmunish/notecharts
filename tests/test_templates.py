@@ -661,7 +661,7 @@ def test_facet_lays_panels_out_in_matrix_cells_on_shared_axes():
     assert all(g['coordinateSystem'] == 'matrix' for g in options['grid'])
     assert options['matrix']['body']['data'] == [{'coord': [i, 0], 'value': v} for i, v in enumerate('nse')]
     assert [a['gridIndex'] for a in options['xAxis']] == [0, 1, 2]
-    assert {(a['min'], a['max'], a['interval']) for a in options['yAxis']} == {(0, 10, 5)}   # one scale, from all the rows
+    assert {(a['min'], a['max'], a['interval']) for a in options['yAxis']} == {(0, 10, 2)}   # one scale, from all the rows
     assert {(a['min'], a['max']) for a in options['xAxis']} == {(1, 4)}
     assert [(s['xAxisIndex'], s['yAxisIndex'], s['datasetIndex']) for s in options['series']] == [(i, i, i) for i in range(3)]
     assert [len(d['source']) for d in options['dataset']] == [4, 4, 4]
@@ -720,6 +720,35 @@ def test_facet_refuses_a_malformed_pair():
             line(GRID, x='week', y='units', facet=bad)
     with pytest.raises(ValueError, match='no column'):
         line(GRID, x='week', y='units', facet=('region', 'nope'))
+
+
+def test_facet_histogram_bins_every_panel_on_the_same_edges_and_height():
+    wide = pd.DataFrame({'v': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 2, 2, 2, 3], 'f': ['a'] * 10 + ['b'] * 4})
+    options = histogram(wide, x='v', facet='f', bins=3).options
+    first, second = (s['data'] for s in options['series'])
+    assert [r[:2] for r in first] == [r[:2] for r in second] and first[0][0] == 1 and first[-1][1] == 10   # edges from all values
+    assert [r[2] for r in second] == [4, 0, 0] and [r[2] for r in first] == [3, 3, 4]
+    assert {a['max'] for a in options['yAxis']} == {4} and {a['min'] for a in options['yAxis']} == {0}
+    assert all('name' not in a for a in options['xAxis']) and options['legend']['show'] is False
+    shares = histogram(wide, x='v', group='f', facet='f', bins=3, normalize=True).options
+    assert max(r[2] for s in shares['series'] for r in s['data']) == 1
+
+
+def test_facet_boxplot_keeps_every_group_in_every_panel_and_one_scale():
+    data = pd.DataFrame({'g': ['x', 'y'] * 4 + ['x'] * 4, 'v': [1, 2, 3, 4, 5, 6, 7, 8, 40, 41, 42, 43], 'f': ['a'] * 8 + ['b'] * 4})
+    options = boxplot(data, x='g', y='v', facet='f').options
+    assert [a['data'] for a in options['xAxis']] == [['x', 'y']] * 2
+    assert options['series'][2]['data'][1] == [None] * 5   # panel b has no y: an empty slot, not a shift
+    assert {(a['min'], a['max']) for a in options['yAxis']} == {(0, 50)}
+    assert options['legend']['show'] is False
+    several = boxplot(data.assign(w=data.v * 2), y=['v', 'w'], facet='f').options
+    assert [a['data'] for a in several['xAxis']] == [['v', 'w']] * 2
+
+
+def test_facet_in_a_look_with_the_legend_above_keeps_its_room_only_when_it_shows():
+    quiet = line(SPLIT, x='week', y='units', facet='region', title='T', theme='ink').options['matrix']
+    shown = line(SPLIT, x='week', y='units', group='kind', facet='region', title='T', theme='ink').options['matrix']
+    assert quiet['top'] < shown['top'] and quiet['bottom'] == shown['bottom'] == 8
 
 
 def test_facet_works_on_polars_and_dicts_and_date_axes():

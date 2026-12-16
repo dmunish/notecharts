@@ -90,6 +90,7 @@ bar(survey, x="question", y=["agree", "neutral", "disagree"], stack=True, palett
 histogram(df, x="returns", bins=40)
 histogram(df, x="returns", group="sector", normalize=True)     # overlapping shares on shared bins
 boxplot(tips, x="day", y="tip")                                 # whiskers at 1.5 IQR, outliers as points
+histogram(df, x="returns", facet="sector")                      # a histogram per sector, same bins and axis
 heatmap(df.corr())                                              # also heatmap(df, x=..., y=..., value=...)
 pie(values={"Apples": 40, "Pears": 25, "Plums": 35})
 radar(df, names="team", max=50_000, theme=theme("dark", font="Poppins"))
