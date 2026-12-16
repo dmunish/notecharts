@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <b>Interactive charts for Python notebooks, designed before you touch them.</b>
+</p>
+
+<p align="center">
   <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/pypi/v/notecharts?style=for-the-badge&labelColor=042632&color=026582&label=pypi&logo=pypi&logoColor=71c5a2" alt="PyPI" /></a>
   <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/badge/python-3.10%2B-026582?style=for-the-badge&labelColor=042632&logo=python&logoColor=71c5a2" alt="Python 3.10+" /></a>
   <a href="https://echarts.apache.org"><img src="https://img.shields.io/badge/echarts-6-026582?style=for-the-badge&labelColor=042632&logo=apacheecharts&logoColor=71c5a2" alt="Apache ECharts 6" /></a>
@@ -10,184 +14,139 @@
   <a href="https://colab.research.google.com/drive/16kv-MJ4yuTcnSDQelMJm8QyDiaHJuEFz"><img src="https://img.shields.io/badge/open%20in-colab-d1f0a9?style=for-the-badge&labelColor=042632&logo=googlecolab&logoColor=d1f0a9" alt="Open in Colab" /></a>
 </p>
 
-**notecharts** brings modern, interactive charts to Jupyter notebooks. Apache ECharts has some of the best charting APIs out there. notecharts just makes it work in Jupyter.
+<br>
 
-## Why notecharts?
+notecharts brings [Apache ECharts](https://echarts.apache.org) to Jupyter, VS Code and Colab. Turn a DataFrame into a finished chart in one line, or write any ECharts option exactly as the ECharts docs do, and notecharts handles the data, the fonts, the looks and the exports.
 
-If you've done data visualization in Python before, you've likely encountered these standard tools:
-- **matplotlib:** Excellent for publication-quality static charts, but lacks out-of-the-box interactivity.
-- **plotly.py:** Great for interactive charts, but can require extensive configuration to achieve a polished, modern aesthetic or smooth animations.
+<p align="center">
+  <a href="https://github.com/dmunish/notecharts/blob/main/examples/seattle-day-by-day.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/seattle-day-by-day.svg?raw=true" alt="A year of Seattle weather as a ring of daily temperature bars" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/main/examples/seats-in-parliament.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/seats-in-parliament.svg?raw=true" alt="A parliament chart, one dot per seat" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/main/examples/fuel-economy-ridges.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/fuel-economy-ridges.svg?raw=true" alt="A ridgeline of fuel economy by model year" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/main/examples/dependency-network.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/dependency-network.svg?raw=true" alt="A network of the Python data stack's dependencies" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/main/examples/traffic-in-layers.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/traffic-in-layers.svg?raw=true" alt="Stacked areas of server traffic with annotated peaks" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/main/examples/hours-of-daylight.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/hours-of-daylight.svg?raw=true" alt="Hours of daylight in Edinburgh across a year" width="49%" /></a>
+</p>
 
-Apache ECharts is an incredibly powerful web plotting library. While there have been previous attempts to bring it to Jupyter, they often come with trade-offs:
-- **pyecharts:** Powerful, but introduces a deep "Pythonic" abstraction. This deviates from the official ECharts API, making it difficult to translate JavaScript examples from the docs into Python.
-- **ipecharts:** Provides widget integration, but can have inconsistent interactivity and currently lacks support for environments like Google Colab.
+<p align="center"><sub>Every chart above is a notebook in <a href="https://github.com/dmunish/notecharts/tree/main/examples">examples</a>; click one for its code.</sub></p>
 
-**notecharts** provides a thin layer that allows you to write ECharts options exactly as they appear in the official docs, while handling the heavy lifting of library loading, font injection, dynamic palettes, and serialization.
+## <img src="https://api.iconify.design/lucide/sparkles.svg?color=%2314969a" width="20" height="20">&nbsp; Why notecharts
 
-| Stacked Bar | Force Directed Graph |
-|:---:|:---:|
-| [![Stacked Bar](https://github.com/dmunish/notecharts/blob/main/assets/bar.png?raw=true)](https://github.com/dmunish/notecharts/blob/main/examples/line-bar.ipynb) | [![Force Directed Graph](https://github.com/dmunish/notecharts/blob/main/assets/force-directed-graph.png?raw=true)](https://github.com/dmunish/notecharts/blob/main/examples/force-directed-graph.ipynb) |
-| **Geo/Map** | **3D Scatter** |
-| [![Map](https://github.com/dmunish/notecharts/blob/main/assets/geo.png?raw=true)](https://github.com/dmunish/notecharts/blob/main/examples/geo.ipynb) | [![Scatter 3D](https://github.com/dmunish/notecharts/blob/main/assets/scatter-3d.png?raw=true)](https://github.com/dmunish/notecharts/blob/main/examples/scatter-3D.ipynb) |
+plotly express, Altair and Bokeh already make good charts quickly. notecharts is for when you want what Apache ECharts does best, without leaving Python.
 
-Click the images above to view how to make them.
+<table width="100%">
+  <tr>
+    <td width="33%" valign="top">
+      <h3><img src="https://api.iconify.design/lucide/palette.svg?color=%2314969a" width="18" height="18">&nbsp; Designed, not defaulted</h3>
+      <p>Nine looks, from clean light and dark to editorial, academic and ink, each with its own type, spacing, axes and colour. Titles and legends are fitted to every chart, and 185 palettes are one name away.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h3><img src="https://api.iconify.design/lucide/blocks.svg?color=%2314969a" width="18" height="18">&nbsp; All of ECharts</h3>
+      <p>Sankeys, networks, calendars, maps, polar bars and 3D, with animation throughout. Options are ECharts' own, so every example in its gallery runs here unchanged, and <code>from_js()</code> converts one for you.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h3><img src="https://api.iconify.design/lucide/feather.svg?color=%2314969a" width="18" height="18">&nbsp; Light in the notebook</h3>
+      <p>Data travels compressed and ECharts loads once per page, so a simple chart adds about 12 KB to a notebook. Exports to PNG, SVG, GIF and MP4 use a browser you already have.</p>
+    </td>
+  </tr>
+</table>
 
-## Key Features
-
-- **ECharts, unchanged:** Options are the ECharts option dict as in the [docs](https://echarts.apache.org/en/option.html), so examples from the gallery and elsewhere run as is.
-- **Python data in place:** wherever ECharts expects JSON, use pandas or polars DataFrames (`"dataset": {"source": df}`), numpy arrays, Series, dates, and GeoJSON or GeoDataFrames (`"map": gdf`).
-- **Palettes:** 185 palettes from [Palettable](https://jiffyclub.github.io/palettable/), as plain colour lists (`palette()`) or gradients (`gradient()`) for any colour option.
-- **Themes:** polished `"light"` and `"dark"` looks and five more, `theme()` to change a look's font or colours, ECharts' stock `"echarts"` and `"echarts-dark"`, or any theme from the ECharts Theme Builder.
-- **Templates:** `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar` turn a DataFrame into readable ECharts options in one line.
-- **Agent skill:** [`skills/notecharts`](skills/notecharts/SKILL.md) teaches AI agents to make charts with notecharts.
-- **JavaScript:** `JS` for formatters, tooltips and custom logic. `from_js()` turns an ECharts example in JavaScript into Python, and `chart.to_js()` a chart into JavaScript for a web page.
-- **Fonts:** any `fontFamily` in your options is fetched from Google Fonts.
-- **Live charts:** `chart.widget()` updates in place from Python, animating to the new options, and reports clicks back.
-- **Editor help:** in VS Code and PyCharm, option keys autocomplete, with the ECharts reference on hover. Annotate a variable as `Option` to also check its values. Everywhere, a misspelt key (`"itemstyle"`) raises an `OptionWarning` naming the right one, where ECharts would ignore it.
-- **Images:** export PNG, JPEG or SVG locally, using a browser you already have.
-- **Works everywhere, stays small:** Jupyter, VS Code and Colab; data is compressed so notebooks don't balloon.
-
-## Installation
+## <img src="https://api.iconify.design/lucide/code-xml.svg?color=%2314969a" width="20" height="20">&nbsp; Quickstart
 
 ```bash
 pip install notecharts
-pip install "notecharts[widget]"   # for chart.widget()
 ```
 
-## Usage
-
-### Charts
-If you can find an example in the [ECharts Gallery](https://echarts.apache.org/examples/en/index.html), you can run it here: write its options as a dict.
-
-```python
-from notecharts import Chart, JS, Option, palette
-
-options: Option = {
-    "title": {"text": "Weekly Sales"},
-    "textStyle": {"fontFamily": "Josefin Sans"},          # loaded from Google Fonts
-    "tooltip": {"trigger": "axis"},
-    "legend": {},
-    "dataset": {"source": df},                            # a DataFrame with day, sales, costs columns
-    "xAxis": {"type": "category"},
-    "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v.toLocaleString()")}},
-    "series": [{"type": "bar"}, {"type": "bar"}],
-    "color": palette("Bamako", 2),                        # plain colours from any palette
-}
-
-Chart(options, height=400)
-```
-
-A chart shows itself as the last line of a cell. `Chart` takes `width` and `height` (numbers are pixels; 700 × 500 by default), `theme`, `renderer` (`"canvas"` or `"svg"`) and `pixel_ratio`. `set_defaults(theme="academic", width=600)` sets them for every chart in the notebook, and `chart.with_options({...}, theme="dark")` returns a copy with more options or other settings.
-
-### Templates
-One line from data to chart. With a DataFrame, pandas or polars (or a dict of columns), pass column names; without one, pass the values themselves. A list of `y` columns makes one series each, and a dict names them; `group="column"` makes one series per value of a column instead.
-
-```python
-from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, radar, theme
-
-line(runs, x="epoch", y="val_loss", group="run")                # numeric x axis; dates get a time axis
-line(runs, x="epoch", y="val_loss", facet="run")                # small multiples: a panel per run, same axes
-line(runs, x="epoch", y="val_loss", facet=("model", "seed"))    # a grid: a row per model, a column per seed
-scatter(df, x="height", y="weight", group="species")            # add z= for 3D
-bar(importances, x="feature", y="importance", horizontal=True)
-bar(survey, x="question", y=["agree", "neutral", "disagree"], stack=True, palette="Set2")
-histogram(df, x="returns", bins=40)
-histogram(df, x="returns", group="sector", normalize=True)     # overlapping shares on shared bins
-boxplot(tips, x="day", y="tip")                                 # whiskers at 1.5 IQR, outliers as points
-histogram(df, x="returns", facet="sector")                      # a histogram per sector, same bins and axis
-heatmap(df.corr())                                              # also heatmap(df, x=..., y=..., value=...)
-pie(values={"Apples": 40, "Pears": 25, "Plums": 35})
-radar(df, names="team", max=50_000, theme=theme("dark", font="Poppins"))
-```
-
-`heatmap` picks a diverging colour scale centred on zero when values cross it, as in correlation matrices, fading to the theme's background at zero, and a sequential one otherwise.
-
-Every template accepts `title`, `palette`, `options`, `theme`, `width` and `height`. `options` is deep-merged over the defaults, and a `"series"` dict in it applies to every series: `options={"series": {"label": {"show": True}}}`; `chart.with_options(...)` does the same later. Templates produce plain ECharts options, so `chart.to_python()` prints the `Chart(...)` code that was built, ready to copy and adapt.
-
-pandas' own `.plot` can use the templates too:
+**From a DataFrame.** Templates turn tidy data into a chart in one line: `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar`, with `group=`, `stack=` and `facet=` for small multiples.
 
 ```python
 import pandas as pd
+from notecharts import bar
+
+sales = pd.DataFrame({
+    "month": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    "online": [42, 48, 55, 61, 70, 82],
+    "in store": [58, 54, 57, 52, 50, 49],
+})
+bar(sales, x="month", y=["online", "in store"], stack=True, theme="editorial")
+```
+
+**From pandas.** Make notecharts pandas' plotting backend, and `df.plot` draws with it.
+
+```python
 pd.options.plotting.backend = "notecharts"
-
-df.plot(x="month", y=["sales", "costs"])                       # line, bar, barh, area, scatter, pie, hist, box
-df.plot.barh(stacked=True, title="Spend", theme="dark")
+sales.plot.area(x="month", title="Sales")
 ```
 
-pandas keywords with a clear meaning here (`title`, `stacked`, `color`, `legend`, `xlabel`, `ylabel`, `bins`, `by`) are translated, template keywords pass through, and anything else (`figsize`, `logy`, …) raises a `TypeError` instead of being ignored.
-
-### Palettes and gradients
-```python
-from notecharts import palette, gradient, browse_palettes
-
-browse_palettes()                                      # every palette; click to copy
-palette("Viridis", 5)                                  # ['#482475', ...]
-palette("Set2")                                        # qualitative palettes keep their own colours
-palette(["#003566", "#ffc300"], 5)                     # blend your own
-palette("Magma_r", 4, lighten=0.2, saturate=-0.1, alpha=0.8)   # _r reverses any name
-gradient("Plasma")                                     # an ECharts linear gradient, e.g. for areaStyle.color
-```
-
-Templates take a name or a list of colours: `palette="Viridis"`, `palette="Viridis_r"`.
-
-### Themes
-`theme` is `"light"` (the default) or `"dark"` for this library's look, another built-in look (`"editorial"`, `"academic"`, `"ink"`, `"ink-dark"`, `"studio"`), `"echarts"` or `"echarts-dark"` for stock ECharts, or any ECharts theme object, such as one exported from the [Theme Builder](https://echarts.apache.org/en/theme-builder.html). `theme()` adjusts a look and returns its dict:
+**From the ECharts docs.** Any option from the [ECharts reference](https://echarts.apache.org/en/option.html) or [gallery](https://echarts.apache.org/examples/en/index.html) works as a dict, with DataFrames, arrays and dates wherever ECharts expects data.
 
 ```python
-from notecharts import set_defaults
+from notecharts import Chart
 
-bar(df, x="day", y="sales", theme=theme("editorial", font="Inter", colors="Set2"))
-set_defaults(theme=theme("dark", {"title": {"textStyle": {"fontSize": 22}}}))   # every chart from here on
+Chart({
+    "series": [{
+        "type": "gauge",
+        "progress": {"show": True},
+        "detail": {"formatter": "{value}%"},
+        "data": [{"value": 72, "name": "Uptime"}],
+    }],
+}, theme="dark")
 ```
 
-### Maps
-Put the GeoJSON, or a GeoPandas GeoDataFrame, where ECharts expects a map name. There's no `registerMap` step:
+**Out of the notebook.** Save any chart as an image, a video of its animation, or a page that works offline.
 
 ```python
-Chart({"series": [{"type": "map", "map": hk_geojson}]})
-Chart({"geo": {"map": countries_gdf}, "series": [...]})
+chart = bar(sales, x="month", y="online")
+chart.save("sales.svg")    # or .png, .jpeg, .html
+chart.save("sales.gif")    # or .mp4, .webp; pip install "notecharts[video]"
 ```
 
-### Live charts
-```python
-w = Chart(options).widget()   # needs notecharts[widget]; show w as a cell's last expression
-w.update(new_options)         # ECharts animates to the new options
-w.clicked                     # the last clicked item, e.g. {'name': 'Tue', 'value': 200, ...}
-w.on_click(print)             # called on every click, the same item twice too
-```
+## <img src="https://api.iconify.design/lucide/box.svg?color=%2314969a" width="20" height="20">&nbsp; Features
 
-### Images and files
-```python
-chart.to_image("png")          # PNG bytes; as a cell's last line, shows the image
-chart.save("chart.svg")        # html, png, jpeg or svg, from the file extension
-chart.save("chart.html")       # a whole page with ECharts and the fonts inside: opens offline
-chart.to_html()                # an embeddable HTML fragment; to_html(page=True) a whole page
-```
+**Charts**
+- Every ECharts series, component and option, ECharts-GL's 3D included
+- Eight templates that turn DataFrames into plain, readable options
+- `facet=` for small multiples on shared axes
+- GeoJSON and GeoDataFrames as maps, with no registration step
 
-### Code
-```python
-from notecharts import from_js
+**Looks**
+- Nine looks: `light`, `dark`, `editorial`, `academic`, `ink`, `ink-dark`, `studio`, `echarts`, `echarts-dark`
+- `theme()` to change a look's font or colours, and any theme from the ECharts Theme Builder
+- 185 palettes as colour lists or gradients, with `browse_palettes()` to pick one
+- Any Google Font, loaded on demand
 
-chart.to_python()              # the Chart(...) call a template built, to copy and edit
-chart.to_js()                  # the same chart for ECharts alone, for a web page
-from_js(gallery_example)       # an ECharts example in JavaScript, as Python
-```
+**Workflow**
+- pandas and polars DataFrames, numpy arrays and dates straight into options
+- A pandas plotting backend for `df.plot`
+- `to_python()` and `to_js()` to print a chart as code; `from_js()` to bring JavaScript examples in
+- Autocomplete and hover docs for every option key, and warnings for misspelt ones
+- A live widget that animates to new options and reports clicks (`notecharts[widget]`)
 
-Images are scaled by `pixel_ratio` and rendered locally in a headless Chromium-based browser that notecharts finds by itself: Chrome, Edge, Brave, Chromium, Vivaldi, Opera and others, including their beta channels, Snap and Flatpak installs, and copies from Playwright or Puppeteer. Browsers that can't run headless, such as Edge 158 on Windows, are skipped. The browser stays open between exports, so only the first one is slow. To use a specific one, set the `NOTECHARTS_BROWSER` environment variable to its path. On a machine without one (Colab, Docker, a server), run `notecharts.install_browser()` once: it downloads Google's Chrome headless shell (about 120 MB) into notecharts' cache. On Linux it may need system libraries too: `notecharts.install_browser(with_deps=True)` installs the missing ones with `apt-get` (as root or with password-free `sudo`, as on Colab and in Docker), and when it can't, its error prints the command to run yourself.
+**Output**
+- Jupyter, JupyterLab, VS Code and Colab
+- PNG, JPEG and SVG with embedded fonts; GIF, MP4 and WebP of a chart's animation
+- Standalone HTML pages that work offline
 
-## Notes
-- **Name:** Pronounced ***note-charts*** or ***not-echarts***.
-- **Security:** Use of `JS` allows for arbitrary JavaScript execution in the browser/notebook context. Always ensure you are passing trusted code and data to your charts.
-- **Connectivity:** This library is lightweight because charts in a notebook load ECharts (and ECharts-GL for 3D) from `cdn.jsdelivr.net` and fonts from Google Fonts, so the first render needs an internet connection. Image exports and saved HTML pages download them once into a local cache and work offline afterwards. To make notebook charts work offline too, set `NOTECHARTS_OFFLINE=1` (for example `%env NOTECHARTS_OFFLINE=1`): each chart then embeds ECharts and its fonts, about 1.5–2.5 MB per chart.
+## <img src="https://api.iconify.design/lucide/bot.svg?color=%2314969a" width="20" height="20">&nbsp; Agent skill
 
-## License & Attribution
+[`skills/notecharts`](skills/notecharts/SKILL.md) teaches AI coding agents such as Claude Code to use notecharts well: which chart fits the question, how to label it, which look suits it, and what to check before showing it. Copy the folder into your agent's skills directory (for Claude Code, `.claude/skills/`).
 
-- **notecharts** is licensed under the [MIT License](LICENSE).
-- **Apache ECharts**: This library is a wrapper for [Apache ECharts](https://echarts.apache.org/en/index.html) which is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). 
-- Apache ECharts, ECharts, Apache, the Apache feather, and the Apache ECharts project logo are either registered trademarks or trademarks of the Apache Software Foundation.
-- Part of the [![Featured on Awesome README](https://awesome.re/badge-flat.svg)](https://github.com/matiassingers/awesome-readme) project.
+## <img src="https://api.iconify.design/lucide/book-open.svg?color=%2314969a" width="20" height="20">&nbsp; Documentation
 
-## Links
-- [Official Docs](https://echarts.apache.org/en/option.html)
-- [ECharts Official Gallery](https://echarts.apache.org/examples/en/index.html)
-- [Community Gallery (CN)](https://www.isqqw.com/)
+A documentation site is on its way. Until then, every function documents itself in the notebook (`help(bar)`, or Shift-Tab in Jupyter), and the [examples](https://github.com/dmunish/notecharts/tree/main/examples) show complete charts end to end.
+
+## <img src="https://api.iconify.design/lucide/info.svg?color=%2314969a" width="20" height="20">&nbsp; Good to know
+
+- **Connectivity:** notebook charts load ECharts from jsDelivr and fonts from Google Fonts, so the first render needs internet. Exports and saved pages cache them and work offline after that. Set `NOTECHARTS_OFFLINE=1` to embed them in every chart instead (about 2 MB each).
+- **Exports** render in a headless Chromium-based browser that notecharts finds by itself. Where there's none, as on Colab or a server, run `notecharts.install_browser()` once.
+- **`JS`** puts raw JavaScript into a chart, for formatters and custom logic. Only pass code you trust.
+- **The name** is said *note-charts*, or *not-echarts*.
+
+## <img src="https://api.iconify.design/lucide/scale.svg?color=%2314969a" width="20" height="20">&nbsp; License
+
+notecharts is released under the [MIT License](https://github.com/dmunish/notecharts/blob/main/LICENSE). It renders with [Apache ECharts](https://echarts.apache.org), licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks of the Apache Software Foundation.
+
+Featured on [Awesome README](https://github.com/matiassingers/awesome-readme).
+
+<p align="center">
+  <sub>Made with &nbsp;<sub><img src="https://api.iconify.design/lucide/heart.svg?color=%2314969a" width="14" height="14"></sub>&nbsp; by dmunish</sub>
+</p>
