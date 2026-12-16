@@ -14,7 +14,7 @@ from .js import JS, to_plain
 from .option import Option
 from .palette import PaletteName
 from .palette import palette as sample
-from .themes import THEMES, ThemeName
+from .themes import look_of
 
 _TOOLBOX = {'feature': {'saveAsImage': {}}}
 # A diverging scale's ends; its middle is the theme's surface, so values near zero recede on any look.
@@ -860,7 +860,7 @@ def heatmap(
     if (spec := style.pop('palette')) is not None:
         scale = {'inRange': {'color': _colors(spec, 7)}}
     elif diverging:
-        scale = {'inRange': {'color': sample([_DIVERGING[0], _surface(theme), _DIVERGING[1]], 7)}}
+        scale = {'inRange': {'color': sample([_DIVERGING[0], look_of(defaults().replace(theme=theme).theme).surface, _DIVERGING[1]], 7)}}
     else:
         scale = {}
     return _chart({
@@ -1323,15 +1323,12 @@ def _facet(build: Any, data: Any, facet: Any, style: dict[str, Any], drawn: Any,
     shared = {side: _shared(first[side], columns_) for side, columns_ in drawn.items()}
     series = [[{**s, 'name': s.get('name', fallback)} for s in panel['series']] for panel in panels]
     names = _unique(s['name'] for panel in series for s in panel)
-    theme = defaults().replace(theme=style['theme']).theme
-    theme = THEMES.get(theme, {}) if isinstance(theme, str) else theme
-    bands = (theme.get('grid') if isinstance(theme, dict) else None) or {}
+    look = look_of(defaults().replace(theme=style['theme']).theme)
     legend = legend and len(names) > 1
-    placed = ((theme.get('legend') if isinstance(theme, dict) else None) or {}).get('top')
-    above = isinstance(placed, (int, float))
+    above = look.legend is not None
     title = style['title'] is not None
     # A look that puts its legend above the plot keeps room for it in the top band: use it only when a legend shows.
-    top = bands.get('top', 72) if (legend and above) or (title and not above) else placed if title else 40
+    top = look.top if (legend and above) or (title and not above) else look.legend if title else 40
     zoom = 'yAxisIndex' if horizontal else 'xAxisIndex'
     headers = {'x': {'show': True, 'data': [str(c) for c in col_order], 'levelSize': 24},
                'y': {'show': True, 'data': [str(r) for r in row_order], 'levelSize': 64}}
@@ -1342,8 +1339,8 @@ def _facet(build: Any, data: Any, facet: Any, style: dict[str, Any], drawn: Any,
         **({'dataset': [panel['dataset'] for panel in panels]} if 'dataset' in first else {}),
         'matrix': {
             'top': top,
-            'bottom': bands.get('bottom', 56) if legend and not above else 8,
-            'left': bands.get('left', 24), 'right': bands.get('right', 24),
+            'bottom': look.bottom if legend and not above else 8,
+            'left': look.left, 'right': look.right,
             **(headers if grid else {'x': {'show': False, 'length': shape[0]}, 'y': {'show': False, 'length': shape[1]}}),
             **({} if grid else {'body': titles}),
         },
@@ -1365,13 +1362,6 @@ def _facet(build: Any, data: Any, facet: Any, style: dict[str, Any], drawn: Any,
 def _colors(spec: Any, n: int) -> list[str]:
     """Colours from a ``palette`` keyword: ready colours as given, else *n* sampled."""
     return spec if isinstance(spec, list) else sample(spec, n)
-
-
-def _surface(theme: ThemeName | dict) -> str:
-    """The background colour of a theme given by name or as an object; white when it doesn't say."""
-    theme = defaults().replace(theme=theme).theme
-    theme = THEMES.get(theme, theme) if isinstance(theme, str) else theme
-    return theme.get('backgroundColor', '#ffffff') if isinstance(theme, dict) else '#ffffff'
 
 
 def _axis_type(values: Any) -> str:
