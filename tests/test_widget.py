@@ -13,9 +13,9 @@ OPTIONS = {'xAxis': {'type': 'category', 'data': list('abcd')}, 'yAxis': {},
 def test_widget_carries_the_chart():
     chart = Chart(OPTIONS, theme='ink', height=300)
     widget = chart.widget()
-    assert widget.payload == json.loads(chart.bundle()[1])
+    assert widget.payload == json.loads(chart._bundle()[1])
     assert 'theme' not in widget.config and widget.height == '300px'  # the theme travels in the payload
-    assert widget.payload != json.loads(Chart(OPTIONS, height=300).bundle()[1])
+    assert widget.payload != json.loads(Chart(OPTIONS, height=300)._bundle()[1])
     assert widget.clicked is None
 
 
@@ -31,7 +31,7 @@ def test_updating_with_options_keeps_the_size_and_theme():
     widget = Chart(OPTIONS, theme='ink', height=300).widget()
     new = {**OPTIONS, 'series': [{'type': 'line', 'data': [1, 2, 3, 4]}]}
     widget.update(new)
-    assert widget.payload == json.loads(Chart(new, theme='ink').bundle()[1])
+    assert widget.payload == json.loads(Chart(new, theme='ink')._bundle()[1])
     assert widget.chart.theme == 'ink' and widget.height == '300px'
 
 

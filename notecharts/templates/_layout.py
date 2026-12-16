@@ -4,6 +4,7 @@ small-multiples matrix, and the toolbox and number format every chart carries.""
 import math
 from typing import Any
 
+from .._merge import merge
 from .._typos import check
 from ..chart import Chart, defaults
 from ..js import JS, to_plain
@@ -34,19 +35,18 @@ def _chart(base: dict, n_colors: int | None, style: dict[str, Any]) -> Chart:
         base['color'] = _colors(spec, n_colors)
     if 'legend' in base:  # ECharts reads a component's subtype from the option only, never the theme
         base['legend']['type'] = 'scroll'
-    chart = Chart._layered(base, style.pop('options') or {}, defaults().replace(**style), _bands)
+    chart = Chart._built(to_plain(merge(base, style.pop('options') or {})), defaults().replace(**style), _bands)
     check(chart.options)
     return chart
 
 
-def _bands(options: dict, given: dict) -> dict:
-    """The layout step that reclaims the bands the theme keeps for a title and a legend, decided from
-    the merged *options* so that options added later (Chart.with_options) are fitted too. *given* is
-    what the user merged in: the grid keys in it stay theirs, and a whole grid list is left alone."""
-    mine = given.get('grid')
-    if isinstance(mine, list) or 'xAxis' not in options or isinstance(options.get('grid', {}), list):
+def _bands(options: dict) -> dict:
+    """The layout step that reclaims the bands the theme keeps for a title and a legend. It runs on every
+    draw, so options added or edited later are fitted too. Templates never set the grid's top or bottom,
+    so any there are the user's and stay; a whole grid list is left alone."""
+    if 'xAxis' not in options or isinstance(options.get('grid', {}), list):
         return options
-    mine = set(mine or ())
+    mine = set(options.get('grid') or ())
     bands = ({} if 'title' in options else {'top': 40}) | (
         {'bottom': 80} if 'visualMap' in options
         else {} if (options.get('legend') or {}).get('show') else {'bottom': 24})

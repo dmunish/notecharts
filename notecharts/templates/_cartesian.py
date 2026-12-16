@@ -92,8 +92,8 @@ def bar(
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its options attribute holds
-        the ECharts options built: copy and edit them into a Chart for changes options= can't
-        make.
+        the ECharts options built, to read and edit in place; to_python() writes them as code to
+        go on from, for changes options= can't make.
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
@@ -228,8 +228,8 @@ def line(
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its options attribute holds
-        the ECharts options built: copy and edit them into a Chart for changes options= can't
-        make.
+        the ECharts options built, to read and edit in place; to_python() writes them as code to
+        go on from, for changes options= can't make.
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
