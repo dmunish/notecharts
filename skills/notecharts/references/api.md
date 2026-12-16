@@ -32,7 +32,7 @@ penguins["flipper"] = (150 + penguins["mass"] * 0.012 + rng.normal(0, 4, 120)).r
 
 ## Chart
 
-`Chart(options, *, width=None, height=None, theme=None, renderer=None, pixel_ratio=None)`, where `None` is the default: 700 × 500 px, `"light"`, `"canvas"` and `"auto"`, unless [`set_defaults`](#defaults-for-every-chart) changed them.
+`Chart(options, *, theme=None, width=None, height=None, renderer=None, pixel_ratio=None)`, where `None` is the default: `"light"`, 700 × 500 px, `"canvas"` and `"auto"`, unless [`set_defaults`](#defaults-for-every-chart) changed them.
 
 | Argument | Meaning |
 |---|---|
@@ -46,7 +46,7 @@ A bad `theme`, `renderer` or image format raises `ValueError` listing the allowe
 
 A chart displays as a cell's last expression; elsewhere, use `display(chart)`. It resizes with its container.
 
-**`chart.with_options(options=None, *, width, height, theme, renderer, pixel_ratio)`** returns a copy with more options merged in (the same deep merge as a template's `options=`) or other settings. The original is left as it was, which suits variants of one chart.
+**`chart.with_options(options=None, *, theme, width, height, renderer, pixel_ratio)`** returns a copy with more options merged in (the same deep merge as a template's `options=`) or other settings. The original is left as it was, which suits variants of one chart.
 
 ```python
 base = bar(week, x="day", y="sales")
@@ -55,7 +55,7 @@ base.with_options({"title": {"text": "Sales"}}, theme="dark", renderer="svg")
 
 ### Defaults for every chart
 
-`set_defaults(*, width, height, theme, renderer, pixel_ratio)` sets what every chart made afterwards takes, unless it gives its own: once at the top of a notebook instead of on every call. Each call changes only what it names; `set_defaults()` restores the built-in ones. Only appearance can be set, never bins or axis types, so a cell means the same in any notebook.
+`set_defaults(*, theme, width, height, renderer, pixel_ratio)` sets what every chart made afterwards takes, unless it gives its own: once at the top of a notebook instead of on every call. Each call changes only what it names; `set_defaults()` restores the built-in ones. Only appearance can be set, never bins or axis types, so a cell means the same in any notebook.
 
 ```python
 set_defaults(theme="academic", width=600, height=360)
@@ -147,10 +147,10 @@ line(runs, x="step", y="reward", group="seed")              # one series per see
 
 | Template | Signature | Notes |
 |---|---|---|
-| `bar` | `bar(data, x, y, *, group, facet, stack=False, horizontal=False)` | `stack=True` piles series; `horizontal=True` puts the first category on top. One row per bar: a repeated `x` (per `group`) raises `ValueError`, so aggregate first, `df.groupby("day", as_index=False)["sales"].sum()`. |
+| `bar` | `bar(data, x, y, *, group, stack=False, horizontal=False, facet)` | `stack=True` piles series; `horizontal=True` puts the first category on top. One row per bar: a repeated `x` (per `group`) raises `ValueError`, so aggregate first, `df.groupby("day", as_index=False)["sales"].sum()`. |
 | `line` | `line(data, x, y, *, group, facet)` | `facet=("region", "year")` draws a grid, rows then columns; `(None, "year")` one row, `("region", None)` one column. The x axis follows the data: numbers get a value axis, dates a time axis, anything else categories (pandas periods too). Dense lines drop their dots and vertical grid; a point with gaps on both sides keeps its dot, through a `symbol` function, unless `options` sets `symbol`, `showSymbol` or `connectNulls`. |
-| `scatter` | `scatter(data, x, y, *, z, group, facet)` | Axes fit the data, not zero. With `z`, a 3D scatter. |
-| `histogram` | `histogram(data, x, *, group, facet, bins=20, normalize=False)` | `facet=` draws a histogram per value of a column, on the same bins and count axis. Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. `group=` overlaps two or three groups, translucent, on shared bins (past three, `boxplot`). `normalize=True` draws each bin's share of its group, so groups of different sizes compare; unequal `bins` give density instead, share per unit of `x`. |
+| `scatter` | `scatter(data, x, y, *, group, facet, z)` | Axes fit the data, not zero. With `z`, a 3D scatter. |
+| `histogram` | `histogram(data, x, *, bins=20, group, normalize=False, facet)` | `facet=` draws a histogram per value of a column, on the same bins and count axis. Equal-width bins, or edges (`bins=[0, 10, 50]`). Missing values skipped. `group=` overlaps two or three groups, translucent, on shared bins (past three, `boxplot`). `normalize=True` draws each bin's share of its group, so groups of different sizes compare; unequal `bins` give density instead, share per unit of `x`. |
 | `boxplot` | `boxplot(data, x, y, *, facet)` | `facet=` draws a panel per value of a column, every group in each on one value axis. Linear-interpolation quartiles, whiskers at 1.5 IQR, outliers as points. One box per `x` group or per `y` column; one with only missing values leaves its slot empty. |
 | `heatmap` | `heatmap(data, x, y, *, value)` | Or a whole matrix as `data`: `df.corr()`, labelled by its columns and index (a polars frame has none, so its rows are numbered), or a 2D array or a list of rows, numbered from 0. Label an array with `pd.DataFrame(matrix, index=labels, columns=labels)`. Values on both sides of zero get a diverging scale centred on zero, where it fades to the theme's background; otherwise the theme's sequential scale. Up to 200 cells are labelled. |
 | `pie` | `pie(data, names, values)` | Or a dict, `pie({"name": value})`, or a Series, `pie(df["col"].value_counts())`. |
@@ -169,7 +169,7 @@ pie({"Yes": 62, "No": 30, "Unsure": 8})
 radar(axes=["speed", "power", "skill"], values={"A": [7, 5, 9], "B": [6, 8, 4]}, max=10)
 ```
 
-**Shared keywords**, on every template: `title`; `palette` (a name, `"Viridis_r"` reversed, or a list of colours); `options`; `theme`, `width` and `height`, as on `Chart`. A font is part of a look: `theme=theme("light", font="Inter")`. The renderer and pixel ratio are drawing settings: `.with_options(renderer="svg")`, or `set_defaults`. Arguments past `x` and `y` (`names` and `values` on `pie`) are keyword-only.
+**Shared keywords**, last on every template: `title`; `theme`, as on `Chart`; `palette` (a name, `"Viridis_r"` reversed, or a list of colours); `width` and `height`, as on `Chart`; `options`. A font is part of a look: `theme=theme("light", font="Inter")`. The renderer and pixel ratio are drawing settings: `.with_options(renderer="svg")`, or `set_defaults`. Arguments past `x` and `y` (`names` and `values` on `pie`) are keyword-only.
 
 **`options` adjusts a template.** It is deep-merged on top: dicts merge key by key, anything else replaces. One extra rule: a `"series"` dict applies to every series (a list replaces them).
 

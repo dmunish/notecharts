@@ -19,66 +19,75 @@ _MAX_LABELLED_CELLS = 200
 
 def heatmap(
     data: Any = None, x: Any = None, y: Any = None, *, value: Any = None,
-    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
-    options: Option | dict[str, Any] | None = None,
+    title: str | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
+    palette: PaletteName | str | list[str] | None = None,
     width: str | int | None = None, height: str | int | None = None,
+    options: Option | dict[str, Any] | None = None,
 ) -> Chart:
-    """Draw a grid of cells coloured by value: a matrix, or a value at each pair of categories.
+    """Draw a grid of cells coloured by value.
 
-    Use it for correlation and confusion matrices, or a measure by two categories, such as
-    sales by weekday and hour. Up to 200 cells show their value, rounded to two decimals, and
-    the column labels turn sideways when they don't fit. A scale below the grid maps colours
-    to values.
+        heatmap(df.corr())
+
+    Give a matrix as data, such as a correlation or confusion matrix, or
+    name three columns with x, y and value. Up to 200 cells show their
+    value, rounded to two decimals.
 
     Args:
-        data: A DataFrame or a dict of columns, read by x, y and value; or, with those left
-            out, a matrix to draw as it is: a DataFrame such as df.corr(), its columns across
-            and its index down (numbered rows for a polars frame), or a 2D array or a list of
-            rows, numbered from 0. To label one, such as a confusion matrix, pass
-            pd.DataFrame(matrix, index=labels, columns=labels).
+        data: What to draw:
+            - A matrix, drawn as it is: a DataFrame such as df.corr(), its
+              columns across and its index down, or a 2D array or list of
+              rows, numbered from 0. Label an array with
+              pd.DataFrame(matrix, index=labels, columns=labels).
+            - A DataFrame or dict of columns, which x, y and value name.
         x: The column labels, along the bottom.
         y: The row labels, down the side, the first at the top.
         value: The cell values. Missing cells stay empty.
-        title: Text above the chart. Without one, the chart moves up into its space.
-        palette: The colour scale, low to high: a palette name, or a list of colours. By
-            default, the theme's scale; values on both sides of zero get a diverging scale
-            centred on zero, where it fades into the background. Names are
-            case-insensitive, and "_r" runs one backwards, "RdBu_r"; editors complete all
-            185, and browse_palettes() shows them. Good ones:
-            sequential, for low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
-            diverging, for both sides of a midpoint: "RdBu", "PuOr", "BrBG".
-        options: ECharts options merged over the ones built, for anything the keywords don't
-            cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
-            replace; a "series" dict applies to every series.
-        theme: The look: colours, fonts, axes and spacing. Options override it. By default
-            "light", or the one set_defaults() set. One of:
-            "light": Google Sans and quiet axes; for notebooks and apps.
-            "dark": the same on a dark background.
-            "editorial": a serif title over a sans body; for articles and reports.
-            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
-            "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "echarts", "echarts-dark": ECharts' own looks.
-            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
-            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
-        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
-            fills the output cell or the page. By default 700, or what set_defaults() set.
-            Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
-            what set_defaults() set. A percentage needs a parent with a height, which a
-            notebook cell doesn't have, so give a number.
+        title: Text above the chart. Without one, the plot moves up into its
+            space.
+        theme: The look. By default "light", or what set_defaults() set.
+            - "light": clean and modern, like a product dashboard: vivid
+              colours and rounded bars on white.
+            - "dark": light's dark twin, for dark notebooks and apps.
+            - "editorial": a newspaper graphic: a serif headline, navy and
+              brick colours, warm paper.
+            - "academic": a journal figure: boxed axes, outlined bars, serif
+              type and no animation.
+            - "ink", "ink-dark": a poster in greys, with bold condensed type,
+              for slides. Up to three series.
+            - "studio": bright and playful on deep navy, for social posts.
+            - "echarts", "echarts-dark": ECharts' own look, unchanged.
+            - A theme dict, from theme() or the ECharts Theme Builder.
+        palette: The colour scale, low to high. By default, the look's own
+            scale; values on both sides of zero get a diverging scale centred
+            on zero, which fades into the background.
+            - A palette name, such as "Viridis". Case doesn't matter, and
+              "_r" reverses one: "RdBu_r". browse_palettes() shows all 185.
+            - A list of colours, low to high.
+            For low to high, try "Viridis", "Teal" or "Blues". For both sides
+            of a midpoint, "RdBu" or "PuOr".
+        width: Pixels, or a CSS size such as "100%". By default 700, or what
+            set_defaults() set. Images and videos need pixels.
+        height: Pixels, or a CSS size. By default 500, or what set_defaults()
+            set. Use pixels in a notebook: a cell has no height for a
+            percentage to fill.
+        options: ECharts options merged over the ones built, for anything the
+            keywords don't cover, such as {"yAxis": {"name": "USD"}}. Dicts
+            merge key by key; other values replace. A "series" dict applies
+            to every series. They override the theme.
 
     Returns:
-        The chart, which shows itself as a cell's last expression. Its options attribute holds
-        the ECharts options built, to read and edit in place; to_python() writes them as code to
-        go on from, for changes options= can't make.
+        The chart, which shows itself as a cell's last expression. Its
+        options are plain ECharts, ready to edit; to_python() prints them as
+        code to start from.
 
     Raises:
-        TypeError: a needed argument is missing; the message names it.
-        ValueError: a column isn't in data, the columns differ in length, value holds a list
-            for a cell (a matrix goes in as data), or data on its own isn't a matrix.
+        TypeError: a needed argument is missing. The message names it.
+        ValueError: one of these:
+            - a column isn't in data, or the columns differ in length;
+            - value holds a list for a cell (a matrix goes in as data);
+            - data on its own isn't a matrix.
 
     Examples:
         A correlation matrix:
@@ -96,7 +105,8 @@ def heatmap(
 
         A value at each pair of categories:
 
-        >>> visits = pd.DataFrame({"day": ["Mon", "Mon", "Tue", "Tue"], "hour": ["9", "17", "9", "17"],
+        >>> visits = pd.DataFrame({"day": ["Mon", "Mon", "Tue", "Tue"],
+        ...                        "hour": ["9", "17", "9", "17"],
         ...                        "visits": [120, 340, 95, 310]})
         >>> heatmap(visits, x="hour", y="day", value="visits", palette="Blues")
 

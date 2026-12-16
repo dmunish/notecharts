@@ -14,10 +14,11 @@ _PACKAGE = str(Path(__file__).parent)
 
 
 class OptionWarning(UserWarning):
-    """A key or a type in ECharts options that is probably a typo, because ECharts would ignore it.
+    """A key in ECharts options that is probably a typo, since ECharts would ignore it.
 
-    Only near misses of a known name warn, such as itemstyle for itemStyle, so options newer
-    than notecharts or from an extension stay quiet. Turn the warnings off with
+    Only near misses of a known name warn, such as itemstyle for itemStyle,
+    so options newer than notecharts or from an extension stay quiet. Turn
+    the warnings off with
     warnings.filterwarnings("ignore", category=nc.OptionWarning).
     """
 

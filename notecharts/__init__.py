@@ -1,31 +1,41 @@
-"""Apache ECharts in Jupyter, VS Code and Colab, with options written exactly as in the ECharts docs.
+"""Apache ECharts in Jupyter, VS Code and Colab, written as in the ECharts docs.
 
-Two ways to make a chart:
+    import notecharts as nc
+    nc.bar(df, x="day", y="sales")
 
-- Chart(options) draws ECharts options written as a Python dict, as the option reference
-  (https://echarts.apache.org/en/option.html) and the examples gallery write them in
-  JavaScript. DataFrames, arrays, dates and GeoJSON can go straight into them.
-- bar, line, scatter, histogram, boxplot, heatmap, pie and radar draw a DataFrame in one call,
-  and build ordinary options that chart.options shows, to read and adapt.
+There are two ways to make a chart:
 
-Colour: palette() and gradient() return colours for any colour option; browse_palettes() shows
-the 185 palettes. theme() adjusts a look, its font, colours or any key, for theme=.
-chart.with_options() returns a copy of a chart with options merged in or settings changed, and
-set_defaults() sets the size and look of every chart after it.
+- A template draws a DataFrame in one call: bar, line, scatter,
+  histogram, boxplot, heatmap, pie and radar.
+- Chart(options) draws ECharts options written as a Python dict,
+  exactly as the ECharts docs write them in JavaScript. DataFrames,
+  arrays, dates and GeoJSON go straight into them.
 
-Code: chart.to_python() shows the options a template built as a Chart() call to edit,
-chart.to_js() the chart as JavaScript for ECharts itself, and from_js() turns an ECharts example
-in JavaScript into Python. JS("...") puts a JavaScript function, such as a formatter, into options.
+Both give a Chart, which shows itself as a cell's last expression. Its
+options are plain ECharts: edit them in place, or see a template's as
+code with chart.to_python().
 
-A chart shows itself as a cell's last expression. chart.save("chart.png") writes an image,
-a video (".mp4", ".gif", ".webp") or an offline web page (".html"); install_browser() gets a
-browser for exports on machines without one, such as Colab.
+- Looks: theme= picks one of nine; theme() adjusts one, and
+  set_defaults() sets the look and size of every chart after it.
+- Colour: palette() and gradient() return colours for any colour
+  option, and browse_palettes() shows all 185 palettes.
+- Files: chart.save("chart.png") writes an image, a video (".mp4",
+  ".gif", ".webp") or an offline page (".html"). install_browser() gets
+  a browser for exports where there is none, such as on Colab.
+- Code: chart.to_js() writes a chart as JavaScript for ECharts itself,
+  and from_js() turns an ECharts example into Python. JS("...") puts a
+  JavaScript function, such as a formatter, into options.
+- Interaction: chart.widget() is a live chart that Python can redraw
+  and read clicks from.
 
 Examples:
     >>> import notecharts as nc
-    >>> nc.Chart({"xAxis": {"type": "category", "data": ["Mon", "Tue", "Wed"]}, "yAxis": {},
-    ...           "series": [{"type": "line", "data": [150, 230, 224]}]})
     >>> nc.bar(x=["Mon", "Tue", "Wed"], y=[150, 230, 224], title="Visits")
+    >>> nc.Chart({
+    ...     "xAxis": {"type": "category", "data": ["Mon", "Tue", "Wed"]},
+    ...     "yAxis": {},
+    ...     "series": [{"type": "line", "data": [150, 230, 224]}],
+    ... })
 """
 
 from importlib.metadata import version as _version

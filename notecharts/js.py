@@ -19,17 +19,20 @@ _FINE_DATES = {f'datetime64[{unit}]' for unit in ('ns', 'ps', 'fs', 'as')}
 
 
 class JS:
-    """A JavaScript function or expression, for options that take one, such as formatters.
+    """A JavaScript function or expression, for options that take one.
 
-    Use it wherever the ECharts docs accept a function: formatter, valueFormatter,
-    renderItem, symbolSize, itemStyle.color, animationDelay. The code is placed in the
-    options as written, unquoted. Inside it, the echarts global is available:
-    echarts.format.addCommas(v), echarts.time.format(v, '{yyyy}-{MM}-{dd}').
+        JS("v => '$' + v")
 
-    Often a string template does the job without JavaScript: "{b}: {c} ({d}%)" or
-    "{value} °C". JS runs in the notebook page and in exports, so use only code you trust. A
-    chart that holds JS can't render where the page forbids eval (a strict Content Security
-    Policy); one without it can.
+    Use it wherever the ECharts docs accept a function: formatter,
+    valueFormatter, renderItem, symbolSize, itemStyle.color or
+    animationDelay. The code goes into the options as written, and the
+    echarts global is available inside it: echarts.format.addCommas(v).
+
+    A string template often does the job without JavaScript, such as
+    "{b}: {c} ({d}%)" or "{value} °C". JS runs in the notebook page and in
+    exports, so use only code you trust. A chart with JS in it can't render
+    where the page forbids eval (a strict Content Security Policy); one
+    without can.
 
     Args:
         js: The JavaScript source, such as "v => '$' + v.toFixed(2)".
@@ -38,16 +41,18 @@ class JS:
         A currency axis and tooltip:
 
         >>> Chart({
-        ...     "tooltip": {"trigger": "axis", "valueFormatter": JS("v => '$' + v.toLocaleString()")},
+        ...     "tooltip": {"trigger": "axis",
+        ...                 "valueFormatter": JS("v => '$' + v.toLocaleString()")},
         ...     "xAxis": {"type": "category", "data": ["Mon", "Tue", "Wed"]},
         ...     "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v")}},
         ...     "series": [{"type": "bar", "data": [1200, 2000, 1500]}],
         ... })
 
-        Colour each bar by its value:
+        Each bar coloured by its value:
 
+        >>> high = JS("p => p.value > 60 ? '#4766e5' : '#9ca3af'")
         >>> bar(x=["a", "b", "c"], y=[30, 70, 50],
-        ...     options={"series": {"itemStyle": {"color": JS("p => p.value > 60 ? '#4766e5' : '#9ca3af'")}}})
+        ...     options={"series": {"itemStyle": {"color": high}}})
     """
 
     def __init__(self, js: str) -> None:
