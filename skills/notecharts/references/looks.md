@@ -219,8 +219,7 @@ INK, MUTED = "#121212", "#666666"
 **Avoid:** gradients, glow, rounded bars and 3D, which read as marketing. Avoid a third colour; the third series is grey.
 
 ```python
-chart = line(sales, x="month", y=["North", "South", "West"], **LOOK)
-chart.options |= {
+chart = line(sales, x="month", y=["North", "South", "West"], **LOOK).with_options({
     "title": {"text": "North pulled ahead in the second half",
               "subtext": "Monthly sales, $ thousands"},
     "legend": {"show": False},
@@ -229,7 +228,7 @@ chart.options |= {
     "graphic": [{"type": "text", "left": 24, "bottom": 16, "style": {
         "text": "SOURCE: COMPANY LEDGER", "fill": MUTED, "fontSize": 12,
         "fontFamily": "Libre Franklin"}}],
-}
+})
 for s in chart.options["series"]:
     s |= {"showSymbol": False,
           "endLabel": {"show": True, "formatter": "{a}", "color": ACCENT if s["name"] == "North" else MUTED},
@@ -376,8 +375,8 @@ INK, MUTED = "#e8eaf6", "#8c92ad"
 **Avoid:** glow on more than one or two series, five or more saturated hues, and 3D unless the third dimension is data (ECharts-GL `bar3D` and `surface` for real x, y, z). Glow and gradients are style, and fine. A 3D bar that hides its value is not.
 
 ```python
-chart = line(sales, x="month", y=["North", "South"], title="North is breaking away", **LOOK)
-chart.options |= {"legend": {"show": False}, "grid": {"top": 88, "right": 72}}
+chart = line(sales, x="month", y=["North", "South"], title="North is breaking away", **LOOK).with_options(
+    {"legend": {"show": False}, "grid": {"top": 88, "right": 72}})
 for s, c in zip(chart.options["series"], [ACCENT, GREY]):
     s |= {"color": c, "showSymbol": False, "smooth": 0.3, "smoothMonotone": "x",
           "endLabel": {"show": True, "formatter": "{a}", "color": ACCENT if c == ACCENT else MUTED},
