@@ -453,3 +453,13 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Build backend:** setuptools staged files in `build/` and never deleted them, so a wheel once shipped the deleted `templates/` package beside its replacement. `uv_build` packs the tree as it is.
 - **Docstrings:** pandas' decorator-built docstrings drifted, and Pyright can't see text formatted in at import. So every docstring keeps its full text and a script syncs the copies.
 - **Docstring lines:** hard-wrapped, not left to reflow. `?`, `help()` and notebook tooltips show text as written, so a long line scrolls or wraps without its indent, and Markdown hovers rejoin wrapped lines anyway. 80 columns, because tooltips are narrow.
+
+### Brand
+
+- **Palette:** jade and lime, ten OKLCH steps each, with a jade-tinted ink for neutrals.
+  - Jade: 50 `#ddfef2`, 100 `#cef1e6`, 200 `#a4e3d3`, 300 `#6ad7c3`, 400 `#34bfb0`, 500 `#08a199`, 600 `#068280`, 700 `#006567`, 800 `#04494e`, 900 `#022c32`.
+  - Lime: 100 `#d2fc42`. Ink: 50 `#f6fbfb`, 900 `#172221`.
+- **Roles:** jade-500 is the brand and the logo; jade-700 the primary on light (6.9:1 on white); jade-300 the primary on dark (10.9:1 on `#0d1117`); lime-100 one highlight per screen, always under ink text, never on white (1.2:1).
+- **Why:** sunset ramps matched the author's other project; blue and yellow are Python's, matplotlib's and pandas' colours. Jade and lime keep every neighbour pair ΔE ≥ 22 under the three common colour-vision deficiencies, and hold on GitHub's light and dark pages.
+- **Hue drift:** the dark jade steps turn bluer (172° to 207°), so jade-700 sits ΔE 13.5 from marimo's green rather than 5.
+- **Charts keep their looks:** docs examples render in notecharts' own looks; the brand colours dress the page around them.
