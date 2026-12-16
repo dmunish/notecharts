@@ -83,6 +83,7 @@ from notecharts import bar, line, scatter, histogram, boxplot, heatmap, pie, rad
 
 line(runs, x="epoch", y="val_loss", group="run")                # numeric x axis; dates get a time axis
 line(runs, x="epoch", y="val_loss", facet="run")                # small multiples: a panel per run, same axes
+line(runs, x="epoch", y="val_loss", facet=("model", "seed"))    # a grid: a row per model, a column per seed
 scatter(df, x="height", y="weight", group="species")            # add z= for 3D
 bar(importances, x="feature", y="importance", horizontal=True)
 bar(survey, x="question", y=["agree", "neutral", "disagree"], stack=True, palette="Set2")

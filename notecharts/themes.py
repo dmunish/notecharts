@@ -39,8 +39,8 @@ def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent
         'gauge': {'axisLine': {'lineStyle': {'color': [[1, grid]]}}, 'splitLine': {'lineStyle': {'color': muted}},
                   'axisTick': {'lineStyle': {'color': muted}}, 'axisLabel': {'color': muted},
                   'title': {'color': muted}, 'detail': {'color': text}},
-        'matrix': {'x': {'label': label, 'itemStyle': {'borderWidth': 0}, 'dividerLineStyle': {'color': rule}},
-                   'y': {'label': label, 'itemStyle': {'borderWidth': 0}, 'dividerLineStyle': {'color': rule}},
+        'matrix': {'x': {'label': label, 'itemStyle': {'borderWidth': 0}, 'dividerLineStyle': {'color': rule, 'width': 0}},
+                   'y': {'label': label, 'itemStyle': {'borderWidth': 0}, 'dividerLineStyle': {'color': rule, 'width': 0}},
                    'body': {'label': label, 'itemStyle': {'borderWidth': 0}}, 'backgroundStyle': {'borderWidth': 0}},
     }
 

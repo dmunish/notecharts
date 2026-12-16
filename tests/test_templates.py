@@ -687,6 +687,41 @@ def test_facet_wraps_panels_and_scatter_shares_both_axes():
     assert flat['dataZoom']['yAxisIndex'] == [0, 1, 2] and flat['xAxis'][0]['max'] == 10 and flat['yAxis'][0]['inverse']
 
 
+GRID = pd.DataFrame({'week': [1, 2] * 5, 'units': [4, 6, 5, 9, 2, 3, 7, 1, 8, 8],
+                     'region': ['n'] * 6 + ['s'] * 4, 'year': [2024] * 2 + [2025] * 2 + [2026] * 2 + [2024] * 2 + [2025] * 2})
+
+
+def test_facet_pair_is_a_grid_of_rows_and_columns_headed_by_values_with_empty_cells_left_out():
+    options = line(GRID, x='week', y='units', facet=('region', 'year')).options
+    assert options['matrix']['x']['data'] == ['2024', '2025', '2026'] and options['matrix']['y']['data'] == ['n', 's']
+    assert options['matrix']['x']['show'] and 'body' not in options['matrix']
+    assert [g['coord'] for g in options['grid']] == [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1]]   # south 2026 has no rows
+    assert [len(d['source']) for d in options['dataset']] == [2] * 5
+    assert {(a['min'], a['max']) for a in options['yAxis']} == {(0, 10)}
+
+
+def test_facet_with_none_on_a_side_keeps_one_row_or_one_column_and_a_name_alone_wraps():
+    row = line(GRID, x='week', y='units', facet=(None, 'year')).options['matrix']
+    assert (row['x']['length'], row['y']['length']) == (3, 1) and [b['value'] for b in row['body']['data']] == ['2024', '2025', '2026']
+    column = line(GRID, x='week', y='units', facet=('region', None)).options['matrix']
+    assert (column['x']['length'], column['y']['length']) == (1, 2)
+    assert [b['coord'] for b in column['body']['data']] == [[0, 0], [0, 1]]
+    assert to_js(line(GRID, x='week', y='units', facet=['year']).options) == to_js(line(GRID, x='week', y='units', facet='year').options)
+
+
+def test_facet_pair_follows_first_appearance_and_takes_group():
+    options = line(GRID.iloc[::-1], x='week', y='units', group='week', facet=('region', 'year')).options
+    assert options['matrix']['y']['data'] == ['s', 'n'] and len(options['series']) == 2 * 5
+
+
+def test_facet_refuses_a_malformed_pair():
+    for bad in ((None, None), ('region', 'year', 'week'), ('region', 'region'), ()):
+        with pytest.raises(ValueError, match='facet='):
+            line(GRID, x='week', y='units', facet=bad)
+    with pytest.raises(ValueError, match='no column'):
+        line(GRID, x='week', y='units', facet=('region', 'nope'))
+
+
 def test_facet_works_on_polars_and_dicts_and_date_axes():
     dated = SPLIT.assign(week=pd.date_range('2025-01-01', periods=4).tolist() * 3)
     for data in (pl.DataFrame(SPLIT.to_dict('list')), SPLIT.to_dict('list')):

@@ -57,12 +57,20 @@ def bar(
         group: A column whose values split the data into one series each, named after the
             value: one per region, run or species. Use it when one column says which series a
             row belongs to.
-        facet: A column whose values split the data into small multiples: one panel for each,
-            titled with it, in one chart. Use it to see whether a pattern holds across regions,
-            runs or species, which one crowded chart hides. The panels share their axes, so
-            they compare, and one legend serves them all. It needs data and x, and combines
-            with group=, which then draws a series per group in every panel. By default,
-            none.
+        facet: The column, or the pair of columns, whose values split the data into small
+            multiples: one panel for each value, titled with it, in one chart. Use it to see
+            whether a pattern holds across regions, runs or species, which one crowded chart
+            hides. The panels share their axes, so they compare, and one legend serves them all.
+            It needs data and x, and combines with group=, which then draws a series per group
+            in every panel. Takes:
+            - "region": a panel for each region, in a row of up to three, or wrapped into a
+              roughly square block beyond that.
+            - ("region", "year"): a grid, (rows, columns), with a row for each region and a
+              column for each year, headed by their values. A combination with no rows is left empty.
+            - (None, "year"): one row of panels, never wrapped.
+            - ("region", None): one column of panels, stacked.
+            Panels follow the order the values first appear in, so sort the data to reorder
+            them. By default, none.
         stack: Pile the series on top of each other, so each bar's height is the category's
             total.
         horizontal: Lay the bars sideways, first category at the top, which leaves room for
@@ -104,8 +112,9 @@ def bar(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
-        ValueError: a column isn't in data, the columns differ in length, or a series would
-            have two bars at one category; the message shows how to aggregate them.
+        ValueError: a column isn't in data, the columns differ in length, a series would
+            have two bars at one category (the message shows how to aggregate them), or
+            stack=True is combined with facet, whose panels share one scale.
 
     Examples:
         >>> week = pd.DataFrame({"day": ["Mon", "Tue", "Wed"], "sales": [120, 200, 150],
@@ -142,6 +151,12 @@ def bar(
         >>> teams = pd.DataFrame({"quarter": ["Q1", "Q2", "Q3"] * 2, "sales": [4, 6, 5, 2, 3, 7],
         ...                       "team": ["red"] * 3 + ["blue"] * 3})
         >>> bar(teams, x="quarter", y="sales", facet="team")
+
+        A grid, a row for each team and a column for each year:
+
+        >>> teams["year"] = [2024] * 6
+        >>> teams = pd.concat([teams, teams.assign(year=2025, sales=teams.sales + 1)])
+        >>> bar(teams, x="quarter", y="sales", facet=("team", "year"))
 
     See Also:
         line: the same data as lines, for change over time.
@@ -182,12 +197,20 @@ def line(
         group: A column whose values split the data into one series each, named after the
             value: one per region, run or species. Use it when one column says which series a
             row belongs to.
-        facet: A column whose values split the data into small multiples: one panel for each,
-            titled with it, in one chart. Use it to see whether a pattern holds across regions,
-            runs or species, which one crowded chart hides. The panels share their axes, so
-            they compare, and one legend serves them all. It needs data and x, and combines
-            with group=, which then draws a series per group in every panel. By default,
-            none.
+        facet: The column, or the pair of columns, whose values split the data into small
+            multiples: one panel for each value, titled with it, in one chart. Use it to see
+            whether a pattern holds across regions, runs or species, which one crowded chart
+            hides. The panels share their axes, so they compare, and one legend serves them all.
+            It needs data and x, and combines with group=, which then draws a series per group
+            in every panel. Takes:
+            - "region": a panel for each region, in a row of up to three, or wrapped into a
+              roughly square block beyond that.
+            - ("region", "year"): a grid, (rows, columns), with a row for each region and a
+              column for each year, headed by their values. A combination with no rows is left empty.
+            - (None, "year"): one row of panels, never wrapped.
+            - ("region", None): one column of panels, stacked.
+            Panels follow the order the values first appear in, so sort the data to reorder
+            them. By default, none.
         title: Text above the chart. Without one, the chart moves up into its space.
         palette: The series colours: a palette name, sampled to one colour per series, or a
             list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
@@ -259,6 +282,16 @@ def line(
         ...                       "region": ["north"] * 3 + ["south"] * 3})
         >>> line(sales, x="week", y="units", facet="region")
 
+        A grid, a row for each region and a column for each year:
+
+        >>> sales["year"] = [2024] * 6
+        >>> sales = pd.concat([sales, sales.assign(year=2025, units=sales.units + 1)])
+        >>> line(sales, x="week", y="units", facet=("region", "year"))
+
+        Always one row of panels, however many values:
+
+        >>> line(sales, x="week", y="units", facet=(None, "region"))
+
     See Also:
         bar: the same data as bars, to compare categories.
         scatter: points, for two variables without an order.
@@ -290,12 +323,20 @@ def scatter(
         group: A column whose values split the data into one series each, named after the
             value: one per region, run or species. Use it when one column says which series a
             row belongs to.
-        facet: A column whose values split the data into small multiples: one panel for each,
-            titled with it, in one chart. Use it to see whether a pattern holds across regions,
-            runs or species, which one crowded chart hides. The panels share their axes, so
-            they compare, and one legend serves them all. It needs data and x, and combines
-            with group=, which then draws a series per group in every panel. By default,
-            none.
+        facet: The column, or the pair of columns, whose values split the data into small
+            multiples: one panel for each value, titled with it, in one chart. Use it to see
+            whether a pattern holds across regions, runs or species, which one crowded chart
+            hides. The panels share their axes, so they compare, and one legend serves them all.
+            It needs data and x, and combines with group=, which then draws a series per group
+            in every panel. Takes:
+            - "region": a panel for each region, in a row of up to three, or wrapped into a
+              roughly square block beyond that.
+            - ("region", "year"): a grid, (rows, columns), with a row for each region and a
+              column for each year, headed by their values. A combination with no rows is left empty.
+            - (None, "year"): one row of panels, never wrapped.
+            - ("region", None): one column of panels, stacked.
+            Panels follow the order the values first appear in, so sort the data to reorder
+            them. By default, none.
         title: Text above the chart. Without one, the chart moves up into its space.
         palette: The series colours: a palette name, sampled to one colour per series, or a
             list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
@@ -356,6 +397,11 @@ def scatter(
         >>> birds = pd.DataFrame({"bill": [39, 41, 47, 49, 38, 50], "mass": [3700, 3900, 5100, 5300, 3600, 5200],
         ...                       "species": ["Adelie", "Adelie", "Gentoo", "Gentoo", "Adelie", "Gentoo"]})
         >>> scatter(birds, x="bill", y="mass", facet="species")
+
+        A grid, a row for each species and a column for each sex:
+
+        >>> birds["sex"] = ["f", "m", "f", "m", "m", "f"]
+        >>> scatter(birds, x="bill", y="mass", facet=("species", "sex"))
 
     See Also:
         line: for y that changes along an ordered x.
@@ -1114,14 +1160,29 @@ def _bands(own: frozenset | None) -> Any:
     return fit
 
 
+def _facet_refs(facet: Any) -> tuple[Any, Any, bool]:
+    """The columns of a ``facet`` as (rows, columns, wrap): a name wraps its panels, a pair is a grid whose
+    side may be None."""
+    if not isinstance(facet, (tuple, list)):
+        return None, facet, True
+    if len(facet) == 1 and facet[0] is not None:
+        return None, facet[0], True
+    if len(facet) != 2 or facet[0] is None and facet[1] is None:
+        raise ValueError('facet= is a column name, or a (rows, columns) pair of them, where one may be None.')
+    if facet[0] == facet[1]:
+        raise ValueError(f'facet= names {facet[0]!r} for both rows and columns: it needs two different columns.')
+    return facet[0], facet[1], False
+
+
 def _require_table(template: str, data: Any, x: Any, facet: Any) -> None:
     """Raise when facet= can't split *data*: it needs columns to take the panels' rows from."""
+    refs = [ref for ref in _facet_refs(facet)[:2] if ref is not None]
     if not (hasattr(data, 'columns') or isinstance(data, dict)):
         raise TypeError(f'{template}() with facet= needs data, a DataFrame or a dict of columns, to split into panels.')
     if x is None or not _names_column(data, x):
         raise TypeError(f'{template}() with facet= needs x, the name of a column in data.')
-    if not _names_column(data, facet):
-        raise ValueError('facet= is the name of a column in data: each of its values gets a panel.')
+    if not all(_names_column(data, ref) for ref in refs):
+        raise ValueError('facet= is the name of a column in data (or a pair of them): each value gets a panel.')
 
 
 def _take(data: Any, rows: list[int]) -> Any:
@@ -1166,15 +1227,25 @@ def _shared(axis: dict, columns: list[list]) -> dict:
 
 def _facet(build: Any, data: Any, facet: Any, x: Any, ys: list, style: dict[str, Any], horizontal: bool) -> Chart:
     """Small multiples: *build* makes the options of one panel from that panel's rows, and the panels go
-    into the cells of one matrix, in the order the *facet* column first has its values. They share their
-    axes (scales, categories), so panels compare, and one legend."""
-    keys = to_plain(_resolve(data, facet))
-    rows: dict[Any, list[int]] = {}
-    for i, key in enumerate(keys):
-        rows.setdefault(key, []).append(i)
-    panels = [build(_take(data, positions)) for positions in rows.values()]
+    into the cells of one matrix. A name wraps its values, in the order they first appear; a pair of names
+    is a grid, headed by its values, with a panel only where rows exist. The panels share their axes
+    (scales, categories), so they compare, and one legend."""
+    row_ref, col_ref, wrap = _facet_refs(facet)
+    keys = {side: to_plain(_resolve(data, ref)) if ref is not None else None for side, ref in (('row', row_ref), ('col', col_ref))}
+    size = len(next(k for k in keys.values() if k is not None))
+    cells: dict[tuple, list[int]] = {}
+    for i in range(size):
+        cells.setdefault((keys['row'][i] if keys['row'] else None, keys['col'][i] if keys['col'] else None), []).append(i)
+    row_order, col_order = (_unique(r for r, _ in cells), _unique(c for _, c in cells))
+    cells = {(r, c): cells[r, c] for r in row_order for c in col_order if (r, c) in cells}
+    panels = [build(_take(data, positions)) for positions in cells.values()]
     n = len(panels)
-    columns, fallback = (n if n <= 3 else math.ceil(math.sqrt(n))), _name(data, ys[0]) or 'y'
+    grid = row_ref is not None and col_ref is not None
+    columns = (n if n <= 3 else math.ceil(math.sqrt(n))) if wrap else len(col_order)
+    shape = (columns, math.ceil(n / columns)) if wrap else (len(col_order), len(row_order))
+    places = [(i % columns, i // columns) if wrap else (col_order.index(c), row_order.index(r))
+              for i, (r, c) in enumerate(cells)]
+    fallback = _name(data, ys[0]) or 'y'
     first = panels[0]
     sides = {'xAxis': ys if horizontal else [x], 'yAxis': [x] if horizontal else ys}
     shared = {side: _shared(first[side], [to_plain(_resolve(data, ref)) for ref in refs]) for side, refs in sides.items()}
@@ -1185,18 +1256,22 @@ def _facet(build: Any, data: Any, facet: Any, x: Any, ys: list, style: dict[str,
     bands = (theme.get('grid') if isinstance(theme, dict) else None) or {}
     legend = len(names) > 1
     zoom = 'yAxisIndex' if horizontal else 'xAxisIndex'
+    headers = {'x': {'show': True, 'data': [str(c) for c in col_order], 'levelSize': 24},
+               'y': {'show': True, 'data': [str(r) for r in row_order], 'levelSize': 64}}
+    titles = {'data': [{'coord': list(place), 'value': str(r if col_ref is None else c)}
+                       for place, (r, c) in zip(places, cells)],
+              'label': {'position': 'insideTopLeft'}}
     base = {
         **({'dataset': [panel['dataset'] for panel in panels]} if 'dataset' in first else {}),
         'matrix': {
             'top': bands.get('top', 72) if style['title'] is not None else 40,
             'bottom': bands.get('bottom', 56) if legend else 8,
             'left': bands.get('left', 24), 'right': bands.get('right', 24),
-            'x': {'show': False, 'length': columns}, 'y': {'show': False, 'length': math.ceil(n / columns)},
-            'body': {'data': [{'coord': [i % columns, i // columns], 'value': str(key)} for i, key in enumerate(rows)],
-                     'label': {'position': 'insideTopLeft'}},
+            **(headers if grid else {'x': {'show': False, 'length': shape[0]}, 'y': {'show': False, 'length': shape[1]}}),
+            **({} if grid else {'body': titles}),
         },
-        'grid': [{'coordinateSystem': 'matrix', 'coord': [i % columns, i // columns], 'top': 28, 'bottom': 24}
-                 for i in range(n)],
+        'grid': [{'coordinateSystem': 'matrix', 'coord': list(place), 'top': 12 if grid else 28, 'bottom': 24}
+                 for place in places],
         **{side: [panel[side] | shared[side] | {'gridIndex': i} for i, panel in enumerate(panels)]
            for side in ('xAxis', 'yAxis')},
         'tooltip': first['tooltip'],
