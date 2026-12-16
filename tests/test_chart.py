@@ -98,7 +98,7 @@ def test_a_charts_options_keep_its_maps(run_js):
 def test_map_contents_are_not_options():
     feature = {'type': 'Feature', 'geometry': None, 'properties': {'type': 'surface', 'fontFamily': 'Lobster'}}
     chart = Chart({'geo': {'map': feature}}, theme='echarts')
-    config, _ = chart.bundle()
+    config, _ = chart._bundle()
     assert list(config['libraries']) == ['echarts'] and config['fonts'] is None
 
 
@@ -122,7 +122,7 @@ def test_data_that_looks_like_geojson_stays_data(run_js):
 
 def test_themes_reach_echarts_init(run_js):
     assert run_js(Chart({}, theme='light'))['theme'] == THEMES['light']
-    assert 'theme' not in Chart({}).bundle()[0]  # it travels in the compressed payload
+    assert 'theme' not in Chart({})._bundle()[0]  # it travels in the compressed payload
     assert run_js(Chart({}, theme='echarts-dark'))['theme'] == 'dark'
     assert run_js(Chart({}, theme={'color': ['#123456']}))['theme'] == {'color': ['#123456']}
 
@@ -216,23 +216,35 @@ def test_user_options_are_never_modified():
     assert json.dumps(options) == before
 
 
-def test_charts_are_immutable_and_with_options_makes_the_change():
+def test_settings_set_later_are_checked_and_converted():
     chart = Chart({'title': {'text': 'T'}})
-    for name in ('width', 'height', 'theme', 'renderer', 'pixel_ratio', 'options', 'settings'):
-        with pytest.raises(AttributeError):
-            setattr(chart, name, 600)
-    wider = chart.with_options(width=600)
-    assert (chart.width, wider.width) == ('700px', '600px') and wider.options == chart.options
+    chart.width, chart.theme = 600, 'dark'
+    assert (chart.width, chart.theme) == ('600px', 'dark') and 'width:600px;' in chart.to_html()
+    chart.theme = None  # back to the default
+    assert chart.theme == 'light'
+    with pytest.raises(ValueError, match='Invalid theme'):
+        chart.theme = 'nope'
+    with pytest.raises(ValueError, match='Invalid pixel_ratio'):
+        chart.pixel_ratio = 0
 
 
-def test_a_chart_is_layers_that_with_options_adds_to():
+def test_options_edited_in_place_are_drawn_and_kept_by_with_options():
     from notecharts import bar
     chart = bar(x=['a', 'b'], y=[1, 2], options={'grid': {'top': 99}})
-    again = chart.with_options({'title': {'text': 'T'}}).with_options({'yAxis': {'name': 'U'}})
-    assert chart.options['grid'] == {'top': 99, 'bottom': 24}  # the user's top stays theirs; the unused band is reclaimed
-    assert again.options['grid']['top'] == 99 and again.options['title'] == {'text': 'T'}
-    assert again._given == {'grid': {'top': 99}, 'title': {'text': 'T'}, 'yAxis': {'name': 'U'}}
-    assert 'title' not in again._base and again._base['series'] == chart._base['series']
+    assert chart._laid_out()['grid'] == {'top': 99, 'bottom': 24}  # the user's top stays theirs; the unused band is reclaimed
+    chart.options['yAxis'] = {'name': 'U'}
+    again = chart.with_options({'title': {'text': 'T'}})
+    assert again.options['yAxis'] == {'name': 'U'} and again._laid_out()['grid']['top'] == 99
+    again.options['series'][0]['name'] = 'changed'
+    assert chart.options['series'][0]['name'] != 'changed'  # a copy shares nothing with its original
+
+
+def test_a_title_added_in_place_gets_back_its_band():
+    from notecharts import line
+    chart = line(x=[1, 2], y=[3, 4])
+    assert 'grid' not in chart.options and chart._laid_out()['grid'] == {'top': 40, 'bottom': 24}
+    chart.options['title'] = {'text': 'T'}
+    assert chart._laid_out()['grid'] == {'bottom': 24} and '"bottom": 24' in chart.to_python()
 
 
 def test_size_numbers_are_pixels_and_attributes_escaped():
@@ -364,9 +376,9 @@ def test_a_chart_resizes_only_when_its_size_changes(run_js):
 
 def test_pixel_ratio_defaults_to_the_screen_then_2_for_images_and_1_for_videos():
     chart = Chart({'series': []})
-    assert [chart.bundle(export)[0]['devicePixelRatio'] for export in (None, 'png', 'jpeg', 'video')] == [None, 2, 2, 1]
+    assert [chart._bundle(export)[0]['devicePixelRatio'] for export in (None, 'png', 'jpeg', 'video')] == [None, 2, 2, 1]
     given = Chart({'series': []}, pixel_ratio=3)
-    assert {given.bundle(export)[0]['devicePixelRatio'] for export in (None, 'png', 'video')} == {3}
+    assert {given._bundle(export)[0]['devicePixelRatio'] for export in (None, 'png', 'video')} == {3}
 
 
 @pytest.mark.parametrize('look', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'toolbox' in theme])
@@ -534,7 +546,7 @@ def test_to_python_draws_the_same_chart_and_shortens_long_tables():
     exec(chart.to_python(data=True), namespace)
     exec('drawn = ' + chart.to_python(data=True).split('\n\n', 1)[1], namespace)
     drawn = namespace['drawn']
-    assert to_js(drawn.options) == to_js(chart.options) and (drawn.width, drawn.theme) == ('600px', 'ink')
+    assert to_js(drawn.options) == to_js(chart._laid_out()) and (drawn.width, drawn.theme) == ('600px', 'ink')
     short = chart.to_python()
     assert '{"x": 2, "value": 2}' in short and '{"x": 3' not in short and '# ... 7 more, all shown by to_python(data=True)' in short
     assert short.language == 'python' and short._repr_markdown_().startswith('```python\n')

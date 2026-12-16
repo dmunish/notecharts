@@ -81,6 +81,13 @@ def defaults() -> Settings:
     return _defaults
 
 
+def _setting(name: str) -> property:
+    """A chart attribute for one of its settings, checked and converted by Settings when set."""
+    def assign(chart: 'Chart', value: Any) -> None:
+        chart._settings = dataclasses.replace(chart._settings, **{name: getattr(defaults(), name) if value is None else value})
+    return property(lambda chart: getattr(chart._settings, name), assign)
+
+
 class Image(bytes):
     """An image file's bytes, returned by Chart.to_image().
 
@@ -155,8 +162,10 @@ class Chart:
     raises an OptionWarning that names it; other unknown keys pass quietly, since they may be
     newer than notecharts or from an extension.
 
-    A chart never changes once made: with_options(width=600) returns a copy with another size,
-    look or options, and assigning to an attribute raises AttributeError.
+    Change a chart by setting its attributes (chart.width = 600) or editing its options in
+    place (chart.options["title"] = {"text": "Sales"}), or make a changed copy with
+    with_options(). A template's chart fits the space around its plot to the options as they
+    are when it is drawn, so a title added either way gets its room.
 
     Args:
         options: The ECharts options. They are copied, never modified.
@@ -195,10 +204,12 @@ class Chart:
 
     Attributes:
         options: The options as plain JSON values (lists, strings, numbers, dicts; maps as
-            GeoJSON), ready to read, edit and pass to a new Chart.
-        width, height: The size as CSS, such as "600px".
+            GeoJSON), ready to read and edit in place. A template's chart also fits the grid's
+            top and bottom when drawn, which to_python() shows.
+        width, height: The size as CSS, such as "600px". Set either to a number of pixels or a
+            CSS size to resize the chart.
         theme, renderer, pixel_ratio: The settings the chart was made with, or took from
-            set_defaults().
+            set_defaults(). Set any of them to change it; None takes set_defaults()' again.
 
     Examples:
         A bar chart, written as in the ECharts docs:
@@ -242,37 +253,28 @@ class Chart:
     ):
         if not isinstance(options, dict):
             raise TypeError(f'options must be a dict, got {type(options).__name__}.')
-        self._set(to_plain(options), {}, defaults().replace(width=width, height=height, theme=theme, renderer=renderer,
-                                                            pixel_ratio=pixel_ratio), None)
+        self.options = to_plain(options)
+        self._settings = defaults().replace(width=width, height=height, theme=theme, renderer=renderer,
+                                            pixel_ratio=pixel_ratio)
+        self._layout: Callable[[dict], dict] | None = None
         check(self.options)
 
-    def _set(self, base: dict, given: dict, settings: Settings, layout: Callable[[dict, dict], dict] | None) -> None:
-        """A chart is layers: what a template built (*base*), what the user merged into it (*given*), and
-        a template's *layout* step, which fits the merged options and *given*. They are kept so that
-        with_options() can add to *given* and lay out again."""
-        self._base, self._given, self._settings, self._layout = base, given, settings, layout
-        merged = merge(base, given)
-        self._options = layout(merged, given) if layout else merged
-
     @classmethod
-    def _layered(cls, base: dict, given: dict, settings: Settings, layout: Callable[[dict, dict], dict] | None) -> 'Chart':
+    def _built(cls, options: dict, settings: Settings, layout: Callable[[dict], dict] | None) -> 'Chart':
+        """A chart from plain *options*, with a template's *layout*, which fits them as they are when drawn."""
         chart = cls.__new__(cls)
-        chart._set(to_plain(base), to_plain(given), settings, layout)
+        chart.options, chart._settings, chart._layout = options, settings, layout
         return chart
 
-    @property
-    def options(self) -> dict:
-        return self._options
+    def _laid_out(self) -> dict:
+        """The options as drawn: the layout runs on every draw, so edits made in place are fitted too."""
+        return self._layout(self.options) if self._layout else self.options
 
-    @property
-    def settings(self) -> Settings:
-        return self._settings
-
-    width = property(lambda self: self._settings.width)
-    height = property(lambda self: self._settings.height)
-    theme = property(lambda self: self._settings.theme)
-    renderer = property(lambda self: self._settings.renderer)
-    pixel_ratio = property(lambda self: self._settings.pixel_ratio)
+    width = _setting('width')
+    height = _setting('height')
+    theme = _setting('theme')
+    renderer = _setting('renderer')
+    pixel_ratio = _setting('pixel_ratio')
 
     def with_options(
         self,
@@ -290,8 +292,8 @@ class Chart:
 
         Use it to refine a chart a template made, with ECharts options the template's keywords
         don't cover, or to make variants of one chart without building it again: a dark one,
-        a wide one for a slide, an SVG one for print. The chart itself is left as it is, so one
-        already shown in a cell doesn't change.
+        a wide one for a slide, an SVG one for print. The chart itself is left as it is; to change
+        it instead, set its attributes or edit its options.
 
         Options merge exactly as a template's options= does, so bar(df, options=o) and
         bar(df).with_options(o) are the same chart. A template's layout follows the merged
@@ -351,7 +353,7 @@ class Chart:
         if options is not None and not isinstance(options, dict):
             raise TypeError(f'options must be a dict, got {type(options).__name__}.')
         added = to_plain(options or {})
-        chart = Chart._layered(self._base, merge(self._given, added), self._settings.replace(
+        chart = Chart._built(to_plain(merge(self.options, added)), self._settings.replace(
             width=width, height=height, theme=theme, renderer=renderer, pixel_ratio=pixel_ratio), self._layout)
         check(chart.options, added)  # only what was merged in: the chart's own options were checked when made
         return chart
@@ -430,7 +432,7 @@ class Chart:
             save: write an image, a video or a page to a file.
         """
         format = 'jpeg' if _choice(format, ImageFormat, 'format') == 'jpg' else format
-        config, payload = self.bundle(export=format)
+        config, payload = self._bundle(export=format)
         image = render_image(_page(_fragment(config, payload, self.width, self.height)))
         # An SVG names its fonts, which the page loaded, so it carries them to where they aren't installed.
         if format == 'svg' and config['fonts']:
@@ -572,7 +574,7 @@ class Chart:
             if value != getattr(BUILT_IN, field.name):
                 value = int(_pixels(value)) if field.name in ('width', 'height') and _pixels(value) is not None else value
                 settings.append(f'{field.name}={_source(value, True, 4)}')
-        options = _source(self.options, True, 0, rows=None if data else _ROWS)
+        options = _source(self._laid_out(), True, 0, rows=None if data else _ROWS)
         return Code('import notecharts as nc\n\nnc.Chart(' + ', '.join([options, *settings]) + ')', 'python')
 
     def to_js(self) -> Code:
@@ -596,7 +598,7 @@ class Chart:
         """
         theme = THEMES[self.theme] if isinstance(self.theme, str) else self.theme
         name = {'echarts': None, 'echarts-dark': 'dark'}.get(self.theme, 'notecharts') if isinstance(self.theme, str) else 'notecharts'
-        found = scan(self.options, theme)
+        found = scan(self._laid_out(), theme)
         options, maps, families = found.options, found.maps, found.fonts
         lines = [f'// ECharts {LIBRARIES["echarts"].split("@")[1].split("/")[0]}.'
                  f' The element needs a size: {self.width} wide, {self.height} high.']
@@ -647,48 +649,11 @@ class Chart:
         from .widget import ChartWidget
         return ChartWidget(self)
 
-    def bundle(
-        self,
-        export: Literal['png', 'jpeg', 'svg', 'video'] | None = None,
-        source: Literal['cdn', 'cache', 'inline'] | None = None,
-    ) -> tuple[dict[str, Any], str]:
-        """Return what a browser needs to draw the chart: the arguments of chart.js's one function.
-
-        Every way a chart leaves Python, an HTML fragment, an image, a video or a widget, is
-        made from this pair, so it shows exactly what the browser receives. Most charts never
-        need it; use it to build your own output, such as a page that draws charts with its
-        own script, or to see what a chart weighs.
-
-        Args:
-            export: What the chart is drawn for. By default, a notebook or a web page:
-                "png", "jpeg": a raster image, drawn on a canvas.
-                "svg": an SVG image, drawn as SVG.
-                "video": frames the page steps through on a clock of its own.
-            source: Where the browser gets ECharts and the fonts. By default the internet
-                (jsDelivr and Google Fonts), the copies cached on this machine for an export,
-                or copies built in when NOTECHARTS_OFFLINE=1 is set:
-                "cdn": loaded from the internet.
-                "cache": the cached copies, read from disk by the export browser.
-                "inline": built into the config as data: URLs, so no internet is needed.
-
-        Returns:
-            A pair: the config, a dict of the element id, the library URLs, the fonts, the
-            renderer, the pixel ratio and the export; and the payload, the options, the maps
-            lifted out of them and the theme, compressed into a JavaScript string literal.
-
-        Examples:
-            >>> chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150])
-            >>> config, payload = chart.bundle()
-            >>> list(config["libraries"])
-            ['echarts']
-
-        See Also:
-            to_html: the same pair, as an HTML fragment or a page.
-            widget: the same pair, sent to a live widget.
-        """
+    def _bundle(self, export: str | None = None, source: Source | None = None) -> tuple[dict[str, Any], str]:
+        """The config and the payload that chart.js's function takes: every output is made from them."""
         source = source or ('cache' if export else 'inline' if _offline() else 'cdn')
         theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
-        found = scan(self.options, theme)
+        found = scan(self._laid_out(), theme)
         families = found.fonts
         names = [name for name in LIBRARIES if name != 'echarts-gl' or found.uses_gl]
         config = {
@@ -706,7 +671,7 @@ class Chart:
         return config, compress({'options': found.options, 'maps': found.maps, 'theme': theme})
 
     def _html(self, export: str | None = None, source: Source | None = None) -> str:
-        return _fragment(*self.bundle(export, source), self.width, self.height)
+        return _fragment(*self._bundle(export, source), self.width, self.height)
 
 
 @dataclass
