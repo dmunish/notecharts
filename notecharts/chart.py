@@ -5,6 +5,7 @@ import json
 import os
 import uuid
 from collections import Counter
+import dataclasses
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, get_args
@@ -48,11 +49,49 @@ _GENERIC_FONTS = {'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'sys
                   'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong',
                   'inherit', 'initial', 'unset'}
 _PIXEL_RATIOS = {None: None, 'video': 1}  # None: ECharts takes the screen's
-_DEFAULTS = {'width': 700, 'height': 500, 'theme': 'light', 'renderer': 'canvas', 'pixel_ratio': 'auto'}
-_defaults = dict(_DEFAULTS)
 _GL_COMPONENTS = {'globe', 'geo3D', 'mapbox3D', 'grid3D'}
 _GEOJSON_TYPES = {'FeatureCollection', 'Feature', 'GeometryCollection', 'Point', 'MultiPoint',
                   'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'}
+
+
+def _choice(value: str, allowed: Any, name: str) -> str:
+    if value not in get_args(allowed):
+        raise ValueError(f'Invalid {name} {value!r}. Supported: {", ".join(get_args(allowed))}.')
+    return value
+
+
+@dataclass(frozen=True)
+class Settings:
+    """The size and look a chart is drawn with. Sizes are CSS, however they were given."""
+    width: str | int = 700
+    height: str | int = 500
+    theme: ThemeName | dict = 'light'
+    renderer: Renderer = 'canvas'
+    pixel_ratio: float | Literal['auto'] = 'auto'
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.theme, dict):
+            _choice(self.theme, ThemeName, 'theme')
+        _choice(self.renderer, Renderer, 'renderer')
+        ratio = self.pixel_ratio
+        if not (ratio == 'auto' or isinstance(ratio, (int, float)) and not isinstance(ratio, bool) and ratio > 0):
+            raise ValueError(f'Invalid pixel_ratio {ratio!r}. Supported: "auto" or a positive number.')
+        for name in ('width', 'height'):
+            size = getattr(self, name)
+            object.__setattr__(self, name, f'{size}px' if isinstance(size, (int, float)) else size.strip())
+
+    def replace(self, **given: Any) -> 'Settings':
+        """A copy with the settings in *given* that aren't None."""
+        return dataclasses.replace(self, **{name: value for name, value in given.items() if value is not None})
+
+
+BUILT_IN = Settings()
+_defaults = BUILT_IN
+
+
+def defaults() -> Settings:
+    """The settings charts take when they give none of their own: set_defaults()'s, else the built-in."""
+    return _defaults
 
 
 class Image(bytes):
@@ -210,17 +249,22 @@ class Chart:
         renderer: Literal['canvas', 'svg'] | None = None,
         pixel_ratio: float | Literal['auto'] | None = None,
     ):
-        self._set(options, width, height, theme, renderer, pixel_ratio)
+        self._set(options, defaults().replace(width=width, height=height, theme=theme, renderer=renderer,
+                                              pixel_ratio=pixel_ratio))
         check(self.options)
 
-    def _set(self, options: Any, width: Any, height: Any, theme: Any, renderer: Any, pixel_ratio: Any) -> None:
+    def _set(self, options: Any, settings: Settings) -> None:
         if not isinstance(options, dict):
             raise TypeError(f'options must be a dict, got {type(options).__name__}.')
         self.options = to_plain(options)
-        settings = _settings(width=width, height=height, theme=theme, renderer=renderer, pixel_ratio=pixel_ratio)
-        for name, value in settings.items():
-            setattr(self, name, _default(name, value))
+        self.settings = settings
         self._layout = None  # a template's layout step, which with_options runs again after merging
+
+    width = property(lambda self: self.settings.width)
+    height = property(lambda self: self.settings.height)
+    theme = property(lambda self: self.settings.theme)
+    renderer = property(lambda self: self.settings.renderer)
+    pixel_ratio = property(lambda self: self.settings.pixel_ratio)
 
     def with_options(
         self,
@@ -304,15 +348,16 @@ class Chart:
         if layout is not None:
             merged, layout = layout(merged, given)
         chart = Chart.__new__(Chart)
-        chart._set(merged, self.width if width is None else width, self.height if height is None else height,
-                   self.theme if theme is None else theme, renderer or self.renderer,
-                   self.pixel_ratio if pixel_ratio is None else pixel_ratio)
+        chart._set(merged, self.settings.replace(width=width, height=height, theme=theme, renderer=renderer,
+                                                 pixel_ratio=pixel_ratio))
         check(chart.options, given)  # only what was merged in: the chart's own options were checked when made
         chart._layout = layout
         return chart
 
-    def __setattr__(self, name: str, value: Any) -> None:  # a size set later is CSS too, wherever it is read
-        super().__setattr__(name, _css_size(value) if name in ('width', 'height') else value)
+    def __setattr__(self, name: str, value: Any) -> None:
+        if name in (field.name for field in dataclasses.fields(Settings)):
+            value, name = self.settings.replace(**{name: value}), 'settings'
+        super().__setattr__(name, value)
 
     def to_html(self, *, page: bool = False, inline: bool | None = None) -> str:
         """Return the chart as HTML: a fragment to put in a web page, or a whole page.
@@ -524,13 +569,12 @@ class Chart:
             to_js: the same chart as JavaScript, for a web page.
             from_js: Python code from an ECharts example in JavaScript.
         """
-        built_in = {'width': '700px', 'height': '500px', 'theme': 'light', 'renderer': 'canvas', 'pixel_ratio': 'auto'}
         settings = []
-        for name, value in built_in.items():
-            if getattr(self, name) != value:
-                value = getattr(self, name)
-                value = int(_pixels(value)) if name in ('width', 'height') and _pixels(value) is not None else value
-                settings.append(f'{name}={_source(value, True, 4)}')
+        for field in dataclasses.fields(Settings):
+            value = getattr(self, field.name)
+            if value != getattr(BUILT_IN, field.name):
+                value = int(_pixels(value)) if field.name in ('width', 'height') and _pixels(value) is not None else value
+                settings.append(f'{field.name}={_source(value, True, 4)}')
         options = _source(self.options, True, 0, rows=None if data else _ROWS)
         return Code('import notecharts as nc\n\nnc.Chart(' + ', '.join([options, *settings]) + ')', 'python')
 
@@ -747,41 +791,13 @@ def set_defaults(
         theme: a look with its font, colours or keys changed, to set here.
         Chart.with_options: one chart's copy with other settings, leaving the rest alone.
     """
-    given = {name: value for name, value in _settings(width=width, height=height, theme=theme, renderer=renderer,
-                                                      pixel_ratio=pixel_ratio).items() if value is not None}
-    _defaults.update(given or _DEFAULTS)
-
-
-def _settings(**settings: Any) -> dict[str, Any]:
-    """*settings* checked: None stands for the default."""
-    if settings['theme'] is not None and not isinstance(settings['theme'], dict):
-        _choice(settings['theme'], ThemeName, 'theme')
-    if settings['renderer'] is not None:
-        _choice(settings['renderer'], Renderer, 'renderer')
-    ratio = settings['pixel_ratio']
-    number = isinstance(ratio, (int, float)) and not isinstance(ratio, bool)
-    if not (ratio is None or ratio == 'auto' or number and ratio > 0):
-        raise ValueError(f'Invalid pixel_ratio {ratio!r}. Supported: "auto" or a positive number.')
-    return settings
-
-
-def _default(name: str, value: Any) -> Any:
-    """*value*, or the default set_defaults() set for *name* when it is None."""
-    return _defaults[name] if value is None else value
+    global _defaults
+    given = dict(width=width, height=height, theme=theme, renderer=renderer, pixel_ratio=pixel_ratio)
+    _defaults = _defaults.replace(**given) if any(value is not None for value in given.values()) else BUILT_IN
 
 
 def _offline() -> bool:
     return os.environ.get('NOTECHARTS_OFFLINE', '') not in ('', '0')
-
-
-def _choice(value: str, allowed: Any, name: str) -> str:
-    if value not in get_args(allowed):
-        raise ValueError(f'Invalid {name} {value!r}. Supported: {", ".join(get_args(allowed))}.')
-    return value
-
-
-def _css_size(value: str | int | float) -> str:
-    return f'{value}px' if isinstance(value, (int, float)) else value.strip()
 
 
 def _pixels(size: str) -> int | None:
