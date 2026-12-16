@@ -413,7 +413,8 @@ def scatter(
         if z is not None:
             raise ValueError('facet= draws 2D panels, so it can\'t take z.')
         _require_table('scatter', data, x, facet)
-        return _facet(lambda panel: _scatter_base(panel, x, y, z, group), data, facet, x, [y], style, False)
+        return _facet(lambda panel: _scatter_base(panel, x, y, z, group), data, facet, style,
+                      _drawn(data, x, [y], False), _name(data, y) or 'y')
     base = _scatter_base(data, x, y, z, group)
     return _chart(base, len(base['series']), style)
 
@@ -435,7 +436,7 @@ def _scatter_base(data: Any, x: Any, y: Any, z: Any, group: Any) -> dict:
 
 
 def histogram(
-    data: Any = None, x: Any = None, *, group: Any = None, bins: int | list = 20,
+    data: Any = None, x: Any = None, *, group: Any = None, facet: Any = None, bins: int | list = 20,
     normalize: bool = False, title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
@@ -459,6 +460,22 @@ def histogram(
         group: A column whose values split the data into one histogram each, named after the
             value, such as a label or a treatment. All of them share the same bins, made from
             every value, so their bars line up.
+        facet: The column, or the pair of columns, whose values split the data into one
+            histogram each, side by side: one panel for each value, titled with it. Use it to
+            see whether a distribution changes across classes, runs or years, when group=
+            would pile the bars up. Every panel uses the same bins, made from every value, and
+            the same count axis, so they compare; the axis's name is left off the panels. It
+            needs data, and combines with group=, which then overlaps its histograms in every
+            panel.
+            Takes:
+            - "region": a panel for each region, in a row of up to three, or wrapped into a
+              roughly square block beyond that.
+            - ("region", "year"): a grid, (rows, columns), with a row for each region and a
+              column for each year, headed by their values. A combination with no rows is left empty.
+            - (None, "year"): one row of panels, never wrapped.
+            - ("region", None): one column of panels, stacked.
+            Panels follow the order the values first appear in, so sort the data to reorder
+            them. By default, none.
         bins: The number of equal-width bins between the smallest and largest value, or the
             bin edges: [0, 10, 50, 100]. Values outside the edges are left out.
         normalize: Draw each bin's share of its group's values instead of its count, so groups
@@ -522,6 +539,10 @@ def histogram(
         ...                       "class": ["A"] * 10 + ["B"] * 3})
         >>> histogram(exams, x="score", group="class", bins=5, normalize=True)
 
+        One histogram per class, on the same bins and axis:
+
+        >>> histogram(exams, x="score", facet="class", bins=5)
+
     See Also:
         boxplot: the distributions of several groups side by side.
         bar: values per category, already counted.
@@ -529,6 +550,18 @@ def histogram(
     style = _style(locals())
     data, x = _values(data, x)
     _require('histogram', x=x)
+    if facet is not None:
+        _require_table('histogram', data, x, facet)
+        values = sorted(v for v in to_plain(_resolve(data, x)) if _is_number(v))
+        edges = list(bins) if not isinstance(bins, int) else _even_edges(values, bins)
+        heights = lambda panels: {'yAxis': [[0, max((r[2] for p in panels for s in p['series'] for r in s['data']), default=1)]]}
+        return _facet(lambda panel: _histogram_base(panel, x, group, edges, normalize), data, facet, style, heights,
+                      _name(data, x) or 'count')
+    base = _histogram_base(data, x, group, bins, normalize)
+    return _chart(base, len(base['series']), style)
+
+
+def _histogram_base(data: Any, x: Any, group: Any, bins: int | list, normalize: bool) -> dict:
     names = None if group is None else [str(g) for g in _resolve(data, group)]
     columns = _columns(data, {'x': x} | ({'group': names} if names else {}), plain=True)
     groups: dict[Any, list] = {}
@@ -560,7 +593,7 @@ def histogram(
         } | ({'itemStyle': {'opacity': 0.55}} if len(groups) > 1 else {}))
     height = ("(p.value[2] * 100).toLocaleString(undefined, {maximumFractionDigits: 1}) + '%'" if normalize and not density
               else 'f(p.value[2])')
-    return _chart({
+    return {
         # The axis ends on the outer bin edges, which ECharts labels in full: round them like the ticks.
         'xAxis': {'type': 'value', 'min': edges[0], 'max': edges[-1], 'splitLine': {'show': False},
                   'axisLabel': {'formatter': _NUMBER, 'hideOverlap': True}}
@@ -576,11 +609,11 @@ def histogram(
         'legend': {'show': len(series) > 1},
         'toolbox': _TOOLBOX,
         'series': series,
-    }, len(series), style)
+    }
 
 
 def boxplot(
-    data: Any = None, x: Any = None, y: Any = None, *,
+    data: Any = None, x: Any = None, y: Any = None, *, facet: Any = None,
     title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
@@ -605,6 +638,20 @@ def boxplot(
         y: The values. With x, one column, split into the groups. Without x, a column for a
             single box, a list of columns for a box each, or a dict that names each box,
             {"Before": "score_before", "After": "score_after"}.
+        facet: The column, or the pair of columns, whose values split the data into one
+            boxplot each, side by side: one panel for each value, titled with it. Use it to
+            compare how groups differ across classes, runs or years. Every panel shows every
+            group, in the same order, and the same value axis, so boxes compare; a group a
+            panel has no values for keeps an empty slot. It needs data.
+            Takes:
+            - "region": a panel for each region, in a row of up to three, or wrapped into a
+              roughly square block beyond that.
+            - ("region", "year"): a grid, (rows, columns), with a row for each region and a
+              column for each year, headed by their values. A combination with no rows is left empty.
+            - (None, "year"): one row of panels, never wrapped.
+            - ("region", None): one column of panels, stacked.
+            Panels follow the order the values first appear in, so sort the data to reorder
+            them. By default, none.
         title: Text above the chart. Without one, the chart moves up into its space.
         palette: The series colours: a palette name, sampled to one colour per series, or a
             list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
@@ -656,15 +703,31 @@ def boxplot(
         >>> tests = pd.DataFrame({"before": [61, 70, 64, 72, 58], "after": [68, 75, 70, 80, 66]})
         >>> boxplot(tests, y=["before", "after"])
 
+        One panel per island, each with a box per species, on one value axis:
+
+        >>> pens = pd.DataFrame({"species": ["Adelie", "Gentoo"] * 4, "island": ["Dream"] * 4 + ["Biscoe"] * 4,
+        ...                      "mass": [3700, 5200, 3800, 5100, 3450, 4850, 4100, 5650]})
+        >>> boxplot(pens, x="species", y="mass", facet="island")
+
     See Also:
         histogram: one distribution in detail.
     """
     style = _style(locals())
     data, y = _values(data, y)
     _require('boxplot', y=y)
+    if facet is not None:
+        _require_table('boxplot', data, x, facet, need_x=False)
+        order = _unique(str(g) for g in to_plain(_resolve(data, x))) if x is not None else None
+        refs = [y] if x is not None else list(_series(data, y).values())
+        drawn = {'yAxis': [to_plain(_resolve(data, ref)) for ref in refs]}
+        return _facet(lambda panel: _boxplot_base(panel, x, y, order), data, facet, style, drawn, legend=False, colors=1)
+    return _chart(_boxplot_base(data, x, y, None), 1, style)
+
+
+def _boxplot_base(data: Any, x: Any, y: Any, order: list[str] | None) -> dict:
     if x is not None:
         columns = _columns(data, {'group': x, 'y': y})
-        groups: dict[str, list] = {}
+        groups: dict[str, list] = {g: [] for g in order or []}
         for g, v in zip(columns['group'], columns['y']):
             groups.setdefault(str(g), []).append(v)
     else:
@@ -680,7 +743,7 @@ def boxplot(
         inside = [v for v in values if low <= v <= high]
         boxes.append([inside[0], q1, median, q3, inside[-1]])
         outliers += [[name, v] for v in values if not low <= v <= high]
-    return _chart({
+    return {
         'xAxis': {'type': 'category', 'data': list(groups)},
         'yAxis': {'type': 'value', 'scale': True},
         'tooltip': {'trigger': 'item'},
@@ -690,7 +753,7 @@ def boxplot(
             {'type': 'scatter', 'name': 'outliers', 'data': outliers, 'symbolSize': 6,
              'itemStyle': {'color': '#9ca3af'}},
         ],
-    }, 1, style)
+    }
 
 
 def heatmap(
@@ -1028,7 +1091,7 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
         _require_table(kind, data, x, facet)
         ys = [y] if group is not None else list(_series(data, y).values())
         return _facet(lambda panel: _cartesian_base(kind, panel, x, y, group, style, stack, horizontal),
-                      data, facet, x, ys, style, horizontal)
+                      data, facet, style, _drawn(data, x, ys, horizontal), _name(data, ys[0]) or 'y', horizontal)
     base = _cartesian_base(kind, data, x, y, group, style, stack, horizontal)
     return _chart(base, len(base['series']), style)
 
@@ -1160,6 +1223,12 @@ def _bands(own: frozenset | None) -> Any:
     return fit
 
 
+def _drawn(data: Any, x: Any, ys: list, horizontal: bool) -> dict[str, list]:
+    """What each axis of a cartesian facet shows: the *x* values along one and the *ys* along the other."""
+    x_values, y_values = [to_plain(_resolve(data, x))], [to_plain(_resolve(data, ref)) for ref in ys]
+    return {'xAxis': y_values if horizontal else x_values, 'yAxis': x_values if horizontal else y_values}
+
+
 def _facet_refs(facet: Any) -> tuple[Any, Any, bool]:
     """The columns of a ``facet`` as (rows, columns, wrap): a name wraps its panels, a pair is a grid whose
     side may be None."""
@@ -1174,12 +1243,12 @@ def _facet_refs(facet: Any) -> tuple[Any, Any, bool]:
     return facet[0], facet[1], False
 
 
-def _require_table(template: str, data: Any, x: Any, facet: Any) -> None:
+def _require_table(template: str, data: Any, x: Any, facet: Any, need_x: bool = True) -> None:
     """Raise when facet= can't split *data*: it needs columns to take the panels' rows from."""
     refs = [ref for ref in _facet_refs(facet)[:2] if ref is not None]
     if not (hasattr(data, 'columns') or isinstance(data, dict)):
         raise TypeError(f'{template}() with facet= needs data, a DataFrame or a dict of columns, to split into panels.')
-    if x is None or not _names_column(data, x):
+    if need_x and (x is None or not _names_column(data, x)):
         raise TypeError(f'{template}() with facet= needs x, the name of a column in data.')
     if not all(_names_column(data, ref) for ref in refs):
         raise ValueError('facet= is the name of a column in data (or a pair of them): each value gets a panel.')
@@ -1195,12 +1264,12 @@ def _take(data: Any, rows: list[int]) -> Any:
 
 
 def _nice(low: float, high: float, scale: bool) -> tuple[float, float, float]:
-    """Round bounds and a tick step about four ticks apart that hold [low, high], and zero unless *scale*."""
+    """Round bounds and a tick step, about five ticks apart, that hold [low, high], and zero unless *scale*."""
     if not scale:
         low, high = min(low, 0), max(high, 0)
     if low == high:
         high = low + 1
-    raw = (high - low) / 4
+    raw = (high - low) / 5
     unit = 10 ** math.floor(math.log10(raw))
     step = unit * next(m for m in (1, 2, 5, 10) if raw / unit <= m)
 
@@ -1225,11 +1294,15 @@ def _shared(axis: dict, columns: list[list]) -> dict:
     return {'min': low, 'max': high, 'interval': step}
 
 
-def _facet(build: Any, data: Any, facet: Any, x: Any, ys: list, style: dict[str, Any], horizontal: bool) -> Chart:
+def _facet(build: Any, data: Any, facet: Any, style: dict[str, Any], drawn: Any, fallback: str = 'y',
+           horizontal: bool = False, legend: bool = True, colors: int | None = None) -> Chart:
     """Small multiples: *build* makes the options of one panel from that panel's rows, and the panels go
     into the cells of one matrix. A name wraps its values, in the order they first appear; a pair of names
     is a grid, headed by its values, with a panel only where rows exist. The panels share their axes
-    (scales, categories), so they compare, and one legend."""
+    (scales, categories), so they compare, and one legend. *drawn* holds what each axis shows, as lists of
+    values, or is a function of the built panels that returns it; an axis it leaves out keeps the panels' own.
+    *fallback* names an unnamed series, and *legend* and *colors* let a template with fixed series names
+    (a box and its outliers) keep the legend off and one colour."""
     row_ref, col_ref, wrap = _facet_refs(facet)
     keys = {side: to_plain(_resolve(data, ref)) if ref is not None else None for side, ref in (('row', row_ref), ('col', col_ref))}
     size = len(next(k for k in keys.values() if k is not None))
@@ -1245,16 +1318,20 @@ def _facet(build: Any, data: Any, facet: Any, x: Any, ys: list, style: dict[str,
     shape = (columns, math.ceil(n / columns)) if wrap else (len(col_order), len(row_order))
     places = [(i % columns, i // columns) if wrap else (col_order.index(c), row_order.index(r))
               for i, (r, c) in enumerate(cells)]
-    fallback = _name(data, ys[0]) or 'y'
     first = panels[0]
-    sides = {'xAxis': ys if horizontal else [x], 'yAxis': [x] if horizontal else ys}
-    shared = {side: _shared(first[side], [to_plain(_resolve(data, ref)) for ref in refs]) for side, refs in sides.items()}
+    drawn = drawn(panels) if callable(drawn) else drawn
+    shared = {side: _shared(first[side], columns_) for side, columns_ in drawn.items()}
     series = [[{**s, 'name': s.get('name', fallback)} for s in panel['series']] for panel in panels]
     names = _unique(s['name'] for panel in series for s in panel)
     theme = _default('theme', style['theme'])
     theme = THEMES.get(theme, {}) if isinstance(theme, str) else theme
     bands = (theme.get('grid') if isinstance(theme, dict) else None) or {}
-    legend = len(names) > 1
+    legend = legend and len(names) > 1
+    placed = ((theme.get('legend') if isinstance(theme, dict) else None) or {}).get('top')
+    above = isinstance(placed, (int, float))
+    title = style['title'] is not None
+    # A look that puts its legend above the plot keeps room for it in the top band: use it only when a legend shows.
+    top = bands.get('top', 72) if (legend and above) or (title and not above) else placed if title else 40
     zoom = 'yAxisIndex' if horizontal else 'xAxisIndex'
     headers = {'x': {'show': True, 'data': [str(c) for c in col_order], 'levelSize': 24},
                'y': {'show': True, 'data': [str(r) for r in row_order], 'levelSize': 64}}
@@ -1264,15 +1341,16 @@ def _facet(build: Any, data: Any, facet: Any, x: Any, ys: list, style: dict[str,
     base = {
         **({'dataset': [panel['dataset'] for panel in panels]} if 'dataset' in first else {}),
         'matrix': {
-            'top': bands.get('top', 72) if style['title'] is not None else 40,
-            'bottom': bands.get('bottom', 56) if legend else 8,
+            'top': top,
+            'bottom': bands.get('bottom', 56) if legend and not above else 8,
             'left': bands.get('left', 24), 'right': bands.get('right', 24),
             **(headers if grid else {'x': {'show': False, 'length': shape[0]}, 'y': {'show': False, 'length': shape[1]}}),
             **({} if grid else {'body': titles}),
         },
         'grid': [{'coordinateSystem': 'matrix', 'coord': list(place), 'top': 12 if grid else 28, 'bottom': 24}
                  for place in places],
-        **{side: [panel[side] | shared[side] | {'gridIndex': i} for i, panel in enumerate(panels)]
+        **{side: [{k: v for k, v in panel[side].items() if k not in ('name', 'nameLocation', 'nameGap')}
+                  | shared.get(side, {}) | {'gridIndex': i} for i, panel in enumerate(panels)]
            for side in ('xAxis', 'yAxis')},
         'tooltip': first['tooltip'],
         'legend': {'show': legend},
@@ -1281,7 +1359,7 @@ def _facet(build: Any, data: Any, facet: Any, x: Any, ys: list, style: dict[str,
         'series': [s | {'xAxisIndex': i, 'yAxisIndex': i} | ({'datasetIndex': i} if 'dataset' in first else {})
                    for i, panel in enumerate(series) for s in panel],
     }
-    return _chart(base, len(names), style)
+    return _chart(base, colors or len(names), style)
 
 
 def _colors(spec: Any, n: int) -> list[str]:
