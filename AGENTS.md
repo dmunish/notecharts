@@ -98,7 +98,7 @@ Internals worth knowing:
 
 ```python
 Chart._bundle(export=None, source=None) -> (config, payload)   # every output starts here
-_fit_bands(options) -> options          # chart.py: title/legend bands, applied on every draw
+_fit_bands(options, look) -> options    # chart.py: title/legend bands, applied on every draw
 scan(options, theme) -> Scan            # chart.py: one pass that lifts maps, finds fonts and GL
 Settings.replace(**given)               # frozen; None is ignored
 _codec.compress(tree) -> str
@@ -108,7 +108,7 @@ _cdp.with_browser(find, task);  _video.encode(format, fps, record) -> bytes
 _assets.library_urls(names, source);  font_stylesheet(families, source);  embed_fonts(svg, families)
 Table(data).columns(refs, plain=False)  # templates/_data.py
 _chart(base, n_colors, style) -> Chart;  _facet(build, table, facet, style, drawn, ...)
-look_of(theme) -> Look                  # bands, surface and colours of any theme
+look_of(theme) -> Look                  # bands, surface and colours of any theme; Look.bands(title, subtitle, legend)
 ```
 
 ## 4. Pipelines
@@ -346,6 +346,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Bands fitted at draw time:** a per-template layout step came first. It split the options into stored and drawn ones, so `Chart(chart.options)` drew another chart. `_fit_bands` on every draw replaced both.
   - Decided before the merge, a title added later overlapped the plot.
   - A grid's own `top`/`bottom` stays, and a list of grids is left alone.
+- **Bands sized row by row:** a look's top band was one number, sized for a subtitle and a legend. A one-line title left 35–55 px empty above a top legend, a single series left the legend's row empty, and without a title a top legend sat on the plot. A look now gives each row's height (`head`, `title`, `subtitle`, `legend`, `axis`, `foot`), and `_fit_bands` stacks the rows a chart shows, moving a top legend too. Academic contains its axis names in the grid (`outerBoundsContain: 'all'`) instead of keeping 72 px and 84 px bands for names most charts don't have.
 - **Fixed default size:** charts default to 700 × 500 px, not `"100%"`. A `"100%"` chart exported at the headless page's width (738 px once), and switching between a template and `Chart` changed the width.
 - **`set_defaults` scope:** it holds only drawing settings, never bins or axis types, so a cell means the same in any notebook. Signatures show `None` because a literal default would lie after `set_defaults`. `pixel_ratio="auto"` exists because `None` already means "default".
 - **`with_options` copies:** a chart already shown never changes under its output. It checks only the keys it merges in, so a typo doesn't warn twice.

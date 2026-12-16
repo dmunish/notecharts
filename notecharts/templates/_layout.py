@@ -114,10 +114,7 @@ def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: A
     names = _unique(s['name'] for panel in series for s in panel)
     look = look_of(defaults().replace(theme=style['theme']).theme)
     legend = legend and len(names) > 1
-    above = look.legend is not None
-    title = style['title'] is not None
-    # A look that puts its legend above the plot keeps room for it in the top band: use it only when a legend shows.
-    top = look.top if (legend and above) or (title and not above) else look.legend if title else 40
+    bands = look.bands(style['title'] is not None, False, legend)
     zoom = 'yAxisIndex' if horizontal else 'xAxisIndex'
     headers = {'x': {'show': True, 'data': [str(c) for c in col_order], 'levelSize': 24},
                'y': {'show': True, 'data': [str(r) for r in row_order], 'levelSize': 64}}
@@ -127,8 +124,8 @@ def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: A
     base = {
         **({'dataset': [panel['dataset'] for panel in panels]} if 'dataset' in first else {}),
         'matrix': {
-            'top': top,
-            'bottom': look.bottom if legend and not above else 8,
+            'top': bands['top'],
+            'bottom': bands['bottom'] if legend and not look.above else 8,
             'left': look.left, 'right': look.right,
             **(headers if grid else {'x': {'show': False, 'length': shape[0]}, 'y': {'show': False, 'length': shape[1]}}),
             **({} if grid else {'body': titles}),

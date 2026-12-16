@@ -338,6 +338,31 @@ def test_templates_reclaim_the_bands_they_leave_empty():
     assert _fit_bands(heatmap(x=['a', 'b'], y=['c', 'd'], value=[1, 2], title='T').options)['grid'] == {'bottom': 80}  # its key
 
 
+@pytest.mark.parametrize('name', ['editorial', 'ink', 'ink-dark', 'studio'])
+def test_a_legend_above_the_plot_sits_under_the_title_and_the_plot_under_what_shows(name):
+    from notecharts.themes import look_of
+    look, theme = look_of(name), THEMES[name]
+    # The theme's legend sits under a one-line title, not a subtitle's height lower.
+    assert theme['legend']['top'] - theme['title']['top'] - theme['title']['textStyle']['fontSize'] <= 20
+    grouped = bar(FRAME, x='day', y=['sales', 'costs'], title='T', theme=name)
+    assert _fit_bands(grouped.options, look) == grouped.options
+    full = look.bands()
+    untitled = _fit_bands(bar(FRAME, x='day', y=['sales', 'costs'], theme=name).options, look)
+    assert untitled['legend']['top'] == look.head and untitled['grid'] == {'top': full['top'] - look.title}  # was over the plot
+    single = _fit_bands(bar(FRAME, x='day', y='sales', title='T', theme=name).options, look)
+    assert single['grid'] == {'top': full['top'] - look.legend}  # no legend row waits empty, and the bottom stays
+    subtitled = _fit_bands(grouped.with_options({'title': {'subtext': 'S'}}).options, look)
+    assert subtitled['legend']['top'] == full['legend'] + look.subtitle and subtitled['grid'] == {'top': full['top'] + look.subtitle}
+    keyed = heatmap(x=['a', 'b'], y=['c', 'd'], value=[1, 2], theme=name).options  # the key sits beside the title
+    assert _fit_bands(keyed, look)['grid'] == {'top': full['top'] - look.legend}
+
+
+def test_academic_axis_names_take_room_only_when_given():
+    theme = THEMES['academic']
+    assert theme['grid']['outerBoundsContain'] == 'all' and theme['grid']['bottom'] < THEMES['light']['grid']['bottom']
+    assert theme['grid']['top'] - theme['title']['top'] - theme['title']['textStyle']['fontSize'] <= 20
+
+
 def test_boxplot_quartiles_and_outliers_match_numpy():
     values = list(np.random.default_rng(0).normal(size=200)) + [8.0]
     options = boxplot(y=values).options

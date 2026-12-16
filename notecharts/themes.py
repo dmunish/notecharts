@@ -35,11 +35,17 @@ class Look:
     colors: list[str]  # series, in order
     scale: list[str]  # the sequential scale, low to high
     font: str
-    top: int | str = 72  # the bands around the plot, which a title and a legend fill
-    bottom: int | str = 56
+    # The bands around the plot, in px, each the height of what fills it and the gap under it; bands()
+    # stacks the ones a chart shows. Fonts differ by look, so each sizes its own.
+    head: int = 20  # above the title, or above a top legend without one
+    title: int = 32  # a one-line title
+    subtitle: int = 20  # what a subtitle adds to its title
+    legend: int = 32  # a row of legend, in the band it sits in
+    above: bool = False  # the legend sits under the title, not under the plot
+    axis: int = 20  # between the top band and the plot: room for an axis name, which sits above it
+    foot: int = 24  # under the axis labels
     left: int | str = 24
     right: int | str = 24
-    legend: int | float | None = None  # the legend's top edge when it sits above the plot, None when below
     body: str | None = None  # the body text, when it isn't the ink
     base: 'dict | Look | None' = None  # theme keys, or a look, this one is built over; None is the web look
     tooltip: str | None = None  # a dark look over a light base: its tooltip's surface
@@ -55,13 +61,23 @@ class Look:
             layer = merge(layer, _dark(self.surface, self.text, self.muted, self.grid, self.tooltip, self.scale))
         return merge(layer, merge(self._head(), self.overrides) | furniture)
 
+    def bands(self, title: bool = True, subtitle: bool = False, legend: bool = True) -> dict[str, int]:
+        """The legend's top edge, when it sits above, and the plot's top and bottom bands, for a chart that
+        shows a title, a subtitle under it and a legend or not. The theme holds those of a one-line title
+        and a legend."""
+        lead = self.head + (self.title + self.subtitle * subtitle if title else 0)
+        return {**({'legend': lead} if self.above else {}), 'top': lead + self.legend * (legend and self.above) + self.axis,
+                'bottom': self.foot + self.legend * (legend and not self.above)}
+
     def _head(self) -> dict:
         """The keys every look sets from its design values."""
+        bands = self.bands()
         return {
             'color': self.colors, 'backgroundColor': self.surface, 'gradientColor': self.scale,
             'textStyle': {'fontFamily': self.font, 'color': self.body or self.text},
-            'grid': {'left': self.left, 'right': self.right, 'top': self.top, 'bottom': self.bottom},
-            **({'legend': {'top': self.legend}} if self.legend is not None else {}),
+            'title': {'top': self.head},
+            'grid': {'left': self.left, 'right': self.right, 'top': bands['top'], 'bottom': bands['bottom']},
+            **({'legend': {'top': bands['legend']}} if self.above else {}),
         }
 
 
@@ -108,11 +124,11 @@ def _web(look: Look) -> dict:
         'animationDuration': 700,
         'animationEasing': 'cubicOut',
         'animationDurationUpdate': 500,
-        # Title, plot and legend share one 24 px margin; the plot's top leaves room for a subtitle.
-        'title': {'left': 24, 'top': 20, 'padding': 0, 'itemGap': 6,
+        # Title, plot and legend share one 24 px margin.
+        'title': {'left': 24, 'top': look.head, 'padding': 0, 'itemGap': 6,
                   'textStyle': {'fontSize': 20, 'fontWeight': 500, 'color': text},
                   'subtextStyle': {'fontSize': 13, 'color': muted}},
-        'grid': {'left': look.left, 'right': look.right, 'top': look.top, 'bottom': look.bottom,
+        'grid': {'left': look.left, 'right': look.right, **{k: look.bands()[k] for k in ('top', 'bottom')},
                  'outerBoundsMode': 'same', 'outerBoundsContain': 'axisLabel'},
         'legend': {'bottom': 16, 'icon': 'roundRect', 'itemWidth': 10, 'itemHeight': 10, 'itemGap': 20,
                    'textStyle': {'fontSize': 12, 'fontWeight': 500, 'color': text}, 'pageTextStyle': {'color': muted},
@@ -223,9 +239,9 @@ _EDITORIAL = Look(
     surface='#fbfaf7', text='#121212', muted='#666666', rule='#cccccc', grid='#e2e0db', accent='#1f4e79',
     colors=['#1f4e79', '#c8553d', '#6c9bc4', '#e0a458', '#5b8c6e', '#8e7cab', '#9a9a9a'],
     scale=palette(['#e9eff5', '#1f4e79'], 7), font='Libre Franklin, sans-serif', body='#333333',
-    top=124, bottom=48, left=24, right=32, legend=84, base=_BASE, overrides={
+    head=20, title=41, subtitle=22, legend=22, above=True, foot=28, left=24, right=32, base=_BASE, overrides={
         'animationDuration': 700,
-        'title': {'left': 24, 'top': 20, 'itemGap': 8,
+        'title': {'left': 24, 'itemGap': 8,
                   'textStyle': {'fontFamily': "'Source Serif 4', serif", 'fontSize': 24, 'fontWeight': 600, 'color': '#121212'},
                   'subtextStyle': {'fontSize': 14, 'color': '#666666'}},
         'legend': {'bottom': 'auto', 'left': 20, 'icon': 'rect', 'itemWidth': 14, 'itemHeight': 4,
@@ -252,9 +268,10 @@ _INK = '#000000'
 _ACADEMIC = Look(
     surface='#ffffff', text=_INK, muted='#555555', rule='#999999', grid='#e6e6e6', accent='#0072b2',
     colors=[_INK, '#0072b2', '#d55e00', '#009e73', '#cc79a7', '#e69f00', '#56b4e9', '#f0e442'],
-    scale=palette('Viridis', 7), font='STIX Two Text, serif', top=72, bottom=84, left=72, right=32, base=_BASE, overrides={
+    scale=palette('Viridis', 7), font='STIX Two Text, serif',
+    head=12, title=24, subtitle=24, legend=28, axis=12, foot=20, left=32, right=32, base=_BASE, overrides={
         'animation': False,
-        'title': {'top': 12, 'textStyle': {'fontSize': 16, 'fontWeight': 600, 'color': _INK},
+        'title': {'textStyle': {'fontSize': 16, 'fontWeight': 600, 'color': _INK},
                   'subtextStyle': {'fontSize': 13, 'color': '#333333'}},
         # Chips drop the bars' black outline, which fills a 3 px chip and hides its colour.
         'legend': {'bottom': 12, 'icon': 'rect', 'itemWidth': 18, 'itemHeight': 3, 'itemGap': 24,
@@ -262,7 +279,8 @@ _ACADEMIC = Look(
                    'textStyle': {'fontSize': 13, 'color': _INK}},
         'tooltip': {'padding': [6, 10], 'shadowBlur': 0, 'borderWidth': 1, 'borderColor': _INK,
                     'textStyle': {'color': _INK}, 'extraCssText': 'border-radius: 0;'},
-        'grid': {'show': True, 'borderColor': _INK, 'borderWidth': 1},
+        # Axis names sit beside and under the frame: the plot makes room for them, so no band waits empty.
+        'grid': {'show': True, 'borderColor': _INK, 'borderWidth': 1, 'outerBoundsContain': 'all'},
         'categoryAxis': {'axisLine': {'show': True, 'onZero': False, 'lineStyle': {'color': _INK}},
                          'axisTick': {'show': True, 'inside': True, 'length': 5, 'lineStyle': {'color': _INK}},
                          'axisLabel': {'fontSize': 13, 'margin': 8, 'color': _INK},
@@ -294,10 +312,10 @@ _PAPER = Look(
     surface=_PAPER_BG, text=_PAPER_INK, muted='#6f6c64', rule='#c9c6bd', grid='#e3e0d8', accent=_PAPER_INK,
     colors=[_PAPER_INK, '#64625d', '#a7a5a0', '#45433f', '#86847f', '#c6c4bf'],
     scale=palette(['#e4e1d9', _PAPER_INK], 7), font='Oswald, sans-serif',
-    top=112, bottom=40, left=28, right=28, legend=70, base=_BASE, overrides={
+    head=24, title=34, legend=22, above=True, foot=28, left=28, right=28, base=_BASE, overrides={
         'animationDuration': 900,
         'animationEasing': 'quarticOut',
-        'title': {'left': 28, 'top': 24, 'itemGap': 6,
+        'title': {'left': 28, 'itemGap': 6,
                   'textStyle': {'fontSize': 18, 'fontWeight': 700, 'color': _PAPER_INK},
                   'subtextStyle': {'fontSize': 13, 'color': '#6f6c64'}},
         'legend': {'bottom': 'auto', 'left': 22, 'icon': 'circle', 'itemWidth': 8,
@@ -325,7 +343,7 @@ _PAPER_DARK = Look(
     surface='#1c1b18', text='#ece9e2', muted='#8f8c84', rule='#46443f', grid='#33312c', accent='#ece9e2',
     colors=['#ece9e2', '#97958f', '#575652', '#c2c0b9', '#777570', '#45433f'],
     scale=palette(['#2c2a26', '#ece9e2'], 7), font='Oswald, sans-serif',
-    top=112, bottom=40, left=28, right=28, legend=70, base=_PAPER, tooltip='#ece9e2',
+    head=24, title=34, legend=22, above=True, foot=28, left=28, right=28, base=_PAPER, tooltip='#ece9e2',
     overrides={'tooltip': {'textStyle': {'color': '#1c1b18'}}})
 
 # Showpiece: a deep night background, saturated colours, rounded marks. Glow is per series, since a
@@ -335,8 +353,8 @@ _STUDIO = Look(
     surface=_STUDIO_BG, text='#e8eaf6', muted='#8c92ad', rule='#3a4060', grid='#232842', accent='#7b8cff',
     colors=['#7b8cff', '#ff6b8b', '#ffc15e', '#3dd9d6', '#b48cff', '#8be28f', '#ff9a5c'],
     scale=palette(['#1c2142', '#7b8cff', '#e3e7ff'], 7), font='Bricolage Grotesque, sans-serif',
-    top=124, bottom=40, left=28, right=28, legend=80, base=_BASE, tooltip='#ffffff', overrides={
-        'title': {'left': 28, 'top': 24, 'itemGap': 8, 'textStyle': {'fontSize': 26, 'fontWeight': 700}},
+    head=24, title=42, subtitle=22, legend=24, above=True, foot=28, left=28, right=28, base=_BASE, tooltip='#ffffff', overrides={
+        'title': {'left': 28, 'itemGap': 8, 'textStyle': {'fontSize': 26, 'fontWeight': 700}},
         'legend': {'bottom': 'auto', 'left': 22, 'itemGap': 20, 'itemWidth': 10, 'itemHeight': 10},
         'tooltip': {'textStyle': {'color': _STUDIO_BG}, 'padding': [12, 16]},
         'categoryAxis': {'nameGap': 8},
@@ -376,12 +394,20 @@ def look_of(theme: ThemeName | dict) -> Look:
         return LOOKS[theme]
     theme = THEMES.get(theme) if isinstance(theme, str) else theme
     theme = theme if isinstance(theme, dict) else {}
-    grid = theme.get('grid') if isinstance(theme.get('grid'), dict) else {}
-    legend = (theme.get('legend') or {}).get('top') if isinstance(theme.get('legend'), dict) else None
+    grid, legend, title = ((theme.get(key) if isinstance(theme.get(key), dict) else {}) for key in ('grid', 'legend', 'title'))
+    number = lambda value: isinstance(value, (int, float)) and not isinstance(value, bool)
+    # The stated bands are a one-line title's and a legend's; the rows in them keep the light look's sizes.
+    head = title['top'] if number(title.get('top')) else _LIGHT.head
+    above = number(legend.get('top'))
+    bands = {'head': head, 'above': above, 'title': legend['top'] - head if above else _LIGHT.title}
+    if number(top := grid.get('top')):
+        bands['axis'] = top - head - bands['title'] - _LIGHT.legend * above
+    if number(bottom := grid.get('bottom')):
+        row = 0 if above else min(_LIGHT.legend, bottom)
+        bands |= {'foot': bottom - row} | ({} if above else {'legend': row})
     stated = {'surface': theme.get('backgroundColor'), 'colors': theme.get('color'), 'scale': theme.get('gradientColor'),
-              **{band: grid.get(band) for band in ('top', 'bottom', 'left', 'right')},
-              'legend': legend if isinstance(legend, (int, float)) else None}
-    return dataclasses.replace(_LIGHT, **{name: value for name, value in stated.items() if value is not None})
+              'left': grid.get('left'), 'right': grid.get('right')}
+    return dataclasses.replace(_LIGHT, **bands, **{name: value for name, value in stated.items() if value is not None})
 
 
 def theme(
