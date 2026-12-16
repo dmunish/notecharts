@@ -8,8 +8,9 @@ import warnings
 from pathlib import Path
 from typing import Any
 
+from .js import DATA_KEYS
+
 _PACKAGE = str(Path(__file__).parent)
-_DATA = ('data', 'source')
 
 
 class OptionWarning(UserWarning):
@@ -56,7 +57,7 @@ def _walk(nodes: list, node: int, value: Any, path: str, owner: str) -> None:
     for key, child in value.items():
         where = f'{path}.{key}' if path else key
         if key in keys:
-            if key not in _DATA:
+            if key not in DATA_KEYS:
                 _walk(nodes, keys[key], child, where, key)
         elif match := _near(key, keys):
             _warn(f'{where} isn\'t an ECharts option; did you mean {match}?')

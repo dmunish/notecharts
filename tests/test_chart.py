@@ -11,6 +11,7 @@ import pytest
 from notecharts import Chart, JS
 from notecharts import chart as chart_module
 from notecharts._codec import _extract_tables
+from notecharts.chart import scan
 from notecharts.js import to_js, to_plain
 from notecharts.themes import THEMES, ThemeName
 
@@ -99,6 +100,17 @@ def test_map_contents_are_not_options():
     chart = Chart({'geo': {'map': feature}}, theme='echarts')
     config, _ = chart._arguments()
     assert list(config['libraries']) == ['echarts'] and config['fonts'] is None
+
+
+def test_scan_reads_maps_fonts_and_gl_in_one_pass_and_leaves_data_alone():
+    options = {'geo': {'map': GEO}, 'title': {'textStyle': {'fontFamily': 'Lobster, serif'}},
+               'series': [{'type': 'bar', 'data': [{'value': 1, 'label': {'fontFamily': 'Inter'}, 'type': 'Point', 'globe': 1}]}]}
+    found = scan(options, {'textStyle': {'fontFamily': 'Oswald'}})
+    assert list(found.maps.values()) == [GEO] and found.options['geo']['map'] in found.maps
+    assert found.fonts == ['Lobster', 'Inter', 'Oswald'] and not found.uses_gl
+    assert found.options['series'][0]['data'] == options['series'][0]['data']
+    assert scan({'series': [{'type': 'surface'}]}).uses_gl and scan({'x': {'globe': {}}}).uses_gl
+    assert scan({'title': {'text': 'x'}}, {'type': 'bar3D'}).uses_gl is False
 
 
 def test_data_that_looks_like_geojson_stays_data(run_js):

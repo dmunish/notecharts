@@ -9,6 +9,8 @@ import sys
 import uuid
 from typing import Any
 
+# Keys whose values are data, not options: no component, map or typo is looked for in them.
+DATA_KEYS = ('data', 'source')
 # Values already plain, by exact type: subclasses such as numpy's float64 and str_ are converted.
 # A float is plain when finite, which `v - v == 0` tests inline (inf - inf and NaN aren't 0).
 _PLAIN = {str, int, bool, type(None)}
