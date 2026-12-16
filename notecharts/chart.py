@@ -7,7 +7,6 @@ from collections import Counter
 import dataclasses
 from dataclasses import dataclass
 from pathlib import Path
-from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
 from ._assets import FONT_WEIGHTS, LIBRARIES, Source, embed_fonts, font_stylesheet, library_urls
@@ -164,8 +163,11 @@ class Chart:
 
     Change a chart by setting its attributes (chart.width = 600) or editing its options in
     place (chart.options["title"] = {"text": "Sales"}), or make a changed copy with
-    with_options(). A template's chart fits the space around its plot to the options as they
-    are when it is drawn, so a title added either way gets its room.
+    with_options().
+
+    The looks keep a band above the plot for a title and one below it for a legend. A chart
+    with one grid and no title or legend gets that space back when it is drawn, unless its
+    grid sets its own top or bottom, so a title added later, however it is added, gets its room.
 
     Args:
         options: The ECharts options. They are copied, never modified.
@@ -204,8 +206,7 @@ class Chart:
 
     Attributes:
         options: The options as plain JSON values (lists, strings, numbers, dicts; maps as
-            GeoJSON), ready to read and edit in place. A template's chart also fits the grid's
-            top and bottom when drawn, which to_python() shows.
+            GeoJSON), ready to read and edit in place.
         width, height: The size as CSS, such as "600px". Set either to a number of pixels or a
             CSS size to resize the chart.
         theme, renderer, pixel_ratio: The settings the chart was made with, or took from
@@ -256,19 +257,7 @@ class Chart:
         self.options = to_plain(options)
         self._settings = defaults().replace(width=width, height=height, theme=theme, renderer=renderer,
                                             pixel_ratio=pixel_ratio)
-        self._layout: Callable[[dict], dict] | None = None
         check(self.options)
-
-    @classmethod
-    def _built(cls, options: dict, settings: Settings, layout: Callable[[dict], dict] | None) -> 'Chart':
-        """A chart from plain *options*, with a template's *layout*, which fits them as they are when drawn."""
-        chart = cls.__new__(cls)
-        chart.options, chart._settings, chart._layout = options, settings, layout
-        return chart
-
-    def _laid_out(self) -> dict:
-        """The options as drawn: the layout runs on every draw, so edits made in place are fitted too."""
-        return self._layout(self.options) if self._layout else self.options
 
     width = _setting('width')
     height = _setting('height')
@@ -353,8 +342,10 @@ class Chart:
         if options is not None and not isinstance(options, dict):
             raise TypeError(f'options must be a dict, got {type(options).__name__}.')
         added = to_plain(options or {})
-        chart = Chart._built(to_plain(merge(self.options, added)), self._settings.replace(
-            width=width, height=height, theme=theme, renderer=renderer, pixel_ratio=pixel_ratio), self._layout)
+        chart = Chart.__new__(Chart)
+        chart.options = to_plain(merge(self.options, added))
+        chart._settings = self._settings.replace(width=width, height=height, theme=theme, renderer=renderer,
+                                                 pixel_ratio=pixel_ratio)
         check(chart.options, added)  # only what was merged in: the chart's own options were checked when made
         return chart
 
@@ -574,7 +565,7 @@ class Chart:
             if value != getattr(BUILT_IN, field.name):
                 value = int(_pixels(value)) if field.name in ('width', 'height') and _pixels(value) is not None else value
                 settings.append(f'{field.name}={_source(value, True, 4)}')
-        options = _source(self._laid_out(), True, 0, rows=None if data else _ROWS)
+        options = _source(self.options, True, 0, rows=None if data else _ROWS)
         return Code('import notecharts as nc\n\nnc.Chart(' + ', '.join([options, *settings]) + ')', 'python')
 
     def to_js(self) -> Code:
@@ -598,7 +589,7 @@ class Chart:
         """
         theme = THEMES[self.theme] if isinstance(self.theme, str) else self.theme
         name = {'echarts': None, 'echarts-dark': 'dark'}.get(self.theme, 'notecharts') if isinstance(self.theme, str) else 'notecharts'
-        found = scan(self._laid_out(), theme)
+        found = scan(_fit_bands(self.options), theme)
         options, maps, families = found.options, found.maps, found.fonts
         lines = [f'// ECharts {LIBRARIES["echarts"].split("@")[1].split("/")[0]}.'
                  f' The element needs a size: {self.width} wide, {self.height} high.']
@@ -653,7 +644,7 @@ class Chart:
         """The config and the payload that chart.js's function takes: every output is made from them."""
         source = source or ('cache' if export else 'inline' if _offline() else 'cdn')
         theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
-        found = scan(self._laid_out(), theme)
+        found = scan(_fit_bands(self.options), theme)
         families = found.fonts
         names = [name for name in LIBRARIES if name != 'echarts-gl' or found.uses_gl]
         config = {
@@ -672,6 +663,24 @@ class Chart:
 
     def _html(self, export: str | None = None, source: Source | None = None) -> str:
         return _fragment(*self._bundle(export, source), self.width, self.height)
+
+
+def _fit_bands(options: dict) -> dict:
+    """*options* with the bands the look keeps for a missing title or legend given back to a single grid's
+    plot. A top or bottom the grid sets itself stays; several grids, or none of the axes, are left alone.
+    ECharts shows a title or legend that is given unless it says show: False."""
+    grid = options.get('grid') or {}
+    if 'xAxis' not in options or isinstance(grid, list):
+        return options
+    bands = ({} if _shown(options.get('title')) else {'top': 40}) | (
+        {'bottom': 80} if 'visualMap' in options else {} if _shown(options.get('legend')) else {'bottom': 24})
+    bands = {k: v for k, v in bands.items() if k not in grid}
+    return {**options, 'grid': grid | bands} if bands else options
+
+
+def _shown(component: Any) -> bool:
+    """Whether ECharts shows a title or a legend given as *component* (a dict, a list of them, or None)."""
+    return any(isinstance(c, dict) and c.get('show', True) for c in (component if isinstance(component, list) else [component]))
 
 
 @dataclass
