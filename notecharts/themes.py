@@ -5,6 +5,8 @@
 """
 
 import copy
+import dataclasses
+from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from ._merge import merge
@@ -18,6 +20,49 @@ ThemeName = Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark',
 # Blue to grey hold 3:1 on white except amber, as yellows never do; the dark look lifts them a little.
 _COLORS = ['#4766e5', '#f0a02b', '#14a89a', '#e8506b', '#9d6bd8',
            '#5fb446', '#e86fb6', '#2b9fd9', '#a47452', '#8a94a6']
+
+
+@dataclass(frozen=True)
+class Look:
+    """A look's design. ``theme()`` turns it into the ECharts theme object, which is what is drawn;
+    the bands are what templates need to lay out around the plot."""
+    surface: str  # the background
+    text: str  # titles, labels that matter, the tooltip's ink
+    muted: str  # axis labels, subtitles
+    rule: str  # baselines and frames
+    grid: str  # gridlines
+    accent: str  # the colour of a selected range
+    colors: list[str]  # series, in order
+    scale: list[str]  # the sequential scale, low to high
+    font: str
+    top: int | str = 72  # the bands around the plot, which a title and a legend fill
+    bottom: int | str = 56
+    left: int | str = 24
+    right: int | str = 24
+    legend: int | float | None = None  # the legend's top edge when it sits above the plot, None when below
+    body: str | None = None  # the body text, when it isn't the ink
+    base: 'dict | Look | None' = None  # theme keys, or a look, this one is built over; None is the web look
+    tooltip: str | None = None  # a dark look over a light base: its tooltip's surface
+    overrides: dict = field(default_factory=dict)  # theme keys merged last: what makes the look itself
+
+    def theme(self) -> dict:
+        """The look as an ECharts theme object."""
+        furniture = _furniture(self.surface, self.text, self.muted, self.rule, self.grid, self.accent)
+        if self.base is None:
+            return merge(_web(self), furniture)
+        layer = self.base.theme() if isinstance(self.base, Look) else self.base
+        if self.tooltip is not None:
+            layer = merge(layer, _dark(self.surface, self.text, self.muted, self.grid, self.tooltip, self.scale))
+        return merge(layer, merge(self._head(), self.overrides) | furniture)
+
+    def _head(self) -> dict:
+        """The keys every look sets from its design values."""
+        return {
+            'color': self.colors, 'backgroundColor': self.surface, 'gradientColor': self.scale,
+            'textStyle': {'fontFamily': self.font, 'color': self.body or self.text},
+            'grid': {'left': self.left, 'right': self.right, 'top': self.top, 'bottom': self.bottom},
+            **({'legend': {'top': self.legend}} if self.legend is not None else {}),
+        }
 
 
 def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent: str) -> dict:
@@ -45,20 +90,21 @@ def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent
     }
 
 
-def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: list[str], scale: list[str]) -> dict:
-    """The clean web look on one *surface*: *rule* draws baselines and frames, *grid* the
-    gridlines, and *scale* is the sequential scale, low to high. Material 3 lends it the inverse
-    tooltip, square legend chips, medium-weight labels and the gapped, rounded cells and slices."""
+def _web(look: Look) -> dict:
+    """The clean web look on one surface: *rule* draws baselines and frames, *grid* the gridlines.
+    Material 3 lends it the inverse tooltip, square legend chips, medium-weight labels and the gapped,
+    rounded cells and slices."""
+    surface, text, muted, rule, grid = look.surface, look.text, look.muted, look.rule, look.grid
     axis_label = {'fontSize': 12, 'fontWeight': 500, 'margin': 10, 'color': muted}
     category = {'axisLine': {'show': True, 'lineStyle': {'color': rule}}, 'axisTick': {'show': False},
                 'axisLabel': axis_label, 'splitLine': {'show': False}, 'nameTextStyle': {'color': muted}}
     value = {'axisLine': {'show': False, 'onZero': False}, 'axisTick': {'show': False}, 'axisLabel': axis_label,
              'splitLine': {'lineStyle': {'color': grid}}, 'nameTextStyle': {'color': muted}}
-    return merge({
-        'color': colors,
+    return {
+        'color': look.colors,
         'backgroundColor': surface,
-        'gradientColor': scale,
-        'textStyle': {'fontFamily': "'Google Sans', sans-serif", 'color': text},
+        'gradientColor': look.scale,
+        'textStyle': {'fontFamily': look.font, 'color': look.body or text},
         'animationDuration': 700,
         'animationEasing': 'cubicOut',
         'animationDurationUpdate': 500,
@@ -66,7 +112,7 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
         'title': {'left': 24, 'top': 20, 'padding': 0, 'itemGap': 6,
                   'textStyle': {'fontSize': 20, 'fontWeight': 500, 'color': text},
                   'subtextStyle': {'fontSize': 13, 'color': muted}},
-        'grid': {'left': 24, 'right': 24, 'top': 72, 'bottom': 56,
+        'grid': {'left': look.left, 'right': look.right, 'top': look.top, 'bottom': look.bottom,
                  'outerBoundsMode': 'same', 'outerBoundsContain': 'axisLabel'},
         'legend': {'bottom': 16, 'icon': 'roundRect', 'itemWidth': 10, 'itemHeight': 10, 'itemGap': 20,
                    'textStyle': {'fontSize': 12, 'fontWeight': 500, 'color': text}, 'pageTextStyle': {'color': muted},
@@ -107,15 +153,18 @@ def _look(surface: str, text: str, muted: str, rule: str, grid: str, colors: lis
                   'axisLine': {'lineStyle': {'color': grid}}, 'splitLine': {'lineStyle': {'color': rule}}},
         'graph': {'lineStyle': {'color': rule}, 'label': {'color': text}},
         'markLine': {'lineStyle': {'color': muted}, 'label': {'color': muted}},
-    }, _furniture(surface, text, muted, rule, grid, colors[0]))
+    }
 
 
-_NOTECHARTS = _look('#ffffff', '#1c2230', '#687083', '#d5d9e0', '#eceef2', _COLORS,
-                    palette(['#eef1fd', '#7f95ee', '#3048b8', '#16205c'], 7))
-_NOTECHARTS_DARK = _look('#0e1117', '#e4e7ec', '#8d95a5', '#2e3440', '#1d222b', palette(_COLORS, 10, lighten=0.08),
-                         # dark to bright, so low values recede; the top stays dark enough for white labels
-                         palette(['#151a2b', '#24367f', '#4562e0', '#7b93ff'], 7))
-
+_GOOGLE_SANS = "'Google Sans', sans-serif"
+_DARK_COLORS = palette(_COLORS, 10, lighten=0.08)
+_LIGHT = Look(surface='#ffffff', text='#1c2230', muted='#687083', rule='#d5d9e0', grid='#eceef2',
+              accent=_COLORS[0], colors=_COLORS, scale=palette(['#eef1fd', '#7f95ee', '#3048b8', '#16205c'], 7),
+              font=_GOOGLE_SANS)
+# The sequential scale runs dark to bright, so low values recede; its top stays dark enough for white labels.
+_DARK = Look(surface='#0e1117', text='#e4e7ec', muted='#8d95a5', rule='#2e3440', grid='#1d222b',
+             accent=_DARK_COLORS[0], colors=_DARK_COLORS, scale=palette(['#151a2b', '#24367f', '#4562e0', '#7b93ff'], 7),
+             font=_GOOGLE_SANS)
 
 # The layout and finish the other looks start from, each overriding what makes it itself.
 _BASE = {
@@ -170,71 +219,70 @@ def _dark(background: str, text: str, muted: str, rule: str, tooltip: str, scale
 
 
 # Newspaper graphics: a serif headline over a quiet sans, a dark baseline, faint horizontal rules.
-_EDITORIAL = merge(_BASE, {
-    'color': ['#1f4e79', '#c8553d', '#6c9bc4', '#e0a458', '#5b8c6e', '#8e7cab', '#9a9a9a'],
-    'backgroundColor': '#fbfaf7',
-    'gradientColor': palette(['#e9eff5', '#1f4e79'], 7),
-    'textStyle': {'fontFamily': 'Libre Franklin, sans-serif', 'color': '#333333'},
-    'animationDuration': 700,
-    'title': {'left': 24, 'top': 20, 'itemGap': 8,
-              'textStyle': {'fontFamily': "'Source Serif 4', serif", 'fontSize': 24, 'fontWeight': 600, 'color': '#121212'},
-              'subtextStyle': {'fontSize': 14, 'color': '#666666'}},
-    'legend': {'top': 84, 'bottom': 'auto', 'left': 20, 'icon': 'rect', 'itemWidth': 14, 'itemHeight': 4,
-               'itemGap': 20, 'textStyle': {'fontSize': 13, 'color': '#333333'}},
-    'tooltip': {'padding': [8, 12], 'shadowBlur': 0, 'borderWidth': 1, 'borderColor': '#cccccc',
-                'extraCssText': 'border-radius: 2px;'},
-    'grid': {'left': 24, 'right': 32, 'top': 124, 'bottom': 48},
-    # Axis names sit close to the plot, so under a top legend they read as the axis's, not a legend row.
-    'categoryAxis': {'axisLine': {'show': True, 'onZero': False, 'lineStyle': {'color': '#121212'}},
-                     'axisTick': {'show': True, 'length': 4, 'lineStyle': {'color': '#121212'}},
-                     'axisLabel': {'fontSize': 12, 'margin': 10, 'color': '#555555'}, 'nameGap': 8},
-    'valueAxis': {'axisLine': {'show': False}, 'axisTick': {'show': False},
-                  'splitLine': {'lineStyle': {'type': 'solid', 'color': '#e2e0db'}},
-                  'axisLabel': {'fontSize': 12, 'margin': 10, 'color': '#555555'}, 'nameGap': 8},
-    'line': {'symbol': 'circle', 'symbolSize': 6, 'lineStyle': {'width': 2.5}},
-    'scatter': {'symbolSize': 8, 'itemStyle': {'opacity': 0.8}},
-    'bar': {'barCategoryGap': '30%'},
-    'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
-    'heatmap': {'itemStyle': {'borderColor': '#fbfaf7', 'borderWidth': 1}},
-    'pie': {'radius': '50%', 'center': ['50%', '60%'], 'itemStyle': {'borderRadius': 0, 'borderColor': '#fbfaf7', 'borderWidth': 1.5}},
-} | _furniture('#fbfaf7', '#121212', '#666666', '#cccccc', '#e2e0db', '#1f4e79'))
+_EDITORIAL = Look(
+    surface='#fbfaf7', text='#121212', muted='#666666', rule='#cccccc', grid='#e2e0db', accent='#1f4e79',
+    colors=['#1f4e79', '#c8553d', '#6c9bc4', '#e0a458', '#5b8c6e', '#8e7cab', '#9a9a9a'],
+    scale=palette(['#e9eff5', '#1f4e79'], 7), font='Libre Franklin, sans-serif', body='#333333',
+    top=124, bottom=48, left=24, right=32, legend=84, base=_BASE, overrides={
+        'animationDuration': 700,
+        'title': {'left': 24, 'top': 20, 'itemGap': 8,
+                  'textStyle': {'fontFamily': "'Source Serif 4', serif", 'fontSize': 24, 'fontWeight': 600, 'color': '#121212'},
+                  'subtextStyle': {'fontSize': 14, 'color': '#666666'}},
+        'legend': {'bottom': 'auto', 'left': 20, 'icon': 'rect', 'itemWidth': 14, 'itemHeight': 4,
+                   'itemGap': 20, 'textStyle': {'fontSize': 13, 'color': '#333333'}},
+        'tooltip': {'padding': [8, 12], 'shadowBlur': 0, 'borderWidth': 1, 'borderColor': '#cccccc',
+                    'extraCssText': 'border-radius: 2px;'},
+        # Axis names sit close to the plot, so under a top legend they read as the axis's, not a legend row.
+        'categoryAxis': {'axisLine': {'show': True, 'onZero': False, 'lineStyle': {'color': '#121212'}},
+                         'axisTick': {'show': True, 'length': 4, 'lineStyle': {'color': '#121212'}},
+                         'axisLabel': {'fontSize': 12, 'margin': 10, 'color': '#555555'}, 'nameGap': 8},
+        'valueAxis': {'axisLine': {'show': False}, 'axisTick': {'show': False},
+                      'splitLine': {'lineStyle': {'type': 'solid', 'color': '#e2e0db'}},
+                      'axisLabel': {'fontSize': 12, 'margin': 10, 'color': '#555555'}, 'nameGap': 8},
+        'line': {'symbol': 'circle', 'symbolSize': 6, 'lineStyle': {'width': 2.5}},
+        'scatter': {'symbolSize': 8, 'itemStyle': {'opacity': 0.8}},
+        'bar': {'barCategoryGap': '30%'},
+        'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
+        'heatmap': {'itemStyle': {'borderColor': '#fbfaf7', 'borderWidth': 1}},
+        'pie': {'radius': '50%', 'center': ['50%', '60%'], 'itemStyle': {'borderRadius': 0, 'borderColor': '#fbfaf7', 'borderWidth': 1.5}},
+    })
 
 # Journal figures: one serif, a closed black frame with ticks inside, no gridlines, Okabe-Ito colours.
 _INK = '#000000'
-_ACADEMIC = merge(_BASE, {
-    'color': [_INK, '#0072b2', '#d55e00', '#009e73', '#cc79a7', '#e69f00', '#56b4e9', '#f0e442'],
-    'gradientColor': palette('Viridis', 7),
-    'textStyle': {'fontFamily': 'STIX Two Text, serif', 'color': _INK},
-    'animation': False,
-    'title': {'top': 12, 'textStyle': {'fontSize': 16, 'fontWeight': 600, 'color': _INK},
-              'subtextStyle': {'fontSize': 13, 'color': '#333333'}},
-    # Chips drop the bars' black outline, which fills a 3 px chip and hides its colour.
-    'legend': {'bottom': 12, 'icon': 'rect', 'itemWidth': 18, 'itemHeight': 3, 'itemGap': 24,
-               'itemStyle': {'borderWidth': 0},
-               'textStyle': {'fontSize': 13, 'color': _INK}},
-    'tooltip': {'padding': [6, 10], 'shadowBlur': 0, 'borderWidth': 1, 'borderColor': _INK,
-                'textStyle': {'color': _INK}, 'extraCssText': 'border-radius: 0;'},
-    'grid': {'show': True, 'borderColor': _INK, 'borderWidth': 1, 'top': 72, 'bottom': 84, 'left': 72, 'right': 32},
-    'categoryAxis': {'axisLine': {'show': True, 'onZero': False, 'lineStyle': {'color': _INK}},
-                     'axisTick': {'show': True, 'inside': True, 'length': 5, 'lineStyle': {'color': _INK}},
-                     'axisLabel': {'fontSize': 13, 'margin': 8, 'color': _INK},
-                     'nameLocation': 'middle', 'nameGap': 32, 'nameTextStyle': {'fontSize': 14}},
-    'valueAxis': {'axisLine': {'show': True, 'lineStyle': {'color': _INK}},
-                  'axisTick': {'show': True, 'inside': True, 'length': 5, 'lineStyle': {'color': _INK}},
-                  'minorTick': {'show': True, 'length': 3, 'lineStyle': {'color': _INK}},
-                  'splitLine': {'show': False},
-                  'axisLabel': {'fontSize': 13, 'margin': 8, 'color': _INK},
-                  'nameLocation': 'middle', 'nameGap': 40, 'nameTextStyle': {'fontSize': 14}},
-    'line': {'symbol': 'circle', 'symbolSize': 5, 'lineStyle': {'width': 1.5}},
-    'scatter': {'symbol': 'emptyCircle', 'symbolSize': 7},
-    'bar': {'itemStyle': {'borderColor': _INK, 'borderWidth': 1}, 'barCategoryGap': '35%'},
-    'boxplot': {'itemStyle': {'borderWidth': 1.2}},
-    'heatmap': {'itemStyle': {'borderWidth': 0}, 'label': {'fontSize': 12}},
-    'pie': {'itemStyle': {'borderRadius': 0, 'borderColor': _INK, 'borderWidth': 1}},
-    'radar': {'shape': 'circle', 'areaStyle': {'opacity': 0}, 'lineStyle': {'width': 1.5},
-              'axisLine': {'lineStyle': {'color': '#999999'}}, 'splitLine': {'lineStyle': {'color': '#cccccc'}},
-              'splitArea': {'show': False}, 'axisName': {'color': _INK}},
-} | _furniture('#ffffff', _INK, '#555555', '#999999', '#e6e6e6', '#0072b2'))
+_ACADEMIC = Look(
+    surface='#ffffff', text=_INK, muted='#555555', rule='#999999', grid='#e6e6e6', accent='#0072b2',
+    colors=[_INK, '#0072b2', '#d55e00', '#009e73', '#cc79a7', '#e69f00', '#56b4e9', '#f0e442'],
+    scale=palette('Viridis', 7), font='STIX Two Text, serif', top=72, bottom=84, left=72, right=32, base=_BASE, overrides={
+        'animation': False,
+        'title': {'top': 12, 'textStyle': {'fontSize': 16, 'fontWeight': 600, 'color': _INK},
+                  'subtextStyle': {'fontSize': 13, 'color': '#333333'}},
+        # Chips drop the bars' black outline, which fills a 3 px chip and hides its colour.
+        'legend': {'bottom': 12, 'icon': 'rect', 'itemWidth': 18, 'itemHeight': 3, 'itemGap': 24,
+                   'itemStyle': {'borderWidth': 0},
+                   'textStyle': {'fontSize': 13, 'color': _INK}},
+        'tooltip': {'padding': [6, 10], 'shadowBlur': 0, 'borderWidth': 1, 'borderColor': _INK,
+                    'textStyle': {'color': _INK}, 'extraCssText': 'border-radius: 0;'},
+        'grid': {'show': True, 'borderColor': _INK, 'borderWidth': 1},
+        'categoryAxis': {'axisLine': {'show': True, 'onZero': False, 'lineStyle': {'color': _INK}},
+                         'axisTick': {'show': True, 'inside': True, 'length': 5, 'lineStyle': {'color': _INK}},
+                         'axisLabel': {'fontSize': 13, 'margin': 8, 'color': _INK},
+                         'nameLocation': 'middle', 'nameGap': 32, 'nameTextStyle': {'fontSize': 14}},
+        'valueAxis': {'axisLine': {'show': True, 'lineStyle': {'color': _INK}},
+                      'axisTick': {'show': True, 'inside': True, 'length': 5, 'lineStyle': {'color': _INK}},
+                      'minorTick': {'show': True, 'length': 3, 'lineStyle': {'color': _INK}},
+                      'splitLine': {'show': False},
+                      'axisLabel': {'fontSize': 13, 'margin': 8, 'color': _INK},
+                      'nameLocation': 'middle', 'nameGap': 40, 'nameTextStyle': {'fontSize': 14}},
+        'line': {'symbol': 'circle', 'symbolSize': 5, 'lineStyle': {'width': 1.5}},
+        'scatter': {'symbol': 'emptyCircle', 'symbolSize': 7},
+        'bar': {'itemStyle': {'borderColor': _INK, 'borderWidth': 1}, 'barCategoryGap': '35%'},
+        'boxplot': {'itemStyle': {'borderWidth': 1.2}},
+        'heatmap': {'itemStyle': {'borderWidth': 0}, 'label': {'fontSize': 12}},
+        'pie': {'itemStyle': {'borderRadius': 0, 'borderColor': _INK, 'borderWidth': 1}},
+        'radar': {'shape': 'circle', 'areaStyle': {'opacity': 0}, 'lineStyle': {'width': 1.5},
+                  'axisLine': {'lineStyle': {'color': '#999999'}}, 'splitLine': {'lineStyle': {'color': '#cccccc'}},
+                  'splitArea': {'show': False}, 'axisName': {'color': _INK}},
+    })
 
 # Ink on paper: lightness ranks importance, so the darkest mark is the point. Flat, no shadows.
 # Oswald, condensed, reads as a slide or poster and keeps long legends on one row; at 12 px its
@@ -242,68 +290,68 @@ _ACADEMIC = merge(_BASE, {
 # Three evenly spaced steps from the ink keep three series apart even as thin lines and small points;
 # past three, paper highlights one series and greys the rest rather than adding steps.
 _PAPER_BG, _PAPER_INK = '#f3f1ec', '#22201c'
-_PAPER = merge(_BASE, {
-    'color': [_PAPER_INK, '#64625d', '#a7a5a0', '#45433f', '#86847f', '#c6c4bf'],
-    'backgroundColor': _PAPER_BG,
-    'gradientColor': palette(['#e4e1d9', _PAPER_INK], 7),
-    'textStyle': {'fontFamily': 'Oswald, sans-serif', 'color': _PAPER_INK},
-    'animationDuration': 900,
-    'animationEasing': 'quarticOut',
-    'title': {'left': 28, 'top': 24, 'itemGap': 6,
-              'textStyle': {'fontSize': 18, 'fontWeight': 700, 'color': _PAPER_INK},
-              'subtextStyle': {'fontSize': 13, 'color': '#6f6c64'}},
-    'legend': {'top': 70, 'bottom': 'auto', 'left': 22, 'icon': 'circle', 'itemWidth': 8,
-               'itemHeight': 8, 'itemGap': 18, 'textStyle': {'fontSize': 12, 'color': '#55524b'}},
-    'tooltip': {'backgroundColor': _PAPER_INK, 'padding': [10, 14], 'shadowBlur': 0,
-                'textStyle': {'color': _PAPER_BG, 'fontSize': 12}, 'extraCssText': 'border-radius: 10px;'},
-    'grid': {'left': 28, 'right': 28, 'top': 112, 'bottom': 40},
-    'categoryAxis': {'axisLine': {'show': True, 'lineStyle': {'color': '#c9c6bd'}},
-                     'axisLabel': {'fontSize': 12, 'fontWeight': 400, 'margin': 12, 'color': '#6f6c64'}, 'nameGap': 8},
-    'valueAxis': {'axisLine': {'show': False}, 'splitLine': {'lineStyle': {'type': 'solid', 'color': '#e3e0d8'}},
-                  'axisLabel': {'fontSize': 12, 'fontWeight': 400, 'margin': 12, 'color': '#6f6c64'}, 'nameGap': 8},
-    'line': {'symbol': 'circle', 'symbolSize': 6, 'lineStyle': {'width': 2}},
-    'scatter': {'symbolSize': 8},
-    'bar': {'barCategoryGap': '45%', 'itemStyle': {'borderRadius': 3}},
-    'boxplot': {'itemStyle': {'borderWidth': 1.5}},
-    'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
-    'heatmap': {'itemStyle': {'borderColor': _PAPER_BG, 'borderWidth': 2, 'borderRadius': 3},
-                'emphasis': {'itemStyle': {'shadowBlur': 0}}},
-    'pie': {'radius': '50%', 'center': ['50%', '60%'], 'itemStyle': {'borderRadius': 4, 'borderColor': _PAPER_BG, 'borderWidth': 2}},
-    'radar': {'areaStyle': {'opacity': 0.08}, 'splitArea': {'show': False},
-              'splitLine': {'lineStyle': {'color': '#dcd9d0'}}, 'axisLine': {'lineStyle': {'color': '#dcd9d0'}},
-              'axisName': {'color': '#6f6c64'}},
-} | _furniture(_PAPER_BG, _PAPER_INK, '#6f6c64', '#c9c6bd', '#e3e0d8', _PAPER_INK))
+_PAPER = Look(
+    surface=_PAPER_BG, text=_PAPER_INK, muted='#6f6c64', rule='#c9c6bd', grid='#e3e0d8', accent=_PAPER_INK,
+    colors=[_PAPER_INK, '#64625d', '#a7a5a0', '#45433f', '#86847f', '#c6c4bf'],
+    scale=palette(['#e4e1d9', _PAPER_INK], 7), font='Oswald, sans-serif',
+    top=112, bottom=40, left=28, right=28, legend=70, base=_BASE, overrides={
+        'animationDuration': 900,
+        'animationEasing': 'quarticOut',
+        'title': {'left': 28, 'top': 24, 'itemGap': 6,
+                  'textStyle': {'fontSize': 18, 'fontWeight': 700, 'color': _PAPER_INK},
+                  'subtextStyle': {'fontSize': 13, 'color': '#6f6c64'}},
+        'legend': {'bottom': 'auto', 'left': 22, 'icon': 'circle', 'itemWidth': 8,
+                   'itemHeight': 8, 'itemGap': 18, 'textStyle': {'fontSize': 12, 'color': '#55524b'}},
+        'tooltip': {'backgroundColor': _PAPER_INK, 'padding': [10, 14], 'shadowBlur': 0,
+                    'textStyle': {'color': _PAPER_BG, 'fontSize': 12}, 'extraCssText': 'border-radius: 10px;'},
+        'categoryAxis': {'axisLine': {'show': True, 'lineStyle': {'color': '#c9c6bd'}},
+                         'axisLabel': {'fontSize': 12, 'fontWeight': 400, 'margin': 12, 'color': '#6f6c64'}, 'nameGap': 8},
+        'valueAxis': {'axisLine': {'show': False}, 'splitLine': {'lineStyle': {'type': 'solid', 'color': '#e3e0d8'}},
+                      'axisLabel': {'fontSize': 12, 'fontWeight': 400, 'margin': 12, 'color': '#6f6c64'}, 'nameGap': 8},
+        'line': {'symbol': 'circle', 'symbolSize': 6, 'lineStyle': {'width': 2}},
+        'scatter': {'symbolSize': 8},
+        'bar': {'barCategoryGap': '45%', 'itemStyle': {'borderRadius': 3}},
+        'boxplot': {'itemStyle': {'borderWidth': 1.5}},
+        'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
+        'heatmap': {'itemStyle': {'borderColor': _PAPER_BG, 'borderWidth': 2, 'borderRadius': 3},
+                    'emphasis': {'itemStyle': {'shadowBlur': 0}}},
+        'pie': {'radius': '50%', 'center': ['50%', '60%'], 'itemStyle': {'borderRadius': 4, 'borderColor': _PAPER_BG, 'borderWidth': 2}},
+        'radar': {'areaStyle': {'opacity': 0.08}, 'splitArea': {'show': False},
+                  'splitLine': {'lineStyle': {'color': '#dcd9d0'}}, 'axisLine': {'lineStyle': {'color': '#dcd9d0'}},
+                  'axisName': {'color': '#6f6c64'}},
+    })
 
-_PAPER_DARK = merge(merge(_PAPER, _dark('#1c1b18', '#ece9e2', '#8f8c84', '#33312c', '#ece9e2',
-                                       palette(['#2c2a26', '#ece9e2'], 7))), {
-    'color': ['#ece9e2', '#97958f', '#575652', '#c2c0b9', '#777570', '#45433f'],
-    'tooltip': {'textStyle': {'color': '#1c1b18'}},
-} | _furniture('#1c1b18', '#ece9e2', '#8f8c84', '#46443f', '#33312c', '#ece9e2'))
+_PAPER_DARK = Look(
+    surface='#1c1b18', text='#ece9e2', muted='#8f8c84', rule='#46443f', grid='#33312c', accent='#ece9e2',
+    colors=['#ece9e2', '#97958f', '#575652', '#c2c0b9', '#777570', '#45433f'],
+    scale=palette(['#2c2a26', '#ece9e2'], 7), font='Oswald, sans-serif',
+    top=112, bottom=40, left=28, right=28, legend=70, base=_PAPER, tooltip='#ece9e2',
+    overrides={'tooltip': {'textStyle': {'color': '#1c1b18'}}})
 
 # Showpiece: a deep night background, saturated colours, rounded marks. Glow is per series, since a
 # shadow can't take its series' colour from a theme.
 _STUDIO_BG = '#0e1120'
-_STUDIO = merge(merge(_BASE, _dark(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#232842', '#ffffff',
-                                    palette(['#1c2142', '#7b8cff', '#e3e7ff'], 7))), {
-    'color': ['#7b8cff', '#ff6b8b', '#ffc15e', '#3dd9d6', '#b48cff', '#8be28f', '#ff9a5c'],
-    'textStyle': {'fontFamily': 'Bricolage Grotesque, sans-serif'},
-    'title': {'left': 28, 'top': 24, 'itemGap': 8, 'textStyle': {'fontSize': 26, 'fontWeight': 700}},
-    'legend': {'top': 80, 'bottom': 'auto', 'left': 22, 'itemGap': 20, 'itemWidth': 10, 'itemHeight': 10},
-    'tooltip': {'textStyle': {'color': _STUDIO_BG}, 'padding': [12, 16]},
-    'grid': {'left': 28, 'right': 28, 'top': 124, 'bottom': 40},
-    'categoryAxis': {'nameGap': 8},
-    'valueAxis': {'nameGap': 8},
-    'line': {'symbolSize': 7, 'lineStyle': {'width': 3}},
-    'bar': {'barCategoryGap': '40%', 'itemStyle': {'borderRadius': 6}},
-    'scatter': {'itemStyle': {'opacity': 0.85}},
-    'pie': {'radius': '50%', 'center': ['50%', '60%'], 'padAngle': 2, 'itemStyle': {'borderRadius': 12, 'borderWidth': 0}},
-    'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
-    'heatmap': {'itemStyle': {'borderWidth': 2, 'borderRadius': 4}},
-} | _furniture(_STUDIO_BG, '#e8eaf6', '#8c92ad', '#3a4060', '#232842', '#7b8cff'))
+_STUDIO = Look(
+    surface=_STUDIO_BG, text='#e8eaf6', muted='#8c92ad', rule='#3a4060', grid='#232842', accent='#7b8cff',
+    colors=['#7b8cff', '#ff6b8b', '#ffc15e', '#3dd9d6', '#b48cff', '#8be28f', '#ff9a5c'],
+    scale=palette(['#1c2142', '#7b8cff', '#e3e7ff'], 7), font='Bricolage Grotesque, sans-serif',
+    top=124, bottom=40, left=28, right=28, legend=80, base=_BASE, tooltip='#ffffff', overrides={
+        'title': {'left': 28, 'top': 24, 'itemGap': 8, 'textStyle': {'fontSize': 26, 'fontWeight': 700}},
+        'legend': {'bottom': 'auto', 'left': 22, 'itemGap': 20, 'itemWidth': 10, 'itemHeight': 10},
+        'tooltip': {'textStyle': {'color': _STUDIO_BG}, 'padding': [12, 16]},
+        'categoryAxis': {'nameGap': 8},
+        'valueAxis': {'nameGap': 8},
+        'line': {'symbolSize': 7, 'lineStyle': {'width': 3}},
+        'bar': {'barCategoryGap': '40%', 'itemStyle': {'borderRadius': 6}},
+        'scatter': {'itemStyle': {'opacity': 0.85}},
+        'pie': {'radius': '50%', 'center': ['50%', '60%'], 'padAngle': 2, 'itemStyle': {'borderRadius': 12, 'borderWidth': 0}},
+        'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
+        'heatmap': {'itemStyle': {'borderWidth': 2, 'borderRadius': 4}},
+    })
 
-_LOOKS = {
-    'light': _NOTECHARTS,
-    'dark': _NOTECHARTS_DARK,
+LOOKS = {
+    'light': _LIGHT,
+    'dark': _DARK,
     'editorial': _EDITORIAL,
     'academic': _ACADEMIC,
     'ink': _PAPER,
@@ -312,10 +360,28 @@ _LOOKS = {
 }
 THEMES: dict[str, dict | str] = {
     # ECharts styles each axis type by its own key, so dates and log scales would keep its stock grey.
-    **{name: {'timeAxis': look['categoryAxis'], 'logAxis': look['valueAxis'], **look} for name, look in _LOOKS.items()},
+    **{name: {'timeAxis': theme['categoryAxis'], 'logAxis': theme['valueAxis'], **theme}
+       for name, theme in ((name, look.theme()) for name, look in LOOKS.items())},
     'echarts': {'backgroundColor': '#ffffff'},
     'echarts-dark': 'dark',  # registered by ECharts itself
 }
+
+
+def look_of(theme: ThemeName | dict) -> Look:
+    """The Look behind *theme*, a name or a theme object. A built-in look is its own. An object, such as
+    one from theme() or the ECharts Theme Builder, has no design to read, so it is the light look with
+    the surface, colours, bands and legend position the object states; "echarts-dark", which ECharts draws
+    itself, states none."""
+    if isinstance(theme, str) and theme in LOOKS:
+        return LOOKS[theme]
+    theme = THEMES.get(theme) if isinstance(theme, str) else theme
+    theme = theme if isinstance(theme, dict) else {}
+    grid = theme.get('grid') if isinstance(theme.get('grid'), dict) else {}
+    legend = (theme.get('legend') or {}).get('top') if isinstance(theme.get('legend'), dict) else None
+    stated = {'surface': theme.get('backgroundColor'), 'colors': theme.get('color'), 'scale': theme.get('gradientColor'),
+              **{band: grid.get(band) for band in ('top', 'bottom', 'left', 'right')},
+              'legend': legend if isinstance(legend, (int, float)) else None}
+    return dataclasses.replace(_LIGHT, **{name: value for name, value in stated.items() if value is not None})
 
 
 def theme(

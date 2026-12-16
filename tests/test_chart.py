@@ -357,6 +357,19 @@ def test_with_options_copies_the_chart_and_keeps_its_settings():
         chart.with_options([1])
 
 
+def test_a_look_builds_its_theme_and_a_theme_object_gets_a_look_from_its_keys():
+    from notecharts.themes import LOOKS, look_of, theme
+    for name, look in LOOKS.items():
+        built = look.theme()
+        assert {k: v for k, v in THEMES[name].items() if k not in ('timeAxis', 'logAxis')} == built
+        assert (built['backgroundColor'], built['color'], built['grid']['top']) == (look.surface, look.colors, look.top)
+        assert look_of(name) is look
+    assert look_of('studio').legend == 80 and look_of('light').legend is None
+    adjusted = look_of(theme('editorial', {'grid': {'top': 90}, 'legend': {'top': 'top'}, 'backgroundColor': '#010203'}))
+    assert (adjusted.top, adjusted.bottom, adjusted.legend, adjusted.surface) == (90, 48, None, '#010203')
+    assert look_of('echarts-dark') == look_of({}) == look_of('light')
+
+
 def test_theme_adjusts_a_copy_of_a_look():
     from notecharts import theme
     look = theme('editorial', {'title': {'textStyle': {'fontSize': 30}}}, font='Inter', colors='Set2')
