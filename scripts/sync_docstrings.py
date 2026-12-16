@@ -16,8 +16,7 @@ import notecharts
 from notecharts import templates
 
 SECTIONS = ['Args', 'Returns', 'Raises', 'Attributes', 'Examples', 'See Also']
-TEMPLATES = [name for name, f in vars(templates).items()
-             if inspect.isfunction(f) and f.__module__ == templates.__name__ and not name.startswith('_')]
+TEMPLATES = list(templates.__all__)
 # (source, targets, parameters or whole sections)
 SHARED = [
     ('Chart', TEMPLATES, ['width', 'height', 'theme']),
