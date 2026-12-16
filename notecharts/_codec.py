@@ -24,7 +24,7 @@ from itertools import chain, repeat
 from operator import eq, floordiv, itemgetter, mul, sub, truediv
 from typing import Any
 
-from .js import to_js, to_json
+from .js import DATA_KEYS, to_js, to_json
 
 # Text kinds, table shapes, column kinds and timestamp units, mirrored in chart.js.
 _JSON, _JAVASCRIPT = 0, 1
@@ -79,7 +79,7 @@ def _extract_tables(node: Any, tables: list[bytes]) -> Any:
         return node
     out = {}
     for key, value in node.items():
-        table = _encode_table(value) if key in ('data', 'source') else None
+        table = _encode_table(value) if key in DATA_KEYS else None
         if table is None:
             out[key] = _extract_tables(value, tables) if isinstance(value, (dict, list)) else value
         else:

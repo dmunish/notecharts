@@ -5,6 +5,7 @@ import json
 import os
 import uuid
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
@@ -16,7 +17,7 @@ from ._export import render_image, render_video
 from ._merge import merge
 from ._typos import check
 from ._video import encode
-from .js import to_json, to_plain
+from .js import DATA_KEYS, to_json, to_plain
 from .option import Option
 from .themes import THEMES, ThemeName
 
@@ -552,11 +553,10 @@ class Chart:
             to_python: the same chart as Python code.
             to_html: the chart as HTML, which loads ECharts by itself.
         """
-        maps: dict[str, Any] = {}
-        options = _lift_maps(self.options, maps)
         theme = THEMES[self.theme] if isinstance(self.theme, str) else self.theme
         name = {'echarts': None, 'echarts-dark': 'dark'}.get(self.theme, 'notecharts') if isinstance(self.theme, str) else 'notecharts'
-        families = _font_families(options, theme if isinstance(theme, dict) else {})
+        found = scan(self.options, theme)
+        options, maps, families = found.options, found.maps, found.fonts
         lines = [f'// ECharts {LIBRARIES["echarts"].split("@")[1].split("/")[0]}.'
                  f' The element needs a size: {self.width} wide, {self.height} high.']
         if families:
@@ -608,12 +608,11 @@ class Chart:
 
     def _arguments(self, export: str | None = None, source: Source | None = None) -> tuple[dict[str, Any], str]:
         """The config and the payload that chart.js's function takes."""
-        maps: dict[str, Any] = {}
-        options = _lift_maps(self.options, maps)  # first, so that no map's own contents count as options
         source = source or ('cache' if export else 'inline' if _offline() else 'cdn')
         theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
-        families = _font_families(options, theme)
-        names = [name for name in LIBRARIES if name != 'echarts-gl' or _uses_gl(options)]
+        found = scan(self.options, theme)
+        families = found.fonts
+        names = [name for name in LIBRARIES if name != 'echarts-gl' or found.uses_gl]
         config = {
             'id': f'notecharts-{uuid.uuid4().hex}',
             'libraries': library_urls(names, source),
@@ -627,7 +626,7 @@ class Chart:
             'devicePixelRatio': _PIXEL_RATIOS.get(export, 2) if self.pixel_ratio == 'auto' else self.pixel_ratio,
             'export': export,
         }
-        return config, compress({'options': options, 'maps': maps})
+        return config, compress({'options': found.options, 'maps': found.maps})
 
     def _html(self, export: str | None = None, source: Source | None = None) -> str:
         return self._fragment(*self._arguments(export, source))
@@ -640,51 +639,48 @@ class Chart:
         )
 
 
-def _lift_maps(node: Any, maps: dict[str, Any]) -> Any:
-    """A copy of *node* with each GeoJSON value moved into *maps* and replaced by its name there, as
-    ECharts expects. ``data`` and ``source`` hold data, not options, so they are left as they are."""
-    if isinstance(node, list):
-        return [_lift_maps(item, maps) if isinstance(item, (dict, list)) else item for item in node]
-    if isinstance(node.get('type'), str) and node['type'] in _GEOJSON_TYPES:
-        name = 'geojson-' + hashlib.sha1(to_json(node).encode()).hexdigest()[:12]
-        maps[name] = node
-        return name
-    return {key: _lift_maps(value, maps) if isinstance(value, (dict, list)) and key not in ('data', 'source')
-            else value for key, value in node.items()}
+@dataclass
+class Scan:
+    """What the browser needs to know about a chart, found in one pass over its options."""
+    options: Any  # a copy with each GeoJSON value replaced by its name in maps
+    maps: dict[str, Any]
+    fonts: list[str]  # the non-generic families named by fontFamily, in order of appearance
+    uses_gl: bool  # an ECharts-GL component or series (``*3D``, ``*GL``, ``surface``)
 
 
-def _uses_gl(node: Any) -> bool:
-    """Whether the options use an ECharts-GL component or series (``*3D``, ``*GL``, ``surface``)."""
-    if isinstance(node, list):
-        return any(_uses_gl(item) for item in node)
-    if not isinstance(node, dict):
-        return False
-    return any(key in _GL_COMPONENTS
-               or key == 'type' and isinstance(value, str) and (value.endswith(('3D', 'GL')) or value == 'surface')
-               or key not in ('data', 'source') and _uses_gl(value)
-               for key, value in node.items())
+def scan(options: Any, theme: Any = None) -> Scan:
+    """Walk *options* once, and *theme* for its fonts. Inside ``data`` and ``source``, which hold data, not
+    options, and in the theme, no map or GL component is looked for, but a font (an item's own label)
+    still counts. Maps are lifted as the walk meets them and not entered, so a feature's own ``type`` or
+    ``fontFamily`` property doesn't count as an option."""
+    maps: dict[str, Any] = {}
+    fonts: dict[str, None] = {}
+    uses_gl = False
 
+    def walk(node: Any, inert: bool) -> Any:
+        nonlocal uses_gl
+        if isinstance(node, list):
+            return [walk(item, inert) if isinstance(item, (dict, list)) else item for item in node]
+        if not inert and isinstance(node.get('type'), str) and node['type'] in _GEOJSON_TYPES:
+            name = 'geojson-' + hashlib.sha1(to_json(node).encode()).hexdigest()[:12]
+            maps[name] = node
+            return name
+        copy = {}
+        for key, value in node.items():
+            if key == 'fontFamily' and isinstance(value, str):
+                fonts.update(dict.fromkeys(
+                    family for part in value.split(',')
+                    if (family := part.strip().strip('\'"')) and family.lower() not in _GENERIC_FONTS))
+            elif not inert and (key in _GL_COMPONENTS or key == 'type' and isinstance(value, str)
+                                and (value.endswith(('3D', 'GL')) or value == 'surface')):
+                uses_gl = True
+            copy[key] = walk(value, inert or key in DATA_KEYS) if isinstance(value, (dict, list)) else value
+        return copy
 
-def _font_families(*sources: Any) -> list[str]:
-    """The non-generic font families named in ``fontFamily`` values, in order of appearance."""
-    found: dict[str, None] = {}
-
-    def walk(node: Any) -> None:
-        if isinstance(node, dict):
-            for key, value in node.items():
-                if key == 'fontFamily' and isinstance(value, str):
-                    found.update(dict.fromkeys(
-                        family for part in value.split(',')
-                        if (family := part.strip().strip('\'"')) and family.lower() not in _GENERIC_FONTS))
-                else:
-                    walk(value)
-        elif isinstance(node, list):
-            for item in node:
-                walk(item)
-
-    for source in sources:
-        walk(source)
-    return list(found)
+    lifted = walk(options, False)
+    if isinstance(theme, dict):
+        walk(theme, True)
+    return Scan(lifted, maps, list(fonts), uses_gl)
 
 
 def set_defaults(
