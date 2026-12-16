@@ -6,6 +6,8 @@ import pandas as pd
 import polars as pl
 import pytest
 
+from notecharts.chart import _fit_bands
+
 from notecharts import bar, boxplot, heatmap, histogram, line, palette, pie, radar, scatter
 from notecharts.js import JS, to_js
 from notecharts.templates._layout import _NUMBER
@@ -331,9 +333,9 @@ def test_histogram_rounds_its_outer_edge_labels():
 
 
 def test_templates_reclaim_the_bands_they_leave_empty():
-    assert line(x=[1, 2], y=[3, 4])._laid_out()['grid'] == {'top': 40, 'bottom': 24}  # no title, no legend
-    assert 'grid' not in line(x=[1, 2], y={'a': [3, 4], 'b': [4, 5]}, title='T')._laid_out()
-    assert heatmap(x=['a', 'b'], y=['c', 'd'], value=[1, 2], title='T')._laid_out()['grid'] == {'bottom': 80}  # its key
+    assert _fit_bands(line(x=[1, 2], y=[3, 4]).options)['grid'] == {'top': 40, 'bottom': 24}  # no title, no legend
+    assert 'grid' not in _fit_bands(line(x=[1, 2], y={'a': [3, 4], 'b': [4, 5]}, title='T').options)
+    assert _fit_bands(heatmap(x=['a', 'b'], y=['c', 'd'], value=[1, 2], title='T').options)['grid'] == {'bottom': 80}  # its key
 
 
 def test_boxplot_quartiles_and_outliers_match_numpy():
@@ -613,20 +615,20 @@ def test_options_given_later_build_the_same_chart_as_options_given_at_once(name)
 
 def test_a_title_added_later_gets_back_the_band_the_chart_gave_up():
     chart = line(x=[1, 2], y=[3, 4])
-    assert chart._laid_out()['grid'] == {'top': 40, 'bottom': 24}
+    assert _fit_bands(chart.options)['grid'] == {'top': 40, 'bottom': 24}
     titled = chart.with_options({'title': {'text': 'T'}})
-    assert titled._laid_out()['grid'] == {'bottom': 24}
-    assert line(x=[1, 2], y=[3, 4], options={'title': {'text': 'T'}})._laid_out()['grid'] == {'bottom': 24}
+    assert _fit_bands(titled.options)['grid'] == {'bottom': 24}
+    assert _fit_bands(line(x=[1, 2], y=[3, 4], options={'title': {'text': 'T'}}).options)['grid'] == {'bottom': 24}
     shown = titled.with_options({'legend': {'show': True}})
-    assert 'grid' not in shown._laid_out()
-    assert chart._laid_out()['grid'] == {'top': 40, 'bottom': 24}  # the original is untouched
+    assert 'grid' not in _fit_bands(shown.options)
+    assert _fit_bands(chart.options)['grid'] == {'top': 40, 'bottom': 24}  # the original is untouched
 
 
 def test_grid_keys_the_user_gave_stay_theirs():
     chart = line(x=[1, 2], y=[3, 4], options={'grid': {'top': 10, 'left': 5}})
-    assert chart._laid_out()['grid'] == {'top': 10, 'left': 5, 'bottom': 24}
-    assert chart.with_options({'title': {'text': 'T'}})._laid_out()['grid'] == {'top': 10, 'left': 5, 'bottom': 24}
-    assert line(x=[1, 2], y=[3, 4], options={'grid': [{}, {}]}).with_options({'title': {}})._laid_out()['grid'] == [{}, {}]
+    assert _fit_bands(chart.options)['grid'] == {'top': 10, 'left': 5, 'bottom': 24}
+    assert _fit_bands(chart.with_options({'title': {'text': 'T'}}).options)['grid'] == {'top': 10, 'left': 5, 'bottom': 24}
+    assert _fit_bands(line(x=[1, 2], y=[3, 4], options={'grid': [{}, {}]}).with_options({'title': {}}).options)['grid'] == [{}, {}]
 
 
 def test_palette_names_reverse_with_r_in_templates():

@@ -5,7 +5,6 @@ import math
 from typing import Any
 
 from .._merge import merge
-from .._typos import check
 from ..chart import Chart, defaults
 from ..js import JS, to_plain
 from ..palette import palette as sample
@@ -35,24 +34,7 @@ def _chart(base: dict, n_colors: int | None, style: dict[str, Any]) -> Chart:
         base['color'] = _colors(spec, n_colors)
     if 'legend' in base:  # ECharts reads a component's subtype from the option only, never the theme
         base['legend']['type'] = 'scroll'
-    chart = Chart._built(to_plain(merge(base, style.pop('options') or {})), defaults().replace(**style), _bands)
-    check(chart.options)
-    return chart
-
-
-def _bands(options: dict) -> dict:
-    """The layout step that reclaims the bands the theme keeps for a title and a legend. It runs on every
-    draw, so options added or edited later are fitted too. Templates never set the grid's top or bottom,
-    so any there are the user's and stay; a whole grid list is left alone."""
-    if 'xAxis' not in options or isinstance(options.get('grid', {}), list):
-        return options
-    mine = set(options.get('grid') or ())
-    bands = ({} if 'title' in options else {'top': 40}) | (
-        {'bottom': 80} if 'visualMap' in options
-        else {} if (options.get('legend') or {}).get('show') else {'bottom': 24})
-    grid = {k: v for k, v in (options.get('grid') or {}).items() if k in mine or k not in ('top', 'bottom')}
-    grid |= {k: v for k, v in bands.items() if k not in mine}
-    return {**{k: v for k, v in options.items() if k != 'grid'}, **({'grid': grid} if grid else {})}
+    return Chart(merge(base, style.pop('options') or {}), **style)
 
 
 def _drawn(table: Table, x: Any, ys: list, horizontal: bool) -> dict[str, list]:

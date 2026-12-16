@@ -8,6 +8,8 @@ import pandas as pd
 import polars as pl
 import pytest
 
+from notecharts.chart import _fit_bands
+
 from notecharts import Chart, JS
 from notecharts import chart as chart_module
 from notecharts._codec import _extract_tables
@@ -231,10 +233,10 @@ def test_settings_set_later_are_checked_and_converted():
 def test_options_edited_in_place_are_drawn_and_kept_by_with_options():
     from notecharts import bar
     chart = bar(x=['a', 'b'], y=[1, 2], options={'grid': {'top': 99}})
-    assert chart._laid_out()['grid'] == {'top': 99, 'bottom': 24}  # the user's top stays theirs; the unused band is reclaimed
+    assert _fit_bands(chart.options)['grid'] == {'top': 99, 'bottom': 24}  # the user's top stays theirs; the unused band is reclaimed
     chart.options['yAxis'] = {'name': 'U'}
     again = chart.with_options({'title': {'text': 'T'}})
-    assert again.options['yAxis'] == {'name': 'U'} and again._laid_out()['grid']['top'] == 99
+    assert again.options['yAxis'] == {'name': 'U'} and _fit_bands(again.options)['grid']['top'] == 99
     again.options['series'][0]['name'] = 'changed'
     assert chart.options['series'][0]['name'] != 'changed'  # a copy shares nothing with its original
 
@@ -242,9 +244,21 @@ def test_options_edited_in_place_are_drawn_and_kept_by_with_options():
 def test_a_title_added_in_place_gets_back_its_band():
     from notecharts import line
     chart = line(x=[1, 2], y=[3, 4])
-    assert 'grid' not in chart.options and chart._laid_out()['grid'] == {'top': 40, 'bottom': 24}
+    assert 'grid' not in chart.options and _fit_bands(chart.options)['grid'] == {'top': 40, 'bottom': 24}
     chart.options['title'] = {'text': 'T'}
-    assert chart._laid_out()['grid'] == {'bottom': 24} and '"bottom": 24' in chart.to_python()
+    assert _fit_bands(chart.options)['grid'] == {'bottom': 24} and '"bottom": 24' not in chart.to_python() and 'bottom: 24' in chart.to_js()
+
+
+def test_every_chart_gives_back_the_bands_of_a_missing_title_or_legend():
+    axes = {'xAxis': {}, 'yAxis': {}}
+    assert _fit_bands(axes)['grid'] == {'top': 40, 'bottom': 24}
+    assert _fit_bands(axes | {'legend': {}, 'title': [{'text': 'T'}]}) == axes | {'legend': {}, 'title': [{'text': 'T'}]}  # shown unless show: False
+    assert _fit_bands(axes | {'legend': {'show': False}, 'title': {'show': False}})['grid'] == {'top': 40, 'bottom': 24}
+    assert _fit_bands(axes | {'grid': {'top': 5}})['grid'] == {'top': 5, 'bottom': 24}
+    assert _fit_bands({'series': [{'type': 'pie'}]}) == {'series': [{'type': 'pie'}]}
+    from notecharts import bar
+    chart = bar(x=['a', 'b'], y=[1, 2])
+    assert Chart(chart.options)._bundle()[1] == chart._bundle()[1]  # the same chart, wherever its options came from
 
 
 def test_size_numbers_are_pixels_and_attributes_escaped():
@@ -546,7 +560,7 @@ def test_to_python_draws_the_same_chart_and_shortens_long_tables():
     exec(chart.to_python(data=True), namespace)
     exec('drawn = ' + chart.to_python(data=True).split('\n\n', 1)[1], namespace)
     drawn = namespace['drawn']
-    assert to_js(drawn.options) == to_js(chart._laid_out()) and (drawn.width, drawn.theme) == ('600px', 'ink')
+    assert to_js(drawn.options) == to_js(chart.options) and (drawn.width, drawn.theme) == ('600px', 'ink')
     short = chart.to_python()
     assert '{"x": 2, "value": 2}' in short and '{"x": 3' not in short and '# ... 7 more, all shown by to_python(data=True)' in short
     assert short.language == 'python' and short._repr_markdown_().startswith('```python\n')
