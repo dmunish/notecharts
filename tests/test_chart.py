@@ -122,6 +122,7 @@ def test_data_that_looks_like_geojson_stays_data(run_js):
 
 def test_themes_reach_echarts_init(run_js):
     assert run_js(Chart({}, theme='light'))['theme'] == THEMES['light']
+    assert 'theme' not in Chart({}).bundle()[0]  # it travels in the compressed payload
     assert run_js(Chart({}, theme='echarts-dark'))['theme'] == 'dark'
     assert run_js(Chart({}, theme={'color': ['#123456']}))['theme'] == {'color': ['#123456']}
 
@@ -171,6 +172,13 @@ def test_a_fragment_is_one_compact_line(run_js):
     html = chart.to_html()
     assert '\n' not in html and '"renderer":"canvas"' in html
     assert run_js(chart)['options'] == chart.options  # a comment left at a line's end would swallow the rest
+
+
+def test_a_theme_with_js_values_renders(run_js):
+    from notecharts import theme
+    look = theme('light', {'tooltip': {'formatter': JS('function (p) { return p.name; }')}})
+    received = run_js(Chart({'series': [{'type': 'bar', 'data': [1]}]}, theme=look))
+    assert received['error'] is None and received['theme']['tooltip']['formatter'] == '[function]'
 
 
 def test_the_script_is_chart_js_with_the_decoder_of_codec_js_built_in():
