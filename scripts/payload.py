@@ -1,6 +1,6 @@
 """Payload size and speed on real datasets: plain JSON, the columnar codec, deflate, zstd and their pairs.
 
-    uv run --with zstandard python benchmarks/payload.py
+    uv run --with zstandard python scripts/payload.py
 
 Each dataset is loaded as a pandas user would and drawn from a ``dataset``. Sizes are what the page
 holds: the JSON itself, or base64 for the binary methods. Encoding is timed in Python, decoding in
