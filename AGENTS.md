@@ -456,10 +456,13 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 
 ### Brand
 
-- **Palette:** jade and lime, ten OKLCH steps each, with a jade-tinted ink for neutrals.
-  - Jade: 50 `#ddfef2`, 100 `#cef1e6`, 200 `#a4e3d3`, 300 `#6ad7c3`, 400 `#34bfb0`, 500 `#08a199`, 600 `#068280`, 700 `#006567`, 800 `#04494e`, 900 `#022c32`.
-  - Lime: 100 `#d2fc42`. Ink: 50 `#f6fbfb`, 900 `#172221`.
-- **Roles:** jade-500 is the brand and the logo; jade-700 the primary on light (6.9:1 on white); jade-300 the primary on dark (10.9:1 on `#0d1117`); lime-100 one highlight per screen, always under ink text, never on white (1.2:1).
-- **Why:** sunset ramps matched the author's other project; blue and yellow are Python's, matplotlib's and pandas' colours. Jade and lime keep every neighbour pair ΔE ≥ 22 under the three common colour-vision deficiencies, and hold on GitHub's light and dark pages.
-- **Hue drift:** the dark jade steps turn bluer (172° to 207°), so jade-700 sits ΔE 13.5 from marimo's green rather than 5.
+- **Palette:** BluYl, the CARTO ramp notecharts ships (`palette("BluYl", 10)`), from yellow-green to blue-teal, plus an ink that carries its hue further down.
+  - 50 `#d1f0a9`, 100 `#afe2a5`, 200 `#90d4a3`, 300 `#71c5a2`, 400 `#54b6a1`, 500 `#35a69e`, 600 `#14969a`, 700 `#058694`, 800 `#01758d`, 900 `#026582`.
+  - Ink: `#042632` (OKLCH 0.25, 0.045, 228°).
+- **Roles:** 600 is the brand; 900 the primary on light (6.6:1 on white); 300 the primary on dark (9.2:1 on `#0d1117`); ink the badge labels and dark text (15.8:1 under white); 50 one highlight per screen, always under ink text (12.6:1), never on white (1.3:1).
+- **Why:** one ramp makes a tonal marble, with the yellow-green end as its light veins.
+  - Sunset ramps matched the author's other project.
+  - Jade with a lime accent read as neon.
+  - Four unrelated colours (Bauhaus, vintage, cyberpunk and others) were busy in thin stripes.
+  - Single hues were calm but flat at README size.
 - **Charts keep their looks:** docs examples render in notecharts' own looks; the brand colours dress the page around them.
