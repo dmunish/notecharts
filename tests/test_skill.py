@@ -72,7 +72,7 @@ def test_examples_run_and_render(page, tmp_path, monkeypatch):
     keep = os.environ.get('NOTECHARTS_SKILL_IMAGES')
     for i, (line, chart) in enumerate(shown):
         if not chart.width.endswith('px'):  # a notebook cell is about 700 px wide
-            chart.width = '700px'
+            chart = chart.with_options(width=700)
         image = chart.to_image('png')  # raises with the JavaScript error if ECharts rejects the options
         if keep and browser:
             Path(keep).mkdir(parents=True, exist_ok=True)

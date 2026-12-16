@@ -98,7 +98,7 @@ def test_a_charts_options_keep_its_maps(run_js):
 def test_map_contents_are_not_options():
     feature = {'type': 'Feature', 'geometry': None, 'properties': {'type': 'surface', 'fontFamily': 'Lobster'}}
     chart = Chart({'geo': {'map': feature}}, theme='echarts')
-    config, _ = chart._arguments()
+    config, _ = chart.bundle()
     assert list(config['libraries']) == ['echarts'] and config['fonts'] is None
 
 
@@ -202,16 +202,34 @@ def test_user_options_are_never_modified():
     assert json.dumps(options) == before
 
 
+def test_charts_are_immutable_and_with_options_makes_the_change():
+    chart = Chart({'title': {'text': 'T'}})
+    for name in ('width', 'height', 'theme', 'renderer', 'pixel_ratio', 'options', 'settings'):
+        with pytest.raises(AttributeError):
+            setattr(chart, name, 600)
+    wider = chart.with_options(width=600)
+    assert (chart.width, wider.width) == ('700px', '600px') and wider.options == chart.options
+
+
+def test_a_chart_is_layers_that_with_options_adds_to():
+    from notecharts import bar
+    chart = bar(x=['a', 'b'], y=[1, 2], options={'grid': {'top': 99}})
+    again = chart.with_options({'title': {'text': 'T'}}).with_options({'yAxis': {'name': 'U'}})
+    assert chart.options['grid'] == {'top': 99, 'bottom': 24}  # the user's top stays theirs; the unused band is reclaimed
+    assert again.options['grid']['top'] == 99 and again.options['title'] == {'text': 'T'}
+    assert again._given == {'grid': {'top': 99}, 'title': {'text': 'T'}, 'yAxis': {'name': 'U'}}
+    assert 'title' not in again._base and again._base['series'] == chart._base['series']
+
+
 def test_size_numbers_are_pixels_and_attributes_escaped():
     html = Chart({}, width=600, height='300px"><b').to_html()
     assert 'width:600px;' in html and '"><b' not in html
 
 
-def test_a_size_set_later_reaches_every_output(monkeypatch):
+def test_a_size_given_later_reaches_every_output(monkeypatch):
     monkeypatch.setattr(chart_module, 'render_image', lambda page: page.encode())
     monkeypatch.setattr(chart_module, 'encode', lambda format, fps, frames: b'')
-    chart = Chart({})
-    chart.width, chart.height = 600, ' 50vh '
+    chart = Chart({}).with_options(width=600, height=' 50vh ')
     assert (chart.width, chart.height) == ('600px', '50vh')
     assert 'width:600px;height:50vh' in chart.to_html() and b'width:600px;height:50vh' in chart.to_image()
     assert chart.to_image().size == chart.to_video().size == {'width': 600}
@@ -332,9 +350,9 @@ def test_a_chart_resizes_only_when_its_size_changes(run_js):
 
 def test_pixel_ratio_defaults_to_the_screen_then_2_for_images_and_1_for_videos():
     chart = Chart({'series': []})
-    assert [chart._arguments(export)[0]['devicePixelRatio'] for export in (None, 'png', 'jpeg', 'video')] == [None, 2, 2, 1]
+    assert [chart.bundle(export)[0]['devicePixelRatio'] for export in (None, 'png', 'jpeg', 'video')] == [None, 2, 2, 1]
     given = Chart({'series': []}, pixel_ratio=3)
-    assert {given._arguments(export)[0]['devicePixelRatio'] for export in (None, 'png', 'video')} == {3}
+    assert {given.bundle(export)[0]['devicePixelRatio'] for export in (None, 'png', 'video')} == {3}
 
 
 @pytest.mark.parametrize('look', [name for name, theme in THEMES.items() if isinstance(theme, dict) and 'toolbox' in theme])
