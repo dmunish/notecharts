@@ -17,7 +17,7 @@ from pathlib import Path
 from notecharts import _cdp
 from notecharts._browser import find_browser
 
-PALETTE = ["#fcee9f", "#ea9e53", "#b34e46", "#3e2716"]
+PALETTE = ["#08a199", "#006567", "#6ad7c3", "#d2fc42"]  # jade 500, 700, 300; lime 100
 WEIGHTS = [0.34, 0.30, 0.22, 0.14]
 SEED = 7
 SECONDS = 60  # one width of drift
