@@ -77,8 +77,8 @@ def heatmap(
 
     Raises:
         TypeError: a needed argument is missing; the message names it.
-        ValueError: a column isn't in data, the columns differ in length, or data on its own
-            isn't a matrix.
+        ValueError: a column isn't in data, the columns differ in length, value holds a list
+            for a cell (a matrix goes in as data), or data on its own isn't a matrix.
 
     Examples:
         A correlation matrix:
@@ -110,6 +110,9 @@ def heatmap(
     else:
         _require('heatmap', x=x, y=y, value=value)
         columns = Table(data).columns({'x': x, 'y': y, 'value': value})
+        if any(isinstance(v, list) for v in to_plain(columns['value'])):
+            raise ValueError('value holds a list for a cell, such as a row of a matrix: it takes one number per cell. '
+                             'Pass a matrix as data instead: heatmap(pd.DataFrame(matrix, index=y, columns=x)).')
         xs, ys = _unique(map(str, columns['x'])), _unique(map(str, columns['y']))
         cells = [[str(a), str(b), v] for a, b, v in zip(columns['x'], columns['y'], columns['value'])]
     present = [v for v in to_plain([v for _, _, v in cells]) if _is_number(v)] or [0]

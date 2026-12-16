@@ -631,6 +631,13 @@ def test_grid_keys_the_user_gave_stay_theirs():
     assert _fit_bands(line(x=[1, 2], y=[3, 4], options={'grid': [{}, {}]}).with_options({'title': {}}).options)['grid'] == [{}, {}]
 
 
+def test_heatmap_refuses_a_matrix_given_as_value():
+    with pytest.raises(ValueError, match='Pass a matrix as data'):
+        heatmap(x=['a', 'b'], y=['c', 'd'], value=[[1, 2], [3, 4]])
+    with pytest.raises(ValueError, match='Pass a matrix as data'):
+        heatmap(x=['a', 'b'], y=['c', 'd'], value=np.array([[1, 2], [3, 4]]))
+
+
 def test_palette_names_reverse_with_r_in_templates():
     assert bar(FRAME, x='day', y=['sales', 'costs'], palette='Viridis_r').options['color'] == palette('Viridis', 2, reverse=True)
 
