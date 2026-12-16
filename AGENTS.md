@@ -1,208 +1,448 @@
 # AGENTS.md
 
-**notecharts** renders Apache ECharts in Jupyter, VS Code, and Colab. You write ECharts options exactly as they appear in the official docs, as a Python dict. notecharts handles loading the libraries, Google Fonts, palettes, compressing the payload, and exporting to images. The goals are an API that is thin and unsurprising, small and clean code, and fast rendering.
+## 1. What notecharts is
 
-## Repo structure
+notecharts renders Apache ECharts in Jupyter, VS Code and Colab. You write ECharts options exactly as the ECharts docs do, as a Python dict, and notecharts does the rest:
+
+- **Data in options:** DataFrames (pandas, polars), numpy arrays, dates and GeoJSON go straight into options.
+- **Templates:** `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar` turn a DataFrame into plain, readable options, with `group=`, `facet=` (small multiples), `stack=` and more.
+- **Looks:** nine built-in looks (`light`, `dark`, `editorial`, `academic`, `ink`, `ink-dark`, `studio`, `echarts`, `echarts-dark`), `theme()` to adjust one, and `palette()`/`gradient()` over 185 palettes.
+- **Exports:** PNG, JPEG, SVG (fonts embedded), GIF, MP4, WebP and offline HTML pages, rendered by headless Chromium.
+- **Code:** `to_python()` and `to_js()` print a chart as code; `from_js()` turns an ECharts JavaScript example into Python.
+- **More:** a pandas plotting backend (`df.plot`), an anywidget with click events, and typo warnings for ECharts keys.
+
+**Goals, in order of how often they decide a change:**
+
+- an API that is thin and unsurprising;
+- small, clean code;
+- fast rendering and small outputs;
+- docs good enough that nobody needs to read the code.
+
+## 2. Repo structure
 
 ```
 notecharts/
-  __init__.py        public API; __version__ comes from the installed metadata (pyproject.toml holds it)
-  chart.py           Chart (with_options / to_html / to_image / save), Settings, Image, scan (maps, fonts and GL in one pass)
-  _html.py           the HTML a chart becomes: the one-line script, the fragment and the page
-  chart.js           everything that runs in the browser: load libraries and fonts, render, export; includes _codec.js
-  js.py              JS, to_plain (JSON-ready copy), script-safe to_json / to_js
-  _code.py           Code, one printer for Python and JavaScript literals, and from_js (JavaScript examples -> Python)
-  themes.py          Look (a look's design values, bands and surface), the built-in looks as ECharts theme objects (THEMES), look_of, and theme(), which adjusts one
-  templates/         bar, line, scatter, histogram, boxplot, heatmap, pie, radar: data -> plain options
-    _data.py         Table: a template's data and what its references mean (columns, series names, the index)
-    _stats.py        pure functions: bin edges, quartiles, nice axis bounds
-    _layout.py       the style keywords, _chart, facet= (_facet) and what every chart shares
-    _cartesian.py, _scatter.py, _distribution.py, _heatmap.py, _pie.py, _radar.py   one module per family of templates
-  _merge.py          deep merge used by themes and template overrides
-  _pandas.py         pandas plotting backend (entry point pandas_plotting_backends): df.plot -> templates
-  _codec.py          compact payload encoder (columnar tables + deflate + base64)
-  _codec.js          its decoder, built into chart.js's function by _html.py
-  _assets.py         library and Google Fonts URLs (one source of truth) and cached copies for exports and offline pages
-  _browser.py        finds a local Chromium (find_browser) or downloads one (install_browser), and the system libraries it needs on Linux
-  _cdp.py            Browser, a headless browser driven over the DevTools protocol, and the one browser exports share (with_browser, closed when idle)
-  _export.py         render_image and render_video: run a chart's page in that browser and read back the image or the frames
-  _video.py          video export: finds an ffmpeg with the format's encoder and encodes the frames (GIF, MP4, WebP)
-  widget.py          Chart.widget(): an anywidget around chart.js, updated from Python (optional extra)
+  __init__.py        public API; __version__ from installed metadata (pyproject.toml holds it)
+  chart.py           Chart, Settings, defaults/set_defaults, Image/Video, _fit_bands, scan
+  _html.py           the one-line script, the fragment (<div> + <script>) and the page
+  chart.js           everything in the browser: load libraries and fonts, decode, render, export
+  _codec.py          payload encoder (columnar tables + deflate + base64)
+  _codec.js          its decoder, spliced into chart.js by _html.py
+  js.py              JS (raw JavaScript marker), to_plain, script-safe to_json / to_js
+  _code.py           Code; one printer for Python and JavaScript literals; from_js
+  themes.py          Look, THEMES, look_of, theme()
+  templates/
+    _data.py         Table: a template's data and what its references mean
+    _stats.py        bins, quartiles, nice axis bounds (pure functions)
+    _layout.py       style keywords, _chart, facet= (_facet)
+    _cartesian.py _scatter.py _distribution.py _heatmap.py _pie.py _radar.py
+  _merge.py          deep merge (themes, options=, with_options)
+  _pandas.py         pandas plotting backend (entry point pandas_plotting_backends)
+  _assets.py         library and Google Fonts URLs; cached copies for exports and offline pages
+  _browser.py        find_browser / install_browser, Linux system libraries
+  _cdp.py            Browser over the DevTools protocol; the shared, idle-closing instance
+  _export.py         render_image, render_video
+  _video.py          find_ffmpeg, encode (GIF, MP4, WebP)
+  widget.py          Chart.widget(): anywidget around chart.js (optional extra)
   option.py          Option, a plain dict at runtime
   option.pyi         GENERATED types and docs for Option; never edit by hand
-  _option_keys.json  GENERATED key index of ECharts' options, which the typo warnings check against
-  _typos.py          OptionWarning: warns about near misses of ECharts' keys and series types
-  palette/           palette()/gradient() (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
-skills/notecharts/   agent skill: SKILL.md (workflow, chart choice, rules, API overview); references/ patterns, looks, features, recipes, api; evals/
-scripts/             generate_option.py, which writes option.pyi and _option_keys.json from the ECharts docs; sync_docstrings.py, which copies shared docstring entries
-benchmarks/          payload.py: payload size and encode/decode time on real datasets, codec against JSON, deflate and zstd (decode.js times _codec.js's decoder)
-tests/               pytest; conftest's run_js runs a chart's real chart.js in Node with stubs
-examples/            notebooks used by the README gallery
+  _option_keys.json  GENERATED key index for the typo warnings
+  _typos.py          OptionWarning
+  palette/           palette/gradient (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
+skills/notecharts/   agent skill: SKILL.md, references/ (patterns, looks, features, recipes, api), evals/
+scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py
+benchmarks/          payload.py (codec vs JSON, deflate, zstd); decode.js
+tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
+examples/            notebooks for the README gallery
 ```
 
-## Pipeline
+## 3. Signatures
 
-`Chart(options)` copies the options with `to_plain`: DataFrames become row objects, numpy/pandas values become lists, dates become ISO strings, and NaN, NaT and `pd.NA` become `None`. `chart.options` is a plain dict the user may edit in place, and the settings are attributes they may set. Every draw fits the bands around the plot to the options as they are then (`_fit_bands`), so edits made in place are fitted too and `Chart(chart.options)` draws the same chart; `with_options` returns a copy with more merged in. `Chart._bundle()` makes the two arguments of `chart.js`'s function, and every output is made from them: `_html.fragment` writes a `<div>` and a `<script>` that call it with:
+Every `None` default means "the default, or what `set_defaults()` set". Literal choices are abbreviated as `...`.
 
-- **`config`:** JSON with the element id, the URLs of the libraries this chart needs, fonts (stylesheet, families, weights), renderer, pixel ratio and export format.
-- **`payload`:** `{options, maps, theme}`, compressed by `_codec.compress`. `maps` holds the GeoJSON values lifted out of the options as the chart is drawn.
+```python
+Chart(options, *, width=None, height=None, theme=None, renderer=None, pixel_ratio=None)
+  .options                                   # plain dict, edit in place
+  .width .height .theme .renderer .pixel_ratio   # settable; checked like constructor arguments
+  .with_options(options=None, /, *, width, height, theme, renderer, pixel_ratio) -> Chart   # a copy
+  .to_html(*, page=False, inline=None) -> str
+  .to_image(format='png') -> Image          # png, jpeg, jpg, svg
+  .to_video(format='gif', *, fps=25, duration=None) -> Video   # gif, mp4, webp
+  .save(path, format=None, *, fps=None, duration=None)
+  .to_python(*, data=False) -> Code
+  .to_js() -> Code
+  .widget() -> ChartWidget
+set_defaults(*, width, height, theme, renderer, pixel_ratio)
+theme(base='light', overrides=None, /, *, font=None, colors=None) -> dict
+palette(colors, n=None, *, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> list[str]
+gradient(colors, *, horizontal=False, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> dict
+browse_palettes(palettes=None, *, type=None, n=6, mode='discrete')
+from_js(js) -> Code
+install_browser(with_deps=False) -> str
+JS(js)
 
-In the browser, `chart.js`:
+# Templates; each ends with the six style keywords:
+#   title=None, palette=None, options=None, theme=None, width=None, height=None
+bar(data=None, x=None, y=None, *, group=None, facet=None, stack=False, horizontal=False, ...)
+line(data=None, x=None, y=None, *, group=None, facet=None, ...)
+scatter(data=None, x=None, y=None, *, z=None, group=None, facet=None, ...)
+histogram(data=None, x=None, *, group=None, facet=None, bins=20, normalize=False, ...)
+boxplot(data=None, x=None, y=None, *, facet=None, ...)
+heatmap(data=None, x=None, y=None, *, value=None, ...)
+pie(data=None, names=None, values=None, *, ...)
+radar(data=None, *, axes=None, names=None, values=None, max=None, ...)
+```
 
-1. starts loading the fonts, and loads ECharts, then ECharts-GL when used, once per page;
-2. decodes the payload (base64, then the browser's own `DecompressionStream`) into the options, maps and theme;
-3. waits for the fonts;
-4. registers the maps and renders with the theme. It resizes with its container, and shows any error in the chart's place.
+Internals worth knowing:
 
-Libraries and fonts come from one of three sources (`_assets.Source`): the CDN and Google in notebooks, cached `file://` copies for exports, or `data:` URLs of those copies for whole pages (`to_html(page=True)`, which `save("x.html")` writes) and `NOTECHARTS_OFFLINE`, which then need no internet. `to_html`'s `inline` picks between the CDN and `data:` for either a fragment or a page, so a small online page is possible too. `save` rejects `fps` and `duration` for a format that isn't a video, as the pandas backend rejects keywords it can't honour, and passes them on only when given, so `to_video`'s signature holds the one default.
+```python
+Chart._bundle(export=None, source=None) -> (config, payload)   # every output starts here
+_fit_bands(options) -> options          # chart.py: title/legend bands, applied on every draw
+scan(options, theme) -> Scan            # chart.py: one pass that lifts maps, finds fonts and GL
+Settings.replace(**given)               # frozen; None is ignored
+_codec.compress(tree) -> str
+_html.fragment(config, payload, width, height) -> str;  _html.page(fragment) -> str
+_export.render_image(page) -> bytes;  _export.render_video(page, fps, duration) -> list[bytes]
+_cdp.with_browser(find, task);  _video.encode(format, fps, record) -> bytes
+_assets.library_urls(names, source);  font_stylesheet(families, source);  embed_fonts(svg, families)
+Table(data).columns(refs, plain=False)  # templates/_data.py
+_chart(base, n_colors, style) -> Chart;  _facet(build, table, facet, style, drawn, ...)
+look_of(theme) -> Look                  # bands, surface and colours of any theme
+```
 
-`to_image` builds the same fragment in export mode, inside the same page template (`_html.page`) that `save` writes. `_export.render_image` loads it in a headless browser that stays open between exports and reads back the image (or the error) that `chart.js` writes into the DOM.
+## 4. Pipelines
 
-`to_video` builds the fragment in video mode: `chart.js` stops the page's clock before ECharts loads, and `_export.render_video` steps it one frame at a time, collecting PNGs that `_video.encode` pipes to ffmpeg.
+### Drawing
 
-`Chart.widget()` sends the same `config` and payload to an anywidget whose ESM is `chart.js` plus a `render` that calls it again on every `update()`.
+1. `Chart(options)` copies the options with `to_plain`: DataFrames become row objects, arrays lists, dates ISO strings, and NaN/NaT/`pd.NA` `None`.
+2. `chart.options` stays editable, and so do the settings. Every draw runs `_fit_bands`, then `scan`, on the options as they are then.
+3. `_bundle()` returns the two arguments of `chart.js`'s function:
+   - `config`: element id, library URLs, fonts, renderer, pixel ratio, export mode;
+   - `payload`: `{options, maps, theme}`, compressed.
+4. In the browser, `chart.js`:
+   - loads fonts, ECharts, and ECharts-GL only when used, each once per page;
+   - decodes the payload;
+   - waits for the fonts, registers the maps, and renders with the theme;
+   - resizes with its container and shows any error in the chart's place.
 
-## Architecture principles
+Libraries and fonts come from one of three sources (`_assets.Source`):
 
-- **A superset of ECharts.** Compatibility runs inward: examples from the ECharts docs, the gallery and the web must work here unchanged, but options written here needn't paste back into JavaScript.
-  - Mirror ECharts' option *schema* exactly. Never rename keys, reshape values, or resolve a value by where it sits.
-  - Python values may stand in for the JSON ECharts expects, **recognised by their type**: DataFrames as rows, arrays as lists, dates as strings, GeoJSON and `__geo_interface__` objects as maps (named for ECharts automatically).
-  - Translate JavaScript runtime mechanics into Python idioms instead of copying them. There's no `registerMap` global state, and themes go to `theme=`.
-  - Beyond that, Python adds helper functions that return plain values (`palette()`, `gradient()`, the templates), and `JS`, the one marker object, because functions can't be JSON.
-- **Minimal code.** Prefer a few clear lines and the standard library over hand-written helpers. Delete dead code; don't keep it "just in case".
-- **One source of truth.** Each fact lives in one place: versions, CDN URLs, codec constants, style tokens. Duplicating it causes drift, as when the exporter and the notebook rendered different backgrounds.
-- **No special cases.** If something needs a workaround, fix the abstraction it comes from instead. If the workaround really can't be avoided, record the reason below, not in comments scattered through the code.
-- **Never mutate user input.** Work on the `to_plain` copy.
-- **Lossless or untouched.** An optimization such as the columnar codec must either reproduce the data exactly or leave it alone.
-- **Consistent public API.** Use snake_case Python names, and use `Literal` aliases for enumerated parameters. All templates should accept data the same way.
-- **The skill follows the API.** When the public API or a default changes, update its docstrings and `skills/notecharts` in the same commit as the change. `tests/test_skill.py` runs every page's code blocks in order like notebook cells, renders every chart they show in a real browser (`NOTECHARTS_SKILL_IMAGES=<folder>` keeps the PNGs, so they can be looked at), checks every link and heading anchor, and lints the examples against the skill's rules.
-- **Each rule in the skill is stated once,** in SKILL.md's Rules section and its "Before you show it" questions; the references link there instead of rephrasing. Rules restated in three files drifted until the examples contradicted them. A new rule that code can check gets a check in `RULES` in `tests/test_skill.py`. Patterns take every colour from the six roles each look defines in looks.md (`ACCENT`, `ACCENT2`, `GREY`, `DOWN`, `INK`, `MUTED`), so they work in any look, light or dark.
-- **Form before theme.** Agents that followed the skill kept producing dashboards: nearly all its examples were thin marks on a labelled grid, and every check asked only whether a chart was wrong. Recolouring such a chart, or adding glow, leaves a dashboard; changing its form with the default font and palette does not. So looks.md has a composing step, the rules separate what always holds from what a composition may trade away, and each recipe has a form of its own. Keep the recipes varied, and look at them side by side when adding one.
-- **Comments are rare.** Write them only for why something is done, never for what the code does. Put lessons that apply generally in this file instead.
+- the CDN and Google, in notebooks;
+- cached `file://` copies, for exports;
+- `data:` URLs, for pages (`to_html(page=True)`, `save("x.html")`) and `NOTECHARTS_OFFLINE`.
 
-## Lessons and invariants
+### Compression (`_codec.py` ↔ `_codec.js`)
 
-- **Codec contract:** `_codec.py` encodes and `_codec.js`'s `decode` reverses it, so their shape and column constants must match.
-  - A table is columnarized only when it has at least 4 rows and each column's non-null values are all finite numbers or all strings. Everything else stays JSON.
-  - Nulls are stored as a list of positions, so one gap (a NaN) doesn't disable packing for a whole table.
-  - Strings that are ISO timestamps of one shape (as `to_plain` writes them) are stored as delta-coded days, seconds or microseconds since 1970. `_codec.js` must rebuild the *identical* text, because ECharts reads a timestamp without a timezone as local time. The shape fixes every field's width, so any real date or time in it comes back unchanged. A zero fraction (`.000000`), which `isoformat()` leaves out, keeps the column as strings, and so do hour 24 and a date that doesn't exist.
-  - Speed comes from the standard library's C code, not from Python loops: the shapes are checked by translating every digit to `0` in the joined column, `fromisoformat` parses the values, and `map` with `operator` functions scales and compares numbers. A regular expression over the column took 150 ms per 100k values, and formatting each value back took 0.4 s. `chart.js` formats dates with integer arithmetic (civil-from-days) instead of `Date.toISOString`, 4× faster, and reuses a day's text while it repeats. Encoding 100k timestamps went from 1.1 s to 0.45 s and decoding from 345 ms to 55 ms, with byte-identical payloads.
-  - Measured against plain JSON written into the page (no tables, compression or base64): 100k timestamps are 4.6 MB as JSON and 170 KB encoded, and a 20k-point scatter 845 KB and 401 KB, for the same decode time (50–60 ms and about 20 ms). Encoding costs about 0.2 s more on the timestamps and is faster on floats, whose `repr` is slow in `json`. GeoJSON has no tables, so deflate alone halves it (648 to 351 KB). Size matters most here: it is what the notebook stores, the kernel sends, and an exported page weighs.
-  - Integers stay below 2**51, so zigzagged deltas stay JS-safe.
-  - The header length is in UTF-8 bytes, not characters.
-  - The text is JSON unless the tree holds `JS` values; a flag byte says which.
-  - Deflate (level 4) and base64, measured on real charts: after the columnar tables, zstd compressed no smaller, and needed a C extension plus fzstd in the browser. Plain JSON with any compressor came out 1.3–4× larger on tables and time series, so the tables stay. Z85 ran in Python and needed escaping in a `<script>`; base64 is C and needs none.
-  - `tests/test_chart.py::test_options_reach_echarts_unchanged` guards all of this.
-- **No template placeholders.** `chart.js` is a plain function. Python passes it a JSON `config` and a `payload`, so data is never scanned or substituted as text. The one splice is code into code, `_codec.js` into `chart.js`, when the script is built.
-- **`JS` values** are spliced in as raw JavaScript after JSON encoding (`to_js`), so a payload holding one is evaluated with `new Function`. Every other payload is read with `JSON.parse`, so it also renders where a Content Security Policy forbids eval. `JS` works in every export format, because exports run in a real browser.
-- **The script goes out as one line:** `_html.py` drops the comment lines, indentation and newlines of `chart.js` and the `_codec.js` it includes (a `// include` line), because every chart's output carries its own copy, and a notebook stores each output line as a JSON line of its own (about 13 bytes a newline). With compact JSON, a 3-bar chart went from 26 to 16.5 KB in the `.ipynb`. So `chart.js` and `_codec.js` have no comment at the end of a line (it would comment out all that follows), end every statement with a semicolon, and have no string that spans lines. A minifier that renames was out: about 2.5 KB a chart more, for a build step or a dependency and unreadable stack traces.
-- **Script safety:** everything written into a `<script>` goes through `to_json` / `to_js`, which escape `<`, `>` and `&`. Base64 never contains them, so the compressed string needs no escaping.
-- **Maps:** any dict whose `type` is a GeoJSON type (`FeatureCollection`, `Feature` or a geometry) outside `data` and `source` (data, not options, and the bulk of a large chart) is lifted into the payload's maps, under a content-hash name, and replaced by that name. No ECharts option uses those capitalised types, and a map used twice is embedded once. The lifting happens on each draw, in `scan` (`chart.py`), and `chart.options` keeps the GeoJSON: lifted at construction, `Chart(chart.options)` had only the name and drew nothing. `scan` is one pass over the options that lifts the maps, finds the fonts and the GL use, and doesn't enter a lifted map, so a feature's own `type` or `fontFamily` property doesn't count. SVG maps (`{"svg": ...}`) don't identify themselves this way, so they aren't supported until someone needs them.
-- **The theme travels in the compressed payload,** not in `config`: a look's theme object is 3-6 KB of JSON and a notebook stores a copy in every output. A 3-bar chart's fragment went from 15704 to 12223 bytes in light and dark, 14533 to 12034 in editorial, 15246 to 12021 in academic, 14501 to 11927 in ink, 14716 to 11919 in ink-dark, 14695 to 11975 in studio, and by 7-10 bytes for the two ECharts looks, which have almost no theme. A theme with `JS` values now works too, as the payload carries them.
-- **Libraries load once per page.** `window.__notecharts` holds a promise per URL, and a library whose global already exists is skipped.
-- **ECharts-GL loads only when used**, because it's 640 KB. `scan` looks for a `type` ending in `3D` or `GL` or equal to `surface`, or a `globe`, `geo3D`, `mapbox3D` or `grid3D` key, anywhere but inside `data` and `source`, which are data, not options.
-- **RequireJS (classic Jupyter, VS Code):** a UMD bundle registers an anonymous AMD module there instead of a global. So when `define.amd` exists, libraries are fetched and run with `define`, `module`, `exports` and `require` hidden. Otherwise a `<script>` tag is used, which also works for exports' `file://` URLs.
-- **Fonts:** Python finds the families in the options' and the theme's `fontFamily` values (`scan`, which also reads a font inside `data`, an item's own label), and `chart.js` loads the stylesheet `config` names and waits for each family and weight. Names Google doesn't serve fail quietly and may still be installed locally.
-  - Notebooks use Google's stylesheet. Exports and offline pages use a cached copy (`font_stylesheet(families, source)`) with the fonts inlined as `data:` URIs, because Chromium blocks fonts from `file://` URLs (CORS). When it can't be downloaded, they fall back to installed fonts.
-  - The cached copy asks for woff2 with a browser's User-Agent (Google sends TTF to anything else, 9× larger), and merges faces that share a file into one spanning their weights, because Google lists a variable font once per weight. A saved page with the ink look went from 4.9 MB to 1.9 MB.
-  - It requests and preloads weights 300–800: Google serves the ones a family has and ignores the rest, and canvas text drawn before a weight arrives is never redrawn in it.
-  - An SVG export names its fonts but doesn't carry them: the page that drew it had loaded them, and any other viewer fell back to its default font. `embed_fonts` adds the cached stylesheet's `@font-face` rules to it, only those for the families, weights (the nearest one the family has, as a browser picks) and `unicode-range` subsets its `<text>` uses: all of Google Sans is 1.5 MB, a Latin chart's share 45 KB.
-  - A family name containing a digit must be quoted (`"'Source Serif 4', serif"`). Unquoted, the canvas font declaration is invalid and the text falls back to 10 px sans.
-- **Exporting:**
-  - Exports use the same `chart.js` as the notebook, so there is one rendering path. Don't add a second one, such as ECharts server-side rendering in a JS engine: it can't do 3D and only estimates font metrics.
-  - PNG and JPEG must use the canvas renderer, because ECharts' SVG renderer ignores `getDataURL`'s `type`.
-  - Let `getDataURL` take the background from the option or theme, and exclude the toolbox.
-  - Image exports switch animation off (under `baseOption` for a timeline), then step the stopped clock (see Video) through five frames, with a turn of the event loop between them, and capture. ECharts-GL draws on later frames and loads its label textures asynchronously, so an immediate capture showed 3D charts with the camera inside the data. ECharts' `finished` event can't be used for this: it fires before GL draws. Waiting one second on the browser's virtual clock wasn't enough either: that clock counts time, not frames, and one 3D export in ten was captured before GL's second frame, empty but with no error. `autoRotate` also kept redrawing until the virtual budget ran out, which could time out; with the clock stopped nothing runs after the capture, and a 3D export is the same bytes every time.
-  - Libraries and fonts come from the local cache (`_assets.py`), never the network, because per-export fetches proved flaky. A library that isn't cached and can't be downloaded raises an `OSError` naming the cache folder.
-  - The browser reads no files itself. The page is served from memory at a fixed `file://` URL, and every `file://` request is intercepted (`Fetch.enable`) and answered by Python, because Snap and Flatpak browsers can see neither the temporary folder nor `~/.cache`. Encoded files are cached by modification time and size, which keeps exports within a few hundredths of a second of reading from disk. An inline page (libraries as `data:` URLs) was out: 8 s per export on the virtual clock against 0.8 s.
-  - One browser serves every export. It is driven over the DevTools protocol (`websocket-client`, since the standard library has no WebSocket client), each export in a new tab, and it closes after `_IDLE_SECONDS` (`_cdp.py`) without one. A dead browser is replaced once per export. The virtual clock comes from `Emulation.setVirtualTimePolicy` (`pauseIfNetworkFetchesPending` with a budget), the mechanism behind `--virtual-time-budget`. Reusing the browser took exports from 2.0 s to 0.7 s (2D) and 2.4 s to 1.1 s (3D) on Windows.
-- **Video:**
-  - Headless Chromium's virtual clock draws no animation frames: stepping it showed a chart's first and last states only. So in exports `chart.js` replaces `requestAnimationFrame`, `Date`, `performance.now` and `setTimeout` (a timeline plays on it) before ECharts loads, and `__notechartsFrame(ms)` advances that clock and runs the queued frames. Every frame then depends on its time alone: a video is the same file on every run and machine, and a slow machine only takes longer. Recording tools such as timesnap do the same.
-  - Video mode attaches no `ResizeObserver`: its first callback resized the chart, which ended the entry animation before the first frame.
-  - A frame is captured only when ECharts fired `rendered` since the last one; otherwise the previous PNG is repeated. In a bar race only 23 of 100 frames changed. The chart has finished when a frame drew nothing, `zr.animation.isFinished()`, and a playing timeline has reached its last period. ECharts-GL's `autoRotate` isn't a zrender animation, so the "drew nothing" check is what keeps it from counting as finished. A timeline plays once (`loop: false`): bar races set `animationDurationUpdate` to the whole `playInterval`, so a looping timeline restarted before its last animation finished. Endless motion stops at `_LONGEST_SECONDS` with an error asking for `duration`.
-  - Frames read back as PNG through `getDataURL`, 18 ms each at 740 × 500: JPEG would re-encode its artifacts, WebP took 73 ms, and raw pixels are 75× larger to send over the protocol. A transparent background is filled white, because MP4 has no alpha and GIF only one bit.
-  - Frames stay in memory as PNG bytes (about 20 KB each) and are piped to ffmpeg once recording ends: ffmpeg's numbered-file input added 2.4 s to 136 frames on Windows, against 0.9 s piped. A GIF takes two passes (`palettegen`, then `paletteuse=diff_mode=rectangle`) with one palette: a palette per frame was 3.5× larger and slower (901 KB, 6.9 s against 261 KB, 2.0 s), and one palette in a single pass kept every decoded frame in memory, gigabytes for a long race at `pixel_ratio=2`. WebP is lossless at `compression_level` 2: as small as the default 4 and twice as fast.
-  - ffmpeg runs as a subprocess, found by `find_ffmpeg(format)`: the first of `PATH` and `imageio-ffmpeg` (the `video` extra) whose `-encoders` lists the format's encoder, checked once per process, because minimal builds (Fedora's ffmpeg-free, slim Docker images) lack libx264. `imageio-ffmpeg` won over PyAV: both bundle libx264, libwebp and the palette filters, but PyAV runs FFmpeg in-process through its own API, so it would be a second encoding path beside a `PATH` ffmpeg, and frames arrive as PNGs either way. Browsers come from `install_browser()` and ffmpeg from pip, as in the ecosystem (Playwright, Kaleido 1; moviepy, manim): Chromium has no official PyPI build and needs security updates, while ffmpeg has no official binaries for us to download but a maintained wheel.
-- **Browser discovery (`find_browser`):** the order is `$NOTECHARTS_BROWSER`, then the headless shell `install_browser()` downloaded, then `PATH`, then known install locations, newest version first. On Windows the WebView2 runtime comes first because it ships with the OS. Mainstream browsers come before Vivaldi, Opera and the like, which matter only when nothing else is installed.
-  - `install_browser()` downloads Google's Chrome headless shell, the latest stable build from Chrome for Testing's index (not pinned, so it gets security fixes), into `cache_dir()`, replacing older versions. It is built for this: it renders the same as Chrome, starts in under a second, and exported 2D charts in 0.55 s against Edge's 0.85 s. On Linux it links to about twenty system libraries (`_SHELL_LIBRARIES`, from `readelf -d`; the `deb.deps` it ships lists full Chrome's, GTK and CUPS included). Stock Ubuntu 24.04 lacked only `libnss3`; Colab (22.04) lacked ATK, AT-SPI and Xcomposite. `install_browser`'s errors print one ready `apt-get` command for the ones `ldconfig -p` doesn't list, as a `!` notebook cell when root and for a terminal otherwise, since `sudo` in a cell has nowhere to ask for a password. `find_browser`'s error only points Linux users at `with_deps=True` (and everyone else at plain `install_browser()`), so the command lives in one place and the first error stays short. Ubuntu 24.04 renamed some packages with a `t64` suffix, and apt can't map every old name (`libasound2` has two providers), so the command uses the `t64` name wherever `apt-cache pkgnames` knows it. `install_browser(with_deps=True)` runs that same command, opt-in like Playwright's `--with-deps`, because changing system packages unasked would surprise. It installs before downloading, so it fails before the 120 MB, uses `sudo -n` when not root (a notebook can't answer a password prompt, so it fails at once with the command to run by hand), and sets `DEBIAN_FRONTEND=noninteractive`. Anything the table misses still shows in the browser's own stderr. `zipfile` drops the executable bit, so it is restored from each member's mode.
-  - On a machine with the Claude desktop app, `%USERPROFILE%\AppData` carries an inherited ACE for the app's AppContainer, and a Chromium installed anywhere under it (our headless shell, Playwright's, a per-user Chrome) crashes every child process, `--no-sandbox` included. The same files run from `Temp` or the home folder. This is the machine's, not notecharts', so there is no workaround in the code.
-  - A candidate counts only if it starts headless and renders a test page (checked once per process). An executable can exist and still do nothing: since Edge 158 the WebView2 runtime ships no `msedge.exe`, and EdgeCore's `msedge.exe` is a launcher stub that exits at once with no output. `$NOTECHARTS_BROWSER` is trusted as given. A failed candidate's error keeps its last lines on stderr, and `find_browser`'s error lists every candidate's: a bare "did not start" left a Colab failure undiagnosable. Don't pass `--user-data-dir`: headless Chromium already uses a throwaway profile, and Brave hangs on a brand-new one. Pass `--no-sandbox` only when running as root (Colab, Docker).
-- **Charts as code (`_code.py`):** one printer writes options as Python (`to_python`, `from_js`) or JavaScript (`to_js`), so the two can't drift. A value goes on one line when it fits in 96 characters and breaks otherwise. `to_python` shortens tables (a dataset's `source`, and `data` beside a `type`: series and axes) to three rows plus a comment saying how many more, unless `data=True`; other lists called `data`, such as a matrix's headers and labels or a legend's names, are options and print whole, and writes only settings that differ from the built-in defaults, never `set_defaults`' values, so the code draws the same chart in another notebook. `to_js` lifts maps into `registerMap` calls and registers a notecharts look as the theme `"notecharts"`, since ECharts owns `"light"` and `"dark"`. `from_js` runs the JavaScript instead of parsing it, in the export browser with ECharts loaded, `init`, `registerMap`, `registerTheme`, `fetch` and jQuery stubbed, and a Content Security Policy that allows only `file:` and `data:`, so pasted code reaches no network. It keeps the first `setOption` (gallery animations update with partial ones later) or else `option`; functions come back as their source in `JS`. A parser (acorn) to find functions that read outside variables was left out: the docstring warns instead. `Code` is a `str` with `_repr_markdown_`, which notebooks highlight with no dependency.
-- **Sizes are CSS in one place:** `Settings.__post_init__` turns `width` and `height` into CSS, so every place that reads a size gets CSS. Assigning a setting (`chart.width = 600`) builds a new `Settings`, so it is checked and converted like one given to `Chart`. Charts were briefly immutable, so that a layout step could run again after every merge; it was undone because `chart.width = 600` and editing `chart.options` are what notebook users try first, and a shown chart is static HTML that an edit can't change anyway. Fitting the bands on each draw, for every chart (`_fit_bands`), solved the same problem without forbidding edits. A per-chart layout that only template charts carried came in between: it split the options into the stored and the drawn ones, so `Chart(chart.options)` drew another chart.
-- **Defaults (`set_defaults`):** `Chart` and the templates default to 700 × 500 px both, a number so exports and the notebook agree: a `"100%"` chart exported at whatever width the headless page had (738 px in one test), and moving from a template to `Chart` changed a chart's width. `set_defaults` sets only `Chart`'s own settings (size, theme, renderer, pixel ratio), never anything that changes what the data says, such as bins or axis types, so a cell means the same in any notebook. The settings are one frozen value, `Settings` (`chart.py`): it checks its fields, stores sizes as CSS, and `replace` ignores `None`. `set_defaults` swaps the module's one default `Settings`, and `Chart` and the templates read it through `defaults()`. A chart resolves its defaults when made and keeps them. So every signature shows `None`, which goes against "defaults as values" below: a value in the signature would lie once `set_defaults` changed it, and the docstrings say "By default 700, or what set_defaults() set". `pixel_ratio="auto"` names the screen's own ratio, because `None` already means "the default".
-- **Widget (`widget.py`):** the ESM is `chart.js` plus a small `render`, so there is still one rendering path; it sends the chart's `_bundle()`. On an update `chart.js` finds the element's existing instance (`getInstanceByDom`) and calls `setOption` with `notMerge`, so `universalTransition` animates from the old options. Each view draws into its own element id, so a widget shown twice works. `clicked` reports `seriesName` only for named series, because ECharts names the rest `series\0<index>`. A click also bumps a hidden `_clicks` counter, synced in the same message, and `on_click` callbacks run on its change: `clicked` alone only changes when the item does, so a second click on the same bar was lost. `on_click(callback, remove=False)` is ipywidgets' `Button.on_click` signature. The widget stays fenced: no layouts, linked charts or callback framework, which ipywidgets, marimo and Streamlit do.
-- **`to_plain` speed:** it converts a DataFrame or Series column by column, because pandas converts a whole column in C and per-value conversion dominated large charts (100k rows: 2 s). Integer, bool and numpy float columns use `tolist()`; whole-second, timezone-free timestamps are formatted by numpy, which writes the same text as `isoformat()`; everything else goes through `to_plain(column.tolist())`, whose list loop copies plain values without a call (1M strings: 1.7 s value by value, 0.19 s). Polars Series take the same route with polars' own calls (`to_list()`, `dt.to_string`), recognised by `to_list` and `dtype`; nulls already come back as `None`, but a float column can also hold NaN. Plain `str`, `int`, `bool` and `None` values, and finite floats (`v - v == 0`), are copied without a call; the checks use exact types, so numpy scalars still convert. `tests/test_chart.py::test_dataframes_convert_column_by_column_exactly_as_row_by_row` checks the result against `to_dict('records')`, and its polars twin against `to_dicts()`. Polars is native, not through narwhals: narwhals converted polars as fast, but pandas 1.2× slower overall and its timestamps 3× slower, and it is a dependency.
-- **numpy dates:** `tolist()` returns integers, with no error, for `datetime64` units finer than microseconds, and nanoseconds were pandas' default until pandas 3. `_fine_dates` takes numpy's own text for those and trims it to what `isoformat()` writes for a pandas Timestamp, so an array and a column give the same strings: nanosecond digits are kept (ECharts reads the first three), and anything finer is cut.
-- **Decimals** become floats in `to_plain`. A template that computes (bins, quartiles, a colour range) does it on `to_plain` values, because a Decimal raises when mixed with a float; that also leaves out infinities, which are nulls in the chart.
-- **pandas scalars:** `to_plain` writes `pd.NA` as `None` and `Period` and `Interval` as their text, checked last, through `sys.modules`: pandas isn't a dependency, and such values can't exist unless it is imported. The check runs only for values nothing else matched, so columns of numbers, strings and timestamps convert as fast as before. There is no general `str()` fallback, because it would draw a mistake instead of raising. Periods stay categories on a `line`: their text ("2025Q1") is readable, while ECharts' time axis can't parse every form of it.
-- **Templates** are functions that emit plain, readable options: `dataset` + `encode` where ECharts supports it, plain `data` elsewhere (scatter, because of ECharts-GL; grouped series; radar; boxplot; heatmap).
-  - ECharts draws every dot of a `line` or none, so with dots off a point without a neighbour vanished. A line that has one (`_isolated`) turns dots on with a `symbol` function that returns `'none'` for the connected points; a line without one keeps `showSymbol: false`. The cost is the hover dot on the connected points of those lines, which ECharts makes from the same symbol. A custom `showSymbol` value with a hook in `chart.js` kept it, and was dropped: it broke the schema rule and leaned on ECharts' drawing internals. Size-0 dots make an element for every point, and a `markPoint` or a second series sits in the wrong place once lines stack. The positions are looked up in a `Set`, because two series merged on different timestamps leave every second point isolated.
-  - Templates are for what notebook users plot every day (exploratory data analysis, ML, the social sciences, coursework). Add one only when turning a DataFrame into the options is the hard part, such as binning or quartiles. Prefer a keyword on an existing template (`group=`, `stack=`, `horizontal=`) to a new function.
-  - Statistics are computed in Python, with no numpy dependency: histogram bins, and quartiles by linear interpolation (numpy's default) with whiskers at 1.5 IQR. The histogram is a `custom` series whose `renderItem` draws each bin edge to edge, because ECharts has no histogram series. With `group=`, every group is binned on edges made from all values, so bars line up, and drawn translucent and overlapping, for two or three groups; past that, boxplot. `normalize=True` draws each bin's share of its group (pandas' `value_counts(normalize=True)`), or, when the bins' widths differ, the share divided by the width (numpy's `density=True`), because a wide bin holds more for its width alone and a share would mislead. A named x axis sets `grid.outerBoundsContain: 'all'`, because its name sat where the looks with a bottom legend put the legend.
-  - The cartesian templates build their dataset rows from `to_plain` columns (`Table.columns(..., plain=True)`), so `Chart` doesn't convert each `Timestamp` again. Logic that needs the original values, such as `_axis_type` telling dates from strings, reads the column as given.
-  - Layout that depends on the data stays in the template: `line` picks a value or time x-axis from its data, and dense lines drop their dots and vertical grid. Single-series charts hide the legend. Every chart, not only a template's, with one grid and no title or legend shown gets back the band the look keeps for it (grid `top`/`bottom`), and one with a `visualMap` keeps room below for it; a title or legend counts as shown unless `show: False`, as in ECharts. The bands are fitted when drawn (`chart._fit_bands`), not when built: decided before the merge, a title added through `options=` or later overlapped the plot. A `top` or `bottom` the grid sets stays, a list of grids is left alone, and `to_js` writes the fitted grid, since ECharts alone doesn't fit it. Heatmaps rotate their column labels only when the longest is wider than its cell (24 hours stay horizontal). A heatmap's matrix is a DataFrame, or a 2D array or list of rows numbered from 0; labels come from `pd.DataFrame(matrix, index=..., columns=...)`, not a keyword. A heatmap's sequential scale is the theme's `gradientColor`; only a diverging scale, which depends on the data, is set by the template. It runs from RdBu's ends through the theme's background (`look_of(...).surface`), so values near zero recede: RdBu's own pale middle was the brightest thing on a dark card.
-  - The toolbox holds `saveAsImage`, for saved pages, plus `restore` on `bar` and `line`, the way back from their wheel zoom. Its `magicType` switch went: it let a reader stack rates, which the skill's rules forbid, and switching a chart's type is rarely what a reader of someone else's chart wants. The wheel zoom stays on a plain wheel: any inside `dataZoom` blocks the page's scroll over the chart, `zoomOnMouseWheel: 'ctrl'` included, and losing zoom wasn't worth the scroll.
-  - `facet=` (small multiples on `bar`, `line`, `scatter`, `histogram` and `boxplot`; not `pie`, `radar` or `heatmap`, which have no table of rows to split) builds each panel with the template's own base options on that panel's rows (`_cartesian_base`, `_scatter_base`), then puts the panels in the cells of one ECharts 6 `matrix`, a `grid` per cell (`coord: [column, row]`), so `to_python()` shows cells, never pixel positions. Pixel-placed grids printed as unreadable floats and cut off y labels; filter transforms over one dataset saved nothing (the codec already removes the repetition: 23.2 KB against 23.0 KB), so rows stay per panel. The panels share their axes: category axes list every category, value and time axes take the same bounds (`_nice` rounds to even ticks, with zero in unless the axis is `scale`), because ECharts scales each panel alone and panels would not compare. Every panel keeps its y labels, which keeps the plots the same width. The theme's grid margins (72 and 56) apply inside each cell and would squash it, so each grid sets its own `top` and `bottom` and the matrix takes the look's bands for the title and legend (`look_of`). `_facet` takes what each axis shows (`drawn`, or a function of the built panels, as a histogram's counts are known only then) and leaves an axis it omits as the panels made it: a histogram is binned once on edges from every value, and a boxplot is given every group in every panel (empty slots), so the shared categories and bins line up. Axis names are dropped from panels, which have no room for them, and `legend=False`/`colors=1` keep a boxplot's fixed series names (`box`, `outliers`) from making a legend. `_nice` aims at five ticks: four gave 0–150 for data that ended at 110. A look with its legend above the plot (editorial, ink, studio) keeps room for it in its top band, so the matrix uses that band only when a legend shows, else the legend's `top`; ink left a gap of 80 px under its title. Series without a name get the y column's, since ECharts colours same-named series alike. The panels' titles are the matrix's body labels, styled by each look's `matrix` key (`_furniture`). It refuses `stack`, `z` and `x` left out: stacked totals set the shared scale, 3D has no cells, and the index is lost when rows are split. Cells wrap about square from four panels (three stay in a row). `facet` is a name or a `(rows, columns)` pair (`_facet_refs`): one name wraps; a pair is a grid whose headers are the matrix's `x` and `y` `data` (levels 24 and 64 px wide, dividers 0 wide in the looks) and which draws a panel only where rows exist; `None` on one side keeps one row or one column, never wrapped, which is the only shape control: a wrap-count keyword was left out, a pair covers most of its cases. Rows first, as pandas' `layout=` and ggplot's `rows ~ cols`; two keywords (`facet_row`) were weighed and the pair won to keep the signature small, and a tuple can't be mistaken for a column name, which `_names_column` already refuses.
-  - Positional arguments are only `data` and what every call has (`x`, `y`; `names`, `values` for `pie`). `scatter`'s `z`, `heatmap`'s `value` and everything after `data` in `radar` are keyword-only: `scatter(df, "a", "b", "c")` drew 3D without saying so.
-  - The look lives in the `"light"` theme (`themes.py`), never in template code. A template only adds what a theme can't: the dataset, encodings, axis types, tooltip triggers and toolbox.
-  - Data references follow one rule: a column name when `data` is given, else the values themselves. Any single value is a name (`Table.is_column`), because `df.pivot` and headerless files give integer columns; a tuple isn't, since `y=("a", "b")` means two columns. Series and row keys are the names as strings. A list means one series per column, and a dict names the series. `data` with one dimension (a Series, array or list, recognised by type in `Table.of`) is the values the template draws, and a Series is called by its name. What `bar` and `line` draw against, when `x` is left out, is the pandas index of the data or of the values (`Table.index`), else 0, 1, 2, ...; `pie` takes its names from the same index, and numbers no slices without one.
-  - `bar` raises when a series has two values at one category, because ECharts draws both bars in the same place and only the last shows. A template never aggregates by itself: sum, mean and count are all plausible, so the error shows the `groupby` instead. A missing value draws no bar, so it doesn't count.
-  - Every template spells out the shared keywords (`STYLE_KEYWORDS`) as its own parameters and reads them with `_style(locals())` on entry. `**style: Unpack[TypedDict]` was shorter, but notebooks show the runtime signature, where it read `**style: Unpack[Style]` and Jupyter completed none of the keywords. A test checks every template documents every parameter. They are six (`title`, `palette`, `options`, `theme`, `width`, `height`): a font is part of a look (`theme(font=)`), and the renderer and pixel ratio are drawing settings that `with_options` and `set_defaults` hold.
-  - In `options`, a `"series"` dict applies to every series. That's the one rule beyond a plain deep merge. `Chart.with_options` merges the same way, so `bar(d, options=o)` and `bar(d).with_options(o)` are the same chart, and it returns a copy: a chart already shown never changes under its output.
-- **pandas backend (`_pandas.py`)** only translates `df.plot` calls into templates, so it adds no template keywords and no look of its own.
-  - pandas passes a third-party backend's `plot` only the keywords the user typed, except that accessors add their own `None` defaults (`df.plot.scatter` sends `s=None, c=None`), so `None` counts as not given. `hist_series`, `hist_frame` and `boxplot_frame` receive every pandas default (`grid=True`, `rot=0`, …), so they drop values equal to the default. Every other keyword raises `TypeError`: a silently ignored `figsize` or `logy` would be a surprise.
-  - Defaults follow pandas, not the templates: `y` is every numeric column, areas stack, and `bins` is 10. The index as x is the templates' own default.
-- **Themes** are ECharts theme objects, named for what they look like: `"light"` (the default) and `"dark"` are notecharts' own, `"ink"` the monochrome look (named `"paper"` until it was found documented for slides while `"academic"` is the one for papers), and `"echarts"` and `"echarts-dark"` ECharts' stock looks, which most people typing `"dark"` didn't want. `"light"` and `"dark"` come from `_web`: Google Sans, quiet axes, an inverse tooltip, and ten colours of their own, ordered so the first six stay apart under every common colour-vision deficiency (worst pair ΔE 11, Machado 2009 simulation); the dark palette is the same lightened by 0.08. ECharts 6's default palette was out because it includes a dark slate that disappears on dark backgrounds, and sequential palettes (Viridis, Magma) because neighbouring series look alike. Every look keeps value axes at the plot edges (`onZero: false`) so axis lines don't cut through the data. A theme's top-level key applies to the component or series type of that name, and `radar` is read by both the radar component and the radar series. A theme can't pick a component's subtype: ECharts reads `legend.type: 'scroll'` from the option only, so `_chart` sets it on every template's legend. `theme()` returns a deep copy of a look with its `fontFamily` values replaced, its `color` resampled and overrides merged deeply; `"echarts-dark"` is ECharts' own, registered in the browser, so it has no dict to adjust and `theme()` refuses it. Each look is a `Look` (`themes.py`): a frozen value holding its design (surface, ink, muted, rule, grid, accent, colours, sequential scale, font) and the bands around the plot (top, bottom, left, right, and where the legend sits), whose `theme()` builds the ECharts object and `THEMES` is those objects. Templates read the bands and the surface from the `Look` (`look_of`, which gives a theme dict from `theme()` or the Theme Builder one by reading its keys, with the light look's values for what it leaves out), never out of the dict. Theme objects don't inherit, so the other looks hold the keys that make them themselves in `overrides`, merged over `_BASE` (the earlier notecharts look, kept so redesigning the default doesn't restyle them), and dark variants go through `_dark`, which runs the sequential scale dark to bright so low values recede. A theme can't give a series' shadow that series' colour, so glow stays per series, in options. A theme's `line.areaStyle` turns every line into an area, so fills stay in options too, and a theme's `borderRadius` rounds every corner, including stack seams and the baseline of negative bars, so bar radii stay small (4 px). Every look left-aligns its title, where reading and the source line start, and keeps text at 12 px or more; tests check both. Each look has its own Google Font; `skills/notecharts/references/looks.md` says when to use which.
-  - ECharts draws the toolbox, the zoom slider and the gauge in its own blue and dark grey, which clash with most looks and vanish on dark ones. `_furniture` builds all three from a look's colours, and every look merges it, so the `_BASE` looks can't miss them again.
-  - ECharts styles each axis type by its own theme key, so `THEMES` gives every look's `timeAxis` and `logAxis` its category and value axes' style; without that, dates kept ECharts' dark grey, 2.5:1 on studio.
-  - A theme merges over ECharts' default position without the clean-up an option gets: an option's `right` drops the default `left`, a theme's doesn't. The toolbox defaults to `left: 'right'`, so the theme's `right: 16` left both set, and ECharts fitted the icons between them, one per row, down into the plot. A look that sets one side sets the opposite one too (`'left': 'auto'`); a test checks it against ECharts 6's defaults for the toolbox, legend and visualMap. The toolbox stays a row in the band above the plot, where it costs no plot width.
-  - A legend chip inherits its series' border: academic's 1 px black bar outline filled its 3 px chips, so every chip was black. Its legend sets `itemStyle.borderWidth: 0`.
-  - In looks with the legend on top (editorial, ink, studio), a y-axis name sat 3 px under the legend and read as a second legend row, so they pull axis names to the plot (`nameGap` 8).
-  - Ink is monochrome on purpose: there is room between ink and paper for three evenly spaced greys (ΔE 25 or more), so it is for three series and highlights one past that. A hue as its second colour read as the chart's point, and the earlier ladder's mid and light greys (ΔE 21) blurred as scatter points.
-  - A sequential scale must change lightness in one direction: studio's stops of equal lightness read as categories.
-- **Palettes:**
-  - Qualitative palettes (palettable's `type`) hand out their own colours in order, so the catalog points them at their largest variant. Sequential and diverging palettes are sampled evenly, skipping 10% at each end.
-  - Output is `#rrggbb`, or `rgba()` when there's alpha. These are CSS forms ECharts parses, and HSV isn't one. Input colours keep their alpha, blended like the channels, and `alpha=` multiplies it, so `gradient([c, c + "00"])` fades to transparent.
-  - Adjustments snap colours to 8-bit first. Interpolated greys carry float noise, which would otherwise give them an arbitrary hue once saturated.
-  - `PaletteName` must list exactly the catalog's names, and a test checks it.
-  - `palette(colors, n=None)`: without `n`, a qualitative palette gives its own colours and a list gives its colours back; a sequential or diverging name raises with the call that works, since a scale has no number of its own. A name ending in `_r` (matplotlib's convention; no catalog name ends so) runs the palette backwards in `palette()`, `gradient()` and every template's `palette=`, which takes only a name or a list: its dict of `palette()` keywords was a small language nobody would guess, and reversing was most of its use. `browse_palettes(type=)` filters by palettable's own type.
-- **Docstrings** are the reference: Colab's `?`, Jupyter's Shift-Tab and `help()` show the runtime `__doc__` and `inspect.signature`, never `.pyi` stubs; VS Code and Colab's hovers show the same docstrings through Pyright or Pylance. They follow pandas' content and FastAPI's tone, studied for this.
-  - Each says what the user wants, needs and cares about: a one-line summary that starts with a verb and names the result; when to use it rather than its siblings; each parameter's meaning in the user's terms, its default and why, what it visibly changes and what it interacts with; every allowed value on its own line with what it is for; Returns, Raises for the errors users hit, Examples from the plainest call to one per important keyword, on tiny inline data, and See Also with how each differs. No entry restates its name.
-  - Google style (`Args:`, `Returns:`, ...) in plain text: Pyright renders those fields in Colab, and Jupyter shows the text verbatim in `<pre>`, so double-backtick literals and `*emphasis*` showed raw. Pyright escapes Markdown, so there are no lists or tables beyond `- ` lines.
-  - Signatures show the choices. Pylance and Colab print a signature as written, so an alias showed its name (`theme: ThemeName`) and a constant default its name (`= _WIDTH`): short choices are written out as `Literal[...]` and defaults as values, and a test keeps each equal to its alias (`ThemeName`, `Renderer`, the formats), which the code still validates with. Notebooks print `inspect.signature`, so modules with public signatures don't use `from __future__ import annotations`, which turned every annotation into a string (`renderer: 'Renderer'`). `PaletteName` (185 names) is the one alias left named: a plain alias for editors and a `TypeAliasType` at runtime, whose name notebooks print instead of every value. Both complete every name in quotes, checked against Pyright's language server. In a union with `None`, Pyright prints the names as `str`, so the templates' `palette` docs list good names by kind.
-  - A parameter several functions share is written once, in its source docstring, and `scripts/sync_docstrings.py` copies it into the rest (`SHARED` names the sources). Every docstring keeps the full text, because Pyright reads source statically and can't see text formatted in at import; pandas' decorator-built docstrings drifted and it removed them. `tests/test_docstrings.py` fails while a copy differs, checks the parameters and plain-text rules, and runs every example: charts render in Node and shown output must match.
-- **Option types** (`option.pyi`) exist for editor completion and hover docs, never to reject valid options.
-  - `scripts/generate_option.py` writes them from the ECharts docs' JSON (`option.json`, `option-gl.json`), cached under `cache_dir()`. Rerun it when the ECharts version changes; to change the stub, change the generator.
-  - At runtime `Option` is `dict[str, Any]`, so importing notecharts never loads the 1 MB stub.
-  - The docs repeat shared pieces (`itemStyle`, `label`) under every series, 29 MB in all. Classes with identical fields are written once, which keeps the stub near 1 MB, so only a `type` variant's own class carries its docs link.
-  - Every class allows extra keys (`extra_items=Any`) for options newer than the stub and extension series. Enums are `Literal[...] | str`, because the docs' option lists are incomplete. Number-or-string values also take dates, `data`/`source` take anything, and `map` takes GeoJSON, as notecharts does.
-  - `Chart` and the templates take `Option | dict[str, Any]`: a dict built in a variable first is inferred as a plain dict, which a TypedDict rejects. Annotating a variable as `Option` opts in to value checks.
-  - **Typo warnings (`_typos.py`):** ECharts ignores unknown keys without a word, and notebooks run no type checker, so `Chart` walks its options against `_option_keys.json` and raises an `OptionWarning` for a key, or a `type` in a list such as `series`, that is a near miss of a known one (the same name in another case, or `difflib` similarity 0.8). Any other unknown key passes, because it may be newer than the index or from an extension: the check may warn but never rejects. `data` and `source` are never walked, so it costs about 0.2 ms whatever the data's size; loading the index (110 KB, 462 nodes that identical shapes share) about 7 ms, once. `baseOption`, `options` and `media[].option`, documented in prose rather than as keys, point back at the root, and every series gets `color`, which the docs list for a few series only (it warned as a near miss of `colorBy`). The warning points at the user's line, past notecharts' own frames. `with_options` checks only the keys it merges in, so a typo in the original doesn't warn twice. The tests turn `OptionWarning` into an error (`pyproject.toml`), so templates and every docstring and skill example must pass cleanly.
-  - `tests/test_option.py` runs pyright over `tests/typed_options.py`, gallery-style options that must check cleanly, plus one wrong value that must not.
+The two sides must agree on shape and constants; `tests/test_chart.py::test_options_reach_echarts_unchanged` guards it.
 
-## Development
+- **Tables:** a table is packed into columns only with ≥ 4 rows and each column all finite numbers or all strings. Everything else stays JSON.
+- **Nulls** are stored as a list of positions.
+- **Timestamps:** ISO timestamps of one shape are delta-coded as days, seconds or microseconds. The decoder must rebuild the identical text, because ECharts reads a zone-less timestamp as local time. A zero fraction, hour 24 or an impossible date keeps the column as strings.
+- **Limits:** integers stay below 2**51, so zigzagged deltas stay JS-safe.
+- **Header:** its length is in UTF-8 bytes.
+- **Text:** a flag byte says JSON or JS (`JS` values present).
+- **Output:** deflate level 4, then base64.
+- **Speed:** comes from C in the standard library, never Python loops: digit translation to check shapes, `fromisoformat`, `map` with `operator`.
+
+### Image export
+
+1. `to_image` builds the fragment in export mode, inside the same page `save` writes.
+2. `_export.render_image` opens it in a tab of the shared headless browser (`_cdp`).
+   - The page is served from memory at a fixed `file://` URL.
+   - Every `file://` request is intercepted and answered by Python from the asset cache. Snap and Flatpak browsers can't see temp folders.
+3. Animation is off. The page clock is stopped and stepped through five frames, then the image or the error is read from the DOM.
+4. Format rules:
+   - PNG and JPEG need the canvas renderer.
+   - SVG gets its fonts' `@font-face` rules for the glyphs it uses (`embed_fonts`).
+5. The browser closes after `_IDLE_SECONDS` without an export. A dead one is replaced once per export.
+
+### Video export
+
+1. In video mode, `chart.js` replaces `requestAnimationFrame`, `Date`, `performance.now` and `setTimeout` before ECharts loads.
+2. `__notechartsFrame(ms)` advances that clock. A frame depends on its time alone, so every run gives the same file.
+3. A PNG is captured only if ECharts fired `rendered` since the last frame; otherwise the last one repeats.
+4. The chart has finished when all of these hold:
+   - a frame drew nothing;
+   - zrender's animation is finished;
+   - a timeline has reached its last period.
+
+   Endless motion stops at `_LONGEST_SECONDS` with an error asking for `duration`.
+5. `_video.encode` pipes the PNGs to ffmpeg once recording ends. `find_ffmpeg` picks the first ffmpeg on `PATH` or from `imageio-ffmpeg` whose `-encoders` lists the encoder:
+   - GIF: two passes with one palette;
+   - WebP: lossless at `compression_level` 2.
+
+### Browser discovery and install
+
+`find_browser` tries, in order:
+
+1. `$NOTECHARTS_BROWSER`, trusted as given;
+2. the headless shell `install_browser()` downloaded;
+3. `PATH`;
+4. known install locations, newest first: WebView2 first on Windows, mainstream browsers before Vivaldi and Opera.
+
+A candidate counts only if it starts headless and renders a test page, checked once per process. When none works, the error lists every candidate's last stderr lines.
+
+`install_browser()`:
+
+- downloads the latest stable Chrome headless shell from Chrome for Testing into `cache_dir()`;
+- on Linux, prints one `apt-get` command for missing libraries (`_SHELL_LIBRARIES`), or runs it with `with_deps=True`;
+- restores the executable bit that `zipfile` drops.
+
+### Templates
+
+- **Pipeline:** data → `Table` → plain options → `_chart`, which merges `options=`. In `options=`, a `"series"` dict applies to every series; that is the only rule beyond a deep merge.
+- **Output:** `dataset` + `encode` where ECharts supports it; plain `data` for scatter, grouped series, radar, boxplot and heatmap.
+- **Data references:**
+  - a column name when `data` is given, else the values themselves;
+  - any single value is a name, a tuple or list is several columns, a dict names the series;
+  - one-dimensional `data` is the values;
+  - what a chart draws against defaults to the pandas index, else 0, 1, 2, ….
+- **Layout that depends on the data** stays in the template: the axis type, dense lines dropping their dots, rotating heatmap labels, hiding a single series' legend.
+- **Layout that is the same for every chart** is `_fit_bands`, applied on every draw.
+- **Statistics** are pure Python with no numpy: linear-interpolated quartiles, 1.5 IQR whiskers, shared bin edges across groups.
+- **`facet=`** puts one grid per cell of an ECharts 6 `matrix`. The panels share their axes (`_nice`) and every panel keeps its y labels.
+
+### Themes
+
+- **Construction:** each look is a frozen `Look` (design values plus the bands around the plot). `Look.theme()` builds the ECharts theme object, and `THEMES` holds them.
+- **Reading a look:** templates read bands and surface through `look_of`, never out of the dict.
+- **Defaults:** older looks merge their `overrides` over `_BASE`. Dark variants go through `_dark`.
+- **Furniture:** `_furniture` styles the toolbox, zoom slider and gauge in every look.
+- **`theme()`** returns a deep copy with fonts replaced, colours resampled and overrides merged in.
+
+### Code and checks
+
+- **One printer:** `_code.py` writes both Python and JavaScript. A value goes on one line when it fits in 96 characters.
+- **`to_python`:**
+  - shortens tables to three rows unless `data=True`;
+  - writes only settings that differ from the built-in defaults.
+- **`to_js`:** writes the fitted grid, lifts maps into `registerMap`, and registers the look as `"notecharts"`.
+- **`from_js`:**
+  - runs the JavaScript in the export browser with ECharts stubbed, under a CSP that allows only `file:` and `data:`;
+  - keeps the first `setOption`, else `option`.
+- **Typo warnings:** `Chart` walks options (never `data`/`source`) against `_option_keys.json`. It warns on near misses (other case, or `difflib` ≥ 0.8) and never rejects an unknown key.
+- **Option types:** `option.pyi` exists for completion and hover docs only.
+  - It is generated by `scripts/generate_option.py`; rerun the script when ECharts' version changes.
+  - Classes allow extra keys, and enums are `Literal[...] | str`.
+
+### Widget
+
+- **One rendering path:** the ESM is `chart.js` plus a `render` that sends `_bundle()`.
+- **Updates:** call `setOption` with `notMerge` on the existing instance, so `universalTransition` animates.
+- **Clicks:** a hidden `_clicks` counter fires `on_click`, so a repeat click on the same item counts.
+- **Scope:** no layouts, linked charts or callback framework.
+
+## 5. Commits
+
+- **Format:** `[<tag>] <scope>: <one-line description>`, imperative, lowercase, no trailing period.
+  - **Tags:** `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `chore`.
+  - **Scope:** the area touched (`chart`, `codec`, `export`, `palette`, `templates`, `themes`, `packaging`, `docs`). Use `core` only when a change can't be split.
+  - **Example:** `[fix] codec: keep nested objects out of columnar tables`
+- **Detail paragraph:** add one (`-m "<detail>"`) only for the why, a non-obvious behaviour change or a measured result. Never restate the diff.
+- **One commit per theme:** everything a change touches goes in its commit: code, tests, docstrings, README, AGENTS.md and the skill. No commit leaves code and docs disagreeing. Split themes when the files separate; when one file mixes themes, commit them together rather than splitting hunks. Docs that describe no single change get a `[docs]` commit.
+- **No co-authors:** no `Co-Authored-By` trailers or "Generated with" lines. Commits list only the team.
+- **Straight to `main`:** the project ships through releases, not branches.
+
+## 6. How code is written here
+
+### Principles
+
+- **A superset of ECharts:** examples from the ECharts docs and gallery must work unchanged. Options written here needn't paste back into JavaScript.
+  - Mirror ECharts' option schema exactly. Never rename keys, reshape values, or resolve a value by where it sits.
+  - Python values stand in for JSON only when **recognised by their type**: DataFrames, arrays, dates, GeoJSON and `__geo_interface__`.
+  - JavaScript runtime mechanics become Python idioms: no `registerMap`, and themes go to `theme=`.
+  - Beyond that, Python adds helpers that return plain values, and `JS`, the one marker object.
+- **Minimal code:** a few clear lines and the standard library over helpers. Delete dead code.
+- **One source of truth:** versions, CDN URLs, codec constants, style tokens and sizes each live in one place.
+- **No special cases:** fix the abstraction instead of working around it. If a workaround is unavoidable, record why in History.
+- **Never mutate user input:** work on the `to_plain` copy.
+- **Lossless or untouched:** an optimisation reproduces the data exactly or leaves it alone.
+- **One rendering path:** notebook, widget and every export run the same `chart.js`.
+- **Consistent API:**
+  - snake_case names, and `Literal` choices written out in signatures;
+  - every template accepts data the same way;
+  - positional arguments only for `data` and what every call has (`x`, `y`; `names`, `values`).
+- **Templates stay few:** add one only when turning a DataFrame into options is the hard part. Prefer a keyword on an existing one. Never aggregate silently: raise and show the `groupby`.
+- **Looks live in themes,** never in template code. A template adds only what a theme can't: dataset, encodings, axis types, tooltip triggers, toolbox.
+- **Form before theme:** the skill teaches changing a chart's form, not recolouring a dashboard. Keep the recipes varied.
+
+### Performance
+
+- **Measure before and after,** on real data, and record the numbers in History.
+- **Keep work in C:** pandas converts whole columns, `tolist()`, `fromisoformat`, `map`/`operator`. Avoid per-value Python calls on data.
+- **Watch output size:** every chart's output carries its own script and payload, so bytes matter.
+  - `chart.js` and `_codec.js` go out as one line, so they need a semicolon after every statement, no end-of-line comments and no multi-line strings.
+  - The theme rides in the compressed payload.
+
+### Safety invariants
+
+- **Script safety:** everything written into a `<script>` goes through `to_json`/`to_js`, which escape `<`, `>` and `&`.
+- **No eval without `JS`:** a payload without `JS` is read with `JSON.parse`, so it works under a strict CSP. One with `JS` is evaluated with `new Function`.
+- **No templating:** data is never substituted as text. The one splice is `_codec.js` into `chart.js`.
+- **No network in exports:** libraries and fonts come from the cache. A missing one raises `OSError` naming the cache folder.
+
+### Docstrings
+
+Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show them; `.pyi` stubs aren't shown.
+
+- **Style:** Google style (`Args:`, `Returns:`, …) in plain text. No backtick literals, emphasis or tables. Lists are `- ` lines only.
+- **Content:**
+  - a summary that starts with a verb and names the result;
+  - when to use this rather than its siblings;
+  - each parameter's meaning, default and why, visible effect, and what it interacts with;
+  - allowed values one per line;
+  - Returns, and Raises for errors users hit;
+  - Examples from the plainest call up, on tiny inline data;
+  - See Also with how each differs.
+- **Shared parameters** are written once and copied by `scripts/sync_docstrings.py`; `tests/test_docstrings.py` fails on drift and runs every example.
+- **Notebook-friendly signatures:**
+  - No `from __future__ import annotations` in modules with public signatures, because notebooks print `inspect.signature`.
+  - No `**kwargs: Unpack[...]`: Jupyter completes none of its keywords.
+
+### The skill
+
+- **It follows the API:** a public API or default change updates `skills/notecharts` in the same commit.
+- **Each rule is stated once,** in SKILL.md's Rules and "Before you show it". References link there. A rule code can check gets a check in `RULES` (`tests/test_skill.py`).
+- **Colours:** patterns take every colour from the six roles in looks.md (`ACCENT`, `ACCENT2`, `GREY`, `DOWN`, `INK`, `MUTED`).
+
+### Where knowledge goes
+
+- **The code,** when it can say it: a clear name or a smaller function beats any note.
+- **A comment,** only for why a line is the way it is, where a reader would otherwise "fix" it. Never what the code does. Rare.
+- **This file,** for:
+  - structure, pipelines and rules that span files;
+  - decisions and measurements a future change must not undo (History).
+  Keep each entry to the fact and its reason.
+- **Nowhere,** for the obvious: what a reader sees in a minute of reading the code, or what git history already records.
+- **Docstrings,** for what users need. **The skill,** for how to make good charts.
+
+## 7. Development
 
 ```powershell
-uv sync --group dev
+uv sync --group dev --inexact
 .venv\Scripts\python -m pytest tests
 ```
 
-Tests need Node ≥ 22 (for `DecompressionStream('deflate-raw')`) for the tests that run `chart.js`, a Chromium-based browser for the export tests, and anywidget (in the dev group) for the widget tests. Each group is skipped when its tool is missing.
+- **`--inexact` always,** with `uv sync`/`uv add`: the venv holds hand-installed packages that a plain sync would strip.
+- **Tools:** Node ≥ 22 (`DecompressionStream('deflate-raw')`), a Chromium-based browser and anywidget. The tests that need a missing tool are skipped.
+- **Default run (~1 min):** skips `slow` tests.
+  - Run `-m slow` or `-m ""` after changing the skill, `option.pyi`, `_browser.py`, `_cdp.py`, `_export.py` or `_video.py`, and before a release.
+  - A new test is slow only if it needs a browser or tool and another test already covers its area. One real export per feature stays in the default run.
+- **Bug fixes:** every bug fix gets a test that fails without it.
+- **Test helpers:**
+  - `run_js(chart, eval=False)` runs `chart.js` under a strict CSP.
+  - `OptionWarning` is an error in tests.
+- **Build:** `uv build` (backend `uv_build`). Bump the version in `pyproject.toml` with `uv version --bump minor`.
 
-The default run (about a minute) leaves out tests marked `slow`, which took four of its five minutes: rendering every skill example in a browser, pyright over the option stub, all but one video format, the browser's lifecycle and the isolated-dot cases in a browser. Run them with `-m slow`, and everything with `-m ""`, after changing the skill, `option.pyi`, `_browser.py`, `_cdp.py`, `_export.py` or `_video.py`, and before a release. A new test is slow only when it needs a browser or a tool and another test already covers its area; one real export per feature stays in the default run, as the only proof that exporting works. `test_templates_render_with_style_keywords` takes the looks in turn, one per template, so every template and every look renders without running all their pairs.
+## 8. History
 
-`run_js(chart, eval=False)` runs `chart.js` as a strict Content Security Policy would. Every bug fix gets a test that fails without the fix.
+Decisions and measurements that the code doesn't show. Read before undoing something that looks odd.
 
-To build, run `uv build`. The backend is `uv_build`, which packs the source tree as it is. setuptools staged files in `build/` and never deleted stale ones, so a wheel once shipped a deleted package (`templates/`) beside the module that replaced it. `uv_build` needs a static version, so bump it in `pyproject.toml` (`uv version --bump minor`).
+### Chart model
 
-## Commits
+- **Mutable charts:** charts were briefly immutable so that a layout step could rerun after every merge. That was undone because `chart.width = 600` and editing `chart.options` are what notebook users try first, and a shown chart is static HTML anyway.
+- **Bands fitted at draw time:** a per-template layout step came first. It split the options into stored and drawn ones, so `Chart(chart.options)` drew another chart. `_fit_bands` on every draw replaced both.
+  - Decided before the merge, a title added later overlapped the plot.
+  - A grid's own `top`/`bottom` stays, and a list of grids is left alone.
+- **Fixed default size:** charts default to 700 × 500 px, not `"100%"`. A `"100%"` chart exported at the headless page's width (738 px once), and switching between a template and `Chart` changed the width.
+- **`set_defaults` scope:** it holds only drawing settings, never bins or axis types, so a cell means the same in any notebook. Signatures show `None` because a literal default would lie after `set_defaults`. `pixel_ratio="auto"` exists because `None` already means "default".
+- **`with_options` copies:** a chart already shown never changes under its output. It checks only the keys it merges in, so a typo doesn't warn twice.
+- **Maps lifted at draw time:** maps are lifted in `scan` on each draw, not at construction. Lifted at construction, `Chart(chart.options)` held only the map's name and drew nothing.
+  - Lifting skips `data`/`source`.
+  - `scan` doesn't enter a lifted map, so a feature's own `type` or `fontFamily` doesn't count.
+  - SVG maps can't be recognised by type, so they're unsupported.
 
-Format: `[<tag>] <scope>: <one-line description>`, imperative mood, lowercase, no trailing period.
+### Payload and output size
 
-- **tags:** `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `chore`
-- **scope:** the area touched, such as `chart`, `codec`, `export`, `palette`, `templates`, `themes`, `packaging`, or `docs`. Use `core` only when a change truly can't be split.
-- **Example:** `[fix] codec: keep nested objects out of columnar tables`
-- **The description is truly one line.** Add a detail paragraph (`git commit -m "<one line>" -m "<detail>"`) only when it earns its place: the why, a non-obvious behaviour change, or a measured result. Don't restate the diff.
-- **Themed commits:** split work into one commit per theme, such as the codec or the templates, when the files separate easily. If one file mixes themes, commit them together rather than splitting hunks. A change's tests go in the same commit.
-- **Docs ride with their code:** when possible, a change and the docs that describe it (README, AGENTS.md, the skill) land in the same commit, so no commit leaves them disagreeing. Docs that span several changes, or describe none, get a `[docs]` commit of their own.
-- Commit straight to `main`; this project ships through releases, not branches.
+- **Codec numbers:**
+  - 100k timestamps: 4.6 MB as JSON, 170 KB encoded;
+  - 20k-point scatter: 845 KB as JSON, 401 KB encoded, for the same decode time;
+  - GeoJSON, deflate alone: 648 → 351 KB.
+- **Rejected compression:**
+  - zstd came out no smaller and needed a C extension plus fzstd;
+  - plain JSON with any compressor was 1.3–4× larger on tables;
+  - Z85 needed escaping and ran in Python.
+- **Timestamp speed:** a regex over a column took 150 ms per 100k values, and formatting each value 0.4 s. After the C-path rewrite, encoding 100k timestamps went 1.1 → 0.45 s and decoding 345 → 55 ms. `chart.js` formats dates with civil-from-days integer maths (4× faster than `toISOString`).
+- **One-line script:** with compact JSON it took a 3-bar chart's `.ipynb` from 26 to 16.5 KB; each newline costs ~13 bytes in a notebook. A renaming minifier was rejected: about 2.5 KB more per chart, a build step, and unreadable stack traces.
+- **Theme in the payload:** a 3-bar fragment went 15704 → 12223 bytes in light, with similar savings (2.5–3.5 KB) in every notecharts look.
+- **Fonts for exports:** woff2 is requested with a browser User-Agent; Google sends TTF, 9× larger, otherwise. Faces sharing a file are merged. A saved ink page went 4.9 → 1.9 MB. An SVG embeds only the faces and `unicode-range` subsets it uses: 45 KB against 1.5 MB.
+- **`to_plain`:** it converts column by column because per-value conversion of 100k rows took 2 s, and 1M strings went 1.7 → 0.19 s. Polars is supported natively: narwhals made pandas 1.2× slower and timestamps 3× slower.
+
+### Exports
+
+- **Shared browser:** reusing one browser took exports from 2.0 to 0.7 s (2D) and from 2.4 to 1.1 s (3D) on Windows. An inline page (libraries as `data:`) took 8 s per export.
+- **Five stepped frames:** ECharts-GL draws on later frames and loads label textures asynchronously.
+  - `finished` fires before GL draws.
+  - One second of virtual time missed GL's second frame in one export of ten.
+  - `autoRotate` kept the virtual budget busy until it timed out.
+- **One rendering path:** server-side rendering in a JS engine was rejected; it can't do 3D and only estimates font metrics.
+- **No `ResizeObserver` in video:** its first callback ended the entry animation before frame one.
+- **Frames as PNG:** 18 ms each at 740 × 500, about 20 KB.
+  - JPEG re-encodes artifacts; WebP took 73 ms; raw pixels are 75× larger.
+  - Frames stay in memory: ffmpeg's numbered files added 2.4 s to 136 frames, against 0.9 s piped.
+  - A transparent background is filled white, since MP4 has no alpha.
+- **GIF palettes:** a palette per frame was 901 KB and 6.9 s, against 261 KB and 2.0 s for one shared palette. A single pass kept every frame in memory.
+- **Timeline videos:** a timeline plays with `loop: false`, because bar races animate for the whole `playInterval`.
+- **ffmpeg source:** `imageio-ffmpeg` won over PyAV, which would be a second encoding path. Browsers come from `install_browser()`: Chromium has no official PyPI build and needs security updates.
+- **Browser quirks:**
+  - Don't pass `--user-data-dir` (Brave hangs on a new profile). Use `--no-sandbox` only as root.
+  - Since Edge 158, WebView2 ships no `msedge.exe`, and EdgeCore's is a stub, hence the test render.
+  - Under `%USERPROFILE%\AppData` on machines with the Claude desktop app, an inherited AppContainer ACE crashes Chromium's children. That is the machine's problem, so there is no workaround in the code.
+- **Linux libraries:** the headless shell needs about twenty system libraries (from `readelf -d`). Ubuntu 24.04 lacked `libnss3`; Colab lacked ATK, AT-SPI and Xcomposite. Prefer the `t64` package names where apt knows them. `sudo -n`, because a notebook can't answer a password prompt.
+- **Fonts preloaded:** weights 300–800 are preloaded, because canvas text drawn before a weight arrives is never redrawn. A family name with a digit must be quoted (`"'Source Serif 4'"`), or canvas falls back to 10 px sans.
+- **RequireJS:** when `define.amd` exists (classic Jupyter, VS Code), libraries are fetched and run with `define`/`module`/`exports`/`require` hidden. UMD bundles would otherwise register anonymous modules.
+
+### Templates
+
+- **Isolated dots:** ECharts draws every dot of a line or none. A line with isolated points (`_isolated`) shows dots through a `symbol` function returning `'none'` for connected ones.
+  - A custom `showSymbol` hook broke the schema rule.
+  - Size-0 dots misplaced `markPoint`s once stacked.
+- **Histogram:** a `custom` series, since ECharts has none. `normalize=True` divides by bin width when widths differ.
+- **Toolbox:** `saveAsImage`, plus `restore` on bar and line. `magicType` went: it let readers stack rates. The wheel zoom stays, because any inside `dataZoom` blocks page scroll anyway.
+- **Facets:**
+  - Pixel-placed grids printed as unreadable floats and clipped labels.
+  - Per-panel filter transforms saved nothing (23.2 vs 23.0 KB).
+  - `_nice` aims at five ticks; four gave 0–150 for data ending at 110.
+  - Ink left an 80 px gap under its title until the matrix used the legend's `top` when no legend shows.
+  - `(rows, columns)` beat a second keyword.
+  - Stack, `z` and a missing `x` are refused.
+- **Signatures:** `scatter(df, "a", "b", "c")` silently drew 3D, so `z` is keyword-only. `palette=` takes a name or list; its old dict of keywords was guessed by nobody, and `_r` covers reversing.
+- **pandas backend:** `None` counts as not given, `hist_*`/`boxplot_frame` drop values equal to pandas' defaults, and anything unhonoured raises. Defaults follow pandas.
+- **Heatmap scales:** a diverging scale runs through the theme's surface, because RdBu's pale middle glared on dark cards.
+- **Decimals:** they become floats, since Decimal raises when mixed with float.
+- **pandas scalars:** `Period` and `Interval` become text. There is no general `str()` fallback, which would draw a mistake instead of raising.
+- **Fine numpy dates:** `datetime64` finer than µs makes `tolist()` return integers; `_fine_dates` writes the same text pandas would.
+
+### Themes
+
+- **Names:** looks are named for how they look. `"dark"` is notecharts' own, because most people typing it didn't want ECharts' stock dark. Ink was `"paper"` until it was found documented for slides.
+- **Palette:** the light/dark palette's first six colours stay apart under common colour-vision deficiencies (worst pair ΔE 11, Machado 2009). ECharts 6's palette has a slate that vanishes on dark; Viridis-like palettes make neighbours look alike.
+- **Ink:** stays monochrome, three greys ΔE ≥ 25 apart. A hue as second colour read as the point.
+- **What a theme can't do:**
+  - pick a subtype (`legend.type: 'scroll'` is set by `_chart`);
+  - give a shadow its series' colour;
+  - fill only some lines (`line.areaStyle` fills all);
+  - round only some corners (bar radii stay 4 px).
+- **Position defaults:** a theme's `right` doesn't clear ECharts' default `left`. The toolbox once wrapped into the plot. A look that sets one side sets the other (`'auto'`), and a test checks this.
+- **Axis types:** `timeAxis`/`logAxis` copy the category and value axis styles; dates were 2.5:1 contrast on studio.
+- **Look-specific fixes:**
+  - academic's legend sets `borderWidth: 0`, because chips inherited a black outline;
+  - top-legend looks set `nameGap` 8, because axis names read as a second legend row;
+  - sequential scales change lightness in one direction (studio's equal-lightness stops read as categories);
+  - `onZero: false` everywhere.
+
+### Typo warnings and types
+
+- **Cost:** about 0.2 ms per chart, and 7 ms once to load the 110 KB index.
+- **Root aliases:** `baseOption`, `options` and `media[].option` point back at the root.
+- **`color`:** every series gets `color`, which once warned as a near miss of `colorBy`.
+- **Stub size:** classes with identical fields are written once, 29 MB of docs → ~1 MB stub. `Option` is `dict` at runtime, so importing never loads it.
+- **Arguments:** `Chart` takes `Option | dict`, because a dict built first infers as plain `dict`.
+- **Signatures:**
+  - `PaletteName` (185 names) is the one named alias, a `TypeAliasType` at runtime.
+  - `from __future__ import annotations` once turned every annotation into a string in notebooks.
+
+### Packaging
+
+- **Build backend:** setuptools staged files in `build/` and never deleted them, so a wheel once shipped the deleted `templates/` package beside its replacement. `uv_build` packs the tree as it is.
+- **Docstrings:** pandas' decorator-built docstrings drifted, and Pyright can't see text formatted in at import. So every docstring keeps its full text and a script syncs the copies.
