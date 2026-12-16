@@ -21,7 +21,7 @@ from ._typos import check
 from ._video import encode
 from .js import DATA_KEYS, to_json, to_plain
 from .option import Option
-from .themes import THEMES, ThemeName
+from .themes import LOOKS, THEMES, Look, ThemeName, look_of
 
 if TYPE_CHECKING:
     from .widget import ChartWidget
@@ -589,7 +589,7 @@ class Chart:
         """
         theme = THEMES[self.theme] if isinstance(self.theme, str) else self.theme
         name = {'echarts': None, 'echarts-dark': 'dark'}.get(self.theme, 'notecharts') if isinstance(self.theme, str) else 'notecharts'
-        found = scan(_fit_bands(self.options), theme)
+        found = scan(_fit_bands(self.options, look_of(self.theme)), theme)
         options, maps, families = found.options, found.maps, found.fonts
         lines = [f'// ECharts {LIBRARIES["echarts"].split("@")[1].split("/")[0]}.'
                  f' The element needs a size: {self.width} wide, {self.height} high.']
@@ -644,7 +644,7 @@ class Chart:
         """The config and the payload that chart.js's function takes: every output is made from them."""
         source = source or ('cache' if export else 'inline' if _offline() else 'cdn')
         theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
-        found = scan(_fit_bands(self.options), theme)
+        found = scan(_fit_bands(self.options, look_of(self.theme)), theme)
         families = found.fonts
         names = [name for name in LIBRARIES if name != 'echarts-gl' or found.uses_gl]
         config = {
@@ -665,16 +665,26 @@ class Chart:
         return _fragment(*self._bundle(export, source), self.width, self.height)
 
 
-def _fit_bands(options: dict) -> dict:
-    """*options* with the bands the look keeps for a missing title or legend given back to a single grid's
-    plot. A top or bottom the grid sets itself stays; several grids, or none of the axes, are left alone.
-    ECharts shows a title or legend that is given unless it says show: False."""
+def _fit_bands(options: dict, look: Look = LOOKS['light']) -> dict:
+    """*options* with the bands around the plot fitted to what the chart shows, in *look*'s sizes: the theme
+    holds a one-line title's and a legend's, so a missing title or legend gives its band back and a
+    subtitle takes one. A legend above the plot moves with the title; a single grid's top and bottom
+    follow. A position the options give stays, and several grids are left alone. ECharts shows a title or
+    legend that is given unless it says show: False."""
+    titles, legend, key = options.get('title'), options.get('legend'), _shown(options.get('visualMap'))
+    subtitle = any(isinstance(t, dict) and t.get('show', True) and t.get('subtext')
+                   for t in (titles if isinstance(titles, list) else [titles]))
+    # A look with its legend above puts a visualMap's key beside the title, in the title's band.
+    fitted, full = look.bands(_shown(titles) or key and look.above, subtitle, _shown(legend)), look.bands()
+    if (look.above and isinstance(legend, dict) and fitted['legend'] != full['legend']
+            and not {'top', 'bottom'} & legend.keys()):
+        options = {**options, 'legend': legend | {'top': fitted['legend']}}
     grid = options.get('grid') or {}
     if 'xAxis' not in options or isinstance(grid, list):
         return options
-    bands = ({} if _shown(options.get('title')) else {'top': 40}) | (
-        {'bottom': 80} if 'visualMap' in options else {} if _shown(options.get('legend')) else {'bottom': 24})
-    bands = {k: v for k, v in bands.items() if k not in grid}
+    if key and not look.above:
+        fitted['bottom'] = 80
+    bands = {k: fitted[k] for k in ('top', 'bottom') if fitted[k] != full[k] and k not in grid}
     return {**options, 'grid': grid | bands} if bands else options
 
 

@@ -420,11 +420,12 @@ def test_a_look_builds_its_theme_and_a_theme_object_gets_a_look_from_its_keys():
     for name, look in LOOKS.items():
         built = look.theme()
         assert {k: v for k, v in THEMES[name].items() if k not in ('timeAxis', 'logAxis')} == built
-        assert (built['backgroundColor'], built['color'], built['grid']['top']) == (look.surface, look.colors, look.top)
+        assert (built['backgroundColor'], built['color'], built['grid']['top']) == (look.surface, look.colors, look.bands()['top'])
         assert look_of(name) is look
-    assert look_of('studio').legend == 80 and look_of('light').legend is None
+        assert look_of(theme(name)).bands() == look.bands()  # a theme object keeps its look's bands
+    assert look_of('studio').above and not look_of('light').above
     adjusted = look_of(theme('editorial', {'grid': {'top': 90}, 'legend': {'top': 'top'}, 'backgroundColor': '#010203'}))
-    assert (adjusted.top, adjusted.bottom, adjusted.legend, adjusted.surface) == (90, 48, None, '#010203')
+    assert (adjusted.bands()['top'], adjusted.bands()['bottom'], adjusted.above, adjusted.surface) == (90, 28, False, '#010203')
     assert look_of('echarts-dark') == look_of({}) == look_of('light')
 
 
