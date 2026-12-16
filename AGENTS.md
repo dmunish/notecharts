@@ -51,7 +51,7 @@ notecharts/
   _typos.py          OptionWarning
   palette/           palette/gradient (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md, references/ (patterns, looks, features, recipes, api), evals/
-scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_logo.py (assets/logo.svg);
+scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_logo.py (assets/logo.svg); make_gallery.py (assets/gallery/);
                      payload.py (benchmark: codec vs JSON, deflate, zstd) with decode.js
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
 examples/            notebooks for the README gallery
