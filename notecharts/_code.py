@@ -31,10 +31,15 @@ class Code(str):
         return f'```{self.language}\n{self}\n```'
 
 
+def _is_table(key: str, parent: dict) -> bool:
+    """Whether *key* holds the data of a dataset, series or axis, which can run to thousands of rows. Other
+    lists called ``data``, such as a matrix's headers and labels or a legend's names, are options and stay whole."""
+    return key == 'source' or (key == 'data' and 'type' in parent)
+
+
 def source(value: Any, python: bool, indent: int = 0, key: str | None = None, rows: int | None = None) -> str:
     """*value* written as a Python or JavaScript literal, broken over lines when it is too long for
-    one. With *rows*, a table under ``data`` or ``source`` shows that many rows and says how many
-    more there are."""
+    one. With *rows*, a table (see ``_is_table``) shows that many rows and says how many more there are."""
     if isinstance(value, JS):
         return f'nc.JS({json.dumps(value.js, ensure_ascii=False)})' if python else value.js
     if value is None or isinstance(value, bool):
@@ -42,7 +47,8 @@ def source(value: Any, python: bool, indent: int = 0, key: str | None = None, ro
     if isinstance(value, (int, float, str)):
         return json.dumps(value, ensure_ascii=False)
     if isinstance(value, dict):
-        items = [f'{_key(k, python)}: {source(v, python, indent + 4, k, rows)}' for k, v in value.items()]
+        items = [f'{_key(k, python)}: {source(v, python, indent + 4, k if _is_table(k, value) else None, rows)}'
+                 for k, v in value.items()]
         brackets, hidden = '{}', 0
     else:
         hidden = len(value) - rows if rows is not None and key in ('data', 'source') and len(value) > rows + 1 else 0
