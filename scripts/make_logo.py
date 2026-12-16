@@ -17,8 +17,8 @@ from pathlib import Path
 from notecharts import _cdp
 from notecharts._browser import find_browser
 
-PALETTE = ["#08a199", "#006567", "#6ad7c3", "#d2fc42"]  # jade 500, 700, 300; lime 100
-WEIGHTS = [0.34, 0.30, 0.22, 0.14]
+PALETTE = ["#14969a", "#026582", "#54b6a1", "#90d4a3", "#d1f0a9", "#01758d"]  # BluYl 600, 900; veins 400, 200, 50, 800
+WEIGHTS = [0.26, 0.22, 0.16, 0.13, 0.10, 0.13]
 SEED = 7
 SECONDS = 60  # one width of drift
 SWAY = 24  # px up and down, over a quarter of the drift
