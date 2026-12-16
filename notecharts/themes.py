@@ -21,10 +21,11 @@ _COLORS = ['#4766e5', '#f0a02b', '#14a89a', '#e8506b', '#9d6bd8',
 
 
 def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent: str) -> dict:
-    """The toolbox, zoom slider and gauge in a look's own greys: muted at rest and *text* on hover or
-    for the gauge's value, with *accent* only for the selected range. Left out, ECharts draws them in
-    its own blue and dark grey, which vanishes on a dark surface."""
+    """The toolbox, zoom slider, gauge and matrix in a look's own greys: muted at rest and *text* on hover or
+    for the gauge's value and the matrix's labels, with *accent* only for the selected range. Left out,
+    ECharts draws them in its own blue and dark grey, which vanishes on a dark surface."""
     tint = palette([accent], 1, alpha=0.12)[0]
+    label = {'fontSize': 13, 'fontWeight': 500, 'color': text}
     return {
         'toolbox': {'iconStyle': {'borderColor': muted}, 'emphasis': {'iconStyle': {'borderColor': text}},
                     'feature': {'saveAsImage': {'pixelRatio': 2}}},  # fills in, never adds, the button
@@ -38,6 +39,9 @@ def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent
         'gauge': {'axisLine': {'lineStyle': {'color': [[1, grid]]}}, 'splitLine': {'lineStyle': {'color': muted}},
                   'axisTick': {'lineStyle': {'color': muted}}, 'axisLabel': {'color': muted},
                   'title': {'color': muted}, 'detail': {'color': text}},
+        'matrix': {'x': {'label': label, 'itemStyle': {'borderWidth': 0}, 'dividerLineStyle': {'color': rule}},
+                   'y': {'label': label, 'itemStyle': {'borderWidth': 0}, 'dividerLineStyle': {'color': rule}},
+                   'body': {'label': label, 'itemStyle': {'borderWidth': 0}}, 'backgroundStyle': {'borderWidth': 0}},
     }
 
 

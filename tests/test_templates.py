@@ -649,3 +649,76 @@ def test_histogram_normalizes_to_shares_or_to_a_density_on_unequal_bins():
     assert [r[2] for r in shares] == [0.5, 0.5]
     density = histogram(x=[0, 1, 2, 9], bins=[0, 2, 10], normalize=True).options['series'][0]['data']
     assert [r[2] for r in density] == [0.5 / 2, 0.5 / 8]  # areas are the shares
+
+
+SPLIT = pd.DataFrame({'week': [1, 2, 3, 4] * 3, 'units': [4, 6, 5, 9, 2, 3, 7, 1, 8, 8, 2, 6],
+                      'region': ['n'] * 4 + ['s'] * 4 + ['e'] * 4, 'kind': ['a', 'b'] * 6})
+
+
+def test_facet_lays_panels_out_in_matrix_cells_on_shared_axes():
+    options = line(SPLIT, x='week', y='units', facet='region', title='T').options
+    assert [g['coord'] for g in options['grid']] == [[0, 0], [1, 0], [2, 0]]
+    assert all(g['coordinateSystem'] == 'matrix' for g in options['grid'])
+    assert options['matrix']['body']['data'] == [{'coord': [i, 0], 'value': v} for i, v in enumerate('nse')]
+    assert [a['gridIndex'] for a in options['xAxis']] == [0, 1, 2]
+    assert {(a['min'], a['max'], a['interval']) for a in options['yAxis']} == {(0, 10, 5)}   # one scale, from all the rows
+    assert {(a['min'], a['max']) for a in options['xAxis']} == {(1, 4)}
+    assert [(s['xAxisIndex'], s['yAxisIndex'], s['datasetIndex']) for s in options['series']] == [(i, i, i) for i in range(3)]
+    assert [len(d['source']) for d in options['dataset']] == [4, 4, 4]
+    assert {s['name'] for s in options['series']} == {'units'} and options['legend']['show'] is False
+    assert options['dataZoom']['xAxisIndex'] == [0, 1, 2]
+
+
+def test_facet_takes_group_and_names_categories_once_for_every_panel():
+    options = bar(SPLIT, x='week', y='units', facet='region').options
+    assert all(a['data'] == [1, 2, 3, 4] for a in options['xAxis'])
+    grouped = line(SPLIT, x='week', y='units', group='kind', facet='region').options
+    assert [s['name'] for s in grouped['series']] == ['a', 'b'] * 3 and grouped['legend']['show'] is True
+    assert grouped['matrix']['bottom'] > bar(SPLIT, x='week', y='units', facet='region').options['matrix']['bottom']
+
+
+def test_facet_wraps_panels_and_scatter_shares_both_axes():
+    many = pd.DataFrame({'a': range(10), 'b': range(10), 'f': list('abcde') * 2})
+    matrix = scatter(many, x='a', y='b', facet='f').options['matrix']
+    assert (matrix['x']['length'], matrix['y']['length']) == (3, 2)
+    options = scatter(many, x='a', y='b', facet='f').options
+    assert len({(a['min'], a['max']) for a in options['xAxis']}) == 1 and len({(a['min'], a['max']) for a in options['yAxis']}) == 1
+    flat = bar(SPLIT, x='week', y='units', facet='region', horizontal=True).options
+    assert flat['dataZoom']['yAxisIndex'] == [0, 1, 2] and flat['xAxis'][0]['max'] == 10 and flat['yAxis'][0]['inverse']
+
+
+def test_facet_works_on_polars_and_dicts_and_date_axes():
+    dated = SPLIT.assign(week=pd.date_range('2025-01-01', periods=4).tolist() * 3)
+    for data in (pl.DataFrame(SPLIT.to_dict('list')), SPLIT.to_dict('list')):
+        assert line(data, x='week', y='units', facet='region').options['matrix']['body']['data'][1]['value'] == 's'
+    axis = line(dated, x='week', y='units', facet='region').options['xAxis'][0]
+    assert (axis['type'], axis['min'], axis['max']) == ('time', '2025-01-01T00:00:00', '2025-01-04T00:00:00')
+
+
+def test_facet_refuses_what_it_cannot_split_or_share():
+    with pytest.raises(TypeError, match='needs data'):
+        line(x=[1, 2], y=[1, 2], facet='f')
+    with pytest.raises(TypeError, match='needs x'):
+        line(SPLIT, y='units', facet='region')
+    with pytest.raises(ValueError, match='no column'):
+        line(SPLIT, x='week', y='units', facet='nope')
+    with pytest.raises(ValueError, match="can't stack"):
+        bar(SPLIT, x='week', y='units', facet='region', stack=True)
+    with pytest.raises(ValueError, match="can't take z"):
+        scatter(SPLIT, x='week', y='units', z='units', facet='region')
+
+
+def test_facet_keeps_the_original_and_reads_back_as_code():
+    before = SPLIT.copy()
+    chart = bar(SPLIT, x='week', y='units', facet='region')
+    assert SPLIT.equals(before)
+    namespace = {}
+    exec(chart.to_python(data=True), namespace)
+    exec('drawn = ' + chart.to_python(data=True).split('\n\n', 1)[1], namespace)
+    assert to_js(namespace['drawn'].options) == to_js(chart.options)
+    assert chart.to_python().count('"coordinateSystem": "matrix"') == 3 and '# ...' not in chart.to_python()
+
+
+def test_facet_renders_in_a_browser():
+    image = line(SPLIT, x='week', y='units', facet='region', title='T').to_image('png')
+    assert image[:4] == b'\x89PNG'

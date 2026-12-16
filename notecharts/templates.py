@@ -4,6 +4,7 @@ and radar. Each builds ordinary ECharts options, which chart.options shows, to r
 import bisect
 import datetime
 import decimal
+import math
 import numbers
 from typing import Any, Literal
 
@@ -28,8 +29,8 @@ _NUMBER = JS("function (v) { return v == null ? '' : (Math.round(v * 100) / 100 
 
 
 def bar(
-    data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, stack: bool = False,
-    horizontal: bool = False,
+    data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, facet: Any = None,
+    stack: bool = False, horizontal: bool = False,
     title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
@@ -56,6 +57,12 @@ def bar(
         group: A column whose values split the data into one series each, named after the
             value: one per region, run or species. Use it when one column says which series a
             row belongs to.
+        facet: A column whose values split the data into small multiples: one panel for each,
+            titled with it, in one chart. Use it to see whether a pattern holds across regions,
+            runs or species, which one crowded chart hides. The panels share their axes, so
+            they compare, and one legend serves them all. It needs data and x, and combines
+            with group=, which then draws a series per group in every panel. By default,
+            none.
         stack: Pile the series on top of each other, so each bar's height is the category's
             total.
         horizontal: Lay the bars sideways, first category at the top, which leaves room for
@@ -130,16 +137,22 @@ def bar(
         >>> tips = pd.DataFrame({"day": ["Mon", "Mon", "Tue"], "tip": [5, 3, 2]})
         >>> bar(tips.groupby("day", as_index=False)["tip"].sum(), x="day", y="tip")
 
+        One panel per team, on the same scale:
+
+        >>> teams = pd.DataFrame({"quarter": ["Q1", "Q2", "Q3"] * 2, "sales": [4, 6, 5, 2, 3, 7],
+        ...                       "team": ["red"] * 3 + ["blue"] * 3})
+        >>> bar(teams, x="quarter", y="sales", facet="team")
+
     See Also:
         line: the same data as lines, for change over time.
         histogram: bars of how one variable is distributed, binned for you.
         Chart: the ECharts options written by hand.
     """
-    return _cartesian('bar', data, x, y, group, _style(locals()), stack=stack, horizontal=horizontal)
+    return _cartesian('bar', data, x, y, group, _style(locals()), stack=stack, horizontal=horizontal, facet=facet)
 
 
 def line(
-    data: Any = None, x: Any = None, y: Any = None, *, group: Any = None,
+    data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, facet: Any = None,
     title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
@@ -169,6 +182,12 @@ def line(
         group: A column whose values split the data into one series each, named after the
             value: one per region, run or species. Use it when one column says which series a
             row belongs to.
+        facet: A column whose values split the data into small multiples: one panel for each,
+            titled with it, in one chart. Use it to see whether a pattern holds across regions,
+            runs or species, which one crowded chart hides. The panels share their axes, so
+            they compare, and one legend serves them all. It needs data and x, and combines
+            with group=, which then draws a series per group in every panel. By default,
+            none.
         title: Text above the chart. Without one, the chart moves up into its space.
         palette: The series colours: a palette name, sampled to one colour per series, or a
             list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
@@ -234,16 +253,22 @@ def line(
         >>> line(prices.set_index("date")["close"])
         >>> line([0.9, 0.5, 0.35, 0.3])
 
+        One panel per region, on the same scale:
+
+        >>> sales = pd.DataFrame({"week": [1, 2, 3] * 2, "units": [4, 6, 5, 2, 3, 7],
+        ...                       "region": ["north"] * 3 + ["south"] * 3})
+        >>> line(sales, x="week", y="units", facet="region")
+
     See Also:
         bar: the same data as bars, to compare categories.
         scatter: points, for two variables without an order.
         Chart: the ECharts options written by hand.
     """
-    return _cartesian('line', data, x, y, group, _style(locals()))
+    return _cartesian('line', data, x, y, group, _style(locals()), facet=facet)
 
 
 def scatter(
-    data: Any = None, x: Any = None, y: Any = None, *, z: Any = None, group: Any = None,
+    data: Any = None, x: Any = None, y: Any = None, *, z: Any = None, group: Any = None, facet: Any = None,
     title: str | None = None, palette: PaletteName | str | list[str] | None = None,
     options: Option | dict[str, Any] | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
@@ -265,6 +290,12 @@ def scatter(
         group: A column whose values split the data into one series each, named after the
             value: one per region, run or species. Use it when one column says which series a
             row belongs to.
+        facet: A column whose values split the data into small multiples: one panel for each,
+            titled with it, in one chart. Use it to see whether a pattern holds across regions,
+            runs or species, which one crowded chart hides. The panels share their axes, so
+            they compare, and one legend serves them all. It needs data and x, and combines
+            with group=, which then draws a series per group in every panel. By default,
+            none.
         title: Text above the chart. Without one, the chart moves up into its space.
         palette: The series colours: a palette name, sampled to one colour per series, or a
             list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
@@ -320,12 +351,29 @@ def scatter(
 
         >>> scatter(x=[1, 2, 3, 4], y=[2, 1, 4, 3], z=[3, 4, 1, 2])
 
+        One panel per species, on the same axes:
+
+        >>> birds = pd.DataFrame({"bill": [39, 41, 47, 49, 38, 50], "mass": [3700, 3900, 5100, 5300, 3600, 5200],
+        ...                       "species": ["Adelie", "Adelie", "Gentoo", "Gentoo", "Adelie", "Gentoo"]})
+        >>> scatter(birds, x="bill", y="mass", facet="species")
+
     See Also:
         line: for y that changes along an ordered x.
         Chart: the ECharts options written by hand.
     """
     style = _style(locals())
     _require('scatter', x=x, y=y)
+    if facet is not None:
+        if z is not None:
+            raise ValueError('facet= draws 2D panels, so it can\'t take z.')
+        _require_table('scatter', data, x, facet)
+        return _facet(lambda panel: _scatter_base(panel, x, y, z, group), data, facet, x, [y], style, False)
+    base = _scatter_base(data, x, y, z, group)
+    return _chart(base, len(base['series']), style)
+
+
+def _scatter_base(data: Any, x: Any, y: Any, z: Any, group: Any) -> dict:
+    """The options of a scatter chart, before the shared keywords."""
     columns = _columns(data, {'x': x, 'y': y, 'z': z, 'group': group})
     groups = columns.pop('group', None)
     points: dict[str | None, list] = {}
@@ -337,8 +385,7 @@ def scatter(
         base = {'xAxis': {'scale': True}, 'yAxis': {'scale': True}}
     else:
         base = {'grid3D': {}, 'xAxis3D': {}, 'yAxis3D': {}, 'zAxis3D': {}}
-    return _chart({**base, 'tooltip': {}, 'legend': {'show': len(series) > 1}, 'toolbox': _TOOLBOX,
-                   'series': series}, len(series), style)
+    return {**base, 'tooltip': {}, 'legend': {'show': len(series) > 1}, 'toolbox': _TOOLBOX, 'series': series}
 
 
 def histogram(
@@ -926,12 +973,26 @@ def _style(arguments: dict[str, Any]) -> dict[str, Any]:
 
 
 def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str, Any],
-               stack: bool = False, horizontal: bool = False) -> Chart:
+               stack: bool = False, horizontal: bool = False, facet: Any = None) -> Chart:
+    data, y = _values(data, y)
+    _require(kind, y=y)
+    if facet is not None:
+        if stack:
+            raise ValueError('facet= can\'t stack: the panels share one scale, which stacked totals would set.')
+        _require_table(kind, data, x, facet)
+        ys = [y] if group is not None else list(_series(data, y).values())
+        return _facet(lambda panel: _cartesian_base(kind, panel, x, y, group, style, stack, horizontal),
+                      data, facet, x, ys, style, horizontal)
+    base = _cartesian_base(kind, data, x, y, group, style, stack, horizontal)
+    return _chart(base, len(base['series']), style)
+
+
+def _cartesian_base(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str, Any],
+                    stack: bool, horizontal: bool) -> dict:
+    """The options of a bar or line chart, before the shared keywords."""
     def flip(a, b):  # horizontal charts put categories on the y axis
         return (b, a) if horizontal else (a, b)
 
-    data, y = _values(data, y)
-    _require(kind, y=y)
     refs = _series(data, y) if group is None else {'y': y}
     ys = {name: _resolve(data, ref) for name, ref in refs.items()}
     xs = _resolve(data, x) if x is not None else _index([data, *ys.values()])
@@ -965,7 +1026,7 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
     if axis['type'] == 'value':  # x values such as years or epochs: no zero baseline, no thousands separator
         axis |= {'scale': True, 'axisLabel': {'formatter': JS('function (v) { return String(v); }')},
                  'axisPointer': {'label': {'formatter': JS('function (p) { return String(p.value); }')}}}
-    return _chart({
+    return {
         **source,
         **({'xAxis': {}, 'yAxis': axis | {'inverse': True}} if horizontal else {'xAxis': axis, 'yAxis': {}}),
         'tooltip': {'trigger': 'axis'} | ({'axisPointer': {'type': 'shadow'}} if kind == 'bar' else {}),
@@ -973,7 +1034,7 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
         'dataZoom': {'type': 'inside', **({'yAxisIndex': 0} if horizontal else {})},
         'toolbox': merge(_TOOLBOX, {'feature': {'restore': {}}}),  # the way back from a zoom
         'series': [{'type': kind, **s} | ({'stack': 'total'} if stack else {}) for s in series],
-    }, len(series), style)
+    }
 
 
 def _isolated(xs: list, ys: list) -> list[int]:
@@ -1051,6 +1112,101 @@ def _bands(own: frozenset | None) -> Any:
         grid |= {k: v for k, v in bands.items() if k not in mine}
         return {**{k: v for k, v in options.items() if k != 'grid'}, **({'grid': grid} if grid else {})}, _bands(mine)
     return fit
+
+
+def _require_table(template: str, data: Any, x: Any, facet: Any) -> None:
+    """Raise when facet= can't split *data*: it needs columns to take the panels' rows from."""
+    if not (hasattr(data, 'columns') or isinstance(data, dict)):
+        raise TypeError(f'{template}() with facet= needs data, a DataFrame or a dict of columns, to split into panels.')
+    if x is None or not _names_column(data, x):
+        raise TypeError(f'{template}() with facet= needs x, the name of a column in data.')
+    if not _names_column(data, facet):
+        raise ValueError('facet= is the name of a column in data: each of its values gets a panel.')
+
+
+def _take(data: Any, rows: list[int]) -> Any:
+    """The rows at positions *rows* of a DataFrame or a dict of columns."""
+    if hasattr(data, 'iloc'):
+        return data.iloc[rows]
+    if hasattr(data, 'columns'):  # polars
+        return data[rows]
+    return {name: [list(column)[i] for i in rows] for name, column in data.items()}
+
+
+def _nice(low: float, high: float, scale: bool) -> tuple[float, float, float]:
+    """Round bounds and a tick step about four ticks apart that hold [low, high], and zero unless *scale*."""
+    if not scale:
+        low, high = min(low, 0), max(high, 0)
+    if low == high:
+        high = low + 1
+    raw = (high - low) / 4
+    unit = 10 ** math.floor(math.log10(raw))
+    step = unit * next(m for m in (1, 2, 5, 10) if raw / unit <= m)
+
+    def tidy(v: float) -> float:
+        v = round(v, 10)
+        return int(v) if v == int(v) else v
+    return tidy(math.floor(low / step) * step), tidy(math.ceil(high / step) * step), tidy(step)
+
+
+def _shared(axis: dict, columns: list[list]) -> dict:
+    """The keys that make an axis the same in every panel, from all the *columns* it draws."""
+    values = [v for column in columns for v in column if v is not None]
+    kind = axis.get('type', 'value')
+    if kind == 'category':
+        return {'data': _unique(values)}
+    if kind == 'time':
+        return {'min': min(values), 'max': max(values), 'splitNumber': 3} if values else {}
+    numbers_ = [v for v in values if _is_number(v)]
+    if not numbers_:
+        return {}
+    low, high, step = _nice(min(numbers_), max(numbers_), bool(axis.get('scale')))
+    return {'min': low, 'max': high, 'interval': step}
+
+
+def _facet(build: Any, data: Any, facet: Any, x: Any, ys: list, style: dict[str, Any], horizontal: bool) -> Chart:
+    """Small multiples: *build* makes the options of one panel from that panel's rows, and the panels go
+    into the cells of one matrix, in the order the *facet* column first has its values. They share their
+    axes (scales, categories), so panels compare, and one legend."""
+    keys = to_plain(_resolve(data, facet))
+    rows: dict[Any, list[int]] = {}
+    for i, key in enumerate(keys):
+        rows.setdefault(key, []).append(i)
+    panels = [build(_take(data, positions)) for positions in rows.values()]
+    n = len(panels)
+    columns, fallback = (n if n <= 3 else math.ceil(math.sqrt(n))), _name(data, ys[0]) or 'y'
+    first = panels[0]
+    sides = {'xAxis': ys if horizontal else [x], 'yAxis': [x] if horizontal else ys}
+    shared = {side: _shared(first[side], [to_plain(_resolve(data, ref)) for ref in refs]) for side, refs in sides.items()}
+    series = [[{**s, 'name': s.get('name', fallback)} for s in panel['series']] for panel in panels]
+    names = _unique(s['name'] for panel in series for s in panel)
+    theme = _default('theme', style['theme'])
+    theme = THEMES.get(theme, {}) if isinstance(theme, str) else theme
+    bands = (theme.get('grid') if isinstance(theme, dict) else None) or {}
+    legend = len(names) > 1
+    zoom = 'yAxisIndex' if horizontal else 'xAxisIndex'
+    base = {
+        **({'dataset': [panel['dataset'] for panel in panels]} if 'dataset' in first else {}),
+        'matrix': {
+            'top': bands.get('top', 72) if style['title'] is not None else 40,
+            'bottom': bands.get('bottom', 56) if legend else 8,
+            'left': bands.get('left', 24), 'right': bands.get('right', 24),
+            'x': {'show': False, 'length': columns}, 'y': {'show': False, 'length': math.ceil(n / columns)},
+            'body': {'data': [{'coord': [i % columns, i // columns], 'value': str(key)} for i, key in enumerate(rows)],
+                     'label': {'position': 'insideTopLeft'}},
+        },
+        'grid': [{'coordinateSystem': 'matrix', 'coord': [i % columns, i // columns], 'top': 28, 'bottom': 24}
+                 for i in range(n)],
+        **{side: [panel[side] | shared[side] | {'gridIndex': i} for i, panel in enumerate(panels)]
+           for side in ('xAxis', 'yAxis')},
+        'tooltip': first['tooltip'],
+        'legend': {'show': legend},
+        **({'dataZoom': first['dataZoom'] | {zoom: list(range(n))}} if 'dataZoom' in first else {}),
+        'toolbox': first['toolbox'],
+        'series': [s | {'xAxisIndex': i, 'yAxisIndex': i} | ({'datasetIndex': i} if 'dataset' in first else {})
+                   for i, panel in enumerate(series) for s in panel],
+    }
+    return _chart(base, len(names), style)
 
 
 def _colors(spec: Any, n: int) -> list[str]:

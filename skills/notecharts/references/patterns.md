@@ -526,7 +526,7 @@ Chart({
 ### Show each one on its own
 
 **Every line matters → each gets a panel.** Small multiples trade one tangle for several clean charts on one scale. The others drawn faintly in each panel keep the comparison.
-**When:** roughly 5–20 series whose shapes all matter.
+**When:** roughly 5–20 series whose shapes all matter. For plain panels without the faint others, `facet=` on `line`, `bar` or `scatter` draws one per value of a column, on shared axes: `line(df, x="date", y="sales", facet="region")`.
 
 ```python
 # Not this: the same eight lines, all in colour (see above). But this:
