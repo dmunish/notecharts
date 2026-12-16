@@ -14,6 +14,7 @@ notecharts renders Apache ECharts in Jupyter, VS Code and Colab. You write EChar
 **Goals, in order of how often they decide a change:**
 
 - an API that is thin and unsurprising;
+- a carefully designed look: modern, high quality and deliberate in every detail, never a library default left as it came;
 - small, clean code;
 - fast rendering and small outputs;
 - docs good enough that nobody needs to read the code.
@@ -263,6 +264,7 @@ A candidate counts only if it starts headless and renders a test page, checked o
   - every template accepts data the same way;
   - positional arguments only for `data` and what every call has (`x`, `y`; `names`, `values`).
 - **Templates stay few:** add one only when turning a DataFrame into options is the hard part. Prefer a keyword on an existing one. Never aggregate silently: raise and show the `groupby`.
+- **Design is a feature:** every chart should look designed, not defaulted. Each look decides its type, colour, spacing, axes and furniture (toolbox, zoom, tooltips) on purpose. A new component or template isn't done until it looks right in every look, light and dark, checked by rendering it.
 - **Looks live in themes,** never in template code. A template adds only what a theme can't: dataset, encodings, axis types, tooltip triggers, toolbox.
 - **Form before theme:** the skill teaches changing a chart's form, not recolouring a dashboard. Keep the recipes varied.
 
