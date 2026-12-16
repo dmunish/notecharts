@@ -328,7 +328,7 @@ uv sync --group dev --inexact
 - **`--inexact` always,** with `uv sync`/`uv add`: the venv holds hand-installed packages that a plain sync would strip.
 - **Tools:** Node ≥ 22 (`DecompressionStream('deflate-raw')`), a Chromium-based browser and anywidget. The tests that need a missing tool are skipped.
 - **Default run (~1 min):** skips `slow` tests.
-  - Iterate with the default run, then run `-m slow` (~4 min) once at the end of every change, before committing.
+  - Run `-m slow` or `-m ""` after changing the skill, `option.pyi`, `_browser.py`, `_cdp.py`, `_export.py` or `_video.py`, and before a release.
   - A new test is slow only if it needs a browser or tool and another test already covers its area. One real export per feature stays in the default run.
 - **Bug fixes:** every bug fix gets a test that fails without it.
 - **Test helpers:**
