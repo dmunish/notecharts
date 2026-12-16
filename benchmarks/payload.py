@@ -4,7 +4,7 @@
 
 Each dataset is loaded as a pandas user would and drawn from a ``dataset``. Sizes are what the page
 holds: the JSON itself, or base64 for the binary methods. Encoding is timed in Python, decoding in
-Node with chart.js's own decoder (Node ≥ 22.15 for zstd); every method must give back the same tree
+Node with the decoder in _codec.js (Node ≥ 22.15 for zstd); every method must give back the same tree
 as plain JSON. The NYC tables (35 MB) are downloaded once into the notecharts cache folder.
 """
 
@@ -141,7 +141,7 @@ def main() -> None:
         manifest = Path(folder) / 'manifest.json'
         manifest.write_text(json.dumps(jobs), encoding='utf-8')
         decoded = subprocess.run(['node', str(Path(__file__).with_name('decode.js')), str(manifest),
-                                  str(Path(chart_module.__file__).with_name('chart.js'))],
+                                  str(Path(_codec.__file__).with_name('_codec.js'))],
                                  capture_output=True, text=True, encoding='utf-8', check=True).stdout
     for job, ms in zip(jobs, json.loads(decoded)):
         results[job['label'], job['method']]['decode'] = ms

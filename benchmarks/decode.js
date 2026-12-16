@@ -1,12 +1,12 @@
-// Times decoding each payload with chart.js's own decoder, and fails if a method gives back a
-// different tree than plain JSON. Arguments: the manifest payload.py writes, and chart.js.
+// Times decoding each payload with notecharts' own decoder, and fails if a method gives back a
+// different tree than plain JSON. Arguments: the manifest payload.py writes, and _codec.js.
 const fs = require('fs');
 const zlib = require('zlib');
-const [manifestPath, chartPath] = process.argv.slice(2);
+const [manifestPath, codecPath] = process.argv.slice(2);
 
-const source = fs.readFileSync(chartPath, 'utf8');
+const source = fs.readFileSync(codecPath, 'utf8');
 const start = source.indexOf('const utf8'), end = source.indexOf('async function decode');
-if (start < 0 || end < 0) throw new Error('chart.js no longer has the decoder this benchmark expects');
+if (start < 0 || end < 0) throw new Error('_codec.js no longer has the decoder this benchmark expects');
 const { fromBase64, reader, readTable, restoreTables, utf8 } = new Function(
     source.slice(start, end) + 'return { fromBase64, reader, readTable, restoreTables, utf8 };')();
 

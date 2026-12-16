@@ -173,6 +173,12 @@ def test_a_fragment_is_one_compact_line(run_js):
     assert run_js(chart)['options'] == chart.options  # a comment left at a line's end would swallow the rest
 
 
+def test_the_script_is_chart_js_with_the_decoder_of_codec_js_built_in():
+    from notecharts._html import SCRIPT
+    assert SCRIPT.startswith('function notecharts(config, payload) {') and SCRIPT.index('async function decode') < SCRIPT.index('function load(')
+    assert '\n' not in SCRIPT and '// include' not in SCRIPT and '//  ' not in SCRIPT
+
+
 def test_strings_cannot_close_the_script_tag(run_js):
     options = {'title': {'text': '</script><script>alert(1)</script> & <b>'}}
     chart = Chart(options)
