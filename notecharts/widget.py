@@ -10,7 +10,8 @@ except ImportError as error:
     raise ImportError('Chart.widget() needs anywidget: pip install "notecharts[widget]"') from error
 import traitlets
 
-from .chart import _SCRIPT, Chart
+from ._html import SCRIPT
+from .chart import Chart
 
 _RENDER = """
 export default {
@@ -60,7 +61,7 @@ class ChartWidget(anywidget.AnyWidget):
         >>> w.clicked
     """
 
-    _esm = _SCRIPT + _RENDER
+    _esm = SCRIPT + _RENDER
     config = traitlets.Dict().tag(sync=True)
     payload = traitlets.Unicode().tag(sync=True)
     width = traitlets.Unicode().tag(sync=True)
@@ -134,5 +135,5 @@ class ChartWidget(anywidget.AnyWidget):
         self.chart = chart
         with self.hold_sync():
             self.width, self.height = chart.width, chart.height
-            self.config, payload = chart._arguments()
+            self.config, payload = chart.bundle()
             self.payload = json.loads(payload)  # the string itself, not a JS literal
