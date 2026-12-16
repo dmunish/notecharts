@@ -44,16 +44,18 @@ export default {
 
 
 class ChartWidget(anywidget.AnyWidget):
-    """A live chart that Python can redraw and read clicks from, made by Chart.widget().
+    """A chart made by Chart.widget() that Python can redraw and read clicks from.
 
-    Show it as a cell's last expression. It is drawn by the running kernel, so a notebook
-    reopened without running it, or exported to HTML, shows no chart there.
+    Show it as a cell's last expression. The running kernel draws it, so a
+    notebook reopened without running it, or exported to HTML, shows no
+    chart there.
 
     Attributes:
         chart: The Chart shown now.
-        clicked: The last item clicked, or None: a dict of seriesIndex, seriesName (None for a
-            series without a name), name, dataIndex and value. To act on every click, the
-            same item twice included, use on_click().
+        clicked: The last item clicked, or None: a dict of seriesIndex,
+            seriesName (None for a series without a name), name, dataIndex
+            and value. To act on every click, the same item twice included,
+            use on_click().
 
     Examples:
         >>> w = line(x=[1, 2, 3], y=[3, 1, 2]).widget()
@@ -79,13 +81,15 @@ class ChartWidget(anywidget.AnyWidget):
     def on_click(self, callback: Callable[[dict], Any], remove: bool = False) -> None:
         """Call a function with each item clicked in the chart, or stop calling it.
 
-        Use it to act on clicks: filter a table, draw a detail chart, or update this one. Every
-        click calls it, a second click on the same item too, which watching clicked would miss.
-        The signature is that of ipywidgets' Button.on_click.
+        Use it to act on clicks: filter a table, draw a detail chart, or update
+        this one. Every click calls it, a second click on the same item too,
+        which watching clicked would miss. It works like ipywidgets'
+        Button.on_click.
 
         Args:
-            callback: A function that takes the click: a dict of seriesIndex, seriesName (None
-                for a series without a name), name, dataIndex and value, as clicked holds.
+            callback: A function that takes the click: a dict of seriesIndex,
+                seriesName (None for a series without a name), name, dataIndex
+                and value, as clicked holds.
             remove: Stop calling callback instead of starting to.
 
         Examples:
@@ -97,7 +101,8 @@ class ChartWidget(anywidget.AnyWidget):
             >>> def highlight(click):
             ...     colors = ["#d0d4dc"] * 3
             ...     colors[click["dataIndex"]] = "#4766e5"
-            ...     w.update(w.chart.with_options({"series": {"colorBy": "data"}, "color": colors}))
+            ...     w.update(w.chart.with_options({"series": {"colorBy": "data"},
+            ...                                    "color": colors}))
             >>> w.on_click(highlight)
             >>> w.on_click(highlight, remove=True)
         """
@@ -109,16 +114,15 @@ class ChartWidget(anywidget.AnyWidget):
     def update(self, chart: Chart | dict[str, Any]) -> None:
         """Redraw the widget with a new chart, or with new options.
 
-        ECharts animates from what is shown to the new options, which replace the old ones
-        rather than merge into them. To morph one chart type into another, such as bars into
-        a pie, give the series the same id and "universalTransition": True.
+        ECharts animates from what is shown to the new options, which replace
+        the old ones rather than merge into them. To change part of what is
+        shown, merge into the chart shown now, as the last example does.
+        To morph one chart type into another, such as bars into a pie, give the
+        series the same id and "universalTransition": True.
 
         Args:
-            chart: A Chart, whose size, theme and renderer the widget takes; or ECharts
-                options, drawn with the widget's current size, theme and renderer.
-
-        To change part of what is shown, merge into the chart shown now with
-        w.update(w.chart.with_options({...})).
+            chart: A Chart, whose size, theme and renderer the widget takes; or
+                ECharts options, drawn with the widget's current settings.
 
         Examples:
             >>> w = bar(x=["a", "b", "c"], y=[3, 1, 2]).widget()

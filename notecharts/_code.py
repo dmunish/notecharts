@@ -117,42 +117,45 @@ _RUN = '''<!DOCTYPE html>
 
 
 def from_js(js: str) -> Code:
-    """Return Python code for an ECharts example written in JavaScript, to draw it with Chart().
+    """Return Python code for an ECharts example written in JavaScript.
 
-    Paste an example from the ECharts gallery, the docs or the web, and get the Chart() call
-    that draws it, ready to edit. The JavaScript runs in the same headless browser that
-    exports use, with ECharts loaded and the network blocked, and the options it ends with are
-    written as Python: functions, such as formatters, become JS() values with their source,
-    and gradients become plain dicts. Maps it registers become GeoJSON in the options, and a
-    theme it registers becomes theme=.
+        from_js("option = {xAxis: {...}, ...}")
 
-    Running code, not reading it, copes with the loops, variables and helper functions that
-    examples use, but computed data comes out as the numbers computed, and comments and
-    variable names are lost. A function that reads a variable from outside itself, such as a
-    data array, breaks once only its text is kept: rewrite it to use what ECharts passes it.
-    The code runs as it is, so translate only JavaScript you trust.
+    Paste an example from the ECharts gallery, the docs or the web, and get
+    the Chart() call that draws it, ready to edit. Functions, such as
+    formatters, become JS() values; maps it registers become GeoJSON in the
+    options, and a theme it registers becomes theme=.
+
+    The JavaScript runs in the browser exports use, with the network
+    blocked, so loops, variables and helper functions work. But computed
+    data comes out as the numbers computed, and comments and variable names
+    are lost. A function that reads a variable from outside itself, such as
+    a data array, breaks once only its text is kept: rewrite it to use what
+    ECharts passes it. Translate only JavaScript you trust.
 
     Args:
-        js: The JavaScript: code that sets option = {...} and calls setOption, as gallery
-            examples do (myChart and chart are provided), or the option object on its own.
+        js: The JavaScript: code that sets option = {...} and calls
+            setOption, as gallery examples do (myChart and chart are
+            provided), or the option object on its own.
 
     Returns:
-        The Python code, a string that shows as highlighted code as a cell's last expression.
+        The Python code, a string that shows as highlighted code as a cell's
+        last expression.
 
     Raises:
-        ValueError: the JavaScript failed, or set no option; the message says why. An
-            example that downloads its data fails with the data's address, to download and
-            put in the options instead.
+        ValueError: the JavaScript failed, or set no option. The message says
+            why. An example that downloads its data fails with the data's
+            address, to download and put in the options instead.
         RuntimeError: no browser could start; call install_browser().
 
     Examples:
-        >>> from_js(\'\'\'
+        >>> from_js('''
         ... option = {
         ...   xAxis: {type: "category", data: ["Mon", "Tue", "Wed"]},
         ...   yAxis: {type: "value"},
         ...   series: [{type: "bar", data: [120, 200, 150]}]
         ... };
-        ... \'\'\')
+        ... ''')
 
     See Also:
         Chart.to_python: Python code for a chart made here.

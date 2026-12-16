@@ -126,27 +126,30 @@ def find_browser() -> str:
 
 
 def install_browser(with_deps: bool = False) -> str:
-    """Download a browser for exporting images and videos, on a machine that has none.
+    """Download a browser for exporting images and videos, where there is none.
 
-    Exports draw the chart in a headless Chromium-based browser, and use an installed Chrome,
-    Edge, Brave or Chromium when there is one. Where there is none, as on Colab, in Docker or
-    on a server, this downloads Google's Chrome headless shell, a browser made for drawing
-    pages without a window, into notecharts' cache: about 120 MB, 290 MB unpacked. Exports use
-    it from then on, ahead of installed browsers. Run it again to update it to the latest
-    stable version.
+        install_browser(with_deps=True)
+
+    Exports draw the chart in a headless Chromium-based browser. They use,
+    in order: the one named by the environment variable NOTECHARTS_BROWSER,
+    the one this function downloaded, then an installed Chrome, Edge, Brave
+    or Chromium. Where there is none, as on Colab, in Docker or on a server,
+    this downloads Google's Chrome headless shell into notecharts' cache:
+    about 120 MB, 290 MB unpacked. Run it again to update it.
 
     Args:
-        with_deps: On Linux, first install the system libraries the browser needs and the
-            machine lacks, with apt-get. It works as root, or through sudo without a password,
-            as on Colab and in Docker. Elsewhere it does nothing.
+        with_deps: On Linux, first install the system libraries the browser
+            needs and the machine lacks, with apt-get. It works as root, or
+            through sudo without a password, as on Colab and in Docker.
+            Elsewhere it does nothing.
 
     Returns:
         The path to the browser.
 
     Raises:
-        RuntimeError: on Linux, system libraries are missing; the message has the apt-get
-            command that installs them. Use with_deps=True, or run the command in a terminal
-            when sudo needs a password.
+        RuntimeError: on Linux, system libraries are missing. The message has
+            the apt-get command that installs them: use with_deps=True, or
+            run it in a terminal when sudo needs a password.
         OSError: the download failed.
 
     Examples:

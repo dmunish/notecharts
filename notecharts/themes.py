@@ -1,7 +1,8 @@
-"""Built-in themes: ECharts theme objects, the same format as ECharts' Theme Builder exports.
+"""The looks, as ECharts theme objects in the format the Theme Builder exports.
 
-"echarts" and "echarts-dark" are stock ECharts. The rest are notecharts' looks, each with a Google Font:
-"light" (the default, clean web, with "dark"), "editorial", "academic", "ink" and "studio".
+"echarts" and "echarts-dark" are ECharts' own. The other seven are
+notecharts' looks: "light" (the default), "dark", "editorial",
+"academic", "ink", "ink-dark" and "studio". theme() adjusts any of them.
 """
 
 import copy
@@ -419,46 +420,53 @@ def theme(
     font: str | None = None,
     colors: PaletteName | str | list[str] | None = None,
 ) -> dict:
-    """Return a look with its font, colours or any of its keys changed, as a theme dict for theme=.
+    """Return a look with its font, colours or other keys changed, for theme=.
 
-    Use it to restyle every chart that uses the look: pass the result to theme=, or to
-    set_defaults(theme=...) for a whole notebook. For one chart's changes, use options=
-    instead, which override any theme. The result is a plain ECharts theme dict, a copy, so it
-    prints, edits and saves like any dict, and the built-in look stays as it was.
+        theme("editorial", font="Inter")
+
+    The result is a plain ECharts theme dict, a copy, so it prints, edits
+    and saves like any dict. Pass it to theme=, or to set_defaults(theme=...)
+    for every chart. For one chart's changes, use options= instead.
 
     Args:
-        base: The look to start from, by name or as an ECharts theme dict, such as JSON from
-            the ECharts Theme Builder. By default "light". The names:
-            "light": Google Sans and quiet axes; for notebooks and apps.
-            "dark": the same on a dark background.
-            "editorial": a serif title over a sans body; for articles and reports.
-            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
-            "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "echarts", "echarts-dark": ECharts' own looks.
-            "echarts-dark" is drawn by ECharts itself and has no dict to adjust, so it isn't
-            accepted.
-        overrides: ECharts theme keys merged over the look, as a dict, because theme keys
-            are ECharts' camelCase: {"title": {"textStyle": {"fontSize": 22}}} changes the
-            title's size and keeps the rest of its style. Dicts merge key by key and other
-            values replace. By default, none.
-        font: A font family for every text the look styles, title included, loaded from
-            Google Fonts, such as "Inter" or "Poppins". A look with a second font for its
-            title, such as editorial's serif, loses it; set the title's back in overrides.
-            Quote a name that contains a digit: "'Source Serif 4'". By default, the look's
-            own.
-        colors: The series colours, in order: a palette name, sampled to as many colours
-            as the look has, or a list of colours. Names are case-insensitive, and
-            browse_palettes() shows all 185. By default, the look's own.
+        base: The look to start from. By default "light".
+            - "light": clean and modern, like a product dashboard: vivid
+              colours and rounded bars on white.
+            - "dark": light's dark twin, for dark notebooks and apps.
+            - "editorial": a newspaper graphic: a serif headline, navy and
+              brick colours, warm paper.
+            - "academic": a journal figure: boxed axes, outlined bars, serif
+              type and no animation.
+            - "ink", "ink-dark": a poster in greys, with bold condensed type,
+              for slides. Up to three series.
+            - "studio": bright and playful on deep navy, for social posts.
+            - "echarts": ECharts' own look, unchanged.
+            - An ECharts theme dict, such as JSON from the Theme Builder.
+            "echarts-dark" is drawn by ECharts itself and has no dict to
+            adjust, so it isn't accepted.
+        overrides: ECharts theme keys merged over the look, in ECharts'
+            camelCase. {"title": {"textStyle": {"fontSize": 22}}} changes the
+            title's size and keeps the rest of its style. Dicts merge key by
+            key; other values replace. By default, none.
+        font: A Google Fonts family for all of the look's text, such as
+            "Inter" or "Poppins". A look with a title font of its own, such
+            as editorial's serif, loses it; set it back in overrides. Quote a
+            name with a digit in it: "'Source Serif 4'". By default, the
+            look's own.
+        colors: The series colours. By default, the look's own.
+            - A palette name, sampled to as many colours as the look has.
+              browse_palettes() shows all 185.
+            - A list of colours, in order.
 
     Returns:
         The theme, as a new dict.
 
     Raises:
-        ValueError: base is not a theme name, or is "echarts-dark".
+        ValueError: base is not a look's name, or is "echarts-dark".
 
     Examples:
-        >>> bar(x=["a", "b", "c"], y=[3, 1, 2], theme=theme("editorial", font="Inter"))
+        >>> bar(x=["a", "b", "c"], y=[3, 1, 2],
+        ...     theme=theme("editorial", font="Inter"))
 
         The series in a palette's colours:
 

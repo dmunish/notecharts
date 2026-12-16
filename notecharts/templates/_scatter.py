@@ -10,111 +10,109 @@ from ._layout import _TOOLBOX, _chart, _drawn, _facet, _require_table, _style
 
 
 def scatter(
-    data: Any = None, x: Any = None, y: Any = None, *, z: Any = None, group: Any = None, facet: Any = None,
-    title: str | None = None, palette: PaletteName | str | list[str] | None = None,
-    options: Option | dict[str, Any] | None = None,
+    data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, facet: Any = None, z: Any = None,
+    title: str | None = None,
     theme: Literal['light', 'dark', 'editorial', 'academic', 'ink', 'ink-dark', 'studio',
                    'echarts', 'echarts-dark'] | dict | None = None,
+    palette: PaletteName | str | list[str] | None = None,
     width: str | int | None = None, height: str | int | None = None,
+    options: Option | dict[str, Any] | None = None,
 ) -> Chart:
     """Draw points that show how two variables relate, or three in 3D.
 
-    The axes fit the data rather than starting at zero. With z, the points are drawn in 3D
-    with ECharts-GL, which loads by itself (640 KB): drag to rotate, scroll to zoom.
+        scatter(df, x="bill", y="mass")
+
+    The axes fit the data instead of starting at zero. With z, the points
+    are drawn in 3D by ECharts-GL, which loads by itself (640 KB): drag to
+    rotate, scroll to zoom.
 
     Args:
-        data: A pandas or polars DataFrame, or a dict of equal-length columns. With it, the
-            other data arguments name its columns; without it, they are the values themselves:
-            lists, arrays or Series.
+        data: The table to draw: a pandas or polars DataFrame, or a dict of
+            equal-length columns. The other data arguments name its columns.
+            Without data, give the values themselves to the other arguments.
         x: The horizontal positions.
         y: The vertical positions.
-        z: The depth positions, for a 3D scatter.
-        group: A column whose values split the data into one series each, named after the
-            value: one per region, run or species. Use it when one column says which series a
-            row belongs to.
-        facet: The column, or the pair of columns, whose values split the data into small
-            multiples: one panel for each value, titled with it, in one chart. Use it to see
-            whether a pattern holds across regions, runs or species, which one crowded chart
-            hides. The panels share their axes, so they compare, and one legend serves them all.
-            It needs data and x, and combines with group=, which then draws a series per group
-            in every panel. Takes:
-            - "region": a panel for each region, in a row of up to three, or wrapped into a
-              roughly square block beyond that.
-            - ("region", "year"): a grid, (rows, columns), with a row for each region and a
-              column for each year, headed by their values. A combination with no rows is left empty.
-            - (None, "year"): one row of panels, never wrapped.
-            - ("region", None): one column of panels, stacked.
-            Panels follow the order the values first appear in, so sort the data to reorder
-            them. By default, none.
-        title: Text above the chart. Without one, the chart moves up into its space.
-        palette: The series colours: a palette name, sampled to one colour per series, or a
-            list of colours, such as palette("Teal", 3, lighten=-0.2). By default, the
-            theme's colours. Names are case-insensitive, and "_r" runs one backwards,
-            "Viridis_r"; editors complete all 185, and browse_palettes() shows them. Good
-            ones, by what the colour shows:
-            categories: "Tableau", "Set2", "Dark2", "Bold", "Safe" (colour-blind safe).
-            order, low to high: "Viridis", "Magma", "Teal", "Blues", "YlOrRd".
-            distance from a midpoint: "RdBu", "PuOr", "BrBG".
-        options: ECharts options merged over the ones built, for anything the keywords don't
-            cover: {"yAxis": {"name": "USD"}}. Dicts merge key by key and other values
-            replace; a "series" dict applies to every series.
-        theme: The look: colours, fonts, axes and spacing. Options override it. By default
-            "light", or the one set_defaults() set. One of:
-            "light": Google Sans and quiet axes; for notebooks and apps.
-            "dark": the same on a dark background.
-            "editorial": a serif title over a sans body; for articles and reports.
-            "academic": STIX Two Text, outlined bars, no animation; for papers and print.
-            "ink", "ink-dark": Oswald and greys; for slides, up to three series.
-            "studio": Bricolage Grotesque on a dark surface; for social posts.
-            "echarts", "echarts-dark": ECharts' own looks.
-            Or an ECharts theme dict: a look adjusted by theme(), or JSON from the ECharts
-            Theme Builder (https://echarts.apache.org/en/theme-builder.html).
-        width: The chart's width: a number of pixels, or a CSS size such as "100%", which
-            fills the output cell or the page. By default 700, or what set_defaults() set.
-            Images and videos need a number.
-        height: The chart's height: a number of pixels, or a CSS size. By default 500, or
-            what set_defaults() set. A percentage needs a parent with a height, which a
-            notebook cell doesn't have, so give a number.
+        group: A column that says which series each row belongs to, such as
+            "region". Each of its values becomes a series named after it.
+        facet: Split the chart into small panels, one per value, to see
+            whether a pattern holds everywhere. The panels share their axes
+            and one legend. Needs data and x, and works with group=. By
+            default, none.
+            - "region": a panel per region, up to three in a row, then
+              wrapped into a roughly square block.
+            - ("region", "year"): a grid, a row per region and a column per
+              year.
+            - (None, "year"): one row of panels.
+            - ("region", None): one column of panels.
+            Panels follow the order their values first appear in.
+        z: The depth positions. Giving them draws the points in 3D, which
+            facet= can't do.
+        title: Text above the chart. Without one, the plot moves up into its
+            space.
+        theme: The look. By default "light", or what set_defaults() set.
+            - "light": clean and modern, like a product dashboard: vivid
+              colours and rounded bars on white.
+            - "dark": light's dark twin, for dark notebooks and apps.
+            - "editorial": a newspaper graphic: a serif headline, navy and
+              brick colours, warm paper.
+            - "academic": a journal figure: boxed axes, outlined bars, serif
+              type and no animation.
+            - "ink", "ink-dark": a poster in greys, with bold condensed type,
+              for slides. Up to three series.
+            - "studio": bright and playful on deep navy, for social posts.
+            - "echarts", "echarts-dark": ECharts' own look, unchanged.
+            - A theme dict, from theme() or the ECharts Theme Builder.
+        palette: The series colours. By default, the look's own.
+            - A palette name, such as "Set2". Case doesn't matter, and "_r"
+              reverses one: "Viridis_r". browse_palettes() shows all 185.
+            - A list of colours, such as ["#4e79a7", "#f28e2b"] or
+              palette("Teal", 3).
+            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
+            safe). For order from low to high, "Viridis" or "Blues". For
+            distance from a midpoint, "RdBu".
+        width: Pixels, or a CSS size such as "100%". By default 700, or what
+            set_defaults() set. Images and videos need pixels.
+        height: Pixels, or a CSS size. By default 500, or what set_defaults()
+            set. Use pixels in a notebook: a cell has no height for a
+            percentage to fill.
+        options: ECharts options merged over the ones built, for anything the
+            keywords don't cover, such as {"yAxis": {"name": "USD"}}. Dicts
+            merge key by key; other values replace. A "series" dict applies
+            to every series. They override the theme.
 
     Returns:
-        The chart, which shows itself as a cell's last expression. Its options attribute holds
-        the ECharts options built, to read and edit in place; to_python() writes them as code to
-        go on from, for changes options= can't make.
+        The chart, which shows itself as a cell's last expression. Its
+        options are plain ECharts, ready to edit; to_python() prints them as
+        code to start from.
 
     Raises:
-        TypeError: a needed argument is missing; the message names it.
+        TypeError: a needed argument is missing. The message names it.
         ValueError: a column isn't in data, or the columns differ in length.
 
     Examples:
         >>> penguins = pd.DataFrame({
-        ...     "species": ["Adelie", "Adelie", "Gentoo", "Gentoo", "Chinstrap", "Chinstrap"],
+        ...     "species": ["Adelie"] * 2 + ["Gentoo"] * 2 + ["Chinstrap"] * 2,
         ...     "bill": [39.1, 40.3, 47.5, 49.1, 49.5, 50.2],
         ...     "mass": [3750, 3800, 5200, 5100, 3650, 3800],
         ... })
         >>> scatter(penguins, x="bill", y="mass")
 
-        One colour per species:
+        A colour per species:
 
         >>> scatter(penguins, x="bill", y="mass", group="species")
+
+        A panel per species, on the same axes:
+
+        >>> scatter(penguins, x="bill", y="mass", facet="species")
 
         In 3D:
 
         >>> scatter(x=[1, 2, 3, 4], y=[2, 1, 4, 3], z=[3, 4, 1, 2])
 
-        One panel per species, on the same axes:
-
-        >>> birds = pd.DataFrame({"bill": [39, 41, 47, 49, 38, 50], "mass": [3700, 3900, 5100, 5300, 3600, 5200],
-        ...                       "species": ["Adelie", "Adelie", "Gentoo", "Gentoo", "Adelie", "Gentoo"]})
-        >>> scatter(birds, x="bill", y="mass", facet="species")
-
-        A grid, a row for each species and a column for each sex:
-
-        >>> birds["sex"] = ["f", "m", "f", "m", "m", "f"]
-        >>> scatter(birds, x="bill", y="mass", facet=("species", "sex"))
-
     See Also:
-        line: for y that changes along an ordered x.
-        Chart: the ECharts options written by hand.
+        line: y that changes along an ordered x, such as time.
+        heatmap: a correlation matrix, to see many pairs of variables at once.
+        Chart: ECharts options written by hand, for charts no template draws.
     """
     style = _style(locals())
     _require('scatter', x=x, y=y)

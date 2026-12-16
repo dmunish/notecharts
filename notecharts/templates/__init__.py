@@ -1,5 +1,8 @@
-"""Charts made from a DataFrame in one call: bar, line, scatter, histogram, boxplot, heatmap, pie
-and radar. Each builds ordinary ECharts options, which chart.options shows, to read and adapt."""
+"""Charts drawn from a DataFrame in one call.
+
+bar, line, scatter, histogram, boxplot, heatmap, pie and radar each
+return a Chart whose options are plain ECharts, to read and adapt.
+"""
 
 from ._cartesian import bar, line
 from ._distribution import boxplot, histogram

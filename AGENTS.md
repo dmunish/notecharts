@@ -62,10 +62,10 @@ examples/            notebooks for the README gallery
 Every `None` default means "the default, or what `set_defaults()` set". Literal choices are abbreviated as `...`.
 
 ```python
-Chart(options, *, width=None, height=None, theme=None, renderer=None, pixel_ratio=None)
+Chart(options, *, theme=None, width=None, height=None, renderer=None, pixel_ratio=None)
   .options                                   # plain dict, edit in place
   .width .height .theme .renderer .pixel_ratio   # settable; checked like constructor arguments
-  .with_options(options=None, /, *, width, height, theme, renderer, pixel_ratio) -> Chart   # a copy
+  .with_options(options=None, /, *, theme, width, height, renderer, pixel_ratio) -> Chart   # a copy
   .to_html(*, page=False, inline=None) -> str
   .to_image(format='png') -> Image          # png, jpeg, jpg, svg
   .to_video(format='gif', *, fps=25, duration=None) -> Video   # gif, mp4, webp
@@ -73,7 +73,7 @@ Chart(options, *, width=None, height=None, theme=None, renderer=None, pixel_rati
   .to_python(*, data=False) -> Code
   .to_js() -> Code
   .widget() -> ChartWidget
-set_defaults(*, width, height, theme, renderer, pixel_ratio)
+set_defaults(*, theme, width, height, renderer, pixel_ratio)
 theme(base='light', overrides=None, /, *, font=None, colors=None) -> dict
 palette(colors, n=None, *, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> list[str]
 gradient(colors, *, horizontal=False, reverse=False, lighten=0.0, saturate=0.0, alpha=1.0) -> dict
@@ -83,11 +83,11 @@ install_browser(with_deps=False) -> str
 JS(js)
 
 # Templates; each ends with the six style keywords:
-#   title=None, palette=None, options=None, theme=None, width=None, height=None
-bar(data=None, x=None, y=None, *, group=None, facet=None, stack=False, horizontal=False, ...)
+#   title=None, theme=None, palette=None, width=None, height=None, options=None
+bar(data=None, x=None, y=None, *, group=None, stack=False, horizontal=False, facet=None, ...)
 line(data=None, x=None, y=None, *, group=None, facet=None, ...)
-scatter(data=None, x=None, y=None, *, z=None, group=None, facet=None, ...)
-histogram(data=None, x=None, *, group=None, facet=None, bins=20, normalize=False, ...)
+scatter(data=None, x=None, y=None, *, group=None, facet=None, z=None, ...)
+histogram(data=None, x=None, *, bins=20, group=None, normalize=False, facet=None, ...)
 boxplot(data=None, x=None, y=None, *, facet=None, ...)
 heatmap(data=None, x=None, y=None, *, value=None, ...)
 pie(data=None, names=None, values=None, *, ...)
@@ -287,15 +287,18 @@ A candidate counts only if it starts headless and renders a test page, checked o
 
 Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show them; `.pyi` stubs aren't shown.
 
-- **Style:** Google style (`Args:`, `Returns:`, …) in plain text. No backtick literals, emphasis or tables. Lists are `- ` lines only.
+- **Style:** Google style (`Args:`, `Returns:`, …) in plain text. No backtick literals, emphasis or tables. Lists are `- ` lines only, allowed values included. Short sentences, one idea each.
+- **Width:** wrapped by hand at 80 columns.
 - **Content:**
-  - a summary that starts with a verb and names the result;
-  - when to use this rather than its siblings;
+  - a one-line summary that starts with a verb and names the result;
+  - in a long docstring, the plainest call right under the summary, so the first screen is enough to use it;
+  - a paragraph only for what users wouldn't guess, such as bar() never aggregating; nothing that is true of every chart;
   - each parameter's meaning, default and why, visible effect, and what it interacts with;
-  - allowed values one per line;
   - Returns, and Raises for errors users hit;
-  - Examples from the plainest call up, on tiny inline data;
-  - See Also with how each differs.
+  - Examples from the plainest call up, on tiny inline data, a few lines each;
+  - See Also: the siblings, each with when to use it instead.
+- **Order:** keywords by how often they're used. A template's own come first, then the six shared ones in one order: `title`, `theme`, `palette`, `width`, `height`, `options`. Args follow the signature.
+- **Looks** are described by how they look, from renders, not by their fonts. Every entry that takes a look lists them all.
 - **Shared parameters** are written once and copied by `scripts/sync_docstrings.py`; `tests/test_docstrings.py` fails on drift and runs every example.
 - **Notebook-friendly signatures:**
   - No `from __future__ import annotations` in modules with public signatures, because notebooks print `inspect.signature`.
@@ -449,3 +452,4 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 
 - **Build backend:** setuptools staged files in `build/` and never deleted them, so a wheel once shipped the deleted `templates/` package beside its replacement. `uv_build` packs the tree as it is.
 - **Docstrings:** pandas' decorator-built docstrings drifted, and Pyright can't see text formatted in at import. So every docstring keeps its full text and a script syncs the copies.
+- **Docstring lines:** hard-wrapped, not left to reflow. `?`, `help()` and notebook tooltips show text as written, so a long line scrolls or wraps without its indent, and Markdown hovers rejoin wrapped lines anyway. 80 columns, because tooltips are narrow.

@@ -16,7 +16,7 @@ import notecharts
 from notecharts import Chart
 from notecharts import chart as chart_module
 from notecharts.chart import Image, ImageFormat, Renderer, SaveFormat, Video, VideoFormat
-from notecharts.themes import ThemeName
+from notecharts.themes import THEMES, ThemeName
 from notecharts.widget import ChartWidget
 
 sys.path.insert(0, str(Path(__file__).parents[1] / 'scripts'))
@@ -73,6 +73,16 @@ def test_docstrings_are_plain_text_every_tool_shows(name):
     assert summary.endswith('.') and (not rest or rest.startswith('\n')), 'a one-line summary'
     assert '``' not in text, 'reST literals show raw in Jupyter: write the code plainly'
     assert not re.search(r'(?<![\w*])\*\w[^*\n]*\*(?![\w*])', text), '*emphasis* shows raw: write the name plainly'
+    wide = [line for line in text.split('\n') if len(line) > 80]
+    assert not wide, 'plain-text tools show lines as written, and notebook tooltips are narrow: wrap at 80'
+
+
+@pytest.mark.parametrize('name', [n for n in DOCUMENTED_PARAMETERS if {'theme', 'base'} & set(sync_docstrings.entries(
+    sync_docstrings.sections(doc(n)).get('Args', [])))])
+def test_every_look_is_described(name):
+    args = sync_docstrings.entries(sync_docstrings.sections(doc(name))['Args'])
+    entry = '\n'.join(args.get('theme') or args['base'])
+    assert [look for look in THEMES if f'"{look}"' not in entry] == []
 
 
 def examples(text: str) -> list[tuple[str, str]]:

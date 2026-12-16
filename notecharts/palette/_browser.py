@@ -36,21 +36,27 @@ def browse_palettes(
 ) -> None:
     """Show palettes as swatches in the notebook, to choose one by eye.
 
-    Click a colour to copy its hex code, or a name to copy the name, ready for palette(),
-    gradient() or a template's palette keyword. With every palette shown, the cards scroll.
+    Click a colour to copy its hex code, or a name to copy the name, ready
+    for palette(), gradient() or a template's palette=.
 
     Args:
-        palettes: Which to show: None for all 185, a palette name, a list of names, or a list
-            of colours to see as one blended palette.
-        type: Show only the palettes of one kind, by what the colour will encode. By
-            default, every kind:
-            "qualitative": categories without an order, such as series.
-            "sequential": order, from low to high, such as a heatmap's scale.
-            "diverging": distance from a midpoint, such as correlations around 0.
-        n: How many colours each swatch shows, as palette(name, n) would return them.
+        palettes: Which to show. By default, all 185, in scrolling cards.
+            - "Viridis": one palette.
+            - ["Viridis", "Teal"]: several, side by side.
+            - ["#003566", "#ffc300"]: your own colours, blended as one.
+        type: Only the palettes for one kind of data. By default, every
+            kind.
+            - "qualitative": categories without an order, such as series.
+            - "sequential": order from low to high, such as a heatmap's
+              scale.
+            - "diverging": distance from a midpoint, such as correlations
+              around 0.
+        n: How many colours each swatch shows, as palette(name, n) returns
+            them.
         mode: How each palette is drawn:
-            "discrete" (default): n separate bands, as series colours look.
-            "gradient": a smooth strip, as a colour scale looks.
+            - "discrete" (default): n separate bands, as series colours
+              look.
+            - "gradient": a smooth strip, as a colour scale looks.
 
     Raises:
         TypeError: palettes is an empty list, or neither a name nor a list.

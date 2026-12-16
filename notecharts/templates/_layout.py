@@ -12,7 +12,7 @@ from ..themes import look_of
 from ._data import Table
 from ._stats import _is_number, _nice, _unique
 
-STYLE_KEYWORDS = ('title', 'palette', 'options', 'theme', 'width', 'height')
+STYLE_KEYWORDS = ('title', 'theme', 'palette', 'width', 'height', 'options')
 _TOOLBOX = {'feature': {'saveAsImage': {}}}
 
 # Rounds to 2 decimals; adding 0 turns the -0 that rounding leaves on tiny negatives into 0.
