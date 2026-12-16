@@ -17,7 +17,9 @@ notecharts/
   _pandas.py         pandas plotting backend (entry point pandas_plotting_backends): df.plot -> templates
   _codec.py          compact payload encoder (columnar tables + deflate + base64); chart.js decodes it
   _assets.py         library and Google Fonts URLs (one source of truth) and cached copies for exports and offline pages
-  _export.py         image export: finds a local Chromium and drives it headless over the DevTools protocol; records video frames
+  _browser.py        finds a local Chromium (find_browser) or downloads one (install_browser), and the system libraries it needs on Linux
+  _cdp.py            Browser, a headless browser driven over the DevTools protocol, and the one browser exports share (with_browser, closed when idle)
+  _export.py         render_image and render_video: run a chart's page in that browser and read back the image or the frames
   _video.py          video export: finds an ffmpeg with the format's encoder and encodes the frames (GIF, MP4, WebP)
   widget.py          Chart.widget(): an anywidget around chart.js, updated from Python (optional extra)
   option.py          Option, a plain dict at runtime
@@ -180,7 +182,7 @@ uv sync --group dev
 
 Tests need Node ≥ 22 (for `DecompressionStream('deflate-raw')`) for the tests that run `chart.js`, a Chromium-based browser for the export tests, and anywidget (in the dev group) for the widget tests. Each group is skipped when its tool is missing.
 
-The default run (about a minute) leaves out tests marked `slow`, which took four of its five minutes: rendering every skill example in a browser, pyright over the option stub, all but one video format, the browser's lifecycle and the isolated-dot cases in a browser. Run them with `-m slow`, and everything with `-m ""`, after changing the skill, `option.pyi`, `_export.py` or `_video.py`, and before a release. A new test is slow only when it needs a browser or a tool and another test already covers its area; one real export per feature stays in the default run, as the only proof that exporting works. `test_templates_render_with_style_keywords` takes the looks in turn, one per template, so every template and every look renders without running all their pairs.
+The default run (about a minute) leaves out tests marked `slow`, which took four of its five minutes: rendering every skill example in a browser, pyright over the option stub, all but one video format, the browser's lifecycle and the isolated-dot cases in a browser. Run them with `-m slow`, and everything with `-m ""`, after changing the skill, `option.pyi`, `_browser.py`, `_cdp.py`, `_export.py` or `_video.py`, and before a release. A new test is slow only when it needs a browser or a tool and another test already covers its area; one real export per feature stays in the default run, as the only proof that exporting works. `test_templates_render_with_style_keywords` takes the looks in turn, one per template, so every template and every look renders without running all their pairs.
 
 `run_js(chart, eval=False)` runs `chart.js` as a strict Content Security Policy would. Every bug fix gets a test that fails without the fix.
 

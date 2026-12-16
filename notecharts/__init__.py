@@ -31,7 +31,7 @@ Examples:
 from importlib.metadata import version as _version
 
 from ._code import from_js
-from ._export import install_browser
+from ._browser import install_browser
 from ._typos import OptionWarning
 from .chart import Chart, set_defaults
 from .js import JS
