@@ -416,6 +416,17 @@ def test_charts_and_templates_share_one_default_size():
     assert (bar(x=['a'], y=[1]).width, bar(x=['a'], y=[1]).height) == ('700px', '500px')
 
 
+def test_settings_are_checked_and_sized_in_css_and_replace_ignores_none():
+    from notecharts.chart import BUILT_IN, Settings
+    assert (BUILT_IN.width, BUILT_IN.height) == ('700px', '500px')
+    changed = BUILT_IN.replace(width=' 50vh ', height=300, theme=None, renderer='svg')
+    assert (changed.width, changed.height, changed.theme, changed.renderer) == ('50vh', '300px', 'light', 'svg')
+    assert BUILT_IN.replace() == BUILT_IN
+    for bad in ({'theme': 'paper'}, {'renderer': 'webgl'}, {'pixel_ratio': True}):
+        with pytest.raises(ValueError):
+            Settings(**bad)
+
+
 def test_set_defaults_changes_what_later_charts_take_and_restores_with_no_arguments():
     from notecharts import bar, set_defaults
     shown = Chart({})

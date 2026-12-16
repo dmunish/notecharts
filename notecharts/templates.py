@@ -9,7 +9,7 @@ import numbers
 from typing import Any, Literal
 
 from ._merge import merge
-from .chart import Chart, _default
+from .chart import Chart, defaults
 from .js import JS, to_plain
 from .option import Option
 from .palette import PaletteName
@@ -1323,7 +1323,7 @@ def _facet(build: Any, data: Any, facet: Any, style: dict[str, Any], drawn: Any,
     shared = {side: _shared(first[side], columns_) for side, columns_ in drawn.items()}
     series = [[{**s, 'name': s.get('name', fallback)} for s in panel['series']] for panel in panels]
     names = _unique(s['name'] for panel in series for s in panel)
-    theme = _default('theme', style['theme'])
+    theme = defaults().replace(theme=style['theme']).theme
     theme = THEMES.get(theme, {}) if isinstance(theme, str) else theme
     bands = (theme.get('grid') if isinstance(theme, dict) else None) or {}
     legend = legend and len(names) > 1
@@ -1369,7 +1369,7 @@ def _colors(spec: Any, n: int) -> list[str]:
 
 def _surface(theme: ThemeName | dict) -> str:
     """The background colour of a theme given by name or as an object; white when it doesn't say."""
-    theme = _default('theme', theme)
+    theme = defaults().replace(theme=theme).theme
     theme = THEMES.get(theme, theme) if isinstance(theme, str) else theme
     return theme.get('backgroundColor', '#ffffff') if isinstance(theme, dict) else '#ffffff'
 
