@@ -130,13 +130,13 @@ function notecharts(config, payload) {
             const fonts = loadFonts(config.fonts);
             await load('echarts');
             await Promise.all(Object.keys(config.libraries).filter(name => name !== 'echarts').map(load));
-            const { options, maps } = await decode(payload);
+            const { options, maps, theme } = await decode(payload);
             await fonts;
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 
             // A widget redrawing its chart
             const existing = window.echarts.getInstanceByDom(el);
-            const chart = existing || window.echarts.init(el, config.theme, {
+            const chart = existing || window.echarts.init(el, theme, {
                 renderer: config.renderer, devicePixelRatio: config.devicePixelRatio,
             });
             // Capture the final frame, not one mid-animation

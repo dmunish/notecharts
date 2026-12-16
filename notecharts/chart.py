@@ -672,9 +672,9 @@ class Chart:
                 "inline": built into the config as data: URLs, so no internet is needed.
 
         Returns:
-            A pair: the config, a dict of the element id, the library URLs, the theme, the
-            fonts, the renderer, the pixel ratio and the export; and the payload, the options
-            and the maps lifted out of them, compressed into a JavaScript string literal.
+            A pair: the config, a dict of the element id, the library URLs, the fonts, the
+            renderer, the pixel ratio and the export; and the payload, the options, the maps
+            lifted out of them and the theme, compressed into a JavaScript string literal.
 
         Examples:
             >>> chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150])
@@ -694,7 +694,6 @@ class Chart:
         config = {
             'id': f'notecharts-{uuid.uuid4().hex}',
             'libraries': library_urls(names, source),
-            'theme': theme,
             'fonts': {
                 'stylesheet': font_stylesheet(families, source),
                 'families': families, 'weights': FONT_WEIGHTS,
@@ -704,7 +703,7 @@ class Chart:
             'devicePixelRatio': _PIXEL_RATIOS.get(export, 2) if self.pixel_ratio == 'auto' else self.pixel_ratio,
             'export': export,
         }
-        return config, compress({'options': found.options, 'maps': found.maps})
+        return config, compress({'options': found.options, 'maps': found.maps, 'theme': theme})
 
     def _html(self, export: str | None = None, source: Source | None = None) -> str:
         return _fragment(*self.bundle(export, source), self.width, self.height)
