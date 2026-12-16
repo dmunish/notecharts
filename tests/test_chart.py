@@ -493,3 +493,14 @@ def test_to_js_registers_the_theme_and_maps_and_sets_the_options():
     assert done['option']['series'] == chart.options['series']
     assert 'Oswald' in chart.to_js() and '700px wide, 500px high' in chart.to_js()
     assert '"dark"' in Chart({}, theme='echarts-dark').to_js() and 'registerTheme' not in Chart({}, theme='echarts').to_js()
+
+
+def test_to_python_shortens_only_tables_not_other_lists_called_data():
+    names = ['a', 'b', 'c', 'd', 'e', 'f']
+    chart = Chart({'matrix': {'x': {'data': names}, 'body': {'data': [{'coord': [i, 0], 'value': n} for i, n in enumerate(names)]}},
+                   'legend': {'data': names}, 'xAxis': {'type': 'category', 'data': names},
+                   'dataset': {'source': [[i, i] for i in range(10)]},
+                   'series': [{'type': 'line', 'data': list(range(10))}]})
+    short = chart.to_python()
+    assert short.count('"f"') == 3 and '{"coord": [5, 0], "value": "f"}' in short   # matrix headers, labels and legend whole
+    assert short.count('# ...') == 3 and '"e"' not in short.split('"xAxis"')[1].split('"dataset"')[0]   # axis, source, series cut
