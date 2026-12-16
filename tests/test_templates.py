@@ -8,7 +8,7 @@ import pytest
 
 from notecharts import bar, boxplot, heatmap, histogram, line, palette, pie, radar, scatter
 from notecharts.js import JS, to_js
-from notecharts.templates import _NUMBER
+from notecharts.templates._layout import _NUMBER
 from notecharts.themes import THEMES
 
 FRAME = pd.DataFrame({'day': ['Mon', 'Tue', 'Wed', 'Thu'], 'sales': [1, 2, 3, 4],
@@ -786,3 +786,23 @@ def test_facet_keeps_the_original_and_reads_back_as_code():
 def test_facet_renders_in_a_browser():
     image = line(SPLIT, x='week', y='units', facet='region', title='T').to_image('png')
     assert image[:4] == b'\x89PNG'
+
+
+def test_table_resolves_references_to_columns_or_to_the_values_themselves():
+    from notecharts.templates._data import Table
+    table, y = Table.of(SPLIT, 'units')
+    assert table.data is SPLIT and y == 'units' and table.name('units') == 'units' and table.is_column(0) and not table.is_column(('a', 'b'))
+    assert table.series(['units', 'week']) == {'units': 'units', 'week': 'week'} and table.series({'u': 'units'}) == {'u': 'units'}
+    bare, values = Table.of(pd.Series([3, 1], name='s'), None)
+    assert bare.data is None and bare.name(values) == 's' and bare.series(values) == {'s': values}
+    assert Table.of([1, 2], None)[0].data is None
+    assert Table.index([values]).tolist() == [0, 1] and Table.index([[1]]) is None
+    assert Table.rows({'a': [1, 2], 'b': [3, 4]}) == [{'a': 1, 'b': 3}, {'a': 2, 'b': 4}]
+    assert table.take([1, 3]).data['units'].tolist() == [6, 9]
+    assert Table({'a': [5, 6, 7]}).take([2, 0]).data == {'a': [7, 5]}
+    with pytest.raises(ValueError, match="data has no column 'nope'"):
+        table.resolve('nope')
+    with pytest.raises(ValueError, match='no data to take it from'):
+        Table().resolve('units')
+    with pytest.raises(ValueError, match='differ in length'):
+        Table().columns({'a': [1, 2], 'b': [1]})

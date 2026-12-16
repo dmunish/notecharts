@@ -12,7 +12,7 @@ import pandas as pd
 from . import templates
 from ._merge import merge
 from .chart import Chart
-from .templates import STYLE_KEYWORDS
+from .templates._layout import STYLE_KEYWORDS
 
 _UNSUPPORTED_KINDS = {'kde': 'histogram', 'hexbin': 'a heatmap of binned counts'}
 
