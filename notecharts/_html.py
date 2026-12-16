@@ -7,10 +7,23 @@ from typing import Any
 
 from .js import to_json
 
+_HERE = Path(__file__).parent
+
+
+def _compact(name: str) -> list[str]:
+    """A script file's lines, stripped, without comments and blank lines, and with the file a
+    ``// include`` line names in its place."""
+    lines = []
+    for line in map(str.strip, (_HERE / name).read_text(encoding='utf-8').splitlines()):
+        if line.startswith('// include '):
+            lines += _compact(line.removeprefix('// include '))
+        elif line and not line.startswith('//'):
+            lines.append(line)
+    return lines
+
+
 # One line: every chart's output carries a copy, and a notebook stores each output line as a JSON line of its own.
-SCRIPT = ' '.join(
-    line for line in map(str.strip, Path(__file__).with_name('chart.js').read_text(encoding='utf-8').splitlines())
-    if line and not line.startswith('//'))
+SCRIPT = ' '.join(_compact('chart.js'))
 _PAGE = '''<!DOCTYPE html>
 <html>
 <head>

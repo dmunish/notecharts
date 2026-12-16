@@ -9,7 +9,7 @@ notecharts/
   __init__.py        public API; __version__ comes from the installed metadata (pyproject.toml holds it)
   chart.py           Chart (with_options / bundle / to_html / to_image / save), Settings, Image, scan (maps, fonts and GL in one pass)
   _html.py           the HTML a chart becomes: the one-line script, the fragment and the page
-  chart.js           everything that runs in the browser: decode, load libraries and fonts, render
+  chart.js           everything that runs in the browser: load libraries and fonts, render, export; includes _codec.js
   js.py              JS, to_plain (JSON-ready copy), script-safe to_json / to_js
   _code.py           Code, one printer for Python and JavaScript literals, and from_js (JavaScript examples -> Python)
   themes.py          Look (a look's design values, bands and surface), the built-in looks as ECharts theme objects (THEMES), look_of, and theme(), which adjusts one
@@ -20,7 +20,8 @@ notecharts/
     _cartesian.py, _scatter.py, _distribution.py, _heatmap.py, _pie.py, _radar.py   one module per family of templates
   _merge.py          deep merge used by themes and template overrides
   _pandas.py         pandas plotting backend (entry point pandas_plotting_backends): df.plot -> templates
-  _codec.py          compact payload encoder (columnar tables + deflate + base64); chart.js decodes it
+  _codec.py          compact payload encoder (columnar tables + deflate + base64)
+  _codec.js          its decoder, built into chart.js's function by _html.py
   _assets.py         library and Google Fonts URLs (one source of truth) and cached copies for exports and offline pages
   _browser.py        finds a local Chromium (find_browser) or downloads one (install_browser), and the system libraries it needs on Linux
   _cdp.py            Browser, a headless browser driven over the DevTools protocol, and the one browser exports share (with_browser, closed when idle)
@@ -34,7 +35,7 @@ notecharts/
   palette/           palette()/gradient() (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md (workflow, chart choice, rules, API overview); references/ patterns, looks, features, recipes, api; evals/
 scripts/             generate_option.py, which writes option.pyi and _option_keys.json from the ECharts docs; sync_docstrings.py, which copies shared docstring entries
-benchmarks/          payload.py: payload size and encode/decode time on real datasets, codec against JSON, deflate and zstd (decode.js times chart.js's decoder)
+benchmarks/          payload.py: payload size and encode/decode time on real datasets, codec against JSON, deflate and zstd (decode.js times _codec.js's decoder)
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node with stubs
 examples/            notebooks used by the README gallery
 ```
@@ -81,10 +82,10 @@ Libraries and fonts come from one of three sources (`_assets.Source`): the CDN a
 
 ## Lessons and invariants
 
-- **Codec contract:** `_codec.py` encodes and `chart.js`'s `decode` reverses it, so their shape and column constants must match.
+- **Codec contract:** `_codec.py` encodes and `_codec.js`'s `decode` reverses it, so their shape and column constants must match.
   - A table is columnarized only when it has at least 4 rows and each column's non-null values are all finite numbers or all strings. Everything else stays JSON.
   - Nulls are stored as a list of positions, so one gap (a NaN) doesn't disable packing for a whole table.
-  - Strings that are ISO timestamps of one shape (as `to_plain` writes them) are stored as delta-coded days, seconds or microseconds since 1970. `chart.js` must rebuild the *identical* text, because ECharts reads a timestamp without a timezone as local time. The shape fixes every field's width, so any real date or time in it comes back unchanged. A zero fraction (`.000000`), which `isoformat()` leaves out, keeps the column as strings, and so do hour 24 and a date that doesn't exist.
+  - Strings that are ISO timestamps of one shape (as `to_plain` writes them) are stored as delta-coded days, seconds or microseconds since 1970. `_codec.js` must rebuild the *identical* text, because ECharts reads a timestamp without a timezone as local time. The shape fixes every field's width, so any real date or time in it comes back unchanged. A zero fraction (`.000000`), which `isoformat()` leaves out, keeps the column as strings, and so do hour 24 and a date that doesn't exist.
   - Speed comes from the standard library's C code, not from Python loops: the shapes are checked by translating every digit to `0` in the joined column, `fromisoformat` parses the values, and `map` with `operator` functions scales and compares numbers. A regular expression over the column took 150 ms per 100k values, and formatting each value back took 0.4 s. `chart.js` formats dates with integer arithmetic (civil-from-days) instead of `Date.toISOString`, 4× faster, and reuses a day's text while it repeats. Encoding 100k timestamps went from 1.1 s to 0.45 s and decoding from 345 ms to 55 ms, with byte-identical payloads.
   - Measured against plain JSON written into the page (no tables, compression or base64): 100k timestamps are 4.6 MB as JSON and 170 KB encoded, and a 20k-point scatter 845 KB and 401 KB, for the same decode time (50–60 ms and about 20 ms). Encoding costs about 0.2 s more on the timestamps and is faster on floats, whose `repr` is slow in `json`. GeoJSON has no tables, so deflate alone halves it (648 to 351 KB). Size matters most here: it is what the notebook stores, the kernel sends, and an exported page weighs.
   - Integers stay below 2**51, so zigzagged deltas stay JS-safe.
@@ -94,7 +95,7 @@ Libraries and fonts come from one of three sources (`_assets.Source`): the CDN a
   - `tests/test_chart.py::test_options_reach_echarts_unchanged` guards all of this.
 - **No template placeholders.** `chart.js` is a plain function. Python passes it a JSON `config` and a `payload`, so data is never scanned or substituted as text.
 - **`JS` values** are spliced in as raw JavaScript after JSON encoding (`to_js`), so a payload holding one is evaluated with `new Function`. Every other payload is read with `JSON.parse`, so it also renders where a Content Security Policy forbids eval. `JS` works in every export format, because exports run in a real browser.
-- **The script goes out as one line:** `chart.py` drops `chart.js`'s comment lines, indentation and newlines, because every chart's output carries its own copy, and a notebook stores each output line as a JSON line of its own (about 13 bytes a newline). With compact JSON, a 3-bar chart went from 26 to 16.5 KB in the `.ipynb`. So `chart.js` has no comment at the end of a line (it would comment out all that follows), ends every statement with a semicolon, and has no string that spans lines. A minifier that renames was out: about 2.5 KB a chart more, for a build step or a dependency and unreadable stack traces.
+- **The script goes out as one line:** `_html.py` drops the comment lines, indentation and newlines of `chart.js` and the `_codec.js` it includes (a `// include` line), because every chart's output carries its own copy, and a notebook stores each output line as a JSON line of its own (about 13 bytes a newline). With compact JSON, a 3-bar chart went from 26 to 16.5 KB in the `.ipynb`. So `chart.js` and `_codec.js` have no comment at the end of a line (it would comment out all that follows), ends every statement with a semicolon, and has no string that spans lines. A minifier that renames was out: about 2.5 KB a chart more, for a build step or a dependency and unreadable stack traces.
 - **Script safety:** everything written into a `<script>` goes through `to_json` / `to_js`, which escape `<`, `>` and `&`. Base64 never contains them, so the compressed string needs no escaping.
 - **Maps:** any dict whose `type` is a GeoJSON type (`FeatureCollection`, `Feature` or a geometry) outside `data` and `source` (data, not options, and the bulk of a large chart) is lifted into the payload's maps, under a content-hash name, and replaced by that name. No ECharts option uses those capitalised types, and a map used twice is embedded once. The lifting happens on each draw, in `scan` (`chart.py`), and `chart.options` keeps the GeoJSON: lifted at construction, `Chart(chart.options)` had only the name and drew nothing. `scan` is one pass over the options that lifts the maps, finds the fonts and the GL use, and doesn't enter a lifted map, so a feature's own `type` or `fontFamily` property doesn't count. SVG maps (`{"svg": ...}`) don't identify themselves this way, so they aren't supported until someone needs them.
 - **Libraries load once per page.** `window.__notecharts` holds a promise per URL, and a library whose global already exists is skipped.
