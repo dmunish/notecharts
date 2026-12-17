@@ -18,16 +18,13 @@ notecharts draws interactive charts from pandas and polars DataFrames, in Jupyte
 import pandas as pd
 from notecharts import bar
 
-sales = pd.DataFrame({
-    "month": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-    "online": [42, 48, 55, 61, 70, 82],
-    "in store": [58, 54, 57, 52, 50, 49],
-})
-bar(sales, x="month", y=["online", "in store"], stack=True, title="Sales by channel")
+data = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data"
+temperature = pd.read_csv(f"{data}/global-temp.csv")
+bar(temperature, x="year", y="temp", title="Global temperature against the 1951–1980 average, °C")
 ```
 
 <p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/sales.svg?raw=true" alt="A stacked bar chart of online and in-store sales from January to June" width="80%" />
+  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/temperature.svg?raw=true" alt="Bars of global temperature for each year from 1880 to 2023, below the 1951–1980 average until about 1940 and rising above it since the late 1970s" width="100%" />
 </p>
 
 In the notebook, the chart shows values on hover and zooms with the mouse wheel.
@@ -44,13 +41,13 @@ It needs Python 3.10 or later, and works in Jupyter, JupyterLab, VS Code and Col
 
 There are eight templates: `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar`. Each takes a DataFrame and column names. `group=` splits the data by a column, and `facet=` draws one small chart per value.
 
-Templates draw your data as it is and never aggregate it. If a month appears twice, `bar` raises an error and shows the `groupby` you need.
+Templates draw your data as it is and never aggregate it. If a year appears twice, `bar` raises an error and shows the `groupby` you need.
 
 If you already use `df.plot`, you can keep using it:
 
 ```python
 pd.options.plotting.backend = "notecharts"
-sales.plot.line(x="month")
+temperature.plot.line(x="year", y="temp")
 ```
 
 ## <img src="https://api.iconify.design/lucide/palette.svg?color=%23ef6b39" width="20" height="20">&nbsp; Choose a look
@@ -60,14 +57,15 @@ A look sets the fonts, colours, spacing and axes. There are nine: `light` (the d
 ```python
 from notecharts import line
 
-line(sales, x="month", y=["online", "in store"], theme="editorial")
+power = pd.read_csv(f"{data}/iowa-electricity.csv", parse_dates=["year"])
+line(power, x="year", y="net_generation", group="source", theme="editorial")
 ```
 
 <p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-light.svg?raw=true" alt="The sales lines in the light look" width="49%" />
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-dark.svg?raw=true" alt="The sales lines in the dark look" width="49%" />
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-editorial.svg?raw=true" alt="The sales lines in the editorial look, with a serif title" width="49%" />
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-ink.svg?raw=true" alt="The sales lines in the ink look, in greys" width="49%" />
+  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-editorial.svg?raw=true" alt="Iowa's electricity by source from 2001 to 2017 in the editorial look, with a serif title on cream" width="49%" />
+  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-dark.svg?raw=true" alt="The same chart in the dark look" width="49%" />
+  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-ink-dark.svg?raw=true" alt="The same chart in the ink-dark look, in greys on near black" width="49%" />
+  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-academic.svg?raw=true" alt="The same chart in the academic look, boxed axes with serif text" width="49%" />
 </p>
 
 `set_defaults(theme="dark")` sets it for every chart in the notebook. `palette=` changes the colours, by name from 185 palettes or as a list of your own.
@@ -77,18 +75,23 @@ line(sales, x="month", y=["online", "in store"], theme="editorial")
 notecharts draws with [Apache ECharts](https://echarts.apache.org), and a chart is a dict of ECharts options. `to_python()` prints that dict, so you can see what the template made:
 
 ```python
-chart = bar(sales, x="month", y="online")
+chart = bar(temperature, x="year", y="temp")
 chart.to_python()
 ```
 
-To change part of it, pass `options=` with the keys you want. They are merged into the chart's own, and a `"series"` dict applies to every series:
+To change part of it, pass `options=` with the keys you want, and they are merged into the chart's own. Here, the axis gets a unit and the bars are coloured by whether they are above or below zero:
 
 ```python
-bar(sales, x="month", y="online", options={
-    "yAxis": {"name": "orders"},
-    "series": {"label": {"show": True}},
+bar(temperature, x="year", y="temp", options={
+    "yAxis": {"name": "°C"},
+    "visualMap": {"show": False, "dimension": "temp",
+                  "pieces": [{"lt": 0, "color": "#5b8ff9"}, {"gte": 0, "color": "#e4572e"}]},
 })
 ```
+
+<p align="center">
+  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/temperature-split.svg?raw=true" alt="The temperature bars, blue below zero and red above" width="100%" />
+</p>
 
 Option names come from the [ECharts option reference](https://echarts.apache.org/en/option.html), which lists everything you can set. Your editor completes them, and notecharts warns about misspelt ones.
 
@@ -112,8 +115,8 @@ If you already know ECharts, options from its docs work as written, and `from_js
 ## <img src="https://api.iconify.design/lucide/save.svg?color=%23ef6b39" width="20" height="20">&nbsp; Save it
 
 ```python
-chart.save("sales.png")    # or .jpeg, .svg, .html
-chart.save("sales.gif")    # or .mp4, .webp; needs pip install "notecharts[video]"
+chart.save("temperature.png")    # or .jpeg, .svg, .html
+chart.save("temperature.gif")    # or .mp4, .webp; needs pip install "notecharts[video]"
 ```
 
 A saved HTML page works offline. A GIF or video records the chart's animation.

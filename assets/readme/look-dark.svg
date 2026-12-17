@@ -6,58 +6,55 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }</style>
 <rect width="600" height="400" x="0" y="0" fill="#0e1117"></rect>
-<path d="M58.108 322.5L576 322.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
-<path d="M58.108 273.5L576 273.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
-<path d="M58.108 224.5L576 224.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
-<path d="M58.108 175.5L576 175.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
-<path d="M58.108 127.5L576 127.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
-<path d="M58.108 78.5L576 78.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
-<path d="M58.108 322.5L576 322.5" fill="none" stroke="#2e3440" stroke-linecap="round" class="zr0-cls-0"></path>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(48.108 322)" fill="#8d95a5">0</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(48.108 273.2)" fill="#8d95a5">20</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(48.108 224.4)" fill="#8d95a5">40</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(48.108 175.6)" fill="#8d95a5">60</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(48.108 126.8)" fill="#8d95a5">80</text>
-<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(48.108 78)" fill="#8d95a5">100</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" y="6" transform="translate(101.2656 332)" fill="#8d95a5">Jan</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" y="6" transform="translate(187.581 332)" fill="#8d95a5">Feb</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" y="6" transform="translate(273.8963 332)" fill="#8d95a5">Mar</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" y="6" transform="translate(360.2117 332)" fill="#8d95a5">Apr</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" y="6" transform="translate(446.527 332)" fill="#8d95a5">May</text>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" y="6" transform="translate(532.8423 332)" fill="#8d95a5">Jun</text>
+<path d="M78.9399 322.5L576 322.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
+<path d="M78.9399 273.5L576 273.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
+<path d="M78.9399 224.5L576 224.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
+<path d="M78.9399 175.5L576 175.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
+<path d="M78.9399 127.5L576 127.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
+<path d="M78.9399 78.5L576 78.5" fill="none" stroke="#1d222b" class="zr0-cls-0"></path>
+<path d="M78.9399 322.5L576 322.5" fill="none" stroke="#2e3440" stroke-linecap="round" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(68.9399 322)" fill="#8d95a5">0</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(68.9399 273.2)" fill="#8d95a5">10,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(68.9399 224.4)" fill="#8d95a5">20,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(68.9399 175.6)" fill="#8d95a5">30,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(68.9399 126.8)" fill="#8d95a5">40,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" transform="translate(68.9399 78)" fill="#8d95a5">50,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal 500 12px 'Google Sans', sans-serif" y="6" transform="translate(78.9399 332)" fill="#8d95a5">2001</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal 500 12px 'Google Sans', sans-serif" y="6" transform="translate(172.0749 332)" fill="#8d95a5">2004</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal 500 12px 'Google Sans', sans-serif" y="6" transform="translate(265.2949 332)" fill="#8d95a5">2007</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal 500 12px 'Google Sans', sans-serif" y="6" transform="translate(358.515 332)" fill="#8d95a5">2010</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal 500 12px 'Google Sans', sans-serif" y="6" transform="translate(451.735 332)" fill="#8d95a5">2013</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal 500 12px 'Google Sans', sans-serif" y="6" transform="translate(544.87 332)" fill="#8d95a5">2016</text>
 <g clip-path="url(#zr0-c0)">
-<path d="M101.2656 219.52L187.581 204.88L273.8963 187.8L360.2117 173.16L446.527 151.2L532.8423 121.92" fill="none" stroke="#4d6ff9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="zr0-cls-2"></path>
+<path d="M78.9399 149.4383L109.9849 146.3639L141.0299 145.1781L172.0749 145.3196L203.205 142.011L234.2499 141.3717L265.2949 120.0217L296.3399 113.4581L327.47 133.5344L358.515 113.38L389.5599 129.9183L420.6049 139.5905L451.735 151.8198L482.78 149.98L513.825 164.2833L544.8699 183.2274L576 178.8745" fill="none" stroke="#4d6ff9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="zr0-cls-2"></path>
 </g>
 <g clip-path="url(#zr0-c1)">
-<path d="M101.2656 180.48L187.581 190.24L273.8963 182.92L360.2117 195.12L446.527 200L532.8423 202.44" fill="none" stroke="#ffaa2e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="zr0-cls-2"></path>
+<path d="M78.9399 303.1974L109.9849 299.6789L141.0299 302.5386L172.0749 297.9465L203.205 299.8546L234.2499 297.1364L265.2949 299.9473L296.3399 296.2238L327.47 299.1665L358.515 300.2791L389.5599 296.5508L420.6049 300.7867L451.735 296.0335L482.78 301.7383L513.825 296.4142L544.8699 299.0493L576 296.5557" fill="none" stroke="#ffaa2e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="zr0-cls-2"></path>
 </g>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,101.2656,219.52)" fill="#4d6ff9" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,187.581,204.88)" fill="#4d6ff9" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,273.8963,187.8)" fill="#4d6ff9" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,360.2117,173.16)" fill="#4d6ff9" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,446.527,151.2)" fill="#4d6ff9" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,532.8423,121.92)" fill="#4d6ff9" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-3"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,101.2656,180.48)" fill="#ffaa2e" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-4"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,187.581,190.24)" fill="#ffaa2e" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-4"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,273.8963,182.92)" fill="#ffaa2e" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-4"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,360.2117,195.12)" fill="#ffaa2e" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-4"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,446.527,200)" fill="#ffaa2e" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-4"></path>
-<path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(4,0,0,4,532.8423,202.44)" fill="#ffaa2e" stroke="#0e1117" stroke-width="0.375" class="zr0-cls-4"></path>
-<path d="M-5 -6.5l136.8446 0l0 25l-136.8446 0Z" transform="translate(236.5777 365.5)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr0-cls-0"></path>
-<path d="M2.5 0L7.5 0A2.5 2.5 0 0 1 10 2.5L10 7.5A2.5 2.5 0 0 1 7.5 10L2.5 10A2.5 2.5 0 0 1 0 7.5L0 2.5A2.5 2.5 0 0 1 2.5 0Z" transform="translate(237.5777 366.5)" fill="#4d6ff9" stroke="#0e1117" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="zr0-cls-0"></path>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" x="15" y="5" transform="translate(237.5777 366.5)" fill="#e4e7ec">online</text>
-<path d="M-1 -1l49.5639 0l0 12l-49.5639 0Z" transform="translate(237.5777 366.5)" fill="none" class="zr0-cls-5"></path>
-<path d="M2.5 0L7.5 0A2.5 2.5 0 0 1 10 2.5L10 7.5A2.5 2.5 0 0 1 7.5 10L2.5 10A2.5 2.5 0 0 1 0 7.5L0 2.5A2.5 2.5 0 0 1 2.5 0Z" transform="translate(307.1417 366.5)" fill="#ffaa2e" stroke="#0e1117" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="zr0-cls-0"></path>
-<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" xml:space="preserve" x="15" y="5" transform="translate(307.1417 366.5)" fill="#e4e7ec">in store</text>
-<path d="M-1 -1l57.2806 0l0 12l-57.2806 0Z" transform="translate(307.1417 366.5)" fill="none" class="zr0-cls-5"></path>
+<g clip-path="url(#zr0-c2)">
+<path d="M78.9399 314.9874L109.9849 312.4206L141.0299 312.8012L172.0749 311.7422L203.205 308.7069L234.2499 305.5837L265.2949 303.1144L296.3399 297.2584L327.47 280.2272L358.515 271.697L389.5599 264.4404L420.6049 249.0489L451.735 241.5971L482.78 236.8342L513.825 228.8359L544.8699 218.3439L576 214.967" fill="none" stroke="#16bcad" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="zr0-cls-2"></path>
+</g>
+<path d="M-5 -6.5l312.5124 0l0 25l-312.5124 0Z" transform="translate(148.7438 365.5)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr0-cls-0"></path>
+<path d="M2.5 0L7.5 0A2.5 2.5 0 0 1 10 2.5L10 7.5A2.5 2.5 0 0 1 7.5 10L2.5 10A2.5 2.5 0 0 1 0 7.5L0 2.5A2.5 2.5 0 0 1 2.5 0Z" transform="translate(149.7438 366.5)" fill="#4d6ff9" stroke="#0e1117" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" xml:space="preserve" x="15" y="5" transform="translate(149.7438 366.5)" fill="#e4e7ec">Fossil Fuels</text>
+<path d="M-1 -1l78.6519 0l0 12l-78.6519 0Z" transform="translate(149.7438 366.5)" fill="none" class="zr0-cls-3"></path>
+<path d="M2.5 0L7.5 0A2.5 2.5 0 0 1 10 2.5L10 7.5A2.5 2.5 0 0 1 7.5 10L2.5 10A2.5 2.5 0 0 1 0 7.5L0 2.5A2.5 2.5 0 0 1 2.5 0Z" transform="translate(248.3957 366.5)" fill="#ffaa2e" stroke="#0e1117" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" xml:space="preserve" x="15" y="5" transform="translate(248.3957 366.5)" fill="#e4e7ec">Nuclear Energy</text>
+<path d="M-1 -1l100.8279 0l0 12l-100.8279 0Z" transform="translate(248.3957 366.5)" fill="none" class="zr0-cls-3"></path>
+<path d="M2.5 0L7.5 0A2.5 2.5 0 0 1 10 2.5L10 7.5A2.5 2.5 0 0 1 7.5 10L2.5 10A2.5 2.5 0 0 1 0 7.5L0 2.5A2.5 2.5 0 0 1 2.5 0Z" transform="translate(369.2236 366.5)" fill="#16bcad" stroke="#0e1117" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:'Google Sans', sans-serif;font-weight:500;" x="15" y="5" transform="translate(369.2236 366.5)" fill="#e4e7ec">Renewables</text>
+<path d="M-1 -1l83.0326 0l0 12l-83.0326 0Z" transform="translate(369.2236 366.5)" fill="none" class="zr0-cls-3"></path>
 <path d="M0 0l43.76 0l0 20l-43.76 0Z" transform="translate(24 20)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr0-cls-0"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:20px;font-family:'Google Sans', sans-serif;font-weight:500;" y="10" transform="translate(24 20)" fill="#e4e7ec">Dark</text>
 <defs >
 <clipPath id="zr0-c0">
-<path d="M56 76.75l522 0l0 246.5l-522 0Z" fill="#000" class="zr0-cls-1"></path>
+<path d="M77 76.75l501 0l0 246.5l-501 0Z" fill="#000" class="zr0-cls-1"></path>
 </clipPath>
 <clipPath id="zr0-c1">
-<path d="M56 76.75l522 0l0 246.5l-522 0Z" fill="#000" class="zr0-cls-1"></path>
+<path d="M77 76.75l501 0l0 246.5l-501 0Z" fill="#000" class="zr0-cls-1"></path>
+</clipPath>
+<clipPath id="zr0-c2">
+<path d="M77 76.75l501 0l0 246.5l-501 0Z" fill="#000" class="zr0-cls-1"></path>
 </clipPath>
 </defs>
 <style ><![CDATA[
@@ -73,14 +70,6 @@ cursor:pointer;
 stroke-width:3;
 }
 .zr0-cls-3:hover {
-cursor:pointer;
-fill:rgba(84,122,255,1);
-}
-.zr0-cls-4:hover {
-cursor:pointer;
-fill:rgba(255,187,50,1);
-}
-.zr0-cls-5:hover {
 cursor:pointer;
 fill:rgba(0,0,0,0);
 }
