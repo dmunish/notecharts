@@ -55,6 +55,14 @@ def test_guide_links_become_site_links():
     assert reference.inline(f'Guide: {url}') == 'Guide: [Looks: Adjusting a look](/docs/looks#adjusting-a-look)'
 
 
+def test_site_charts_fill_their_box_unless_they_set_a_height():
+    import snippets
+    unset, tall = Chart({}), Chart({}, width=600, height=640)
+    assert snippets.site_height(unset) == snippets.SITE_HEIGHT
+    assert snippets.site_height(tall) == '640px'
+    assert snippets.drawn(tall)['height'] == '640px'
+
+
 def test_guides_link_only_to_reference_pages_that_exist():
     slugs = {reference.slug(name) for name in reference.NAMES} | {''}
     for path in GUIDES:

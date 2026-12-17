@@ -477,7 +477,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Served under `/notecharts`:** GitHub Pages serves a project site under its name, set once as `base` in `astro.config.mjs`. Fumapress prefixes the sidebar, navigation and Markdown links itself; our own components put a site path through `components/url.ts`. Content keeps writing `/docs/...`.
 - **Fumadocs' own styling:** the first version drew the reference image's drafting look (chamfered cards, `◇` rules with dotted leaders, `001` numbers, halftone fields, line-art icons). It was taken out for Fumadocs UI's layout, cards and code blocks, with only the brand's colours and fonts mapped onto its variables (`adapters/fumapress/theme.css`). Primary is near black in light mode, where orange text fails contrast, and orange in dark mode.
 - **Bun:** the site installs with Bun and `bunfig.toml` runs its tools (Astro, tsc) on Bun's runtime, not Node.
-- **Recipe charts at native size:** recipes place text in pixels, so the landing page scrolls them at their own size rather than squeezing them.
+- **Site charts fill their box:** every chart on the site draws at the width of its container; a height it set is kept as its box's least height, and one it left at the default gets the site's (`snippets.site_height`). A size equal to the default counts as unset, because settings read back as CSS (`"700px"`): comparing with `700` never matched, and every example drew at 700 × 500. The landing gallery was a sideways scroller of recipes at their own pixel sizes, with cards stretched past shorter charts.
 
 ### Brand
 

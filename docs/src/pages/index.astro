@@ -5,9 +5,8 @@ import showcase from "../../generated/showcase.json";
 import { url } from "../../components/url";
 
 const hero = showcase["traffic-in-layers"];
-const gallery = [showcase["neon-donut"], showcase["seats-in-parliament"], showcase["fuel-economy-ridges"]];
+const gallery = [showcase["neon-donut"], showcase["seats-in-parliament"], showcase["hours-of-daylight"], showcase["fuel-economy-ridges"]];
 const chart = (c: { chart: unknown }) => JSON.stringify(c.chart);
-const css = (size: string | number) => (typeof size === "number" ? `${size}px` : size);
 
 const features = [
   { title: "Templates", text: "bar, line, scatter and five more draw a DataFrame in one call.", href: "/docs/templates" },
@@ -75,12 +74,10 @@ bar(sales, x="month", y=["online", "in store"], stack=True)`;
 
     <section aria-label="Recipes">
       <h2 class="mb-4 text-2xl font-semibold tracking-tight">From the recipes</h2>
-      <div class="flex snap-x gap-4 overflow-x-auto pb-3">
+      <div class="grid gap-4 md:grid-cols-2">
         {gallery.map((g) => (
-          <figure class={`m-0 flex-none snap-start overflow-hidden ${card}`}>
-            <div class="max-w-[calc(100vw-2rem)]" style={`width:${css(g.width)};height:${css(g.height)}`}>
-              <nc-chart style="height:100%" data-chart={chart(g)}></nc-chart>
-            </div>
+          <figure class={`m-0 flex flex-col overflow-hidden ${card}`}>
+            <nc-chart style={`display:block;flex:1;min-height:${g.height}`} data-chart={chart(g)}></nc-chart>
             <figcaption class="flex justify-between border-t px-4 py-2 text-sm">
               <span>{g.title}</span>
               <a class="text-fd-muted-foreground hover:text-fd-foreground" href={url(g.playground)}>Run it</a>

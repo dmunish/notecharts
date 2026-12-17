@@ -34,7 +34,7 @@ const script = fetch(url("/nc/chart.js")).then((r) => r.text()).then((js) => js.
 function frame(chart: Result["chart"], js: string) {
   if (!chart) return "";
   const data = JSON.stringify({ config: { ...chart.config, id: "chart" }, payload: chart.payload }).replace(/</g, "\\u003c");
-  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body,#chart{margin:0;width:100%;height:100%}</style>
+  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body,#chart{margin:0;width:100%;height:100%;overflow:hidden}</style>
 <script>${js}</script></head><body><div id="chart"></div>
 <script>const d=${data};notecharts(d.config,JSON.parse(d.payload));</script></body></html>`;
 }
