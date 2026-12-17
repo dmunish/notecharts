@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.env
+# Written by tooling/generate.py (npm run gen)
+generated/
+content/docs/reference/
+public/nc/chart.js
+public/wheels/

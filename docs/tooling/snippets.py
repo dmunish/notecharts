@@ -1,0 +1,135 @@
+"""Run every ```python run block in the content and keep what it shows.
+
+Blocks run in page order in one namespace per page, as cells of a notebook do.
+A block whose last expression is a Chart gives the chart's payload (and its
+dark twin's, for looks that have one); any other value gives its text. A block
+that raises fails the build, except in generated reference pages, whose
+examples tests/test_docstrings.py already runs with a real browser.
+
+Writes generated/snippets/<page>.json: {sha1 of code: result}. The engine's
+code-block plugin reads it by the same key.
+"""
+
+import ast
+import base64
+import contextlib
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+import traceback
+import zlib
+from pathlib import Path
+
+import notecharts
+from notecharts import chart as chart_module
+from notecharts._code import Code
+from notecharts._html import SCRIPT
+
+DOCS = Path(__file__).parents[1]
+CONTENT = DOCS / 'content' / 'docs'
+OUT = DOCS / 'generated' / 'snippets'
+FENCE = re.compile(r'^```python run[^\n]*\n(.*?)^```$', re.S | re.M)
+PRELUDE = 'import numpy as np\nimport pandas as pd\nimport notecharts as nc\nfrom notecharts import *\n'
+DARK = {'light': 'dark', 'ink': 'ink-dark', 'echarts': 'echarts-dark'}
+SITE_WIDTH, SITE_HEIGHT = '100%', 420
+
+
+def key(code: str) -> str:
+    return hashlib.sha1(code.strip().encode()).hexdigest()[:16]
+
+
+def share(code: str) -> str:
+    """The playground link that opens *code*: raw deflate, base64url, in the hash."""
+    packed = zlib.compressobj(9, zlib.DEFLATED, -15)
+    data = packed.compress(code.encode()) + packed.flush()
+    return '/playground#code=' + base64.urlsafe_b64encode(data).decode().rstrip('=')
+
+
+def drawn(chart) -> dict:
+    """What a page needs to draw *chart*: its config and payload, at the site's size."""
+    size = {}
+    if chart.width == 700:
+        size['width'] = SITE_WIDTH
+    if chart.height == 500:
+        size['height'] = SITE_HEIGHT
+    site = chart.with_options(**size) if size else chart
+    config, payload = site._bundle()
+    return {'config': config, 'payload': payload, 'height': site.height}
+
+
+def show(value) -> dict:
+    if isinstance(value, notecharts.Chart):
+        result = {'chart': drawn(value)}
+        if isinstance(value.theme, str) and value.theme in DARK:
+            result['dark'] = drawn(value.with_options(theme=DARK[value.theme]))
+        return result
+    if value is None or isinstance(value, (chart_module.Image, chart_module.Video)):
+        return {}
+    return {'output': str(value) if isinstance(value, Code) else repr(value)}
+
+
+def run_page(path: Path) -> dict:
+    """Every block of the page, run in order in one namespace."""
+    text = path.read_text(encoding='utf-8')
+    blocks = [m[1] for m in FENCE.finditer(text)]
+    if not blocks:
+        return {}
+    strict = 'reference: true' not in text.split('---', 2)[1]
+    namespace: dict = {'__name__': '__main__'}
+    exec(PRELUDE, namespace)
+    results, earlier = {}, []
+    for code in blocks:
+        tree = ast.parse(code)
+        last = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
+        stdout = io.StringIO()
+        # Docstring examples lean on the prelude's names; guides import what they use.
+        result: dict = {'playground': share(('' if strict else PRELUDE + '\n') + ''.join(c + '\n' for c in earlier) + code)}
+        try:
+            with contextlib.redirect_stdout(stdout):
+                exec(compile(tree, str(path), 'exec'), namespace)
+                value = eval(compile(ast.Expression(last.value), str(path), 'eval'), namespace) if last else None
+            result |= show(value)
+        except Exception:
+            error = traceback.format_exc(limit=-1)
+            if strict:
+                raise SystemExit(f'{path.relative_to(DOCS)}: a block failed\n\n{code}\n\n{error}')
+            result['error'] = error.strip().splitlines()[-1]
+            print(f'  warning: {path.name}: {result["error"]}', file=sys.stderr)
+        if printed := stdout.getvalue():
+            result['output'] = printed + result.get('output', '')
+        results[key(code)] = result
+        earlier.append(code)
+    return results
+
+
+def write() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob('*.json'):
+        old.unlink()
+    (DOCS / 'public' / 'nc').mkdir(parents=True, exist_ok=True)
+    # One rendering path: the site draws with the very script the notebook output carries.
+    (DOCS / 'public' / 'nc' / 'chart.js').write_text(SCRIPT + '\n', encoding='utf-8')
+    count = 0
+    # Exports render a placeholder: the site shows charts, and test_export.py checks real files.
+    chart_module.render_image = lambda page: b''
+    chart_module.encode = lambda format, fps, frames: b''
+    cwd = os.getcwd()
+    with tempfile.TemporaryDirectory() as scratch:
+        os.chdir(scratch)
+        try:
+            for path in sorted(CONTENT.rglob('*.mdx')):
+                results = run_page(path)
+                name = path.relative_to(CONTENT).with_suffix('').as_posix().replace('/', '__')
+                (OUT / f'{name}.json').write_text(json.dumps(results), encoding='utf-8')
+                count += len(results)
+        finally:
+            os.chdir(cwd)
+    return count
+
+
+if __name__ == '__main__':
+    print(f'{write()} blocks run')

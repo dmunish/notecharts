@@ -1,0 +1,89 @@
+---
+title: ECharts options
+description: Write any chart from the ECharts docs or gallery as a Python dict.
+---
+
+`Chart` takes ECharts options exactly as the [ECharts option reference](https://echarts.apache.org/en/option.html) writes them in JavaScript: the same keys, the same nesting, the same values.
+
+```python run
+from notecharts import Chart
+
+Chart({
+    "xAxis": {"type": "category", "data": ["Mon", "Tue", "Wed", "Thu", "Fri"]},
+    "yAxis": {},
+    "series": [{"type": "line", "data": [150, 230, 224, 218, 135], "smooth": True,
+                "areaStyle": {}}],
+})
+```
+
+## Python values in options
+
+DataFrames, arrays and dates go wherever ECharts expects data.
+
+```python run
+import numpy as np
+import pandas as pd
+
+days = pd.date_range("2025-01-01", periods=120, freq="D")
+walk = pd.DataFrame({"day": days, "value": np.cumsum(np.random.default_rng(1).normal(0, 1, 120))})
+
+Chart({
+    "dataset": {"source": walk},
+    "xAxis": {"type": "time"},
+    "yAxis": {"scale": True},
+    "series": [{"type": "line", "showSymbol": False}],
+    "dataZoom": [{"type": "inside"}, {}],
+})
+```
+
+| Python value | Becomes |
+|---|---|
+| pandas or polars DataFrame | rows, for `dataset.source` (a pandas index is dropped: `reset_index()` keeps it) |
+| numpy array, Series, Index, `range` | a list |
+| `date`, `datetime`, `Timestamp` | ISO text, which ECharts reads as the viewer's local time |
+| `NaN`, `inf`, `NaT`, `pd.NA` | `null`, drawn as a gap |
+| GeoJSON, GeoDataFrame, shapely shape | a map, wherever ECharts expects a map's name |
+| `Decimal`, `Period`, `Interval` | a float, text, text |
+
+## JavaScript functions
+
+`JS("...")` puts a JavaScript function into the options, such as a formatter. Only pass code you trust.
+
+```python run
+from notecharts import JS
+
+Chart({
+    "xAxis": {"type": "category", "data": ["A", "B", "C"]},
+    "yAxis": {"axisLabel": {"formatter": JS("v => '$' + v.toLocaleString()")}},
+    "series": [{"type": "bar", "data": [12000, 20500, 15800]}],
+})
+```
+
+## Edit a chart in place
+
+`chart.options` is a plain dict. Change it, or set the chart's attributes, and the next display shows the change. `with_options()` makes a changed copy instead.
+
+```python run
+from notecharts import bar
+
+chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150])
+chart.options["series"][0]["itemStyle"] = {"color": "#ef6b39"}
+chart.height = 300
+chart
+```
+
+## Converting JavaScript examples
+
+[`from_js()`](/docs/reference/from-js) turns an ECharts example, as copied from the gallery, into Python; [`to_js()`](/docs/reference/chart-to-js) goes the other way, for use with ECharts itself.
+
+```python
+from notecharts import from_js
+
+from_js("""
+option = {
+  xAxis: { type: 'category', data: ['Mon', 'Tue', 'Wed'] },
+  yAxis: { type: 'value' },
+  series: [{ data: [120, 200, 150], type: 'bar' }]
+};
+""")
+```

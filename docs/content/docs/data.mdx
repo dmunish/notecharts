@@ -1,0 +1,50 @@
+---
+title: Data
+description: pandas, polars, numpy and plain Python, in templates and in options.
+---
+
+## In templates
+
+Every template accepts data the same way:
+
+- `data` is a pandas or polars DataFrame, or a dict of equal-length columns. The other data arguments name its columns.
+- A Series, array or list on its own is the values to draw.
+- Without `data`, the other arguments are the values themselves.
+- What a chart draws against defaults to the pandas index, else 0, 1, 2, ….
+
+```python run
+import pandas as pd
+from notecharts import bar
+
+counts = pd.Series(["cat", "dog", "cat", "bird", "cat", "dog"]).value_counts()
+bar(counts, title="Pets")
+```
+
+## polars
+
+```python run
+import polars as pl
+from notecharts import scatter
+
+cars = pl.DataFrame({
+    "weight": [2.6, 3.2, 3.4, 2.2, 3.9, 4.4, 2.9],
+    "mpg": [33, 26, 24, 36, 19, 15, 29],
+    "origin": ["Japan", "Europe", "USA", "Japan", "USA", "USA", "Europe"],
+})
+scatter(cars, x="weight", y="mpg", group="origin")
+```
+
+## Missing values
+
+`NaN`, `NaT` and `pd.NA` become `null`, which ECharts draws as a gap rather than a zero.
+
+```python run
+from notecharts import line
+import numpy as np
+
+line(x=list(range(8)), y=[3, 4, np.nan, 6, 5, np.nan, 7, 8])
+```
+
+## Large data
+
+Tables are packed column by column and compressed before they reach the browser: 100,000 timestamps take 170 KB rather than 4.6 MB of JSON. Nothing is sampled or rounded; the chart gets the exact values.

@@ -1,0 +1,85 @@
+---
+title: Templates
+description: Eight functions that turn a DataFrame into plain, readable ECharts options.
+---
+
+A template draws tidy data in one call: one row per observation, one column per variable. Each takes the same data arguments and the same six style keywords: `title`, `theme`, `palette`, `width`, `height` and `options`.
+
+| Template | Draws | Reference |
+|---|---|---|
+| `bar` | a value per category | [`bar()`](/docs/reference/bar) |
+| `line` | change over an ordered axis | [`line()`](/docs/reference/line) |
+| `scatter` | two measures against each other | [`scatter()`](/docs/reference/scatter) |
+| `histogram` | how one measure is spread | [`histogram()`](/docs/reference/histogram) |
+| `boxplot` | spread, compared across groups | [`boxplot()`](/docs/reference/boxplot) |
+| `heatmap` | a value on a grid of two categories | [`heatmap()`](/docs/reference/heatmap) |
+| `pie` | parts of a whole | [`pie()`](/docs/reference/pie) |
+| `radar` | several measures per item | [`radar()`](/docs/reference/radar) |
+
+## Naming the data
+
+With `data`, the other arguments name its columns. Without it, they are the values themselves.
+
+```python run
+import pandas as pd
+from notecharts import bar, line, scatter
+
+shop = pd.DataFrame({
+    "day": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    "visits": [820, 932, 901, 934, 1290],
+    "orders": [52, 61, 58, 70, 101],
+})
+bar(shop, x="day", y="visits")
+```
+
+```python run
+bar(x=["Mon", "Tue", "Wed"], y=[820, 932, 901])
+```
+
+A list of columns draws a series each; a dict names them.
+
+```python run
+line(shop, x="day", y={"Visits / 10": shop["visits"] / 10, "Orders": "orders"})
+```
+
+## Grouping, stacking and small multiples
+
+`group=` splits long data into series by a column's values.
+
+```python run
+long = pd.DataFrame({
+    "quarter": ["Q1", "Q2", "Q3", "Q4"] * 3,
+    "region": ["North"] * 4 + ["South"] * 4 + ["West"] * 4,
+    "sales": [12, 15, 18, 22, 10, 11, 13, 14, 8, 9, 12, 13],
+})
+bar(long, x="quarter", y="sales", group="region", stack=True)
+```
+
+`facet=` draws a panel per value, on shared axes, to see whether a pattern holds everywhere.
+
+```python run
+line(long, x="quarter", y="sales", facet="region")
+```
+
+## Nothing is aggregated for you
+
+Templates draw the values as given. A category that repeats within a series raises an error that shows the `groupby` to fix it:
+
+```python run
+tips = pd.DataFrame({"day": ["Mon", "Mon", "Tue"], "tip": [5, 3, 2]})
+totals = tips.groupby("day", as_index=False)["tip"].sum()
+bar(totals, x="day", y="tip")
+```
+
+## Beyond the keywords
+
+`options=` merges ECharts options over the ones built. A `"series"` dict applies to every series.
+
+```python run
+bar(shop, x="day", y="orders", options={
+    "series": {"label": {"show": True, "position": "top"}},
+    "yAxis": {"name": "orders"},
+})
+```
+
+The chart a template returns is plain ECharts underneath, so anything ECharts can do is one edit away: see [ECharts options](/docs/echarts-options).

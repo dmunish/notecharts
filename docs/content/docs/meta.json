@@ -1,0 +1,22 @@
+{
+  "title": "Guides",
+  "root": true,
+  "pages": [
+    "---Start---",
+    "index",
+    "installation",
+    "quickstart",
+    "how-it-works",
+    "---Charts---",
+    "templates",
+    "echarts-options",
+    "data",
+    "---Looks---",
+    "looks",
+    "colour",
+    "---Output---",
+    "exporting",
+    "...",
+    "!reference"
+  ]
+}
