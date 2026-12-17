@@ -5,26 +5,35 @@ build-backend = "uv_build"
 [project]
 name = "notecharts"
 version = "0.6.0"
-description = "Modern, interactive charts for Jupyter notebooks"
+description = "Interactive Apache ECharts charts for Jupyter, VS Code and Colab notebooks"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
 authors = [
     {name = "Danish Munib", email = "danishmunibcontact@gmail.com"},
 ]
-keywords = ["echarts", "jupyter", "visualization", "charts", "notebook", "charting", "data-viz", "data-visualization", "charting-library"]
+keywords = ["echarts", "apache-echarts", "charts", "plotting", "visualization", "data-visualization", "jupyter", "notebook", "pandas", "polars"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Framework :: Jupyter",
     "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Visualization",
+    "Typing :: Typed",
 ]
 requires-python = ">=3.10"
 dependencies = [
     "ipython",
     "palettable",
-    "typing_extensions",
+    "typing_extensions>=4.6",  # TypeAliasType
     "websocket-client",
 ]
 
@@ -43,6 +52,7 @@ dev = ["pytest", "numpy", "pandas", "polars", "pillow", "pyright", "anywidget", 
 Homepage = "https://github.com/dmunish/notecharts"
 Repository = "https://github.com/dmunish/notecharts.git"
 Issues = "https://github.com/dmunish/notecharts/issues"
+Changelog = "https://github.com/dmunish/notecharts/releases"
 
 [tool.pytest.ini_options]
 markers = ["slow: real-browser and tooling checks that rarely catch what the fast tests miss; run them with -m slow"]
