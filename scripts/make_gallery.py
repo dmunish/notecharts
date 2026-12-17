@@ -33,10 +33,14 @@ def ridges(o):
     o["grid"].update(top=84, bottom=36)
 
 
-def network(o):
-    o.pop("toolbox")
-    o["legend"].update(orient="vertical", right=28, left="auto", top="auto", bottom=28)
-    o["series"][0].update(top=64, bottom=16, left=40, right=200, zoom=0.62)
+def sankey(o):
+    # Dark: the blues brighten, the greys sink, and the text turns light.
+    night = {"#4766e5": "#7b93ff", "#8fa3f0": "#4c5fae", "#c5cad3": "#39404f",
+             "#1c2230": "#eef0f6", "#687083": "#8b93a6"}
+    o["series"][0] = json.loads(json.dumps(o["series"][0]), object_hook=lambda d: {
+        k: night.get(v, v) if isinstance(v, str) else v for k, v in d.items()})
+    o["series"][0].update(top=104, bottom=28, left=150, right=170, nodeGap=18)
+    o["series"][0]["lineStyle"]["opacity"] = 0.6
 
 
 def daylight(o):
@@ -49,10 +53,11 @@ EXAMPLES = {
     "seattle-day-by-day": seattle,
     "seats-in-parliament": parliament,
     "fuel-economy-ridges": ridges,
-    "dependency-network": network,
+    "where-the-money-goes": sankey,
     "traffic-in-layers": None,
     "hours-of-daylight": daylight,
 }
+DARK = {"where-the-money-goes"}
 
 root = Path(__file__).resolve().parent.parent
 out = root / "assets" / "gallery"
@@ -67,6 +72,8 @@ for name, edit in EXAMPLES.items():
     chart = eval(compile(ast.Expression(last.value), name, "eval"), scope)
     if edit:
         edit(chart.options)
+    if name in DARK:
+        chart.theme = "dark"
     chart.width, chart.height, chart.renderer = WIDTH, HEIGHT, "svg"
     chart.save(out / f"{name}.svg")
     print(f"assets/gallery/{name}.svg: {(out / f'{name}.svg').stat().st_size / 1024:.0f} KB")
