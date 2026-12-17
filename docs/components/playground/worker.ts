@@ -3,23 +3,25 @@
 import runtime from "./runtime.py?raw";
 import { url } from "../url";
 
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-const WHEEL = new URL(url(`/wheels/${import.meta.env.PUBLIC_NOTECHARTS_WHEEL}`), self.location.origin).href;
-// Runtime dependencies of the wheel, less IPython, which runtime.py stubs.
-const DEPENDENCIES = ["palettable", "typing-extensions", "websocket-client"];
+// Written by tooling/playground.py; its paths are relative to it.
+const FILES = new URL(url("/nc/playground.json"), self.location.origin);
+interface Files { pyodide: string; site: string; packages: string[]; wheels: string[]; bytecode: string }
 
 const post = (message: object) => self.postMessage(message);
+const ours = (name: string) => new URL(`../wheels/${name}`, FILES).href;
 
 async function start() {
   post({ stage: "Python" });
-  const { loadPyodide } = await import(/* @vite-ignore */ `${PYODIDE}pyodide.mjs`);
-  const pyodide = await loadPyodide({ indexURL: PYODIDE });
+  const files: Files = await (await fetch(FILES)).json();
+  // Fetched alongside the rest: unpacked once the packages are in place, before the first import.
+  const bytecode = fetch(ours(files.bytecode)).then((r) => r.arrayBuffer());
+  const { loadPyodide } = await import(/* @vite-ignore */ `${files.pyodide}pyodide.mjs`);
+  const pyodide = await loadPyodide({ indexURL: files.pyodide });
   post({ stage: "numpy and pandas" });
-  await pyodide.loadPackage(["micropip", "numpy", "pandas"]);
+  // One call, no micropip: Pyodide's own packages and our wheels, which name no dependencies to resolve.
+  await pyodide.loadPackage([...files.packages, ...files.wheels.map(ours)]);
+  pyodide.unpackArchive(await bytecode, "zip", { extractDir: files.site });
   post({ stage: "notecharts" });
-  const micropip = pyodide.pyimport("micropip");
-  await micropip.install(DEPENDENCIES);
-  await micropip.install.callKwargs(WHEEL, { deps: false });
   pyodide.runPython(runtime);
   post({ stage: "ready" });
   // In an object: a Pyodide proxy returned from an async function is probed for then(), as a thenable.

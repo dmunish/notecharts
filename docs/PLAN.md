@@ -325,8 +325,8 @@ main thread                         worker (pyodide.worker.ts)
 -----------                         --------------------------
 Editor (CodeMirror 6)  ── run ──▶   ensureReady():
                                       loadPyodide({ indexURL: CDN })
-                                      loadPackage(["numpy","pandas","micropip"])
-                                      micropip.install(<site>/wheels/notecharts-<ver>.whl)
+                                      loadPackage([numpy, pandas, <site>/wheels/*.whl])
+                                      unpack <site>/wheels/bytecode.zip (.pyc)
                                       mount /data from datasets manifest (pyfetch)
                                     exec(code) with stdout/stderr captured
                                     last expression → Chart? → chart._bundle()
@@ -386,7 +386,7 @@ OutputFrame  ◀── {config, payload, stdout, timings, error} ──
 
 ### 7.7 Risks to spike first (Phase 0)
 
-- **`micropip.install` of notecharts:** `ipython` (a dependency), `websocket-client`
+- **Installing notecharts:** `ipython` (a dependency), `websocket-client`
   and `palettable` must resolve in Pyodide. `chart.py` imports `_export` at module
   level, which imports `_cdp` → `websocket`; `palette/_browser.py` imports
   `IPython.display` at module level. If IPython's dependency tree fails under

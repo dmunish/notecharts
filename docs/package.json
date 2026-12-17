@@ -2,7 +2,7 @@
   "name": "notecharts-docs",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": ["./components/playground/boot.ts"],
   "scripts": {
     "gen": "uv run --no-sync --project .. python tooling/generate.py",
     "dev": "astro dev",

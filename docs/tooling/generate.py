@@ -2,7 +2,7 @@
 
     bun run gen
 
-Builds the wheel the playground installs, writes the reference from the docstrings, runs every example, and draws
+Builds the wheel and the bytecode the playground loads, writes the reference from the docstrings, runs every example, and draws
 the landing page's charts. Everything it writes is git-ignored.
 """
 
@@ -10,6 +10,7 @@ import subprocess
 import time
 from pathlib import Path
 
+import playground
 import reference
 import showcase
 import snippets
@@ -24,14 +25,13 @@ def wheel() -> str:
     for old in out.glob('*.whl'):
         old.unlink()
     subprocess.run(['uv', 'build', '--wheel', '-q', '-o', str(out), str(DOCS.parent)], check=True)
-    name = next(out.glob('*.whl')).name
-    (DOCS / '.env').write_text(f'PUBLIC_NOTECHARTS_WHEEL={name}\n', encoding='utf-8')
-    return name
+    return next(out.glob('*.whl')).name
 
 
 if __name__ == '__main__':
     start = time.perf_counter()
-    print(f'wheel: {wheel()}')
+    name = wheel()
+    print(f'wheel: {name}; playground: {len(playground.write(name)["prefetch"])} files')
     print(f'reference: {len(reference.write())} pages')
     print(f'snippets: {snippets.write()} blocks run')
     print(f'showcase: {showcase.write()} charts')
