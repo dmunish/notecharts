@@ -7,11 +7,11 @@ export function Cards({ children }: { children?: ReactNode }) {
 }
 
 export function Card({ title, href, children }: { title: string; href?: string; children?: ReactNode }) {
-  const body = (
-    <>
-      <div className="nc-card-title">{title}</div>
+  // The title is the link, stretched over the card in CSS: a card's text can hold links, and links can't nest.
+  return (
+    <div className="nc-card">
+      {href ? <a className="nc-card-title" href={url(href)}>{title}</a> : <div className="nc-card-title">{title}</div>}
       <div className="nc-card-body">{children}</div>
-    </>
+    </div>
   );
-  return href ? <a className="nc-card" href={url(href)}>{body}</a> : <div className="nc-card">{body}</div>;
 }

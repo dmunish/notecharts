@@ -203,9 +203,11 @@ code, pre, kbd, .nc-mono {
   color: var(--nc-ink-3);
 }
 .nc-cards .nc-card::after { content: "00" counter(nc-card); }
-a.nc-card:hover { background: var(--nc-paper-2); }
-a.nc-card:hover .nc-card-title { text-decoration: underline; text-decoration-color: var(--nc-accent); text-underline-offset: 4px; }
-.nc-card-title { font-weight: 500; font-size: 1.02rem; padding-right: 2.5rem; }
+.nc-card:has(> a):hover { background: var(--nc-paper-2); }
+.nc-card:has(> a):hover .nc-card-title { text-decoration: underline; text-decoration-color: var(--nc-accent); text-underline-offset: 4px; }
+.nc-card-title { font-weight: 500; font-size: 1.02rem; padding-right: 2.5rem; color: inherit; text-decoration: none; }
+a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
+.nc-card-body a { position: relative; }
 .nc-card-body { font-size: 0.9rem; color: var(--nc-ink-2); line-height: 1.5; }
 .nc-card-body p { margin: 0; }
 

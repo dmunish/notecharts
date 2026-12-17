@@ -28,6 +28,8 @@ code with chart.to_python().
 - Interaction: chart.widget() is a live chart that Python can redraw
   and read clicks from.
 
+Guides and the full reference: https://dmunish.github.io/notecharts/docs
+
 Examples:
     >>> import notecharts as nc
     >>> nc.bar(x=["Mon", "Tue", "Wed"], y=[150, 230, 224], title="Visits")

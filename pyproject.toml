@@ -50,6 +50,7 @@ dev = ["pytest", "numpy", "pandas", "polars", "pillow", "pyright", "anywidget", 
 
 [project.urls]
 Homepage = "https://github.com/dmunish/notecharts"
+Documentation = "https://dmunish.github.io/notecharts/docs"
 Repository = "https://github.com/dmunish/notecharts.git"
 Issues = "https://github.com/dmunish/notecharts/issues"
 Changelog = "https://github.com/dmunish/notecharts/releases"

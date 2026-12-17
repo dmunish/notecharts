@@ -30,6 +30,8 @@ def bar(
     Bars show the values as given, one per category. Nothing is summed or
     averaged, so aggregate repeated rows first.
 
+    Guide: https://dmunish.github.io/notecharts/docs/templates
+
     Args:
         data: The table to draw: a pandas or polars DataFrame, or a dict of
             equal-length columns. The other data arguments name its columns.
@@ -171,6 +173,8 @@ def line(
     that starts at the data, and anything else categories in the order
     given. On a time or value axis, lines drop their dots to keep dense
     data clear.
+
+    Guide: https://dmunish.github.io/notecharts/docs/templates
 
     Args:
         data: The table to draw: a pandas or polars DataFrame, or a dict of

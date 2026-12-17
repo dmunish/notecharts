@@ -94,6 +94,8 @@ class Image(bytes):
     Write it to a file with Path("chart.png").write_bytes(image), or use
     Chart.save() instead.
 
+    Guide: https://dmunish.github.io/notecharts/docs/exporting#images
+
     Attributes:
         format: "png", "jpeg" or "svg".
     """
@@ -120,6 +122,8 @@ class Video(Image):
     It plays, looping, as a cell's last expression, at the chart's size.
     Write it to a file with Path("chart.mp4").write_bytes(video), or use
     Chart.save() instead.
+
+    Guide: https://dmunish.github.io/notecharts/docs/exporting#videos
 
     Attributes:
         format: "gif", "mp4" or "webp".
@@ -165,6 +169,8 @@ class Chart:
 
     Change a chart by setting its attributes, such as chart.width = 600, or
     by editing chart.options in place. with_options() makes a changed copy.
+
+    Guide: https://dmunish.github.io/notecharts/docs/echarts-options
 
     Args:
         options: The ECharts options. They are copied, never modified, and
@@ -283,6 +289,8 @@ class Chart:
         The chart itself stays as it is. bar(df, options=o) and
         bar(df).with_options(o) draw the same chart.
 
+        Guide: https://dmunish.github.io/notecharts/docs/echarts-options
+
         Args:
             options: ECharts options merged over the chart's own. Dicts merge key
                 by key; other values replace. A "series" dict applies to every
@@ -358,6 +366,8 @@ class Chart:
         static site. Use a whole page to serve or send the chart on its own;
         save("chart.html") writes one to a file.
 
+        Guide: https://dmunish.github.io/notecharts/docs/exporting#pages
+
         Args:
             page: What to return:
                 - False (default): a fragment, a <div> and a <script>.
@@ -400,6 +410,8 @@ class Chart:
 
         An image is width x height times pixel_ratio, which is 2 unless set: a
         600 x 360 chart gives a 1200 x 720 PNG. Give width and height in pixels.
+
+        Guide: https://dmunish.github.io/notecharts/docs/exporting#images
 
         Args:
             format: The image format:
@@ -453,6 +465,8 @@ class Chart:
         Encoding needs ffmpeg: one on PATH (Colab, conda and most Linux images
         have it), or pip install "notecharts[video]".
 
+        Guide: https://dmunish.github.io/notecharts/docs/exporting#videos
+
         Args:
             format: The video format:
                 - "gif" (default): plays wherever images do, such as READMEs,
@@ -505,6 +519,8 @@ class Chart:
         to_html(page=True), with ECharts and the fonts built in (1.5-2.5 MB), so
         it opens in any browser without internet.
 
+        Guide: https://dmunish.github.io/notecharts/docs/exporting
+
         Args:
             path: The file to write.
             format: The file format. By default, path's suffix: ".png", ".jpeg",
@@ -554,6 +570,8 @@ class Chart:
         template. Settings that differ from the built-in defaults are written
         too, so the code draws the same chart in any notebook.
 
+        Guide: https://dmunish.github.io/notecharts/docs/quickstart
+
         Args:
             data: Write every row of each table. By default, a long table shows
                 its first rows and says how many more there are, so the options
@@ -591,6 +609,8 @@ class Chart:
         registers the chart's theme and maps, and says which fonts the page must
         load and what size the chart's element needs. Every row of data is
         written.
+
+        Guide: https://dmunish.github.io/notecharts/docs/echarts-options
 
         Returns:
             The JavaScript code, a string that shows as highlighted code as a
@@ -643,6 +663,8 @@ class Chart:
         stays, redraw an ordinary one with display(chart, display_id=True).
 
         Needs pip install "notecharts[widget]".
+
+        Guide: https://dmunish.github.io/notecharts/docs/installation#extras
 
         Returns:
             ChartWidget: the live chart.
@@ -775,6 +797,8 @@ def set_defaults(
 
     Each call changes only the settings it gives. Called with none, it
     restores the built-in defaults.
+
+    Guide: https://dmunish.github.io/notecharts/docs/looks#one-look-for-every-chart
 
     Args:
         theme: The look. Built in: "light".

@@ -41,6 +41,20 @@ def test_docstring_text_becomes_mdx():
     assert reference.inline('a <div> and {braces}') == r'a \<div\> and \{braces\}'
 
 
+@pytest.mark.parametrize('name', reference.NAMES)
+def test_each_docstring_links_to_a_guide_that_exists(name):
+    # help() readers get one line to the site; it must name a guide page, and section, that is there.
+    urls = re.findall(r'^Guide: (\S+)$', reference.doc_of(name, reference.resolve(name)), re.M)
+    assert len(urls) == 1, 'one "Guide: <url>" line, before the first section'
+    assert urls[0].startswith(reference.SITE + '/docs/'), f'the site is served at {reference.SITE}'
+    assert reference.guide(urls[0]), urls[0]
+
+
+def test_guide_links_become_site_links():
+    url = reference.SITE + '/docs/looks#adjusting-a-look'
+    assert reference.inline(f'Guide: {url}') == 'Guide: [Looks: Adjusting a look](/docs/looks#adjusting-a-look)'
+
+
 def test_guides_link_only_to_reference_pages_that_exist():
     slugs = {reference.slug(name) for name in reference.NAMES} | {''}
     for path in GUIDES:

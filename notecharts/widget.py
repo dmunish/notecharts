@@ -50,6 +50,8 @@ class ChartWidget(anywidget.AnyWidget):
     notebook reopened without running it, or exported to HTML, shows no
     chart there.
 
+    Guide: https://dmunish.github.io/notecharts/docs/installation#extras
+
     Attributes:
         chart: The Chart shown now.
         clicked: The last item clicked, or None: a dict of seriesIndex,

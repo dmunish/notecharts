@@ -636,8 +636,6 @@ On every push to `main` (preview deploy) and every release (production):
   The budget needs revisiting or a lighter layout.
 - Hosted on GitHub Pages at `https://dmunish.github.io/notecharts/`, built and deployed by `.github/workflows/docs.yaml`
   on every push to `main`.
-- Fumadocs renders the search shortcut as ⌘K on the server and Ctrl K on Windows and Linux, a hydration mismatch
-  React repairs on every docs page there.
 
 **Not yet**
 

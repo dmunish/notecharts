@@ -25,6 +25,10 @@ DOCS = Path(__file__).parents[1]
 OUT = DOCS / 'content' / 'docs' / 'reference'
 EXTRA = DOCS / 'reference-extra'
 SOURCE = 'https://github.com/dmunish/notecharts/blob/main/'
+# Where the site is served, from astro.config.mjs: docstrings link to its guides by full URL.
+SITE = ''.join(re.search(rf'^  {key}: "(.*)",$', (DOCS / 'astro.config.mjs').read_text(encoding='utf-8'), re.M)[1]
+               for key in ('site', 'base'))
+GUIDES = DOCS / 'content' / 'docs'
 
 # The sidebar: (separator, [(name, object)]). Methods are named Class.method.
 NOT_RUN = {'install_browser'}  # downloads 120 MB, as in tests/test_docstrings.py
@@ -98,6 +102,24 @@ def literal_end(text: str, i: int) -> int:
     return -1
 
 
+def heading_id(heading: str) -> str:
+    """The anchor Fumadocs gives a heading."""
+    return re.sub(r'[^\w\- ]', '', heading.lower()).replace(' ', '-')
+
+
+def guide(url: str) -> tuple[str, str] | None:
+    """A link to one of the site's guides as (its title, and section if any; its path on the site), or None."""
+    if not url.startswith(SITE + '/docs/'):
+        return None
+    path = url[len(SITE):]
+    page, _, anchor = path.removeprefix('/docs/').partition('#')
+    text = (GUIDES / f'{page or "index"}.mdx').read_text(encoding='utf-8')
+    title = re.search(r'^title: (.*)$', text, re.M)[1]
+    if anchor:
+        title += ': ' + next(h for h in re.findall(r'^#+ (.*)$', text, re.M) if heading_id(h) == anchor)
+    return title, path
+
+
 def code(text: str) -> str:
     fence = '``' if '`' in text else '`'
     return f'{fence}{text}{fence}'
@@ -115,7 +137,9 @@ def inline(text: str) -> str:
         match = TOKENS.match(text, i) if word_start or text[i] in '"h' else None
         if match:
             kind, value = match.lastgroup, match.group()
-            if kind == 'url':
+            if kind == 'url' and (link := guide(value)):
+                out.append('[' + ESCAPE.sub(r'\\\1', link[0]) + f']({link[1]})')
+            elif kind == 'url':
                 out.append('[' + ESCAPE.sub(r'\\\1', value) + f']({value})')
             elif kind == 'call' and (name := value.split('(')[0]) in LINKS and value.endswith('()'):
                 out.append(f'[{code(value)}]({LINKS[name]})')

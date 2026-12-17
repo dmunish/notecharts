@@ -23,6 +23,8 @@ def pie(
 
         pie(df, names="answer", values="count")
 
+    Guide: https://dmunish.github.io/notecharts/docs/templates
+
     Args:
         data: The table to draw: a pandas or polars DataFrame, or a dict of
             equal-length columns. The other data arguments name its columns.

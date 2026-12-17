@@ -137,6 +137,8 @@ def install_browser(with_deps: bool = False) -> str:
     this downloads Google's Chrome headless shell into notecharts' cache:
     about 120 MB, 290 MB unpacked. Run it again to update it.
 
+    Guide: https://dmunish.github.io/notecharts/docs/installation
+
     Args:
         with_deps: On Linux, first install the system libraries the browser
             needs and the machine lacks, with apt-get. It works as root, or
