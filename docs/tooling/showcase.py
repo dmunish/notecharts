@@ -1,16 +1,16 @@
 """Draw the landing page's charts from the skill's recipes, which tests/test_skill.py keeps running.
 
-Writes generated/showcase.json: {slug: {title, code, chart, playground}}.
+Writes generated/showcase.json: {slug: {title, code, height, chart, playground}}.
 """
 
 import json
 import re
 from pathlib import Path
 
-from snippets import DOCS, drawn, share
+from snippets import DOCS, drawn, share, site_height
 
 RECIPES = DOCS.parent / 'skills' / 'notecharts' / 'references' / 'recipes.md'
-SHOWN = ['Traffic in layers', 'Neon donut', 'Seats in parliament', 'Fuel economy ridges']
+SHOWN = ['Traffic in layers', 'Neon donut', 'Seats in parliament', 'Hours of daylight', 'Fuel economy ridges']
 OUT = DOCS / 'generated' / 'showcase.json'
 
 
@@ -39,9 +39,8 @@ def write() -> int:
         exec('\n'.join(lines[:start]), namespace)
         chart = eval('\n'.join(lines[start:]), namespace)
         slug = re.sub(r'\W+', '-', title.lower()).strip('-')
-        # Recipes place text in pixels, so they show at their own size; the hero fills its box.
-        result[slug] = {'title': title, 'code': body, 'width': chart.width, 'height': chart.height,
-                        'chart': drawn(chart.with_options(width='100%', height='100%')),
+        # Each chart fills its card's width, at its own height if it set one.
+        result[slug] = {'title': title, 'code': body, 'height': site_height(chart), 'chart': drawn(chart),
                         'playground': share(setup + '\n' + body)}
     OUT.write_text(json.dumps(result), encoding='utf-8')
     return len(result)

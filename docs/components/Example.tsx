@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { url } from "./url";
 
-interface Drawn { config: unknown; payload: string; height: number | string }
+interface Drawn { config: unknown; payload: string; height: string }
 interface Shown { chart?: Drawn; dark?: Drawn; output?: string; error?: string; playground: string }
 
 /** A code block and what it shows when run: a live chart, printed output, or the error. */
@@ -17,7 +17,7 @@ export function Example({ data, children }: { data: string; children?: ReactNode
           <nc-chart
             ref={chart}
             data-wait=""
-            style={{ height: typeof shown.chart.height === "number" ? `${shown.chart.height}px` : shown.chart.height }}
+            style={{ height: shown.chart.height }}
             data-chart={JSON.stringify(shown.chart)}
             data-dark={shown.dark && JSON.stringify(shown.dark)}
           />

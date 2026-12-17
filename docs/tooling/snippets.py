@@ -35,7 +35,7 @@ OUT = DOCS / 'generated' / 'snippets'
 FENCE = re.compile(r'^```python run[^\n]*\n(.*?)^```$', re.S | re.M)
 PRELUDE = 'import numpy as np\nimport pandas as pd\nimport notecharts as nc\nfrom notecharts import *\n'
 DARK = {'light': 'dark', 'ink': 'ink-dark', 'echarts': 'echarts-dark'}
-SITE_WIDTH, SITE_HEIGHT = '100%', 420
+SITE_HEIGHT = '420px'
 
 
 def key(code: str) -> str:
@@ -49,16 +49,18 @@ def share(code: str) -> str:
     return '/playground#code=' + base64.urlsafe_b64encode(data).decode().rstrip('=')
 
 
+def site_height(chart) -> str:
+    """The height *chart* is drawn at on the site: its own if it set one, else the site's.
+
+    A size equal to the default counts as not set: settings read back as CSS, whoever gave them.
+    """
+    return SITE_HEIGHT if chart.height == chart_module.defaults().height else chart.height
+
+
 def drawn(chart) -> dict:
-    """What a page needs to draw *chart*: its config and payload, at the site's size."""
-    size = {}
-    if chart.width == 700:
-        size['width'] = SITE_WIDTH
-    if chart.height == 500:
-        size['height'] = SITE_HEIGHT
-    site = chart.with_options(**size) if size else chart
-    config, payload = site._bundle()
-    return {'config': config, 'payload': payload, 'height': site.height}
+    """What a page needs to draw *chart*: its config and payload, filling its box, and the box's height."""
+    config, payload = chart.with_options(width='100%', height='100%')._bundle()
+    return {'config': config, 'payload': payload, 'height': site_height(chart)}
 
 
 def show(value) -> dict:
