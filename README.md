@@ -7,11 +7,11 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/pypi/v/notecharts?style=for-the-badge&labelColor=042632&color=026582&label=pypi&logo=pypi&logoColor=71c5a2" alt="PyPI" /></a>
-  <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/badge/python-3.10%2B-026582?style=for-the-badge&labelColor=042632&logo=python&logoColor=71c5a2" alt="Python 3.10+" /></a>
-  <a href="https://echarts.apache.org"><img src="https://img.shields.io/badge/echarts-6-026582?style=for-the-badge&labelColor=042632&logo=apacheecharts&logoColor=71c5a2" alt="Apache ECharts 6" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-026582?style=for-the-badge&labelColor=042632" alt="MIT License" /></a>
-  <a href="https://colab.research.google.com/drive/16kv-MJ4yuTcnSDQelMJm8QyDiaHJuEFz"><img src="https://img.shields.io/badge/open%20in-colab-d1f0a9?style=for-the-badge&labelColor=042632&logo=googlecolab&logoColor=d1f0a9" alt="Open in Colab" /></a>
+  <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/pypi/v/notecharts?style=for-the-badge&labelColor=101210&color=d4d9d3&label=pypi&logo=pypi&logoColor=ef6b39" alt="PyPI" /></a>
+  <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/badge/python-3.10%2B-d4d9d3?style=for-the-badge&labelColor=101210&logo=python&logoColor=ef6b39" alt="Python 3.10+" /></a>
+  <a href="https://echarts.apache.org"><img src="https://img.shields.io/badge/echarts-6-d4d9d3?style=for-the-badge&labelColor=101210&logo=apacheecharts&logoColor=ef6b39" alt="Apache ECharts 6" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-d4d9d3?style=for-the-badge&labelColor=101210" alt="MIT License" /></a>
+  <a href="https://colab.research.google.com/drive/16kv-MJ4yuTcnSDQelMJm8QyDiaHJuEFz"><img src="https://img.shields.io/badge/open%20in-colab-ef6b39?style=for-the-badge&labelColor=101210&logo=googlecolab&logoColor=ef6b39" alt="Open in Colab" /></a>
 </p>
 
 <br>
@@ -29,28 +29,15 @@ notecharts brings [Apache ECharts](https://echarts.apache.org) to Jupyter, VS Co
 
 <p align="center"><sub>Every chart above is a notebook in <a href="https://github.com/dmunish/notecharts/tree/main/examples">examples</a>; click one for its code.</sub></p>
 
-## <img src="https://api.iconify.design/lucide/sparkles.svg?color=%2314969a" width="20" height="20">&nbsp; Why notecharts
+## <img src="https://api.iconify.design/lucide/sparkles.svg?color=%23ef6b39" width="20" height="20">&nbsp; Why notecharts
 
 plotly express, Altair and Bokeh already make good charts quickly. notecharts is for when you want what Apache ECharts does best, without leaving Python.
 
-<table width="100%">
-  <tr>
-    <td width="33%" valign="top">
-      <h3><img src="https://api.iconify.design/lucide/palette.svg?color=%2314969a" width="18" height="18">&nbsp; Designed, not defaulted</h3>
-      <p>Nine looks, from clean light and dark to editorial, academic and ink, each with its own type, spacing, axes and colour. Titles and legends are fitted to every chart, and 185 palettes are one name away.</p>
-    </td>
-    <td width="33%" valign="top">
-      <h3><img src="https://api.iconify.design/lucide/blocks.svg?color=%2314969a" width="18" height="18">&nbsp; All of ECharts</h3>
-      <p>Sankeys, networks, calendars, maps, polar bars and 3D, with animation throughout. Options are ECharts' own, so every example in its gallery runs here unchanged, and <code>from_js()</code> converts one for you.</p>
-    </td>
-    <td width="33%" valign="top">
-      <h3><img src="https://api.iconify.design/lucide/feather.svg?color=%2314969a" width="18" height="18">&nbsp; Light in the notebook</h3>
-      <p>Data travels compressed and ECharts loads once per page, so a simple chart adds about 12 KB to a notebook. Exports to PNG, SVG, GIF and MP4 use a browser you already have.</p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="https://github.com/dmunish/notecharts/blob/main/assets/why.svg?raw=true" alt="Designed, not defaulted: nine looks, each with its own type, spacing, axes and colour, titles and legends fitted to every chart, and 185 palettes. All of ECharts: sankeys, networks, calendars, maps, polar bars and 3D, with ECharts' own options and from_js() to convert its examples. Light in the notebook: about 12 KB for a simple chart, and exports to PNG, SVG, GIF and MP4 with a browser you already have." width="100%" />
+</p>
 
-## <img src="https://api.iconify.design/lucide/code-xml.svg?color=%2314969a" width="20" height="20">&nbsp; Quickstart
+## <img src="https://api.iconify.design/lucide/code-xml.svg?color=%23ef6b39" width="20" height="20">&nbsp; Quickstart
 
 ```bash
 pip install notecharts
@@ -100,7 +87,7 @@ chart.save("sales.svg")    # or .png, .jpeg, .html
 chart.save("sales.gif")    # or .mp4, .webp; pip install "notecharts[video]"
 ```
 
-## <img src="https://api.iconify.design/lucide/box.svg?color=%2314969a" width="20" height="20">&nbsp; Features
+## <img src="https://api.iconify.design/lucide/box.svg?color=%23ef6b39" width="20" height="20">&nbsp; Features
 
 **Charts**
 - Every ECharts series, component and option, ECharts-GL's 3D included
@@ -126,27 +113,27 @@ chart.save("sales.gif")    # or .mp4, .webp; pip install "notecharts[video]"
 - PNG, JPEG and SVG with embedded fonts; GIF, MP4 and WebP of a chart's animation
 - Standalone HTML pages that work offline
 
-## <img src="https://api.iconify.design/lucide/bot.svg?color=%2314969a" width="20" height="20">&nbsp; Agent skill
+## <img src="https://api.iconify.design/lucide/bot.svg?color=%23ef6b39" width="20" height="20">&nbsp; Agent skill
 
 [`skills/notecharts`](skills/notecharts/SKILL.md) teaches AI coding agents such as Claude Code to use notecharts well: which chart fits the question, how to label it, which look suits it, and what to check before showing it. Copy the folder into your agent's skills directory (for Claude Code, `.claude/skills/`).
 
-## <img src="https://api.iconify.design/lucide/book-open.svg?color=%2314969a" width="20" height="20">&nbsp; Documentation
+## <img src="https://api.iconify.design/lucide/book-open.svg?color=%23ef6b39" width="20" height="20">&nbsp; Documentation
 
 A documentation site is on its way. Until then, every function documents itself in the notebook (`help(bar)`, or Shift-Tab in Jupyter), and the [examples](https://github.com/dmunish/notecharts/tree/main/examples) show complete charts end to end.
 
-## <img src="https://api.iconify.design/lucide/info.svg?color=%2314969a" width="20" height="20">&nbsp; Good to know
+## <img src="https://api.iconify.design/lucide/info.svg?color=%23ef6b39" width="20" height="20">&nbsp; Good to know
 
 - **Connectivity:** notebook charts load ECharts from jsDelivr and fonts from Google Fonts, so the first render needs internet. Exports and saved pages cache them and work offline after that. Set `NOTECHARTS_OFFLINE=1` to embed them in every chart instead (about 2 MB each).
 - **Exports** render in a headless Chromium-based browser that notecharts finds by itself. Where there's none, as on Colab or a server, run `notecharts.install_browser()` once.
 - **`JS`** puts raw JavaScript into a chart, for formatters and custom logic. Only pass code you trust.
 - **The name** is said *note-charts*, or *not-echarts*.
 
-## <img src="https://api.iconify.design/lucide/scale.svg?color=%2314969a" width="20" height="20">&nbsp; License
+## <img src="https://api.iconify.design/lucide/scale.svg?color=%23ef6b39" width="20" height="20">&nbsp; License
 
 notecharts is released under the [MIT License](https://github.com/dmunish/notecharts/blob/main/LICENSE). It renders with [Apache ECharts](https://echarts.apache.org), licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks of the Apache Software Foundation.
 
 Featured on [Awesome README](https://github.com/matiassingers/awesome-readme).
 
 <p align="center">
-  <sub>Made with &nbsp;<sub><img src="https://api.iconify.design/lucide/heart.svg?color=%2314969a" width="14" height="14"></sub>&nbsp; by dmunish</sub>
+  <sub>Made with &nbsp;<sub><img src="https://api.iconify.design/lucide/heart.svg?color=%23ef6b39" width="14" height="14"></sub>&nbsp; by dmunish</sub>
 </p>

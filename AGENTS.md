@@ -51,7 +51,7 @@ notecharts/
   _typos.py          OptionWarning
   palette/           palette/gradient (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md, references/ (patterns, looks, features, recipes, api), evals/
-scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_logo.py (assets/logo.svg); make_gallery.py (assets/gallery/);
+scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_logo.py (assets/logo.svg); make_cards.py (assets/why.svg); make_gallery.py (assets/gallery/);
                      payload.py (benchmark: codec vs JSON, deflate, zstd) with decode.js
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
 examples/            notebooks for the README gallery
@@ -456,13 +456,14 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 
 ### Brand
 
-- **Palette:** BluYl, the CARTO ramp notecharts ships (`palette("BluYl", 10)`), from yellow-green to blue-teal, plus an ink that carries its hue further down.
-  - 50 `#d1f0a9`, 100 `#afe2a5`, 200 `#90d4a3`, 300 `#71c5a2`, 400 `#54b6a1`, 500 `#35a69e`, 600 `#14969a`, 700 `#058694`, 800 `#01758d`, 900 `#026582`.
-  - Ink: `#042632` (OKLCH 0.25, 0.045, 228°).
-- **Roles:** 600 is the brand; 900 the primary on light (6.6:1 on white); 300 the primary on dark (9.2:1 on `#0d1117`); ink the badge labels and dark text (15.8:1 under white); 50 one highlight per screen, always under ink text (12.6:1), never on white (1.3:1).
-- **Why:** one ramp makes a tonal marble, with the yellow-green end as its light veins.
-  - Sunset ramps matched the author's other project.
-  - Jade with a lime accent read as neon.
-  - Four unrelated colours (Bauhaus, vintage, cyberpunk and others) were busy in thin stripes.
-  - Single hues were calm but flat at README size.
+- **Two sets:** a sunset ramp for decoration, and plain colours for everything that holds text.
+  - Ramp, light to dark: cream `#faedbc`, amber `#edb25a`, tangerine `#e27949`, brick `#c95242`, wine `#72313b`. Muted from a sunset-stripes reference (chroma about 0.15 where it was 0.2), with cream added at the light end.
+  - Plain: orange `#ef6b39` (OKLCH 0.70, 0.185, 40), sleet `#d4d9d3`, sleet 50 `#eef1ed`, grey 400 `#9ba09a`, grey 600 `#60655f`, grey 800 `#2c2f2b`, near black `#101210`. The greys lean slightly green (hue 140), like sleet.
+- **Roles:**
+  - The ramp only fills the wordmark (`make_logo.py`), in order from the top and back again, never as text or card colours.
+  - Orange is the accent: icons, one highlighted badge, one card. It is 3.1:1 on white, so text never sits in orange on white; near black on orange is 6.1:1.
+  - Near black and sleet carry the rest: badge labels near black, values sleet (13.1:1 between them). A near-black card on GitHub dark gets a grey 800 edge.
+- **Why:** the ramp is loud, so it decorates; text and surfaces get the calmer orange, sleet, greys and near black of a sleet-and-orange reference.
+  - Tried before: BluYl; jade and lime, which read as neon; four unrelated colours (Bauhaus, vintage, cyberpunk) were busy in thin stripes; single hues were flat at README size.
+  - Bands follow the ramp's order so the marble reads as one sunset; random colours put wine against cream.
 - **Charts keep their looks:** docs examples render in notecharts' own looks; the brand colours dress the page around them.
