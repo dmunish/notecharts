@@ -1,6 +1,9 @@
 """Write assets/logo.svg: the wordmark in assets/banner.svg, filled with
 marbled bands that drift slowly through the letters.
 
+The bands take RAMP's colours in order from the top, then back again, so
+the ramp mirrors at each end instead of jumping from wine to cream.
+
     python scripts/make_logo.py
 
 The bands repeat across the width, so shifting them by one width loops
@@ -17,8 +20,7 @@ from pathlib import Path
 from notecharts import _cdp
 from notecharts._browser import find_browser
 
-PALETTE = ["#14969a", "#026582", "#54b6a1", "#90d4a3", "#d1f0a9", "#01758d"]  # BluYl 600, 900; veins 400, 200, 50, 800
-WEIGHTS = [0.26, 0.22, 0.16, 0.13, 0.10, 0.13]
+RAMP = ["#faedbc", "#edb25a", "#e27949", "#c95242", "#72313b"]  # cream, amber, tangerine, brick, wine
 SEED = 7
 SECONDS = 60  # one width of drift
 SWAY = 24  # px up and down, over a quarter of the drift
@@ -53,13 +55,11 @@ def band(y0):
 
 
 # Painted top to bottom, each band covering everything below its edge.
-bands, y, previous = [], -200.0, None
+order = RAMP + RAMP[-2:0:-1]
+bands, y = [], -200.0
 while y < height + 150:
-    color = rng.choices(PALETTE, WEIGHTS)[0]
-    if color != previous:
-        bands.append(f'<path fill="{color}" d="{band(y)}"/>')
-        y += rng.uniform(2, 9) if color in PALETTE[2:] else rng.uniform(6, 26)
-        previous = color
+    bands.append(f'<path fill="{order[len(bands) % len(order)]}" d="{band(y)}"/>')
+    y += rng.uniform(6, 22)
 
 # Moving vector bands are redrawn on every frame of an <img> (20 fps on a
 # laptop), so they are drawn once into a WebP that the animation slides
@@ -67,7 +67,7 @@ while y < height + 150:
 top, tall, wide = -SWAY, height + 2 * SWAY, width + OVERLAP
 tile = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide:g}" height="{round(tall)}" '
         f'viewBox="0 {top} {wide:g} {tall:g}" preserveAspectRatio="none">'
-        f'<rect y="{top}" width="{wide:g}" height="{tall:g}" fill="{PALETTE[0]}"/>{"".join(bands)}</svg>')
+        f'<rect y="{top}" width="{wide:g}" height="{tall:g}" fill="{RAMP[0]}"/>{"".join(bands)}</svg>')
 page = f"""<script>
 const image = new Image();
 image.onload = () => {{
