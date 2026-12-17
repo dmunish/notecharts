@@ -34,44 +34,36 @@ def ridges(o):
 
 
 def sankey(o):
-    # Dark: the blues brighten, the greys sink, and the text turns light.
-    night = {"#4766e5": "#7b93ff", "#8fa3f0": "#4c5fae", "#c5cad3": "#39404f",
-             "#1c2230": "#eef0f6", "#687083": "#8b93a6"}
+    # Ink: the kept path in ink, revenue in a mid grey, costs pale, and only
+    # the net profit in orange, so the headline is the one colour on the page.
+    ink = {"#4766e5": "#22201c", "#8fa3f0": "#64625d", "#c5cad3": "#c6c4bf",
+           "#1c2230": "#22201c", "#687083": "#6f6c64"}
     o["series"][0] = json.loads(json.dumps(o["series"][0]), object_hook=lambda d: {
-        k: night.get(v, v) if isinstance(v, str) else v for k, v in d.items()})
+        k: ink.get(v, v) if isinstance(v, str) else v for k, v in d.items()})
     series = o["series"][0]
-    series.update(top=104, bottom=28, left=150, right=170, nodeGap=18, nodeWidth=10)
-    series["lineStyle"]["opacity"] = 0.75
-    # Each column gets its own colour, violet to teal, and the flows fade between them.
-    # Nodes with no flow out are drawn in the last column, so they take its colour.
-    stages = ["#6d48d1", "#337aef", "#0aa6da", "#0cc9d1", "#28ebba"]  # OKLCH, evenly spaced
-    depth = {n["name"]: 0 for n in series["data"]}
-    for _ in stages:
-        for link in series["links"]:
-            depth[link["target"]] = max(depth[link["target"]], depth[link["source"]] + 1)
-    sources = {link["source"] for link in series["links"]}
-    for node in series["data"]:
-        color = stages[depth[node["name"]] if node["name"] in sources else -1]
-        node["itemStyle"]["color"] = color
-        if node["name"] == "Net profit":
-            node["label"]["color"] = node["label"]["rich"]["v"]["color"] = color
+    series.update(top=104, bottom=28, left=150, right=170, nodeGap=18)
+    series["lineStyle"]["opacity"] = 0.3
+    net = next(node for node in series["data"] if node["name"] == "Net profit")
+    net["itemStyle"]["color"] = net["label"]["color"] = net["label"]["rich"]["v"]["color"] = "#e4572e"
 
 
-def daylight(o):
-    o["graphic"] = []  # the twilight note; the greys read without it
-    o["grid"].update(top=124, bottom=36)
-    o["title"]["textStyle"]["rich"]["n"]["fontSize"] = 52
+def donut(o):
+    # The ring and its total move to the middle of the wider chart.
+    center = [WIDTH / 2, HEIGHT / 2 + 20]
+    o["series"][0]["center"] = center
+    o["graphic"][0].update(x=center[0], y=center[1])
+    o.pop("toolbox")
 
 
 EXAMPLES = {
     "seattle-day-by-day": seattle,
     "seats-in-parliament": parliament,
     "fuel-economy-ridges": ridges,
-    "where-the-money-goes": sankey,
+    "neon-donut": donut,
     "traffic-in-layers": None,
-    "hours-of-daylight": daylight,
+    "where-the-money-goes": sankey,
 }
-DARK = {"where-the-money-goes"}
+THEMES = {"where-the-money-goes": "ink"}
 
 root = Path(__file__).resolve().parent.parent
 out = root / "assets" / "gallery"
@@ -86,8 +78,7 @@ for name, edit in EXAMPLES.items():
     chart = eval(compile(ast.Expression(last.value), name, "eval"), scope)
     if edit:
         edit(chart.options)
-    if name in DARK:
-        chart.theme = "dark"
+    chart.theme = THEMES.get(name, chart.theme)
     chart.width, chart.height, chart.renderer = WIDTH, HEIGHT, "svg"
     chart.save(out / f"{name}.svg")
     print(f"assets/gallery/{name}.svg: {(out / f'{name}.svg').stat().st_size / 1024:.0f} KB")
