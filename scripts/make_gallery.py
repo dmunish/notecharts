@@ -18,6 +18,10 @@ WIDTH, HEIGHT = 840, 500
 def seattle(o):
     # The headline moves out of the ring to the left; the ring takes the right.
     o["polar"] = {"center": ["67%", "50%"], "radius": [0, "96%"]}
+    # A smaller hole gives the bars more length; the month names move in with it.
+    o["radiusAxis"]["min"] = -26
+    for month in o["series"][2]["data"]:
+        month["value"][0] = -13
     o["title"].update(left=32, top="middle")
     for rich in o["title"]["textStyle"]["rich"].values():
         rich["align"] = "left"
