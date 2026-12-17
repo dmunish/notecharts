@@ -39,8 +39,22 @@ def sankey(o):
              "#1c2230": "#eef0f6", "#687083": "#8b93a6"}
     o["series"][0] = json.loads(json.dumps(o["series"][0]), object_hook=lambda d: {
         k: night.get(v, v) if isinstance(v, str) else v for k, v in d.items()})
-    o["series"][0].update(top=104, bottom=28, left=150, right=170, nodeGap=18)
-    o["series"][0]["lineStyle"]["opacity"] = 0.6
+    series = o["series"][0]
+    series.update(top=104, bottom=28, left=150, right=170, nodeGap=18, nodeWidth=10)
+    series["lineStyle"]["opacity"] = 0.5
+    # Each column gets its own colour, blue to coral, and the flows fade between them.
+    # Nodes with no flow out are drawn in the last column, so they take its colour.
+    stages = ["#5b7cfa", "#2fb0d8", "#1fcf9a", "#f5b34c", "#f0625a"]
+    depth = {n["name"]: 0 for n in series["data"]}
+    for _ in stages:
+        for link in series["links"]:
+            depth[link["target"]] = max(depth[link["target"]], depth[link["source"]] + 1)
+    sources = {link["source"] for link in series["links"]}
+    for node in series["data"]:
+        color = stages[depth[node["name"]] if node["name"] in sources else -1]
+        node["itemStyle"]["color"] = color
+        if node["name"] == "Net profit":
+            node["label"]["color"] = node["label"]["rich"]["v"]["color"] = color
 
 
 def daylight(o):

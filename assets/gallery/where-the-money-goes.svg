@@ -6,99 +6,103 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }</style>
 <rect width="840" height="500" x="0" y="0" fill="#0e1117"></rect>
-<path d="M6 0C73.375 0 61.125 0 128.5 0L128.5 197.38C61.125 197.38 73.375 197.38 6 197.38Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.6" class="zr0-cls-0"></path>
-<path d="M6 215.38C73.375 215.38 61.125 197.38 128.5 197.38L128.5 247.42C61.125 247.42 73.375 265.42 6 265.42Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.6" class="zr0-cls-0"></path>
-<path d="M6 283.42C73.375 283.42 61.125 247.42 128.5 247.42L128.5 278C61.125 278 73.375 314 6 314Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.6" class="zr0-cls-0"></path>
-<path d="M134.5 0C201.875 0 189.625 0 257 0L257 189.04C189.625 189.04 201.875 189.04 134.5 189.04Z" transform="translate(150 104)" fill="url(#zr0-g1)" fill-opacity="0.6" class="zr0-cls-1"></path>
-<path d="M134.5 189.04C343.225 189.04 305.275 279.04 514 279.04L514 368C305.275 368 343.225 278 134.5 278Z" transform="translate(150 104)" fill="url(#zr0-g2)" fill-opacity="0.6" class="zr0-cls-2"></path>
-<path d="M263 0C330.375 0 318.125 0 385.5 0L385.5 75.06C318.125 75.06 330.375 75.06 263 75.06Z" transform="translate(150 104)" fill="url(#zr0-g3)" fill-opacity="0.6" class="zr0-cls-3"></path>
-<path d="M263 75.06C401.05 75.06 375.95 111.06 514 111.06L514 163.88C375.95 163.88 401.05 127.88 263 127.88Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.6" class="zr0-cls-4"></path>
-<path d="M263 127.88C401.05 127.88 375.95 181.88 514 181.88L514 223.58C375.95 223.58 401.05 169.58 263 169.58Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.6" class="zr0-cls-4"></path>
-<path d="M263 169.58C401.05 169.58 375.95 241.58 514 241.58L514 261.04C375.95 261.04 401.05 189.04 263 189.04Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.6" class="zr0-cls-4"></path>
-<path d="M391.5 0C458.875 0 446.625 0 514 0L514 58.38C446.625 58.38 458.875 58.38 391.5 58.38Z" transform="translate(150 104)" fill="url(#zr0-g3)" fill-opacity="0.6" class="zr0-cls-3"></path>
-<path d="M391.5 58.38C458.875 58.38 446.625 76.38 514 76.38L514 93.06C446.625 93.06 458.875 75.06 391.5 75.06Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.6" class="zr0-cls-4"></path>
-<path d="M0 0l6 0l0 197.38l-6 0Z" transform="translate(150 104)" fill="#4c5fae" class="zr0-cls-5"></path>
-<path d="M0 215.38l6 0l0 50.04l-6 0Z" transform="translate(150 104)" fill="#4c5fae" class="zr0-cls-5"></path>
-<path d="M0 283.42l6 0l0 30.58l-6 0Z" transform="translate(150 104)" fill="#4c5fae" class="zr0-cls-5"></path>
-<path d="M128.5 0l6 0l0 278l-6 0Z" transform="translate(150 104)" fill="#4c5fae" class="zr0-cls-5"></path>
-<path d="M257 0l6 0l0 189.04l-6 0Z" transform="translate(150 104)" fill="#7b93ff" class="zr0-cls-6"></path>
-<path d="M385.5 0l6 0l0 75.06l-6 0Z" transform="translate(150 104)" fill="#7b93ff" class="zr0-cls-6"></path>
-<path d="M514 0l6 0l0 58.38l-6 0Z" transform="translate(150 104)" fill="#7b93ff" class="zr0-cls-6"></path>
-<path d="M514 76.38l6 0l0 16.68l-6 0Z" transform="translate(150 104)" fill="#39404f" class="zr0-cls-7"></path>
-<path d="M514 111.06l6 0l0 52.82l-6 0Z" transform="translate(150 104)" fill="#39404f" class="zr0-cls-7"></path>
-<path d="M514 181.88l6 0l0 41.7l-6 0Z" transform="translate(150 104)" fill="#39404f" class="zr0-cls-7"></path>
-<path d="M514 241.58l6 0l0 19.46l-6 0Z" transform="translate(150 104)" fill="#39404f" class="zr0-cls-7"></path>
-<path d="M514 279.04l6 0l0 88.96l-6 0Z" transform="translate(150 104)" fill="#39404f" class="zr0-cls-7"></path>
-<path d="M-79.0529 -18.5l79.0529 0l0 37l-79.0529 0Z" transform="translate(145 202.69)" fill="none" class="zr0-cls-8"></path>
-<path d="M-26.945 -17l26.945 0l0 17l-26.945 0Z" transform="translate(145 202.69)" fill="none" class="zr0-cls-8"></path>
+<path d="M10 0C74.625 0 62.875 0 127.5 0L127.5 197.38C62.875 197.38 74.625 197.38 10 197.38Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.5" class="zr0-cls-0"></path>
+<path d="M10 215.38C74.625 215.38 62.875 197.38 127.5 197.38L127.5 247.42C62.875 247.42 74.625 265.42 10 265.42Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.5" class="zr0-cls-0"></path>
+<path d="M10 283.42C74.625 283.42 62.875 247.42 127.5 247.42L127.5 278C62.875 278 74.625 314 10 314Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.5" class="zr0-cls-0"></path>
+<path d="M137.5 0C202.125 0 190.375 0 255 0L255 189.04C190.375 189.04 202.125 189.04 137.5 189.04Z" transform="translate(150 104)" fill="url(#zr0-g1)" fill-opacity="0.5" class="zr0-cls-1"></path>
+<path d="M137.5 189.04C342.375 189.04 305.125 279.04 510 279.04L510 368C305.125 368 342.375 278 137.5 278Z" transform="translate(150 104)" fill="url(#zr0-g2)" fill-opacity="0.5" class="zr0-cls-2"></path>
+<path d="M265 0C329.625 0 317.875 0 382.5 0L382.5 75.06C317.875 75.06 329.625 75.06 265 75.06Z" transform="translate(150 104)" fill="url(#zr0-g3)" fill-opacity="0.5" class="zr0-cls-3"></path>
+<path d="M265 75.06C399.75 75.06 375.25 111.06 510 111.06L510 163.88C375.25 163.88 399.75 127.88 265 127.88Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.5" class="zr0-cls-4"></path>
+<path d="M265 127.88C399.75 127.88 375.25 181.88 510 181.88L510 223.58C375.25 223.58 399.75 169.58 265 169.58Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.5" class="zr0-cls-4"></path>
+<path d="M265 169.58C399.75 169.58 375.25 241.58 510 241.58L510 261.04C375.25 261.04 399.75 189.04 265 189.04Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.5" class="zr0-cls-4"></path>
+<path d="M392.5 0C457.125 0 445.375 0 510 0L510 58.38C445.375 58.38 457.125 58.38 392.5 58.38Z" transform="translate(150 104)" fill="url(#zr0-g5)" fill-opacity="0.5" class="zr0-cls-5"></path>
+<path d="M392.5 58.38C457.125 58.38 445.375 76.38 510 76.38L510 93.06C445.375 93.06 457.125 75.06 392.5 75.06Z" transform="translate(150 104)" fill="url(#zr0-g5)" fill-opacity="0.5" class="zr0-cls-5"></path>
+<path d="M0 0l10 0l0 197.38l-10 0Z" transform="translate(150 104)" fill="#5b7cfa" class="zr0-cls-6"></path>
+<path d="M0 215.38l10 0l0 50.04l-10 0Z" transform="translate(150 104)" fill="#5b7cfa" class="zr0-cls-6"></path>
+<path d="M0 283.42l10 0l0 30.58l-10 0Z" transform="translate(150 104)" fill="#5b7cfa" class="zr0-cls-6"></path>
+<path d="M127.5 0l10 0l0 278l-10 0Z" transform="translate(150 104)" fill="#2fb0d8" class="zr0-cls-7"></path>
+<path d="M255 0l10 0l0 189.04l-10 0Z" transform="translate(150 104)" fill="#1fcf9a" class="zr0-cls-8"></path>
+<path d="M382.5 0l10 0l0 75.06l-10 0Z" transform="translate(150 104)" fill="#f5b34c" class="zr0-cls-9"></path>
+<path d="M510 0l10 0l0 58.38l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
+<path d="M510 76.38l10 0l0 16.68l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
+<path d="M510 111.06l10 0l0 52.82l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
+<path d="M510 181.88l10 0l0 41.7l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
+<path d="M510 241.58l10 0l0 19.46l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
+<path d="M510 279.04l10 0l0 88.96l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
+<path d="M-79.0529 -18.5l79.0529 0l0 37l-79.0529 0Z" transform="translate(145 202.69)" fill="none" class="zr0-cls-11"></path>
+<path d="M-26.945 -17l26.945 0l0 17l-26.945 0Z" transform="translate(145 202.69)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="end" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(145 202.69)" fill="#eef0f6">$71</text>
 <text dominant-baseline="central" text-anchor="end" style="font: normal normal 13px 'Google Sans', sans-serif" y="10" transform="translate(145 202.69)" fill="#8b93a6">Subscriptions</text>
-<path d="M-49.14 -18.5l49.14 0l0 37l-49.14 0Z" transform="translate(145 344.4)" fill="none" class="zr0-cls-8"></path>
-<path d="M-27.778 -17l27.778 0l0 17l-27.778 0Z" transform="translate(145 344.4)" fill="none" class="zr0-cls-8"></path>
+<path d="M-49.14 -18.5l49.14 0l0 37l-49.14 0Z" transform="translate(145 344.4)" fill="none" class="zr0-cls-11"></path>
+<path d="M-27.778 -17l27.778 0l0 17l-27.778 0Z" transform="translate(145 344.4)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="end" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(145 344.4)" fill="#eef0f6">$18</text>
 <text dominant-baseline="central" text-anchor="end" style="font: normal normal 13px 'Google Sans', sans-serif" y="10" transform="translate(145 344.4)" fill="#8b93a6">Services</text>
-<path d="M-72.7349 -18.5l72.7349 0l0 37l-72.7349 0Z" transform="translate(145 402.71)" fill="none" class="zr0-cls-8"></path>
-<path d="M-25.33 -17l25.33 0l0 17l-25.33 0Z" transform="translate(145 402.71)" fill="none" class="zr0-cls-8"></path>
+<path d="M-72.7349 -18.5l72.7349 0l0 37l-72.7349 0Z" transform="translate(145 402.71)" fill="none" class="zr0-cls-11"></path>
+<path d="M-25.33 -17l25.33 0l0 17l-25.33 0Z" transform="translate(145 402.71)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="end" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(145 402.71)" fill="#eef0f6">$11</text>
 <text dominant-baseline="central" text-anchor="end" style="font: normal normal 13px 'Google Sans', sans-serif" y="10" transform="translate(145 402.71)" fill="#8b93a6">Marketplace</text>
-<path d="M-25.22 -37l50.44 0l0 37l-50.44 0Z" transform="translate(281.5 99)" fill="none" class="zr0-cls-8"></path>
-<path d="M-20.179 -35.5l40.358 0l0 17l-40.358 0Z" transform="translate(281.5 99)" fill="none" class="zr0-cls-8"></path>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-27" transform="translate(281.5 99)" fill="#eef0f6">$100</text>
-<text dominant-baseline="central" text-anchor="middle" style="font: normal normal 13px 'Google Sans', sans-serif" y="-8.5" transform="translate(281.5 99)" fill="#8b93a6">Revenue</text>
-<path d="M-35.1455 -37l70.291 0l0 37l-70.291 0Z" transform="translate(410 99)" fill="none" class="zr0-cls-8"></path>
-<path d="M-14.8835 -35.5l29.767 0l0 17l-29.767 0Z" transform="translate(410 99)" fill="none" class="zr0-cls-8"></path>
+<path d="M-25.22 -37l50.44 0l0 37l-50.44 0Z" transform="translate(282.5 99)" fill="none" class="zr0-cls-11"></path>
+<path d="M-20.179 -35.5l40.358 0l0 17l-40.358 0Z" transform="translate(282.5 99)" fill="none" class="zr0-cls-11"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-27" transform="translate(282.5 99)" fill="#eef0f6">$100</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal normal 13px 'Google Sans', sans-serif" y="-8.5" transform="translate(282.5 99)" fill="#8b93a6">Revenue</text>
+<path d="M-35.1455 -37l70.291 0l0 37l-70.291 0Z" transform="translate(410 99)" fill="none" class="zr0-cls-11"></path>
+<path d="M-14.8835 -35.5l29.767 0l0 17l-29.767 0Z" transform="translate(410 99)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="middle" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-27" transform="translate(410 99)" fill="#eef0f6">$68</text>
 <text dominant-baseline="central" text-anchor="middle" style="font: normal normal 13px 'Google Sans', sans-serif" xml:space="preserve" y="-8.5" transform="translate(410 99)" fill="#8b93a6">Gross profit</text>
-<path d="M-47.359 -37l94.7179 0l0 37l-94.7179 0Z" transform="translate(538.5 99)" fill="none" class="zr0-cls-8"></path>
-<path d="M-14.2715 -35.5l28.543 0l0 17l-28.543 0Z" transform="translate(538.5 99)" fill="none" class="zr0-cls-8"></path>
-<text dominant-baseline="central" text-anchor="middle" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-27" transform="translate(538.5 99)" fill="#eef0f6">$27</text>
-<text dominant-baseline="central" text-anchor="middle" style="font: normal normal 13px 'Google Sans', sans-serif" xml:space="preserve" y="-8.5" transform="translate(538.5 99)" fill="#8b93a6">Operating profit</text>
-<path d="M0 -22.5l56.173 0l0 45l-56.173 0Z" transform="translate(675 133.19)" fill="none" class="zr0-cls-8"></path>
-<path d="M0 -21.5l41.184 0l0 26l-41.184 0Z" transform="translate(675 133.19)" fill="none" class="zr0-cls-8"></path>
-<text dominant-baseline="central" text-anchor="start" style="font-size:26px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(675 133.19)" fill="#7b93ff">$21</text>
-<text dominant-baseline="central" text-anchor="start" style="font: normal normal 13px 'Google Sans', sans-serif" xml:space="preserve" y="14" transform="translate(675 133.19)" fill="#7b93ff">Net profit</text>
-<path d="M0 -18.5l19.499 0l0 37l-19.499 0Z" transform="translate(675 188.72)" fill="none" class="zr0-cls-8"></path>
-<path d="M0 -17l19.499 0l0 17l-19.499 0Z" transform="translate(675 188.72)" fill="none" class="zr0-cls-8"></path>
+<path d="M-47.359 -37l94.7179 0l0 37l-94.7179 0Z" transform="translate(537.5 99)" fill="none" class="zr0-cls-11"></path>
+<path d="M-14.2715 -35.5l28.543 0l0 17l-28.543 0Z" transform="translate(537.5 99)" fill="none" class="zr0-cls-11"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-27" transform="translate(537.5 99)" fill="#eef0f6">$27</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal normal 13px 'Google Sans', sans-serif" xml:space="preserve" y="-8.5" transform="translate(537.5 99)" fill="#8b93a6">Operating profit</text>
+<path d="M0 -22.5l56.173 0l0 45l-56.173 0Z" transform="translate(675 133.19)" fill="none" class="zr0-cls-11"></path>
+<path d="M0 -21.5l41.184 0l0 26l-41.184 0Z" transform="translate(675 133.19)" fill="none" class="zr0-cls-11"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:26px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(675 133.19)" fill="#f0625a">$21</text>
+<text dominant-baseline="central" text-anchor="start" style="font: normal normal 13px 'Google Sans', sans-serif" xml:space="preserve" y="14" transform="translate(675 133.19)" fill="#f0625a">Net profit</text>
+<path d="M0 -18.5l19.499 0l0 37l-19.499 0Z" transform="translate(675 188.72)" fill="none" class="zr0-cls-11"></path>
+<path d="M0 -17l19.499 0l0 17l-19.499 0Z" transform="translate(675 188.72)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(675 188.72)" fill="#eef0f6">$6</text>
 <text dominant-baseline="central" text-anchor="start" style="font: normal normal 13px 'Google Sans', sans-serif" y="10" transform="translate(675 188.72)" fill="#8b93a6">Tax</text>
-<path d="M0 -18.5l69.1729 0l0 37l-69.1729 0Z" transform="translate(675 241.47)" fill="none" class="zr0-cls-8"></path>
-<path d="M0 -17l27.319 0l0 17l-27.319 0Z" transform="translate(675 241.47)" fill="none" class="zr0-cls-8"></path>
+<path d="M0 -18.5l69.1729 0l0 37l-69.1729 0Z" transform="translate(675 241.47)" fill="none" class="zr0-cls-11"></path>
+<path d="M0 -17l27.319 0l0 17l-27.319 0Z" transform="translate(675 241.47)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(675 241.47)" fill="#eef0f6">$19</text>
 <text dominant-baseline="central" text-anchor="start" style="font: normal normal 13px 'Google Sans', sans-serif" y="10" transform="translate(675 241.47)" fill="#8b93a6">Engineering</text>
-<path d="M0 -18.5l117.2209 0l0 37l-117.2209 0Z" transform="translate(675 306.73)" fill="none" class="zr0-cls-8"></path>
-<path d="M0 -17l27.285 0l0 17l-27.285 0Z" transform="translate(675 306.73)" fill="none" class="zr0-cls-8"></path>
+<path d="M0 -18.5l117.2209 0l0 37l-117.2209 0Z" transform="translate(675 306.73)" fill="none" class="zr0-cls-11"></path>
+<path d="M0 -17l27.285 0l0 17l-27.285 0Z" transform="translate(675 306.73)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(675 306.73)" fill="#eef0f6">$15</text>
 <text dominant-baseline="central" text-anchor="start" style="font: normal normal 13px 'Google Sans', sans-serif" xml:space="preserve" y="10" transform="translate(675 306.73)" fill="#8b93a6">Sales and marketing</text>
-<path d="M0 -18.5l37.843 0l0 37l-37.843 0Z" transform="translate(675 355.31)" fill="none" class="zr0-cls-8"></path>
-<path d="M0 -17l19.125 0l0 17l-19.125 0Z" transform="translate(675 355.31)" fill="none" class="zr0-cls-8"></path>
+<path d="M0 -18.5l37.843 0l0 37l-37.843 0Z" transform="translate(675 355.31)" fill="none" class="zr0-cls-11"></path>
+<path d="M0 -17l19.125 0l0 17l-19.125 0Z" transform="translate(675 355.31)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(675 355.31)" fill="#eef0f6">$7</text>
 <text dominant-baseline="central" text-anchor="start" style="font: normal normal 13px 'Google Sans', sans-serif" y="10" transform="translate(675 355.31)" fill="#8b93a6">Admin</text>
-<path d="M0 -18.5l119.7299 0l0 37l-119.7299 0Z" transform="translate(675 427.52)" fill="none" class="zr0-cls-8"></path>
-<path d="M0 -17l28.934 0l0 17l-28.934 0Z" transform="translate(675 427.52)" fill="none" class="zr0-cls-8"></path>
+<path d="M0 -18.5l119.7299 0l0 37l-119.7299 0Z" transform="translate(675 427.52)" fill="none" class="zr0-cls-11"></path>
+<path d="M0 -17l28.934 0l0 17l-28.934 0Z" transform="translate(675 427.52)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(675 427.52)" fill="#eef0f6">$32</text>
 <text dominant-baseline="central" text-anchor="start" style="font: normal normal 13px 'Google Sans', sans-serif" xml:space="preserve" y="10" transform="translate(675 427.52)" fill="#8b93a6">Hosting and support</text>
-<path d="M0 0l362.8027 0l0 24l-362.8027 0Z" transform="translate(24 20)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr0-cls-9"></path>
+<path d="M0 0l362.8027 0l0 24l-362.8027 0Z" transform="translate(24 20)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr0-cls-12"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:24px;font-family:'Google Sans', sans-serif;font-weight:600;" xml:space="preserve" y="12" transform="translate(24 20)" fill="#e4e7ec">$21 of every $100 is left as profit</text>
 <defs >
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g0">
-<stop offset="0%" stop-color="#4c5fae"></stop>
-<stop offset="100%" stop-color="#4c5fae"></stop>
+<stop offset="0%" stop-color="#5b7cfa"></stop>
+<stop offset="100%" stop-color="#2fb0d8"></stop>
 </linearGradient>
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g1">
-<stop offset="0%" stop-color="#4c5fae"></stop>
-<stop offset="100%" stop-color="#7b93ff"></stop>
+<stop offset="0%" stop-color="#2fb0d8"></stop>
+<stop offset="100%" stop-color="#1fcf9a"></stop>
 </linearGradient>
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g2">
-<stop offset="0%" stop-color="#4c5fae"></stop>
-<stop offset="100%" stop-color="#39404f"></stop>
+<stop offset="0%" stop-color="#2fb0d8"></stop>
+<stop offset="100%" stop-color="#f0625a"></stop>
 </linearGradient>
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g3">
-<stop offset="0%" stop-color="#7b93ff"></stop>
-<stop offset="100%" stop-color="#7b93ff"></stop>
+<stop offset="0%" stop-color="#1fcf9a"></stop>
+<stop offset="100%" stop-color="#f5b34c"></stop>
 </linearGradient>
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g4">
-<stop offset="0%" stop-color="#7b93ff"></stop>
-<stop offset="100%" stop-color="#39404f"></stop>
+<stop offset="0%" stop-color="#1fcf9a"></stop>
+<stop offset="100%" stop-color="#f0625a"></stop>
+</linearGradient>
+<linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g5">
+<stop offset="0%" stop-color="#f5b34c"></stop>
+<stop offset="100%" stop-color="#f0625a"></stop>
 </linearGradient>
 </defs>
 <style ><![CDATA[
@@ -124,20 +128,32 @@ fill:[object Object];
 }
 .zr0-cls-5:hover {
 cursor:pointer;
-fill:rgba(83,104,191,1);
+fill:[object Object];
 }
 .zr0-cls-6:hover {
 cursor:pointer;
-fill:rgba(135,161,255,1);
+fill:rgba(100,136,255,1);
 }
 .zr0-cls-7:hover {
 cursor:pointer;
-fill:rgba(62,70,86,1);
+fill:rgba(51,193,237,1);
 }
 .zr0-cls-8:hover {
 cursor:pointer;
+fill:rgba(34,227,169,1);
 }
 .zr0-cls-9:hover {
+cursor:pointer;
+fill:rgba(255,196,83,1);
+}
+.zr0-cls-10:hover {
+cursor:pointer;
+fill:rgba(255,107,99,1);
+}
+.zr0-cls-11:hover {
+cursor:pointer;
+}
+.zr0-cls-12:hover {
 pointer-events:none;
 }
 
