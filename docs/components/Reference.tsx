@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 export function Signature({ kind, source, children }: { kind: string; source: string; children?: ReactNode }) {
   return (
     <div className="nc-signature not-prose">
-      <div className="nc-signature-bar nc-mono">
-        <span>◇ {kind}</span>
+      <div className="nc-signature-bar">
+        <span>{kind}</span>
         <a href={source}>Source ↗</a>
       </div>
       {children}

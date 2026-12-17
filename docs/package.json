@@ -6,7 +6,7 @@
   "scripts": {
     "gen": "uv run --no-sync --project .. python tooling/generate.py",
     "dev": "astro dev",
-    "build": "npm run gen && astro build",
+    "build": "bun run gen && astro build",
     "preview": "astro preview",
     "check": "astro sync && tsc --noEmit"
   },

@@ -26,8 +26,8 @@ export function Example({ data, children }: { data: string; children?: ReactNode
       {shown.output && <pre className="nc-example-output">{shown.output}</pre>}
       {shown.error && <pre className="nc-example-output nc-error">{shown.error}</pre>}
       <figcaption className="nc-example-bar">
-        <span className="nc-mono">{shown.chart ? "◇ Output · live" : "◇ Output"}</span>
-        <a href={url(shown.playground)} className="nc-mono">Open in playground ↗</a>
+        <span>{shown.chart ? "Live output" : "Output"}</span>
+        <a href={url(shown.playground)}>Open in playground</a>
       </figcaption>
     </figure>
   );

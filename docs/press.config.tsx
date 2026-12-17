@@ -2,7 +2,6 @@ import { getCollection } from "astro:content";
 import { toFumadocsSource } from "@fumadocs/astro/source";
 import { createPress } from "@fumapress/astro/config";
 import { linkValidationPlugin } from "@fumapress/astro/plugins/link-validation";
-import { Wordmark } from "./components/Wordmark";
 import { url } from "./components/url";
 
 const fonts = "https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@300..800&display=swap";
@@ -24,7 +23,7 @@ export default app.config({
   ],
   ui: {
     layoutProps: {
-      nav: { title: <Wordmark /> },
+      nav: { title: "notecharts" },
       links: [
         { url: "/docs", text: "Docs", active: "nested-url" },
         { url: "/docs/reference", text: "Reference", active: "nested-url" },

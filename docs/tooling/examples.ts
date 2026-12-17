@@ -25,6 +25,6 @@ export function exampleFor(file: string, code: string): Record<string, unknown> 
   }
   const key = createHash("sha1").update(code.trim()).digest("hex").slice(0, 16);
   const found = pages.get(page)!.results[key];
-  if (!found) throw new Error(`${file}: a python run block has no result; run "npm run gen"`);
+  if (!found) throw new Error(`${file}: a python run block has no result; run "bun run gen"`);
   return found as Record<string, unknown>;
 }

@@ -1,6 +1,6 @@
 """Generate everything the site reads from the library: run before every build.
 
-    npm run gen
+    bun run gen
 
 Builds the wheel the playground installs, writes the reference from the docstrings, runs every example, and draws
 the landing page's charts. Everything it writes is git-ignored.

@@ -1,1 +1,1 @@
-docs/package-lock.json -diff linguist-generated
+docs/bun.lock -diff linguist-generated
