@@ -338,6 +338,8 @@ uv sync --group dev --inexact
   - `run_js(chart, eval=False)` runs `chart.js` under a strict CSP.
   - `OptionWarning` is an error in tests.
 - **Build:** `uv build` (backend `uv_build`). Bump the version in `pyproject.toml` with `uv version --bump minor`.
+- **CI:** `.github/workflows/tests.yaml` runs the default tests on Python 3.10 and 3.14 on every push to `main`. Publishing a GitHub release runs them again, then `publish.yaml` builds and uploads through PyPI trusted publishing (environment `pypi`), with no token stored.
+- **Python floor:** 3.10, because public signatures use `X | None` without `from __future__ import annotations`. Raise it only for a feature worth the users it drops.
 
 ## 8. History
 

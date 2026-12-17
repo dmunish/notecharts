@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]  # the oldest and newest notecharts supports
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22  # chart.js tests need DecompressionStream('deflate-raw')
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python ${{ matrix.python }} --group dev
+      - run: uv run pytest tests
