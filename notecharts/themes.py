@@ -428,6 +428,8 @@ def theme(
     and saves like any dict. Pass it to theme=, or to set_defaults(theme=...)
     for every chart. For one chart's changes, use options= instead.
 
+    Guide: https://dmunish.github.io/notecharts/docs/looks#adjusting-a-look
+
     Args:
         base: The look to start from. By default "light".
             - "light": clean and modern, like a product dashboard: vivid

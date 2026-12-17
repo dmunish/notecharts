@@ -133,6 +133,8 @@ def from_js(js: str) -> Code:
     a data array, breaks once only its text is kept: rewrite it to use what
     ECharts passes it. Translate only JavaScript you trust.
 
+    Guide: https://dmunish.github.io/notecharts/docs/echarts-options
+
     Args:
         js: The JavaScript: code that sets option = {...} and calls
             setOption, as gallery examples do (myChart and chart are

@@ -20,6 +20,8 @@ class OptionWarning(UserWarning):
     so options newer than notecharts or from an extension stay quiet. Turn
     the warnings off with
     warnings.filterwarnings("ignore", category=nc.OptionWarning).
+
+    Guide: https://dmunish.github.io/notecharts/docs/how-it-works
     """
 
 

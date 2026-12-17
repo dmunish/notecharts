@@ -304,6 +304,7 @@ Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show t
   - Returns, and Raises for errors users hit;
   - Examples from the plainest call up, on tiny inline data, a few lines each;
   - See Also: the siblings, each with when to use it instead.
+  - a last line before the first section, "Guide: " and the URL of the docs site's guide (and section) for it. The reference page turns it into a site link; `tests/test_site.py` checks the guide and section exist.
 - **Order:** keywords by how often they're used. A template's own come first, then the six shared ones in one order: `title`, `theme`, `palette`, `width`, `height`, `options`. Args follow the signature.
 - **Looks** are described by how they look, from renders, not by their fonts. Every entry that takes a look lists them all.
 - **Shared parameters** are written once and copied by `scripts/sync_docstrings.py`; `tests/test_docstrings.py` fails on drift and runs every example.
@@ -469,7 +470,8 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 
 - **Reference from docstrings:** each page is the docstring, rendered verbatim to MDX by `docs/tooling/reference.py`, with `sync_docstrings`' parser. Text is plain by rule, so only calls, keywords, quoted values, literals and URLs are marked up. Docstring examples become ` ```python run ` blocks, one per shown result.
 - **Charts are built at build time:** `snippets.py` runs every block and stores `_bundle()`; the page draws it with the library's `chart.js`. No Python in the browser to read a page, and one rendering path. Looks with a dark twin store both, for the site's dark mode.
-- **`<nc-chart>` is a custom element** that waits for its React island to hydrate (Astro drops `ssr`): drawing earlier gave React DOM it didn't render, and it threw the content away.
+- **`<nc-chart>` is a custom element** that waits while it has `data-wait`, which `Example` removes in an effect: drawing before React hydrated it gave React DOM it didn't render, and it threw the page away. Effects run only once hydrated; Astro's dropping `ssr` came too soon once pages had a last-modified date.
+- **Cards are not links:** a card's title is its link, stretched over the card in CSS, because a See also card's text holds links and links can't nest (the browser splits them, and hydration fails).
 - **Sätteri, not remark:** Fumapress compiles MDX with Sätteri, whose plugins are visitor objects. The lookup is engine-neutral (`tooling/examples.ts`); only the wrapper is Sätteri.
 - **Playground:** Pyodide in a worker, the wheel built from the same commit, IPython stubbed (it is only for notebook display, and saved its download). pandas and a first chart are warmed up during loading: the first run fell from 6.9 s to 50 ms. Charts draw in a `sandbox="allow-scripts"` frame with `chart.js` inlined, since an opaque origin's script requests are refused by dev servers. A Pyodide proxy returned from an async function hung as a thenable, hence `{ run }`.
 - **Served under `/notecharts`:** GitHub Pages serves a project site under its name, set once as `base` in `astro.config.mjs`. Fumapress prefixes the sidebar, navigation and Markdown links itself; our own components put a site path through `components/url.ts`. Content keeps writing `/docs/...`.

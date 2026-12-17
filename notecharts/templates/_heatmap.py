@@ -34,6 +34,8 @@ def heatmap(
     name three columns with x, y and value. Up to 200 cells show their
     value, rounded to two decimals.
 
+    Guide: https://dmunish.github.io/notecharts/docs/templates
+
     Args:
         data: What to draw:
             - A matrix, drawn as it is: a DataFrame such as df.corr(), its

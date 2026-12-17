@@ -33,6 +33,8 @@ def palette(
     - Distance from a midpoint: a diverging one, such as "RdBu", "PuOr" or
       "BrBG".
 
+    Guide: https://dmunish.github.io/notecharts/docs/colour
+
     Args:
         colors: What to take the colours from:
             - A palette name. Case doesn't matter, and "_r" reverses one:
@@ -114,6 +116,8 @@ def gradient(
     itemStyle.color (shaded bars) or backgroundColor. It runs top to bottom,
     or left to right, through five of the palette's colours. For a diagonal
     or radial gradient, write the dict yourself, as in the ECharts docs.
+
+    Guide: https://dmunish.github.io/notecharts/docs/colour
 
     Args:
         colors: What to take the colours from:
