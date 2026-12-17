@@ -41,10 +41,10 @@ def sankey(o):
         k: night.get(v, v) if isinstance(v, str) else v for k, v in d.items()})
     series = o["series"][0]
     series.update(top=104, bottom=28, left=150, right=170, nodeGap=18, nodeWidth=10)
-    series["lineStyle"]["opacity"] = 0.5
-    # Each column gets its own colour, blue to coral, and the flows fade between them.
+    series["lineStyle"]["opacity"] = 0.75
+    # Each column gets its own colour, violet to teal, and the flows fade between them.
     # Nodes with no flow out are drawn in the last column, so they take its colour.
-    stages = ["#5b7cfa", "#2fb0d8", "#1fcf9a", "#f5b34c", "#f0625a"]
+    stages = ["#6d48d1", "#337aef", "#0aa6da", "#0cc9d1", "#28ebba"]  # OKLCH, evenly spaced
     depth = {n["name"]: 0 for n in series["data"]}
     for _ in stages:
         for link in series["links"]:
