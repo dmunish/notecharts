@@ -109,8 +109,8 @@ export function Playground() {
   return (
     <div className="nc-playground">
       <section className="nc-pg-pane">
-        <header className="nc-pg-bar nc-mono">
-          <span>◇ main.py</span>
+        <header className="nc-pg-bar">
+          <span>main.py</span>
           <select aria-label="Examples" value="" onChange={(e) => { load(PRESETS[+e.target.value].code); run(); }}>
             <option value="" disabled>Examples</option>
             {PRESETS.map((p, i) => <option key={p.name} value={i}>{p.name}</option>)}
@@ -124,8 +124,8 @@ export function Playground() {
         <div ref={host} className="nc-pg-editor" />
       </section>
       <section className="nc-pg-pane">
-        <header className="nc-pg-bar nc-mono">
-          <span>◇ Output</span>
+        <header className="nc-pg-bar">
+          <span>Output</span>
           <span className="nc-pg-spacer" />
           <span className="nc-pg-status">
             {ready ? (result.ms != null ? `ran in ${result.ms} ms` : "ready") : stage === "idle" ? "starting" : `loading ${stage}…`}
@@ -135,7 +135,7 @@ export function Playground() {
           {result.chart && js ? (
             <iframe title="Chart" sandbox="allow-scripts" srcDoc={frame(result.chart, js)} />
           ) : (
-            <div className="nc-pg-empty nc-mono">
+            <div className="nc-pg-empty">
               {ready || result.error ? "The last line's chart shows here." : "Starting Python in your browser: about 15 s the first time, then cached."}
             </div>
           )}

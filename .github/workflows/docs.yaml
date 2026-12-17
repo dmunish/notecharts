@@ -21,18 +21,14 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0  # each page's last-modified date comes from git history
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: docs/package-lock.json
+      - uses: oven-sh/setup-bun@v2
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --group dev
-      - run: npm ci
+      - run: bun install --frozen-lockfile
         working-directory: docs
-      - run: npm run build  # regenerates the reference and runs every example first
+      - run: bun run build  # regenerates the reference and runs every example first
         working-directory: docs
-      - run: npm run check
+      - run: bun run check
         working-directory: docs
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -68,7 +68,7 @@ docs/
   astro.config.mjs           thin: press({ components: "./adapters/fumapress/mdx.tsx", ... })
   press.config.tsx           thin: createPress(...).plugins(...).config(...)
   src/content.config.ts      collections (Astro requires this path)
-  package.json               pnpm; scripts: gen, dev, build, check
+  package.json               Bun (bunfig.toml runs the tools on Bun); scripts: gen, dev, build, check
 ```
 
 Dependencies point one way: ⑥ → ② ③ ⑤; ② → ③ ⑤; ① uses only the vocabulary.
@@ -85,7 +85,7 @@ adapter). This list is the whole surface an engine switch must cover.
 | `<Callout type>` | note, tip, warn, danger | `fumadocs-ui` Callout (`info/idea/warn/error`) |
 | `<Tabs>` / `<Tab>` | tabbed blocks, synced by `group` | `fumadocs-ui/components/tabs` |
 | `<Steps>` / `<Step>` | numbered procedures | `fumadocs-ui/components/steps` |
-| `<Cards>` / `<Card>` | link grids | own component (design needs chamfers, index numbers) |
+| `<Cards>` / `<Card>` | link grids | own component (a See also card holds links, and Fumadocs' Card is one link) |
 | `<Files>` | file trees | `fumadocs-ui/components/files` |
 | `<Accordion>` | FAQ | `fumadocs-ui/components/accordion` |
 | `<Chart id>` | a pre-rendered live chart | own |
@@ -126,122 +126,34 @@ Content, components, tokens, tooling and generated data are untouched.
 
 ## 3. Visual design
 
-### 3.1 Reading the reference image
+### 3.1 Fumadocs' own styling, our palette
 
-The reference is a technical-drawing language on paper cards:
+The first version drew the reference image's technical-drawing language
+(chamfered cards, `◇` rules with dotted leaders, `001` numbers, halftone
+fields, construction guides, line-art icons). It was taken out: the site now
+uses Fumadocs UI's own layout, cards, code blocks and type scale, and changes
+only the colours and fonts.
 
-- **Paper cards on a dark field:** warm paper cards float on near-black; one
-  card per row turns orange to mark the primary choice.
-- **Chamfered corners:** 45° cut corners (8 px) on every card; small diamond
-  nodes where card edges meet.
-- **Hairline construction grid:** 1 px lines run edge to edge across the page,
-  past the cards, like drafting guides.
-- **Section rules:** `◇ Label ········· ` a hollow diamond, a mono label, a
-  dotted leader to the right edge, between two hairlines.
-- **Index numbers:** `001 002 003` in mono, low contrast, top right of cards.
-- **Corner brackets:** crop marks framing an illustration.
-- **Halftone fields:** fine dot patterns behind illustrations.
-- **Line illustrations:** single-weight geometric line art (circles, pyramid, Venn).
-- **Rulers:** month ticks (`JAN FEB …`) as a header strip; vertical `⋮` as a "more" affordance.
-- **Type contrast:** a very large, light display line against small mono labels.
+- **Colours:** `styles/tokens.css` holds the brand's sleet, greys and near
+  black, a warm paper for cards and orange as the highlight;
+  `adapters/fumapress/theme.css` maps them onto the `--color-fd-*` variables.
+  Primary is near black in light mode (Fumadocs writes active links in it and
+  orange text fails contrast on light surfaces) and orange in dark mode.
+- **Fonts:** Google Sans and Google Sans Code, from Google Fonts.
+- **Our components** (`Example`, `Signature`, `Param`, `Cards`, the
+  playground) are drawn like Fumadocs' own in `styles/components.css`:
+  rounded, bordered paper cards.
+- **The landing page** uses Tailwind utilities with the Fumadocs colours.
 
-### 3.2 Brand reconciliation (open question 1)
-
-AGENTS.md fixes the brand: orange `#ef6b39`, sleet `#d4d9d3`, sleet 50
-`#eef1ed`, greys leaning green, near black `#101210`; text never orange on white.
-The reference's orange is the same hue family; its paper is warm beige.
-
-**Recommendation:** take the reference's *form* (chamfers, rules, grid,
-brackets, halftone, mono labels) and the brand's *colours*, with one addition:
-a warm paper tone for cards drawn from the brand ramp's cream, desaturated, so
-the site reads like the reference without a second palette.
-
-### 3.3 Tokens (`styles/tokens.css`)
-
-```css
-:root {                     /* light: paper page */
-  --nc-field:    #eef1ed;   /* sleet 50, page */
-  --nc-paper:    #f6f2e8;   /* cards; cream #faedbc at ~25% chroma */
-  --nc-paper-2:  #ece6d8;   /* card footers, code */
-  --nc-ink:      #101210;   /* near black, text */
-  --nc-ink-2:    #60655f;   /* grey 600, secondary */
-  --nc-ink-3:    #9ba09a;   /* grey 400, index numbers, ticks */
-  --nc-rule:     color-mix(in oklch, var(--nc-ink) 14%, transparent);
-  --nc-accent:   #ef6b39;   /* orange: fills only, never text on light */
-  --nc-accent-2: #d95c2e;   /* orange footer band (reference's darker strip) */
-  --nc-on-accent:#101210;   /* 6.1:1 */
-  --nc-chamfer:  8px;
-  --nc-font:     "Google Sans", system-ui, sans-serif;
-  --nc-mono:     "Google Sans Code", ui-monospace, monospace;
-}
-.dark {                     /* dark: the reference's field */
-  --nc-field:    #1a1b19;
-  --nc-paper:    #232522;   /* cards stay a step above the field */
-  --nc-paper-2:  #2c2f2b;   /* grey 800 */
-  --nc-ink:      #eef1ed;
-  --nc-ink-2:    #b3b8b2;
-  --nc-ink-3:    #6f746e;
-  --nc-rule:     color-mix(in oklch, var(--nc-ink) 12%, transparent);
-}
-```
-
-The landing page uses the reference literally in both modes: dark field,
-paper cards (light tokens scoped to `.nc-paper-card`).
-
-`adapters/fumapress/theme.css` maps these onto the 16 `--color-fd-*`
-variables (`background ← field`, `card ← paper`, `primary ← accent`,
-`primary-foreground ← on-accent`, `border ← rule`, …), and sets
-`--fd-layout-width: 1320px`. Fumadocs' `neutral.css` + `preset.css` are the base.
-
-### 3.4 Type
-
-| Role | Font | Size / weight / tracking |
-|---|---|---|
-| Display (landing, section heroes) | Google Sans | clamp(56px, 9vw, 128px) / 400 / -0.035em |
-| H1 | Google Sans | 40 / 500 / -0.02em |
-| H2 | Google Sans | 26 / 500 / -0.01em |
-| Body | Google Sans | 16.5 / 400 / 0, line-height 1.65, measure 68ch |
-| Labels, rules, index numbers, nav groups | Google Sans Code | 12 / 500 / +0.04em, uppercase for rules |
-| Code | Google Sans Code | 14 / 400, ligatures off |
-
-Self-host variable woff2 in `public/fonts/`, subset to Latin + Latin-ext
-(`pyftsubset` in `tooling/`), `font-display: swap`, preload the two text
-files only, `size-adjust` fallbacks to remove the swap shift. Check both
-families' licences and Google Fonts availability first; fallback is the
-Google Fonts CSS API with `display=swap`.
-
-### 3.5 Signature components (`components/frame/`)
-
-All pure CSS (no images), so they cost bytes once:
-
-- `Chamfer`: `clip-path: polygon(...)` with `--nc-chamfer`; border drawn by an
-  inset pseudo-element so the cut corners keep their edge.
-- `Rule`: diamond + mono label + dotted leader (`background: radial-gradient`
-  dots, 6 px pitch) between hairlines.
-- `Grid`: page-wide hairline guides as one fixed background layer
-  (`linear-gradient`), aligned to the content column edges.
-- `Brackets`: four corner marks via `border-image` or four 12 px pseudo-boxes.
-- `Halftone`: `radial-gradient` dot field, 3 px pitch, 8% ink.
-- `Index`: `001` counters via CSS `counter()` on card lists.
-- `Ruler`: month or version ticks (changelog header, the release timeline).
-
-### 3.6 Illustrations are charts
-
-Feature-card art in the reference style (concentric circles, a layered
-pyramid, a Venn) is drawn **with notecharts** in the `ink` look and exported
-as SVG at build (`tooling/py/art.py`). The site's own decoration
-demonstrates the library, and line weight and colour follow the tokens.
-
-### 3.7 Charts on the site keep their looks
+### 3.2 Charts on the site keep their looks
 
 Per AGENTS.md "Charts keep their looks", examples render in notecharts'
 looks. With site dark mode, paired looks swap (`light↔dark`,
 `ink↔ink-dark`, `echarts↔echarts-dark`); other looks stay as written and sit
 on a paper card. Both payloads are generated; the swap needs no Python.
 
-### 3.8 Motion
+### 3.3 Motion
 
-- 150 ms ease-out on hover; card lift is a 1 px rule shift, not a shadow.
 - View transitions between pages (Astro `<ClientRouter />`), sidebar persisted.
 - Everything off under `prefers-reduced-motion`; chart entry animations too.
 
@@ -256,7 +168,7 @@ on a paper card. Both payloads are generated; the swap needs no Python.
 > A docstring change reaches the site in the next build with no manual step.
 > The site never restates a parameter's meaning in its own words.
 
-### 4.2 Generators (`tooling/py/`, run by `pnpm gen`)
+### 4.2 Generators (`tooling/py/`, run by `bun run gen`)
 
 One entry point, `python -m tooling.py`, run with the repo's venv so it
 documents the code in the working tree. Each generator is a small module that
@@ -329,7 +241,7 @@ In the docs build: Fumapress `linkValidationPlugin()` fails on any broken link.
   context; never for a parameter's meaning, which lives in its docstring."
 - Section 5 "One commit per theme": a public API change updates docstrings,
   skill and any guide prose in the same commit (the reference updates itself).
-- Section 7: `pnpm -C docs gen && pnpm -C docs build`; Node ≥ 22.
+- Section 7: `bun run gen && bun run build` in `docs/`.
 
 ---
 
@@ -391,7 +303,7 @@ Each guide page follows one template:
 | Feedback | "Was this helpful?" with a text box → GitHub issue link prefilled (no server); later the Fumapress Feedback plugin |
 | Edit on GitHub, last updated | `site.git` + `lastModified: true` (CI checks out full history) |
 | Version badge | Header shows the PyPI version the site was built from |
-| OG images | Takumi `getImage` JSX in the site's style: chamfered paper card, rule, title, mono `notecharts.dev/guides/...`; Google Sans via `googleFonts()` |
+| OG images | Takumi `getImage` JSX in the site's style: paper card, title, the page's path; Google Sans via `googleFonts()` |
 | 404 | Custom page with search box and a broken-axis chart |
 | Keyboard | `/` search, `⌘↵` run, `⌘S` share in playground, `[`/`]` previous/next page |
 
@@ -487,27 +399,18 @@ OutputFrame  ◀── {config, payload, stdout, timings, error} ──
 
 ## 8. Landing page
 
-Built from the reference, top to bottom, all on the dark field with paper cards:
+In Fumadocs' home layout, top to bottom:
 
-1. **Header strip:** wordmark, tabs, search, GitHub stars (`GithubInfo` in
-   `links`), theme toggle; hairline grid starts here.
-2. **Hero:** display line "Charts that look designed." in Google Sans light at
-   ~120 px, a one-line pitch, `pip install notecharts` copy chip, two buttons
-   (Get started, Open playground). Right: a large live chart on a paper card
-   that cycles through three gallery pieces every 6 s (pauses on hover and
-   under reduced motion).
-3. **Rule `◇ Features ·····`**, then three chamfered cards `001 002 003`:
-   Templates (orange card), Looks, Exports, each with notecharts-drawn line art
-   (section 3.6) in bracketed halftone frames and a footer band with one line of
-   copy and a `⋮` link.
-4. **From DataFrame to chart:** split panel; left code with a 3-step tab
-   (template → options → `to_js`), right the chart updating as tabs change.
-5. **Rule `◇ Looks`:** a chip row of the nine looks re-skinning one chart.
-6. **Rule `◇ Gallery`:** six gallery cards in a 3 × 2 grid, chamfered.
-7. **Rule `◇ Output`:** a ruler strip (`PNG SVG GIF MP4 WEBP HTML`) like the
-   reference's month ruler, with sizes beneath (from History: ~12 KB per chart).
-8. **Footer:** big display line ("Write it as ECharts does.") on a paper card,
-   links, licence note on ECharts trademarks (from the README).
+1. **Hero:** "Charts that look designed.", a one-line pitch, a
+   `pip install notecharts` copy chip, Get started and Open the playground;
+   a live chart on the right.
+2. **Features:** three cards, Templates, Looks and Exports, each linking to
+   its guide.
+3. **From a DataFrame:** code on the left, what it does on the right.
+4. **From the recipes:** gallery charts at their own size, each opening in the
+   playground.
+5. **Closing card:** "Write it as the ECharts docs do.", links, and the
+   ECharts trademark note from the README.
 
 ---
 
@@ -571,9 +474,9 @@ On every push to `main` (preview deploy) and every release (production):
 
 1. `uv sync --group dev --inexact`, `uv build` → wheel into `docs/public/wheels/`.
 2. `pytest tests/test_site.py tests/test_docstrings.py`.
-3. `pnpm -C docs gen` (fails on any snippet error).
-4. `pnpm -C docs check` (`astro check`, `tsc`, Vale).
-5. `pnpm -C docs build` (link validation fails on broken links).
+3. `bun run gen` (fails on any snippet error).
+4. `bun run check` (`astro check`, `tsc`, Vale).
+5. `bun run build` (link validation fails on broken links).
 6. Playwright smoke: home renders; a guide's chart draws; search finds `facet`;
    the playground runs `bar(x=[1,2], y=[3,4])` and the iframe draws a canvas.
 7. Lighthouse CI on four pages against section 1's budgets.
@@ -589,7 +492,7 @@ On every push to `main` (preview deploy) and every release (production):
 | Phase | Scope | Done when |
 |---|---|---|
 | 0. Spikes (2 days) | notecharts in Pyodide; `chart.js` in a sandboxed iframe; Google Sans files and licences; Fumapress skeleton builds statically | A Pyodide page draws `bar()`; skeleton deploys |
-| 1. Foundation | Layers, tokens, fonts, frame components, adapter, nav, `tooling/py` with `api.py` + `snippets.py`, `test_site.py`, AGENTS.md updates | Reference section fully generated; one guide with live charts; CI green |
+| 1. Foundation | Layers, tokens, fonts, components, adapter, nav, `tooling/py` with `api.py` + `snippets.py`, `test_site.py`, AGENTS.md updates | Reference section fully generated; one guide with live charts; CI green |
 | 2. Content core | Start tab, all template guides, Data, Looks, Output guides | Every public symbol linked from at least one guide |
 | 3. Playground | Worker runtime, editor, sharing, datasets, inline `<Playground>`/Run on Examples | Budgets in 1 met; Playwright test passes |
 | 4. Landing + gallery + looks browser | Section 8, gallery from notebooks, look and palette browsers, OG images | Lighthouse budgets met on landing |
@@ -614,13 +517,13 @@ On every push to `main` (preview deploy) and every release (production):
 **Built**
 
 - Fumapress skeleton, static output; search, llms.txt, `.md` pages, sitemap, RSS, OG images, link validation.
-- Brand tokens (sleet, greys, near black, warm paper cards, orange highlight), Google Sans and Google Sans Code,
-  chamfered cards, `◇` rules with dotted leaders, numbered cards, halftone fields, construction guides.
+- Fumadocs UI's own styling with the brand's colours (sleet, greys, near black, warm paper cards, orange
+  highlight), Google Sans and Google Sans Code (section 3.1).
 - Reference: 30 pages generated from the docstrings (`tooling/reference.py`), with live examples.
 - Guides: Introduction, Installation, Quickstart, How it works, Templates, ECharts options, Data, Looks, Colour,
   Exporting. All 109 example blocks run at build.
 - Playground: Pyodide worker, CodeMirror, sandboxed output, share links, presets; reruns in ~50 ms after startup.
-- Landing page with the reference image's layout; its charts come from the skill's tested recipes.
+- Landing page in Fumadocs' home layout; its charts come from the skill's tested recipes.
 - `tests/test_site.py`: every public name has a page with every parameter; guide links resolve; guides never
   restate a parameter.
 
@@ -634,6 +537,7 @@ On every push to `main` (preview deploy) and every release (production):
 - Fonts load from Google Fonts with preconnect; self-hosted subsets are still to do.
 - Fumadocs' own client bundle is about 210 KB raw on every docs page, above the 40 KB budget in section 1.
   The budget needs revisiting or a lighter layout.
+- Bun, not pnpm, installs and runs the site.
 - Hosted on GitHub Pages at `https://dmunish.github.io/notecharts/`, built and deployed by `.github/workflows/docs.yaml`
   on every push to `main`.
 

@@ -1,0 +1,3 @@
+# Run the scripts' tools (astro, tsc) on Bun, not Node.
+[run]
+bun = true

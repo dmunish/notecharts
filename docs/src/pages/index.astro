@@ -2,7 +2,6 @@
 import { Code } from "astro:components";
 import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
 import showcase from "../../generated/showcase.json";
-import { Art } from "../../components/Art";
 import { url } from "../../components/url";
 
 const hero = showcase["traffic-in-layers"];
@@ -11,10 +10,13 @@ const chart = (c: { chart: unknown }) => JSON.stringify(c.chart);
 const css = (size: string | number) => (typeof size === "number" ? `${size}px` : size);
 
 const features = [
-  { title: "Templates", art: "rings", text: "bar, line, scatter and five more draw a DataFrame in one call", href: "/docs/templates" },
-  { title: "Looks", art: "layers", text: "Nine designed looks; type, spacing, axes and colour decided", href: "/docs/looks" },
-  { title: "Exports", art: "venn", text: "PNG, SVG with fonts, GIF, MP4 and pages that open offline", href: "/docs/exporting" },
+  { title: "Templates", text: "bar, line, scatter and five more draw a DataFrame in one call.", href: "/docs/templates" },
+  { title: "Looks", text: "Nine designed looks, with type, spacing, axes and colour decided.", href: "/docs/looks" },
+  { title: "Exports", text: "PNG, SVG with fonts, GIF, MP4 and pages that open offline.", href: "/docs/exporting" },
 ];
+const card = "rounded-xl border bg-fd-card text-fd-card-foreground";
+const button = "inline-flex items-center rounded-lg border px-4 py-2 text-sm font-medium transition-colors hover:bg-fd-accent";
+const primary = "inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium bg-(--nc-accent) text-(--nc-on-accent) hover:bg-(--nc-accent-2)";
 
 const quick = `import pandas as pd
 from notecharts import bar
@@ -28,89 +30,73 @@ bar(sales, x="month", y=["online", "in store"], stack=True)`;
 ---
 
 <HomeLayout title="notecharts" description="Interactive Apache ECharts charts for Jupyter, VS Code and Colab, from a DataFrame or any ECharts option.">
-  <main class="nc-landing">
-    <div class="nc-guides" aria-hidden="true"></div>
-
-    <section class="nc-wrap nc-hero">
-      <div class="nc-hero-text">
-        <p class="nc-rule">Python · Apache ECharts 6 · Jupyter, VS Code, Colab</p>
-        <h1 class="nc-display">Charts that look designed.</h1>
-        <p class="nc-lede">
+  <main class="mx-auto flex w-full max-w-(--fd-layout-width) flex-col gap-16 px-4 py-12 md:px-6 md:py-16">
+    <section class="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
+      <div>
+        <p class="text-sm text-fd-muted-foreground">Python · Apache ECharts 6 · Jupyter, VS Code, Colab</p>
+        <h1 class="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">Charts that look designed.</h1>
+        <p class="mt-4 max-w-xl text-lg text-fd-muted-foreground">
           Turn a DataFrame into a finished chart in one line, or write any ECharts option as a Python dict.
           notecharts handles the data, the fonts, the looks and the exports.
         </p>
-        <div class="nc-install">
-          <code>pip install notecharts</code>
-          <button type="button" data-copy="pip install notecharts" class="nc-mono">Copy</button>
+        <div class={`mt-6 inline-flex items-center overflow-hidden ${card}`}>
+          <code class="px-4 py-2 text-sm">pip install notecharts</code>
+          <button type="button" data-copy="pip install notecharts" class="self-stretch border-l px-3 text-sm text-fd-muted-foreground hover:bg-fd-accent">Copy</button>
         </div>
-        <div class="nc-cta">
-          <a class="nc-button nc-button-accent" href={url("/docs")}>Get started</a>
-          <a class="nc-button" href={url("/playground")}>Open the playground ↗</a>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <a class={primary} href={url("/docs")}>Get started</a>
+          <a class={button} href={url("/playground")}>Open the playground</a>
         </div>
       </div>
-      <figure class="nc-hero-chart nc-chamfer">
+      <figure class="m-0 aspect-760/470 overflow-hidden rounded-xl border bg-[#05060d]">
         <nc-chart style="height:100%" data-chart={chart(hero)}></nc-chart>
       </figure>
     </section>
 
-    <div class="nc-wrap"><p class="nc-rule">Features</p></div>
-
-    <section class="nc-wrap nc-features">
-      {features.map((f, i) => (
-        <a class:list={["nc-feature", "nc-paper", i === 0 && "nc-feature-accent"]} href={url(f.href)}>
-          <header>
-            <h2>{f.title}</h2>
-            <span class="nc-mono">00{i + 1}</span>
-          </header>
-          <div class="nc-feature-art">
-            <span class="nc-brackets" aria-hidden="true"></span>
-            <Art kind={f.art} />
-          </div>
-          <footer>
-            <p>{f.text}</p>
-            <span class="nc-more" aria-hidden="true">⋮</span>
-          </footer>
+    <section class="grid gap-3 md:grid-cols-3">
+      {features.map((f) => (
+        <a class={`block p-5 transition-colors hover:bg-fd-accent ${card}`} href={url(f.href)}>
+          <h2 class="font-medium">{f.title}</h2>
+          <p class="mt-1 text-sm text-fd-muted-foreground">{f.text}</p>
         </a>
       ))}
     </section>
 
-    <div class="nc-wrap"><p class="nc-rule">From a DataFrame</p></div>
-
-    <section class="nc-wrap nc-split nc-paper">
-      <div class="nc-split-code">
-        <Code code={quick} lang="python" themes={{ light: "github-light", dark: "github-light" }} />
+    <section class={`grid overflow-hidden lg:grid-cols-[1.2fr_1fr] ${card}`}>
+      <div class="border-b p-5 text-sm lg:border-r lg:border-b-0 [&_pre]:bg-transparent! dark:[&_pre]:text-(--shiki-dark)! dark:[&_span]:text-(--shiki-dark)!">
+        <Code code={quick} lang="python" themes={{ light: "github-light", dark: "github-dark" }} />
       </div>
-      <div class="nc-split-text">
-        <h2>One call, a finished chart.</h2>
-        <p>Templates take tidy data and the columns to draw, with <code>group=</code>, <code>stack=</code> and <code>facet=</code> for small multiples. What they build is plain ECharts: print it with <code>to_python()</code> and keep going.</p>
-        <a href={url("/docs/quickstart")} class="nc-mono">Quickstart →</a>
+      <div class="flex flex-col justify-center gap-3 p-6">
+        <h2 class="text-2xl font-semibold tracking-tight">One call, a finished chart.</h2>
+        <p class="text-fd-muted-foreground">Templates take tidy data and the columns to draw, with <code>group=</code>, <code>stack=</code> and <code>facet=</code> for small multiples. What they build is plain ECharts: print it with <code>to_python()</code> and keep going.</p>
+        <a class="text-sm font-medium underline underline-offset-4" href={url("/docs/quickstart")}>Quickstart</a>
       </div>
     </section>
 
-    <div class="nc-wrap"><p class="nc-rule">From the recipes</p></div>
-
-    <section class="nc-wrap nc-gallery" aria-label="Recipes">
-      {gallery.map((g) => (
-        <figure class="nc-shot nc-paper">
-          <div class="nc-shot-chart" style={`width:${css(g.width)};height:${css(g.height)}`}>
-            <nc-chart style="height:100%" data-chart={chart(g)}></nc-chart>
-          </div>
-          <figcaption>
-            <span>{g.title}</span>
-            <a class="nc-mono" href={url(g.playground)}>Run it ↗</a>
-          </figcaption>
-        </figure>
-      ))}
+    <section aria-label="Recipes">
+      <h2 class="mb-4 text-2xl font-semibold tracking-tight">From the recipes</h2>
+      <div class="flex snap-x gap-4 overflow-x-auto pb-3">
+        {gallery.map((g) => (
+          <figure class={`m-0 flex-none snap-start overflow-hidden ${card}`}>
+            <div class="max-w-[calc(100vw-2rem)]" style={`width:${css(g.width)};height:${css(g.height)}`}>
+              <nc-chart style="height:100%" data-chart={chart(g)}></nc-chart>
+            </div>
+            <figcaption class="flex justify-between border-t px-4 py-2 text-sm">
+              <span>{g.title}</span>
+              <a class="text-fd-muted-foreground hover:text-fd-foreground" href={url(g.playground)}>Run it</a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
     </section>
 
-    <section class="nc-wrap nc-closing nc-paper">
-      <p class="nc-rule">Apache ECharts, the Python way</p>
-      <p class="nc-display nc-display-small">Write it as the ECharts docs do.</p>
-      <div class="nc-cta">
-        <a class="nc-button nc-button-accent" href={url("/docs/echarts-options")}>ECharts options →</a>
-        <a class="nc-button" href={url("/docs/reference")}>Reference</a>
+    <section class={`p-8 ${card}`}>
+      <h2 class="text-2xl font-semibold tracking-tight">Write it as the ECharts docs do.</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a class={primary} href={url("/docs/echarts-options")}>ECharts options</a>
+        <a class={button} href={url("/docs/reference")}>Reference</a>
       </div>
-      <p class="nc-fineprint">
+      <p class="mt-8 max-w-2xl text-xs text-fd-muted-foreground">
         MIT licensed. Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks
         of the Apache Software Foundation.
       </p>

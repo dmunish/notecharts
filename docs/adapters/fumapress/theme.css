@@ -1,5 +1,6 @@
-/* The tokens, mapped onto Fumadocs UI's colour variables. Primary is near black, not orange: Fumadocs writes
-   active links in it, and orange text fails contrast on light surfaces. Orange marks them instead (frame.css). */
+/* The tokens, mapped onto Fumadocs UI's colour variables; everything else is Fumadocs' own styling. Primary is
+   near black in light mode, since Fumadocs writes active links in it and orange text fails contrast on light
+   surfaces; on the dark field orange passes, so it is primary there. */
 
 @theme {
   --font-sans: var(--nc-font);
@@ -24,5 +25,9 @@ html.dark {
   --color-fd-accent: var(--nc-paper-2);
   --color-fd-accent-foreground: var(--nc-ink);
   --color-fd-ring: var(--nc-accent);
-  --fd-layout-width: 1400px;
+}
+
+html.dark {
+  --color-fd-primary: var(--nc-accent);
+  --color-fd-primary-foreground: var(--nc-on-accent);
 }

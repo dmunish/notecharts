@@ -58,7 +58,7 @@ examples/            notebooks for the README gallery
 docs/                the docs site (Fumapress on Astro); PLAN.md is its design
   content/docs/      guides as MDX; content/docs/reference/ is GENERATED from the docstrings
   components/        React components, engine-neutral (Example, Param, Cards, playground/)
-  styles/            tokens.css (brand), frame.css (chamfers, rules), landing.css
+  styles/            tokens.css (brand colours), components.css (our components, drawn like Fumadocs')
   tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs examples), showcase.py
   adapters/fumapress/  the only engine-specific code: MDX component map, Sätteri plugin, colour mapping
   public/nc/charts.js  <nc-chart>: draws a pre-built payload with notecharts' own chart.js
@@ -338,8 +338,8 @@ uv sync --group dev --inexact
 ```
 
 - **`--inexact` always,** with `uv sync`/`uv add`: the venv holds hand-installed packages that a plain sync would strip.
-- **Docs site:** `npm --prefix docs install`, then `npm --prefix docs run dev`. `npm --prefix docs run gen` rebuilds the reference, runs every ` ```python run ` block (a failing guide block fails it) and builds the wheel the playground installs; `build` runs it first. `.github/workflows/docs.yaml` builds and deploys it to GitHub Pages (`https://dmunish.github.io/notecharts/`) on every push to `main`.
-- **Tools:** Node ≥ 22 (`DecompressionStream('deflate-raw')`), a Chromium-based browser and anywidget. The tests that need a missing tool are skipped.
+- **Docs site:** in `docs/`, `bun install`, then `bun run dev`. `bun run gen` rebuilds the reference, runs every ` ```python run ` block (a failing guide block fails it) and builds the wheel the playground installs; `build` runs it first. `.github/workflows/docs.yaml` builds and deploys it to GitHub Pages (`https://dmunish.github.io/notecharts/`) on every push to `main`.
+- **Tools:** Node ≥ 22 (`DecompressionStream('deflate-raw')`) for the tests' `run_js`, Bun for the docs site, a Chromium-based browser and anywidget. The tests that need a missing tool are skipped.
 - **Default run (~1 min):** skips `slow` tests.
   - Run `-m slow` or `-m ""` after changing the skill, `option.pyi`, `_browser.py`, `_cdp.py`, `_export.py` or `_video.py`, and before a release.
   - A new test is slow only if it needs a browser or tool and another test already covers its area. One real export per feature stays in the default run.
@@ -475,6 +475,8 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Sätteri, not remark:** Fumapress compiles MDX with Sätteri, whose plugins are visitor objects. The lookup is engine-neutral (`tooling/examples.ts`); only the wrapper is Sätteri.
 - **Playground:** Pyodide in a worker, the wheel built from the same commit, IPython stubbed (it is only for notebook display, and saved its download). pandas and a first chart are warmed up during loading: the first run fell from 6.9 s to 50 ms. Charts draw in a `sandbox="allow-scripts"` frame with `chart.js` inlined, since an opaque origin's script requests are refused by dev servers. A Pyodide proxy returned from an async function hung as a thenable, hence `{ run }`.
 - **Served under `/notecharts`:** GitHub Pages serves a project site under its name, set once as `base` in `astro.config.mjs`. Fumapress prefixes the sidebar, navigation and Markdown links itself; our own components put a site path through `components/url.ts`. Content keeps writing `/docs/...`.
+- **Fumadocs' own styling:** the first version drew the reference image's drafting look (chamfered cards, `◇` rules with dotted leaders, `001` numbers, halftone fields, line-art icons). It was taken out for Fumadocs UI's layout, cards and code blocks, with only the brand's colours and fonts mapped onto its variables (`adapters/fumapress/theme.css`). Primary is near black in light mode, where orange text fails contrast, and orange in dark mode.
+- **Bun:** the site installs with Bun and `bunfig.toml` runs its tools (Astro, tsc) on Bun's runtime, not Node.
 - **Recipe charts at native size:** recipes place text in pixels, so the landing page scrolls them at their own size rather than squeezing them.
 
 ### Brand

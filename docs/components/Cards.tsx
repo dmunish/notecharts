@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { url } from "./url";
 
-/** Chamfered link cards, numbered 001, 002, … in reading order. */
+/** A grid of link cards. */
 export function Cards({ children }: { children?: ReactNode }) {
   return <div className="nc-cards not-prose">{children}</div>;
 }
