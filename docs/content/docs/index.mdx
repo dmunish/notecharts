@@ -1,0 +1,70 @@
+---
+title: Introduction
+description: Apache ECharts in Jupyter, VS Code and Colab, written the way the ECharts docs write it.
+---
+
+notecharts draws [Apache ECharts](https://echarts.apache.org) charts in notebooks. Turn a DataFrame into a finished chart in one line, or write any ECharts option as a Python dict, and notecharts handles the data, the fonts, the looks and the exports.
+
+```python run
+import pandas as pd
+from notecharts import bar
+
+sales = pd.DataFrame({
+    "month": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    "online": [42, 48, 55, 61, 70, 82],
+    "in store": [58, 54, 57, 52, 50, 49],
+})
+bar(sales, x="month", y=["online", "in store"], stack=True, theme="editorial")
+```
+
+## Two ways to make a chart
+
+<Cards>
+
+<Card title="Templates" href="/docs/templates">
+
+`bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar` draw a DataFrame in one call, with `group=`, `stack=` and `facet=`.
+
+</Card>
+
+<Card title="ECharts options" href="/docs/echarts-options">
+
+`Chart(options)` takes any option from the ECharts docs or gallery as a dict. DataFrames, arrays and dates go straight in.
+
+</Card>
+
+</Cards>
+
+Both give a `Chart`. It shows itself as a cell's last expression, and its options stay plain ECharts: edit them in place, or print them as code with `to_python()`.
+
+## What comes with it
+
+<Cards>
+
+<Card title="Nine looks" href="/docs/looks">
+
+Each with its own type, spacing, axes and colour; titles and legends fitted to every chart.
+
+</Card>
+
+<Card title="185 palettes" href="/docs/colour">
+
+As colour lists or gradients, for any colour option.
+
+</Card>
+
+<Card title="Exports" href="/docs/exporting">
+
+PNG, JPEG, SVG with embedded fonts, GIF, MP4, WebP and offline HTML pages.
+
+</Card>
+
+<Card title="Reference" href="/docs/reference">
+
+Every function and class, from the docstrings you see in the notebook.
+
+</Card>
+
+</Cards>
+
+Every example on this site runs when the site is built, and **Open in playground** runs it again in your browser, with nothing to install.

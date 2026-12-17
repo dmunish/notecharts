@@ -55,6 +55,13 @@ scripts/             generate_option.py (writes option.pyi, _option_keys.json); 
                      payload.py (benchmark: codec vs JSON, deflate, zstd) with decode.js
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
 examples/            notebooks for the README gallery
+docs/                the docs site (Fumapress on Astro); PLAN.md is its design
+  content/docs/      guides as MDX; content/docs/reference/ is GENERATED from the docstrings
+  components/        React components, engine-neutral (Example, Param, Cards, playground/)
+  styles/            tokens.css (brand), frame.css (chamfers, rules), landing.css
+  tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs examples), showcase.py
+  adapters/fumapress/  the only engine-specific code: MDX component map, Sätteri plugin, colour mapping
+  public/nc/charts.js  <nc-chart>: draws a pre-built payload with notecharts' own chart.js
 ```
 
 ## 3. Signatures
@@ -320,6 +327,7 @@ Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show t
   Keep each entry to the fact and its reason.
 - **Nowhere,** for the obvious: what a reader sees in a minute of reading the code, or what git history already records.
 - **Docstrings,** for what users need. **The skill,** for how to make good charts.
+- **The docs site,** for guides, recipes and context around the docstrings. Its reference is the docstrings, generated; a guide links to a parameter instead of describing it again (`tests/test_site.py`).
 
 ## 7. Development
 
@@ -329,6 +337,7 @@ uv sync --group dev --inexact
 ```
 
 - **`--inexact` always,** with `uv sync`/`uv add`: the venv holds hand-installed packages that a plain sync would strip.
+- **Docs site:** `npm --prefix docs install`, then `npm --prefix docs run dev`. `npm --prefix docs run gen` rebuilds the reference, runs every ` ```python run ` block (a failing guide block fails it) and builds the wheel the playground installs; `build` runs it first. `.github/workflows/docs.yaml` builds and deploys it to GitHub Pages (`https://dmunish.github.io/notecharts/`) on every push to `main`.
 - **Tools:** Node ≥ 22 (`DecompressionStream('deflate-raw')`), a Chromium-based browser and anywidget. The tests that need a missing tool are skipped.
 - **Default run (~1 min):** skips `slow` tests.
   - Run `-m slow` or `-m ""` after changing the skill, `option.pyi`, `_browser.py`, `_cdp.py`, `_export.py` or `_video.py`, and before a release.
@@ -455,6 +464,16 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Build backend:** setuptools staged files in `build/` and never deleted them, so a wheel once shipped the deleted `templates/` package beside its replacement. `uv_build` packs the tree as it is.
 - **Docstrings:** pandas' decorator-built docstrings drifted, and Pyright can't see text formatted in at import. So every docstring keeps its full text and a script syncs the copies.
 - **Docstring lines:** hard-wrapped, not left to reflow. `?`, `help()` and notebook tooltips show text as written, so a long line scrolls or wraps without its indent, and Markdown hovers rejoin wrapped lines anyway. 80 columns, because tooltips are narrow.
+
+### Docs site
+
+- **Reference from docstrings:** each page is the docstring, rendered verbatim to MDX by `docs/tooling/reference.py`, with `sync_docstrings`' parser. Text is plain by rule, so only calls, keywords, quoted values, literals and URLs are marked up. Docstring examples become ` ```python run ` blocks, one per shown result.
+- **Charts are built at build time:** `snippets.py` runs every block and stores `_bundle()`; the page draws it with the library's `chart.js`. No Python in the browser to read a page, and one rendering path. Looks with a dark twin store both, for the site's dark mode.
+- **`<nc-chart>` is a custom element** that waits for its React island to hydrate (Astro drops `ssr`): drawing earlier gave React DOM it didn't render, and it threw the content away.
+- **Sätteri, not remark:** Fumapress compiles MDX with Sätteri, whose plugins are visitor objects. The lookup is engine-neutral (`tooling/examples.ts`); only the wrapper is Sätteri.
+- **Playground:** Pyodide in a worker, the wheel built from the same commit, IPython stubbed (it is only for notebook display, and saved its download). pandas and a first chart are warmed up during loading: the first run fell from 6.9 s to 50 ms. Charts draw in a `sandbox="allow-scripts"` frame with `chart.js` inlined, since an opaque origin's script requests are refused by dev servers. A Pyodide proxy returned from an async function hung as a thenable, hence `{ run }`.
+- **Served under `/notecharts`:** GitHub Pages serves a project site under its name, set once as `base` in `astro.config.mjs`. Fumapress prefixes the sidebar, navigation and Markdown links itself; our own components put a site path through `components/url.ts`. Content keeps writing `/docs/...`.
+- **Recipe charts at native size:** recipes place text in pixels, so the landing page scrolls them at their own size rather than squeezing them.
 
 ### Brand
 

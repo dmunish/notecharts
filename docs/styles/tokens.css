@@ -1,0 +1,34 @@
+/* Design tokens: the brand's sleet, greys and near black (AGENTS.md, Brand), a warm paper for cards and orange as
+   the one highlight. Orange is a fill, never text on a light surface (3.1:1); near black on orange is 6.1:1. */
+
+:root {
+  --nc-field: #eef1ed;       /* sleet 50: the page */
+  --nc-paper: #f8f4ea;       /* warm paper: cards, code, charts */
+  --nc-paper-2: #efe8d9;     /* card footers, hover */
+  --nc-sleet: #d4d9d3;
+  --nc-ink: #101210;         /* near black: text */
+  --nc-ink-2: #60655f;       /* grey 600: secondary text */
+  --nc-ink-3: #9ba09a;       /* grey 400: index numbers, ticks */
+  --nc-rule: rgb(16 18 16 / 0.13);
+  --nc-rule-strong: rgb(16 18 16 / 0.32);
+  --nc-accent: #ef6b39;      /* orange */
+  --nc-accent-2: #d95a2b;    /* orange footer band */
+  --nc-on-accent: #101210;
+  --nc-dot: rgb(16 18 16 / 0.16);
+  --nc-chamfer: 9px;
+  --nc-font: "Google Sans", ui-sans-serif, system-ui, sans-serif;
+  --nc-mono: "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dark {
+  --nc-field: #141613;
+  --nc-paper: #1d201c;
+  --nc-paper-2: #2c2f2b;     /* grey 800 */
+  --nc-sleet: #2c2f2b;
+  --nc-ink: #eef1ed;
+  --nc-ink-2: #b2b7b1;
+  --nc-ink-3: #747973;
+  --nc-rule: rgb(238 241 237 / 0.11);
+  --nc-rule-strong: rgb(238 241 237 / 0.28);
+  --nc-dot: rgb(238 241 237 / 0.12);
+}

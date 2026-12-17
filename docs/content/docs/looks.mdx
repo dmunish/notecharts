@@ -1,0 +1,101 @@
+---
+title: Looks
+description: Nine looks, each designed for where the chart ends up.
+---
+
+A look is an ECharts theme designed as a whole: type, colour, spacing, axes, legend, tooltips and toolbox. Pick one with `theme=`; the data and the code stay the same.
+
+| Look | `theme=` | For |
+|---|---|---|
+| Clean web | `"light"`, `"dark"` | notebooks, apps, dashboards |
+| Editorial | `"editorial"` | articles and reports: a serif headline, navy and brick, warm paper |
+| Academic | `"academic"` | papers and print: boxed axes, outlined bars, serif type, no animation |
+| Ink | `"ink"`, `"ink-dark"` | slides: greys and bold condensed type, up to three series |
+| Studio | `"studio"` | social posts: bright and playful on deep navy |
+| ECharts | `"echarts"`, `"echarts-dark"` | ECharts' own look, unchanged |
+
+<Tabs items={["light", "editorial", "academic", "ink", "studio", "echarts"]}>
+
+<Tab value="light">
+
+```python run
+import pandas as pd
+from notecharts import line
+
+sales = pd.DataFrame({
+    "month": pd.date_range("2025-01-01", periods=12, freq="MS"),
+    "North": [12, 14, 13, 17, 19, 22, 24, 23, 27, 29, 31, 34],
+    "South": [10, 11, 12, 12, 13, 13, 15, 14, 15, 16, 16, 17],
+    "West": [8, 7, 9, 10, 9, 11, 10, 12, 11, 13, 12, 14],
+})
+line(sales, x="month", y=["North", "South", "West"], title="Sales by region", theme="light")
+```
+
+</Tab>
+
+<Tab value="editorial">
+
+```python run
+line(sales, x="month", y=["North", "South", "West"], title="Sales by region", theme="editorial")
+```
+
+</Tab>
+
+<Tab value="academic">
+
+```python run
+line(sales, x="month", y=["North", "South", "West"], title="Sales by region", theme="academic")
+```
+
+</Tab>
+
+<Tab value="ink">
+
+```python run
+line(sales, x="month", y=["North", "South", "West"], title="Sales by region", theme="ink")
+```
+
+</Tab>
+
+<Tab value="studio">
+
+```python run
+line(sales, x="month", y=["North", "South", "West"], title="Sales by region", theme="studio")
+```
+
+</Tab>
+
+<Tab value="echarts">
+
+```python run
+line(sales, x="month", y=["North", "South", "West"], title="Sales by region", theme="echarts")
+```
+
+</Tab>
+
+</Tabs>
+
+On this site, charts in `"light"`, `"ink"` and `"echarts"` switch to their dark twins when you switch the site to dark.
+
+## One look for every chart
+
+[`set_defaults()`](/docs/reference/set-defaults) sets the look and size of every chart made after it. A chart's own arguments still win.
+
+```python
+from notecharts import set_defaults
+
+set_defaults(theme="editorial", width=640, height=400)
+```
+
+## Adjusting a look
+
+[`theme()`](/docs/reference/theme) returns a copy of a look with another font, other colours or any ECharts theme keys merged in.
+
+```python run
+from notecharts import theme
+
+brand = theme("light", font="Space Grotesk", colors=["#ef6b39", "#2c2f2b", "#9ba09a"])
+line(sales, x="month", y=["North", "South", "West"], title="Sales by region", theme=brand)
+```
+
+Any Google Font works by name and loads on demand. A theme exported from the [ECharts Theme Builder](https://echarts.apache.org/en/theme-builder.html) works too: pass its dict as `theme=`.

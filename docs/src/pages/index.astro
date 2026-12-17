@@ -1,0 +1,128 @@
+---
+import { Code } from "astro:components";
+import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
+import showcase from "../../generated/showcase.json";
+import { Art } from "../../components/Art";
+import { url } from "../../components/url";
+
+const hero = showcase["traffic-in-layers"];
+const gallery = [showcase["neon-donut"], showcase["seats-in-parliament"], showcase["fuel-economy-ridges"]];
+const chart = (c: { chart: unknown }) => JSON.stringify(c.chart);
+const css = (size: string | number) => (typeof size === "number" ? `${size}px` : size);
+
+const features = [
+  { title: "Templates", art: "rings", text: "bar, line, scatter and five more draw a DataFrame in one call", href: "/docs/templates" },
+  { title: "Looks", art: "layers", text: "Nine designed looks; type, spacing, axes and colour decided", href: "/docs/looks" },
+  { title: "Exports", art: "venn", text: "PNG, SVG with fonts, GIF, MP4 and pages that open offline", href: "/docs/exporting" },
+];
+
+const quick = `import pandas as pd
+from notecharts import bar
+
+sales = pd.DataFrame({
+    "month": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    "online": [42, 48, 55, 61, 70, 82],
+    "in store": [58, 54, 57, 52, 50, 49],
+})
+bar(sales, x="month", y=["online", "in store"], stack=True)`;
+---
+
+<HomeLayout title="notecharts" description="Interactive Apache ECharts charts for Jupyter, VS Code and Colab, from a DataFrame or any ECharts option.">
+  <main class="nc-landing">
+    <div class="nc-guides" aria-hidden="true"></div>
+
+    <section class="nc-wrap nc-hero">
+      <div class="nc-hero-text">
+        <p class="nc-rule">Python · Apache ECharts 6 · Jupyter, VS Code, Colab</p>
+        <h1 class="nc-display">Charts that look designed.</h1>
+        <p class="nc-lede">
+          Turn a DataFrame into a finished chart in one line, or write any ECharts option as a Python dict.
+          notecharts handles the data, the fonts, the looks and the exports.
+        </p>
+        <div class="nc-install">
+          <code>pip install notecharts</code>
+          <button type="button" data-copy="pip install notecharts" class="nc-mono">Copy</button>
+        </div>
+        <div class="nc-cta">
+          <a class="nc-button nc-button-accent" href={url("/docs")}>Get started</a>
+          <a class="nc-button" href={url("/playground")}>Open the playground ↗</a>
+        </div>
+      </div>
+      <figure class="nc-hero-chart nc-chamfer">
+        <nc-chart style="height:100%" data-chart={chart(hero)}></nc-chart>
+      </figure>
+    </section>
+
+    <div class="nc-wrap"><p class="nc-rule">Features</p></div>
+
+    <section class="nc-wrap nc-features">
+      {features.map((f, i) => (
+        <a class:list={["nc-feature", "nc-paper", i === 0 && "nc-feature-accent"]} href={url(f.href)}>
+          <header>
+            <h2>{f.title}</h2>
+            <span class="nc-mono">00{i + 1}</span>
+          </header>
+          <div class="nc-feature-art">
+            <span class="nc-brackets" aria-hidden="true"></span>
+            <Art kind={f.art} />
+          </div>
+          <footer>
+            <p>{f.text}</p>
+            <span class="nc-more" aria-hidden="true">⋮</span>
+          </footer>
+        </a>
+      ))}
+    </section>
+
+    <div class="nc-wrap"><p class="nc-rule">From a DataFrame</p></div>
+
+    <section class="nc-wrap nc-split nc-paper">
+      <div class="nc-split-code">
+        <Code code={quick} lang="python" themes={{ light: "github-light", dark: "github-light" }} />
+      </div>
+      <div class="nc-split-text">
+        <h2>One call, a finished chart.</h2>
+        <p>Templates take tidy data and the columns to draw, with <code>group=</code>, <code>stack=</code> and <code>facet=</code> for small multiples. What they build is plain ECharts: print it with <code>to_python()</code> and keep going.</p>
+        <a href={url("/docs/quickstart")} class="nc-mono">Quickstart →</a>
+      </div>
+    </section>
+
+    <div class="nc-wrap"><p class="nc-rule">From the recipes</p></div>
+
+    <section class="nc-wrap nc-gallery" aria-label="Recipes">
+      {gallery.map((g) => (
+        <figure class="nc-shot nc-paper">
+          <div class="nc-shot-chart" style={`width:${css(g.width)};height:${css(g.height)}`}>
+            <nc-chart style="height:100%" data-chart={chart(g)}></nc-chart>
+          </div>
+          <figcaption>
+            <span>{g.title}</span>
+            <a class="nc-mono" href={url(g.playground)}>Run it ↗</a>
+          </figcaption>
+        </figure>
+      ))}
+    </section>
+
+    <section class="nc-wrap nc-closing nc-paper">
+      <p class="nc-rule">Apache ECharts, the Python way</p>
+      <p class="nc-display nc-display-small">Write it as the ECharts docs do.</p>
+      <div class="nc-cta">
+        <a class="nc-button nc-button-accent" href={url("/docs/echarts-options")}>ECharts options →</a>
+        <a class="nc-button" href={url("/docs/reference")}>Reference</a>
+      </div>
+      <p class="nc-fineprint">
+        MIT licensed. Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks
+        of the Apache Software Foundation.
+      </p>
+    </section>
+  </main>
+  <script>
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+      button.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        button.textContent = "Copied";
+        setTimeout(() => (button.textContent = "Copy"), 1500);
+      });
+    }
+  </script>
+</HomeLayout>

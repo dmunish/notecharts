@@ -1,0 +1,30 @@
+---
+title: How notecharts works
+description: What happens between a Python dict and the chart on screen.
+---
+
+A chart is ECharts options plus a few settings: the look, the size, the renderer and the pixel ratio. Nothing else is stored, so a chart is as easy to read and change as a dict.
+
+## Drawing
+
+1. `Chart(options)` copies the options into plain values: DataFrames become rows, arrays lists, dates ISO text, and `NaN`, `NaT` and `pd.NA` become `null`. Your own objects are never modified.
+2. `chart.options` and the settings stay editable. Each time the chart is drawn, the bands around the plot are fitted to what it shows: a title, a subtitle, a legend.
+3. The options, any maps and the look are compressed into one payload: tables go column by column, timestamps as deltas, then deflate.
+4. In the notebook, one small script loads ECharts and the fonts once per page, decodes the payload, and draws. It resizes the chart with its container and shows any error in its place.
+
+A simple chart's output is about 12 KB.
+
+## One rendering path
+
+The notebook, the widget, the exports and this site draw with the same script. A PNG is the chart you saw, rendered by a headless browser with its clock stepped; a video is the same chart with time advanced frame by frame, so every run gives the same file.
+
+## Options stay ECharts
+
+notecharts mirrors the ECharts option schema exactly: no renamed keys, no reshaped values. Any example from the [ECharts docs](https://echarts.apache.org/en/option.html) works as a dict. Python adds only what ECharts can't say:
+
+- values recognised by their type: DataFrames, arrays, dates and GeoJSON;
+- `theme=` for the look, and maps given as GeoJSON wherever ECharts expects a map's name, so there is no `registerMap`;
+- helpers that return plain values, such as [`palette()`](/docs/reference/palette) and [`gradient()`](/docs/reference/gradient);
+- [`JS()`](/docs/reference/js) for a JavaScript function, such as a formatter.
+
+A key that is close to one of ECharts' own, such as `itemstyle` for `itemStyle`, raises an `OptionWarning`. Unknown keys pass quietly, since they may be newer than notecharts.

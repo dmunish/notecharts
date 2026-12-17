@@ -1,0 +1,10 @@
+---
+import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
+import { Playground } from "../../components/playground/Playground";
+---
+
+<HomeLayout title="Playground" description="Write notecharts in your browser: Python, pandas and the chart, with nothing to install.">
+  <main class="nc-pg-page">
+    <Playground client:only="react" />
+  </main>
+</HomeLayout>

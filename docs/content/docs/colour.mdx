@@ -1,0 +1,53 @@
+---
+title: Colour
+description: 185 palettes as colour lists or gradients, for any colour option.
+---
+
+`palette=` on a template sets the series colours by name or as a list. Case doesn't matter, and `_r` reverses a palette.
+
+```python run
+import pandas as pd
+from notecharts import bar
+
+mix = pd.DataFrame({
+    "quarter": ["Q1", "Q2", "Q3", "Q4"] * 4,
+    "product": sum([[p] * 4 for p in ["Atlas", "Borealis", "Cirrus", "Delta"]], []),
+    "units": [5, 7, 8, 9, 3, 4, 6, 6, 2, 3, 3, 5, 4, 4, 5, 7],
+})
+bar(mix, x="quarter", y="units", group="product", stack=True, palette="Set2")
+```
+
+For categories, try `"Tableau"`, `"Set2"` or `"Safe"` (colour-blind safe). For order from low to high, `"Viridis"` or `"Blues"`. For distance from a midpoint, `"RdBu"`.
+
+## Colours for any option
+
+[`palette()`](/docs/reference/palette) returns a list of colours, so it fits any ECharts colour option, resampled to the length you ask for and lightened, saturated or made translucent.
+
+```python run
+from notecharts import palette
+
+palette("Teal", 5)
+```
+
+[`gradient()`](/docs/reference/gradient) returns an ECharts linear gradient, for an area or a bar.
+
+```python run
+from notecharts import Chart, gradient
+
+Chart({
+    "xAxis": {"type": "category", "data": list("ABCDEFG")},
+    "yAxis": {},
+    "series": [{"type": "bar", "data": [5, 9, 13, 17, 21, 25, 29],
+                "itemStyle": {"color": gradient("Sunset")}}],
+})
+```
+
+## Browse them all
+
+In a notebook, [`browse_palettes()`](/docs/reference/browse-palettes) shows every palette as swatches, filtered by type.
+
+```python
+from notecharts import browse_palettes
+
+browse_palettes(type="sequential")
+```

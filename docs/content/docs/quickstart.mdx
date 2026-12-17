@@ -1,0 +1,67 @@
+---
+title: Quickstart
+description: From a DataFrame to a finished chart, then to ECharts options and files.
+---
+
+## A chart from a DataFrame
+
+A template takes tidy data and the columns to draw.
+
+```python run
+import pandas as pd
+from notecharts import line
+
+weather = pd.DataFrame({
+    "month": pd.date_range("2025-01-01", periods=12, freq="MS"),
+    "Seattle": [6, 7, 9, 12, 15, 18, 21, 21, 18, 13, 9, 6],
+    "Lisbon": [12, 13, 15, 16, 19, 22, 24, 25, 23, 19, 15, 13],
+})
+line(weather, x="month", y=["Seattle", "Lisbon"], title="Mean temperature, °C")
+```
+
+## Change the look
+
+`theme=` picks one of [nine looks](/docs/looks). The data and the code stay the same.
+
+```python run
+line(weather, x="month", y=["Seattle", "Lisbon"], title="Mean temperature, °C", theme="ink")
+```
+
+## Anything else, as ECharts options
+
+The options a template builds are plain ECharts. `to_python()` prints them as code to start from.
+
+```python run
+chart = line(weather, x="month", y="Seattle")
+chart.to_python()
+```
+
+`Chart` takes options as the ECharts docs write them, with Python values wherever ECharts expects data.
+
+```python run
+from notecharts import Chart
+
+Chart({
+    "series": [{
+        "type": "gauge",
+        "progress": {"show": True},
+        "detail": {"formatter": "{value}%"},
+        "data": [{"value": 72, "name": "Uptime"}],
+    }],
+}, theme="dark")
+```
+
+## Save it
+
+```python
+chart.save("weather.png")    # or .svg, .jpeg, .html
+chart.save("weather.gif")    # or .mp4, .webp
+```
+
+## Use it as pandas' plotting backend
+
+```python run
+pd.options.plotting.backend = "notecharts"
+weather.plot.area(x="month", title="Mean temperature, °C")
+```
+
