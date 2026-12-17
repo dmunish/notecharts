@@ -13,18 +13,25 @@ from notecharts import bar, line
 
 out = Path(__file__).resolve().parent.parent / "assets" / "readme"
 out.mkdir(exist_ok=True)
+for old in out.glob("*.svg"):
+    old.unlink()
 
-sales = pd.DataFrame({
-    "month": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-    "online": [42, 48, 55, 61, 70, 82],
-    "in store": [58, 54, 57, 52, 50, 49],
-})
+data = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data"
+temperature = pd.read_csv(f"{data}/global-temp.csv")
+power = pd.read_csv(f"{data}/iowa-electricity.csv", parse_dates=["year"])
 
 charts = {
-    "sales": bar(sales, x="month", y=["online", "in store"], stack=True, title="Sales by channel"),
-    **{f"look-{look}": line(sales, x="month", y=["online", "in store"], theme=look, title=look.capitalize(),
-                            width=600, height=400)
-       for look in ["light", "dark", "editorial", "ink"]},
+    "temperature": bar(temperature, x="year", y="temp", title="Global temperature against the 1951–1980 average, °C",
+                       width=900, height=340),
+    "temperature-split": bar(temperature, x="year", y="temp", width=900, height=340, options={
+        "yAxis": {"name": "°C"},
+        "visualMap": {"show": False, "dimension": "temp",
+                      "pieces": [{"lt": 0, "color": "#5b8ff9"}, {"gte": 0, "color": "#e4572e"}]},
+    }),
+    # Light and dark alternate, so the grid reads as a checkerboard.
+    **{f"look-{look}": line(power, x="year", y="net_generation", group="source", theme=look,
+                            title=look.replace("-", " ").capitalize(), width=600, height=400)
+       for look in ["editorial", "dark", "ink-dark", "academic"]},
 }
 for name, chart in charts.items():
     chart.renderer = "svg"
