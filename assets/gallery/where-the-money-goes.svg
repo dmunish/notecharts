@@ -6,29 +6,29 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }</style>
 <rect width="840" height="500" x="0" y="0" fill="#0e1117"></rect>
-<path d="M10 0C74.625 0 62.875 0 127.5 0L127.5 197.38C62.875 197.38 74.625 197.38 10 197.38Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.5" class="zr0-cls-0"></path>
-<path d="M10 215.38C74.625 215.38 62.875 197.38 127.5 197.38L127.5 247.42C62.875 247.42 74.625 265.42 10 265.42Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.5" class="zr0-cls-0"></path>
-<path d="M10 283.42C74.625 283.42 62.875 247.42 127.5 247.42L127.5 278C62.875 278 74.625 314 10 314Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.5" class="zr0-cls-0"></path>
-<path d="M137.5 0C202.125 0 190.375 0 255 0L255 189.04C190.375 189.04 202.125 189.04 137.5 189.04Z" transform="translate(150 104)" fill="url(#zr0-g1)" fill-opacity="0.5" class="zr0-cls-1"></path>
-<path d="M137.5 189.04C342.375 189.04 305.125 279.04 510 279.04L510 368C305.125 368 342.375 278 137.5 278Z" transform="translate(150 104)" fill="url(#zr0-g2)" fill-opacity="0.5" class="zr0-cls-2"></path>
-<path d="M265 0C329.625 0 317.875 0 382.5 0L382.5 75.06C317.875 75.06 329.625 75.06 265 75.06Z" transform="translate(150 104)" fill="url(#zr0-g3)" fill-opacity="0.5" class="zr0-cls-3"></path>
-<path d="M265 75.06C399.75 75.06 375.25 111.06 510 111.06L510 163.88C375.25 163.88 399.75 127.88 265 127.88Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.5" class="zr0-cls-4"></path>
-<path d="M265 127.88C399.75 127.88 375.25 181.88 510 181.88L510 223.58C375.25 223.58 399.75 169.58 265 169.58Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.5" class="zr0-cls-4"></path>
-<path d="M265 169.58C399.75 169.58 375.25 241.58 510 241.58L510 261.04C375.25 261.04 399.75 189.04 265 189.04Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.5" class="zr0-cls-4"></path>
-<path d="M392.5 0C457.125 0 445.375 0 510 0L510 58.38C445.375 58.38 457.125 58.38 392.5 58.38Z" transform="translate(150 104)" fill="url(#zr0-g5)" fill-opacity="0.5" class="zr0-cls-5"></path>
-<path d="M392.5 58.38C457.125 58.38 445.375 76.38 510 76.38L510 93.06C445.375 93.06 457.125 75.06 392.5 75.06Z" transform="translate(150 104)" fill="url(#zr0-g5)" fill-opacity="0.5" class="zr0-cls-5"></path>
-<path d="M0 0l10 0l0 197.38l-10 0Z" transform="translate(150 104)" fill="#5b7cfa" class="zr0-cls-6"></path>
-<path d="M0 215.38l10 0l0 50.04l-10 0Z" transform="translate(150 104)" fill="#5b7cfa" class="zr0-cls-6"></path>
-<path d="M0 283.42l10 0l0 30.58l-10 0Z" transform="translate(150 104)" fill="#5b7cfa" class="zr0-cls-6"></path>
-<path d="M127.5 0l10 0l0 278l-10 0Z" transform="translate(150 104)" fill="#2fb0d8" class="zr0-cls-7"></path>
-<path d="M255 0l10 0l0 189.04l-10 0Z" transform="translate(150 104)" fill="#1fcf9a" class="zr0-cls-8"></path>
-<path d="M382.5 0l10 0l0 75.06l-10 0Z" transform="translate(150 104)" fill="#f5b34c" class="zr0-cls-9"></path>
-<path d="M510 0l10 0l0 58.38l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
-<path d="M510 76.38l10 0l0 16.68l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
-<path d="M510 111.06l10 0l0 52.82l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
-<path d="M510 181.88l10 0l0 41.7l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
-<path d="M510 241.58l10 0l0 19.46l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
-<path d="M510 279.04l10 0l0 88.96l-10 0Z" transform="translate(150 104)" fill="#f0625a" class="zr0-cls-10"></path>
+<path d="M10 0C74.625 0 62.875 0 127.5 0L127.5 197.38C62.875 197.38 74.625 197.38 10 197.38Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.75" class="zr0-cls-0"></path>
+<path d="M10 215.38C74.625 215.38 62.875 197.38 127.5 197.38L127.5 247.42C62.875 247.42 74.625 265.42 10 265.42Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.75" class="zr0-cls-0"></path>
+<path d="M10 283.42C74.625 283.42 62.875 247.42 127.5 247.42L127.5 278C62.875 278 74.625 314 10 314Z" transform="translate(150 104)" fill="url(#zr0-g0)" fill-opacity="0.75" class="zr0-cls-0"></path>
+<path d="M137.5 0C202.125 0 190.375 0 255 0L255 189.04C190.375 189.04 202.125 189.04 137.5 189.04Z" transform="translate(150 104)" fill="url(#zr0-g1)" fill-opacity="0.75" class="zr0-cls-1"></path>
+<path d="M137.5 189.04C342.375 189.04 305.125 279.04 510 279.04L510 368C305.125 368 342.375 278 137.5 278Z" transform="translate(150 104)" fill="url(#zr0-g2)" fill-opacity="0.75" class="zr0-cls-2"></path>
+<path d="M265 0C329.625 0 317.875 0 382.5 0L382.5 75.06C317.875 75.06 329.625 75.06 265 75.06Z" transform="translate(150 104)" fill="url(#zr0-g3)" fill-opacity="0.75" class="zr0-cls-3"></path>
+<path d="M265 75.06C399.75 75.06 375.25 111.06 510 111.06L510 163.88C375.25 163.88 399.75 127.88 265 127.88Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.75" class="zr0-cls-4"></path>
+<path d="M265 127.88C399.75 127.88 375.25 181.88 510 181.88L510 223.58C375.25 223.58 399.75 169.58 265 169.58Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.75" class="zr0-cls-4"></path>
+<path d="M265 169.58C399.75 169.58 375.25 241.58 510 241.58L510 261.04C375.25 261.04 399.75 189.04 265 189.04Z" transform="translate(150 104)" fill="url(#zr0-g4)" fill-opacity="0.75" class="zr0-cls-4"></path>
+<path d="M392.5 0C457.125 0 445.375 0 510 0L510 58.38C445.375 58.38 457.125 58.38 392.5 58.38Z" transform="translate(150 104)" fill="url(#zr0-g5)" fill-opacity="0.75" class="zr0-cls-5"></path>
+<path d="M392.5 58.38C457.125 58.38 445.375 76.38 510 76.38L510 93.06C445.375 93.06 457.125 75.06 392.5 75.06Z" transform="translate(150 104)" fill="url(#zr0-g5)" fill-opacity="0.75" class="zr0-cls-5"></path>
+<path d="M0 0l10 0l0 197.38l-10 0Z" transform="translate(150 104)" fill="#6d48d1" class="zr0-cls-6"></path>
+<path d="M0 215.38l10 0l0 50.04l-10 0Z" transform="translate(150 104)" fill="#6d48d1" class="zr0-cls-6"></path>
+<path d="M0 283.42l10 0l0 30.58l-10 0Z" transform="translate(150 104)" fill="#6d48d1" class="zr0-cls-6"></path>
+<path d="M127.5 0l10 0l0 278l-10 0Z" transform="translate(150 104)" fill="#337aef" class="zr0-cls-7"></path>
+<path d="M255 0l10 0l0 189.04l-10 0Z" transform="translate(150 104)" fill="#0aa6da" class="zr0-cls-8"></path>
+<path d="M382.5 0l10 0l0 75.06l-10 0Z" transform="translate(150 104)" fill="#0cc9d1" class="zr0-cls-9"></path>
+<path d="M510 0l10 0l0 58.38l-10 0Z" transform="translate(150 104)" fill="#28ebba" class="zr0-cls-10"></path>
+<path d="M510 76.38l10 0l0 16.68l-10 0Z" transform="translate(150 104)" fill="#28ebba" class="zr0-cls-10"></path>
+<path d="M510 111.06l10 0l0 52.82l-10 0Z" transform="translate(150 104)" fill="#28ebba" class="zr0-cls-10"></path>
+<path d="M510 181.88l10 0l0 41.7l-10 0Z" transform="translate(150 104)" fill="#28ebba" class="zr0-cls-10"></path>
+<path d="M510 241.58l10 0l0 19.46l-10 0Z" transform="translate(150 104)" fill="#28ebba" class="zr0-cls-10"></path>
+<path d="M510 279.04l10 0l0 88.96l-10 0Z" transform="translate(150 104)" fill="#28ebba" class="zr0-cls-10"></path>
 <path d="M-79.0529 -18.5l79.0529 0l0 37l-79.0529 0Z" transform="translate(145 202.69)" fill="none" class="zr0-cls-11"></path>
 <path d="M-26.945 -17l26.945 0l0 17l-26.945 0Z" transform="translate(145 202.69)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="end" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(145 202.69)" fill="#eef0f6">$71</text>
@@ -55,8 +55,8 @@
 <text dominant-baseline="central" text-anchor="middle" style="font: normal normal 13px 'Google Sans', sans-serif" xml:space="preserve" y="-8.5" transform="translate(537.5 99)" fill="#8b93a6">Operating profit</text>
 <path d="M0 -22.5l56.173 0l0 45l-56.173 0Z" transform="translate(675 133.19)" fill="none" class="zr0-cls-11"></path>
 <path d="M0 -21.5l41.184 0l0 26l-41.184 0Z" transform="translate(675 133.19)" fill="none" class="zr0-cls-11"></path>
-<text dominant-baseline="central" text-anchor="start" style="font-size:26px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(675 133.19)" fill="#f0625a">$21</text>
-<text dominant-baseline="central" text-anchor="start" style="font: normal normal 13px 'Google Sans', sans-serif" xml:space="preserve" y="14" transform="translate(675 133.19)" fill="#f0625a">Net profit</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:26px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(675 133.19)" fill="#28ebba">$21</text>
+<text dominant-baseline="central" text-anchor="start" style="font: normal normal 13px 'Google Sans', sans-serif" xml:space="preserve" y="14" transform="translate(675 133.19)" fill="#28ebba">Net profit</text>
 <path d="M0 -18.5l19.499 0l0 37l-19.499 0Z" transform="translate(675 188.72)" fill="none" class="zr0-cls-11"></path>
 <path d="M0 -17l19.499 0l0 17l-19.499 0Z" transform="translate(675 188.72)" fill="none" class="zr0-cls-11"></path>
 <text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:'Google Sans', sans-serif;font-weight:700;" y="-8.5" transform="translate(675 188.72)" fill="#eef0f6">$6</text>
@@ -81,28 +81,28 @@
 <text dominant-baseline="central" text-anchor="start" style="font-size:24px;font-family:'Google Sans', sans-serif;font-weight:600;" xml:space="preserve" y="12" transform="translate(24 20)" fill="#e4e7ec">$21 of every $100 is left as profit</text>
 <defs >
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g0">
-<stop offset="0%" stop-color="#5b7cfa"></stop>
-<stop offset="100%" stop-color="#2fb0d8"></stop>
+<stop offset="0%" stop-color="#6d48d1"></stop>
+<stop offset="100%" stop-color="#337aef"></stop>
 </linearGradient>
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g1">
-<stop offset="0%" stop-color="#2fb0d8"></stop>
-<stop offset="100%" stop-color="#1fcf9a"></stop>
+<stop offset="0%" stop-color="#337aef"></stop>
+<stop offset="100%" stop-color="#0aa6da"></stop>
 </linearGradient>
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g2">
-<stop offset="0%" stop-color="#2fb0d8"></stop>
-<stop offset="100%" stop-color="#f0625a"></stop>
+<stop offset="0%" stop-color="#337aef"></stop>
+<stop offset="100%" stop-color="#28ebba"></stop>
 </linearGradient>
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g3">
-<stop offset="0%" stop-color="#1fcf9a"></stop>
-<stop offset="100%" stop-color="#f5b34c"></stop>
+<stop offset="0%" stop-color="#0aa6da"></stop>
+<stop offset="100%" stop-color="#0cc9d1"></stop>
 </linearGradient>
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g4">
-<stop offset="0%" stop-color="#1fcf9a"></stop>
-<stop offset="100%" stop-color="#f0625a"></stop>
+<stop offset="0%" stop-color="#0aa6da"></stop>
+<stop offset="100%" stop-color="#28ebba"></stop>
 </linearGradient>
 <linearGradient gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0" id="zr0-g5">
-<stop offset="0%" stop-color="#f5b34c"></stop>
-<stop offset="100%" stop-color="#f0625a"></stop>
+<stop offset="0%" stop-color="#0cc9d1"></stop>
+<stop offset="100%" stop-color="#28ebba"></stop>
 </linearGradient>
 </defs>
 <style ><![CDATA[
@@ -132,23 +132,23 @@ fill:[object Object];
 }
 .zr0-cls-6:hover {
 cursor:pointer;
-fill:rgba(100,136,255,1);
+fill:rgba(119,79,229,1);
 }
 .zr0-cls-7:hover {
 cursor:pointer;
-fill:rgba(51,193,237,1);
+fill:rgba(56,134,255,1);
 }
 .zr0-cls-8:hover {
 cursor:pointer;
-fill:rgba(34,227,169,1);
+fill:rgba(11,182,239,1);
 }
 .zr0-cls-9:hover {
 cursor:pointer;
-fill:rgba(255,196,83,1);
+fill:rgba(13,221,229,1);
 }
 .zr0-cls-10:hover {
 cursor:pointer;
-fill:rgba(255,107,99,1);
+fill:rgba(44,255,204,1);
 }
 .zr0-cls-11:hover {
 cursor:pointer;
