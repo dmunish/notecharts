@@ -1,9 +1,10 @@
 node_modules/
 dist/
 .astro/
-.env
-# Written by tooling/generate.py (npm run gen)
+.cache/
+# Written by tooling/generate.py (bun run gen)
 generated/
 content/docs/reference/
 public/nc/chart.js
+public/nc/playground.json
 public/wheels/

@@ -59,7 +59,7 @@ docs/                the docs site (Fumapress on Astro); PLAN.md is its design
   content/docs/      guides as MDX; content/docs/reference/ is GENERATED from the docstrings
   components/        React components, engine-neutral (Example, Param, Cards, playground/)
   styles/            tokens.css (brand colours), components.css (our components, drawn like Fumadocs')
-  tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs examples), showcase.py
+  tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs examples), showcase.py, playground.py (bytecode and file list for the playground)
   adapters/fumapress/  the only engine-specific code: MDX component map, Sätteri plugin, colour mapping
   public/nc/charts.js  <nc-chart>: draws a pre-built payload with notecharts' own chart.js
 ```
@@ -338,7 +338,7 @@ uv sync --group dev --inexact
 ```
 
 - **`--inexact` always,** with `uv sync`/`uv add`: the venv holds hand-installed packages that a plain sync would strip.
-- **Docs site:** in `docs/`, `bun install`, then `bun run dev`. `bun run gen` rebuilds the reference, runs every ` ```python run ` block (a failing guide block fails it) and builds the wheel the playground installs; `build` runs it first. `.github/workflows/docs.yaml` builds and deploys it to GitHub Pages (`https://dmunish.github.io/notecharts/`) on every push to `main`.
+- **Docs site:** in `docs/`, `bun install`, then `bun run dev`. `bun run gen` rebuilds the reference, runs every ` ```python run ` block (a failing guide block fails it) and builds the wheel and precompiled bytecode the playground installs (uv fetches CPython 3.14 for it); `build` runs it first. `.github/workflows/docs.yaml` builds and deploys it to GitHub Pages (`https://dmunish.github.io/notecharts/`) on every push to `main`.
 - **Tools:** Node ≥ 22 (`DecompressionStream('deflate-raw')`) for the tests' `run_js`, Bun for the docs site, a Chromium-based browser and anywidget. The tests that need a missing tool are skipped.
 - **Default run (~1 min):** skips `slow` tests.
   - Run `-m slow` or `-m ""` after changing the skill, `option.pyi`, `_browser.py`, `_cdp.py`, `_export.py` or `_video.py`, and before a release.
@@ -474,6 +474,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Cards are not links:** a card's title is its link, stretched over the card in CSS, because a See also card's text holds links and links can't nest (the browser splits them, and hydration fails).
 - **Sätteri, not remark:** Fumapress compiles MDX with Sätteri, whose plugins are visitor objects. The lookup is engine-neutral (`tooling/examples.ts`); only the wrapper is Sätteri.
 - **Playground:** Pyodide in a worker, the wheel built from the same commit, IPython stubbed (it is only for notebook display, and saved its download). pandas and a first chart are warmed up during loading: the first run fell from 6.9 s to 50 ms. Charts draw in a `sandbox="allow-scripts"` frame with `chart.js` inlined, since an opaque origin's script requests are refused by dev servers. A Pyodide proxy returned from an async function hung as a thenable, hence `{ run }`.
+- **Playground start-up:** a warm visit took 17.4 s, with downloads only 0.3 s of it (the CDN cache worked): booting Pyodide 5 s, packages 2 s, micropip resolving from PyPI 1 s, and `import pandas` 7 s, because Pyodide's wheels ship source and every visit compiled it. `tooling/playground.py` now precompiles numpy, pandas, their dependencies and our wheels with CPython 3.14 (checked-hash `.pyc`, the version Pyodide runs) into `bytecode.zip`, and the worker installs everything in one `loadPackage`, our wheels by URL, with no micropip: 9 s in a bare worker, 11.5 s on the page. Every other page prefetches the files when idle (`public/nc/prefetch.js`), and the worker starts before React (`boot.ts`, kept by `sideEffects`) and lives across in-site navigation. Python isn't booted on every page: it would cost every reader seconds of CPU and the memory of a Python with pandas, and each full page load starts afresh. Pyodide's memory snapshots are the next step if this is still too slow.
 - **Served under `/notecharts`:** GitHub Pages serves a project site under its name, set once as `base` in `astro.config.mjs`. Fumapress prefixes the sidebar, navigation and Markdown links itself; our own components put a site path through `components/url.ts`. Content keeps writing `/docs/...`.
 - **Fumadocs' own styling:** the first version drew the reference image's drafting look (chamfered cards, `◇` rules with dotted leaders, `001` numbers, halftone fields, line-art icons). It was taken out for Fumadocs UI's layout, cards and code blocks, with only the brand's colours and fonts mapped onto its variables (`adapters/fumapress/theme.css`). Primary is near black in light mode, where orange text fails contrast, and orange in dark mode.
 - **Bun:** the site installs with Bun and `bunfig.toml` runs its tools (Astro, tsc) on Bun's runtime, not Node.

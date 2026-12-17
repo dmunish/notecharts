@@ -8,6 +8,7 @@ import { tags } from "@lezer/highlight";
 import { PRESETS } from "./presets";
 import { fromHash, toHash } from "./share";
 import { url } from "../url";
+import { stage as started, worker } from "./boot";
 
 interface Result {
   chart?: { config: Record<string, unknown>; payload: string };
@@ -27,6 +28,8 @@ const highlight = HighlightStyle.define([
   { tag: tags.definition(tags.variableName), color: "var(--nc-ink)" },
 ]);
 
+const label = ({ stage, error }: typeof started) => (stage === "failed" ? `failed: ${error}` : stage);
+
 // notecharts' own chart.js, inlined into the frame: a sandboxed frame has an opaque origin, which dev servers refuse.
 const script = fetch(url("/nc/chart.js")).then((r) => r.text()).then((js) => js.replace(/<\/script/gi, "<\\/script"));
 
@@ -42,9 +45,8 @@ function frame(chart: Result["chart"], js: string) {
 export function Playground() {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
-  const worker = useRef<Worker>(null);
   const runs = useRef(0);
-  const [stage, setStage] = useState("idle");
+  const [stage, setStage] = useState(label(started));
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>({});
   const [copied, setCopied] = useState(false);
@@ -52,22 +54,9 @@ export function Playground() {
 
   const code = () => view.current?.state.doc.toString() ?? "";
 
-  function boot() {
-    if (worker.current) return worker.current;
-    const w = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-    w.onmessage = ({ data }) => {
-      if (data.stage) setStage(data.stage === "failed" ? `failed: ${data.error}` : data.stage);
-      if (data.result && data.id === runs.current) {
-        setResult(data.result);
-        setBusy(false);
-      }
-    };
-    return (worker.current = w);
-  }
-
   function run() {
     setBusy(true);
-    boot().postMessage({ id: ++runs.current, code: code() });
+    worker.postMessage({ id: ++runs.current, code: code() });
   }
 
   function load(text: string) {
@@ -82,6 +71,15 @@ export function Playground() {
   }
 
   useEffect(() => {
+    const listen = ({ data }: MessageEvent) => {
+      if (data.stage) setStage(label(data));
+      if (data.result && data.id === runs.current) {
+        setResult(data.result);
+        setBusy(false);
+      }
+    };
+    worker.addEventListener("message", listen);
+    setStage(label(started)); // whatever it reached while the editor loaded
     const runKey = { key: "Mod-Enter", run: () => (run(), true) };
     view.current = new EditorView({
       parent: host.current!,
@@ -101,7 +99,7 @@ export function Playground() {
     });
     return () => {
       view.current?.destroy();
-      worker.current?.terminate();
+      worker.removeEventListener("message", listen);
     };
   }, []);
 
