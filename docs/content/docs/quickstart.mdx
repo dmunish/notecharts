@@ -1,67 +1,207 @@
 ---
 title: Quickstart
-description: From a DataFrame to a finished chart, then to ECharts options and files.
+description: Load four years of Seattle weather, chart the monthly highs and lows, style the chart for a report and save it as a PNG.
 ---
 
-## A chart from a DataFrame
+In this quickstart you draw one chart and take it from raw data to a file. You will:
 
-A template takes tidy data and the columns to draw.
+- load a CSV into a DataFrame;
+- draw it with `line()`;
+- average it by month so the seasons show;
+- give it a look for a report;
+- change one detail in its ECharts options;
+- save it as a PNG.
+
+This is the chart you will make:
 
 ```python run
 import pandas as pd
 from notecharts import line
 
-weather = pd.DataFrame({
-    "month": pd.date_range("2025-01-01", periods=12, freq="MS"),
-    "Seattle": [6, 7, 9, 12, 15, 18, 21, 21, 18, 13, 9, 6],
-    "Lisbon": [12, 13, 15, 16, 19, 22, 24, 25, 23, 19, 15, 13],
-})
-line(weather, x="month", y=["Seattle", "Lisbon"], title="Mean temperature, °C")
+url = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data/seattle-weather.csv"
+weather = pd.read_csv(url, parse_dates=["date"])
+monthly = (weather.resample("MS", on="date")[["temp_max", "temp_min"]]
+           .mean().round(1).reset_index())
+
+line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
+     title="Seattle, monthly mean temperature", theme="editorial",
+     options={"yAxis": {"name": "°C"}})
 ```
 
-## Change the look
+## Before you start
 
-`theme=` picks one of [nine looks](/docs/looks). The data and the code stay the same.
+You need:
+
+- Python 3.10 or later, and `pip install notecharts` ([other ways to install](/docs/installation));
+- a notebook: Jupyter, JupyterLab, VS Code or Colab;
+- an internet connection: the chart loads ECharts and its fonts from the web the first time it draws.
+
+Run each step in its own cell, in order. Every step builds on the one before.
+
+<Steps>
+
+<Step>
+
+### Load the data
+
+Read the CSV with pandas. Pass `parse_dates` so the `date` column holds dates rather than text: the chart then gets a time axis instead of 1,461 category labels.
 
 ```python run
-line(weather, x="month", y=["Seattle", "Lisbon"], title="Mean temperature, °C", theme="ink")
+import pandas as pd
+
+url = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data/seattle-weather.csv"
+weather = pd.read_csv(url, parse_dates=["date"])
+weather.head()
 ```
 
-## Anything else, as ECharts options
+Each row is one day from 2012 to 2015: rainfall in millimetres, the day's high and low in °C, wind, and a word for the weather.
 
-The options a template builds are plain ECharts. `to_python()` prints them as code to start from.
+</Step>
+
+<Step>
+
+### Draw the daily highs
+
+Call [`line()`](/docs/reference/line) with the DataFrame and the names of the columns to draw. `x` goes along the bottom and `y` up the side.
 
 ```python run
-chart = line(weather, x="month", y="Seattle")
+from notecharts import line
+
+line(weather, x="date", y="temp_max")
+```
+
+The chart is the cell's last expression, so the notebook shows it. Hover over the line to read a day's value. Scroll over the plot to zoom in on a few weeks.
+
+</Step>
+
+<Step>
+
+### Average by month to see the seasons
+
+1,461 days make a dense, jagged band. Average each month to see the yearly pattern. notecharts never averages for you: it draws the rows it is given, so summarise with pandas first.
+
+```python run
+monthly = (weather.resample("MS", on="date")[["temp_max", "temp_min"]]
+           .mean().round(1).reset_index())
+
+line(monthly, x="date", y="temp_max")
+```
+
+`resample("MS", on="date")` groups the days by the month they start in. `round(1)` keeps one decimal, so the tooltip reads 7.1 rather than 7.05483870967742. `reset_index()` turns the months back into a `date` column for `x`.
+
+</Step>
+
+<Step>
+
+### Draw the highs and lows together
+
+Give `y` a dict to draw one line per column and name each one. The names appear in the legend and the tooltip. Add a `title` to say what the chart shows.
+
+```python run
+line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
+     title="Seattle, monthly mean temperature")
+```
+
+With two lines, a legend appears above the plot. The title, legend and plot are spaced so that none of them overlaps.
+
+</Step>
+
+<Step>
+
+### Give it a look for a report
+
+Set `theme` to choose a [look](/docs/looks). `"editorial"` sets a serif headline in navy and brick on warm paper, for an article or a report. Your data and the rest of the call stay the same.
+
+```python run
+line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
+     title="Seattle, monthly mean temperature", theme="editorial")
+```
+
+Try `"academic"` for a paper, `"ink"` for slides, or `"dark"` for a dark notebook.
+
+</Step>
+
+<Step>
+
+### Change one detail
+
+A chart is plain [ECharts options](/docs/echarts-options). Keep the chart in a variable and print its options with [`to_python()`](/docs/reference/chart-to-python) to see what `line()` wrote.
+
+```python run
+chart = line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
+             title="Seattle, monthly mean temperature", theme="editorial")
 chart.to_python()
 ```
 
-`Chart` takes options as the ECharts docs write them, with Python values wherever ECharts expects data.
+To change anything the keywords don't cover, pass ECharts options as `options`. They are merged over the ones `line()` built. Here, `yAxis.name` labels the axis with its unit:
 
 ```python run
-from notecharts import Chart
-
-Chart({
-    "series": [{
-        "type": "gauge",
-        "progress": {"show": True},
-        "detail": {"formatter": "{value}%"},
-        "data": [{"value": 72, "name": "Uptime"}],
-    }],
-}, theme="dark")
+chart = line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
+             title="Seattle, monthly mean temperature", theme="editorial",
+             options={"yAxis": {"name": "°C"}})
+chart
 ```
 
-## Save it
+Every key in the [ECharts option docs](https://echarts.apache.org/en/option.html) works the same way, written as a Python dict.
+
+</Step>
+
+<Step>
+
+### Save it as a PNG
+
+Call [`save()`](/docs/reference/chart-save) with a file name. The suffix picks the format.
 
 ```python
-chart.save("weather.png")    # or .svg, .jpeg, .html
-chart.save("weather.gif")    # or .mp4, .webp
+chart.save("seattle.png")
 ```
 
-## Use it as pandas' plotting backend
+The PNG is drawn at twice the chart's size, 1400 × 1000 pixels, so it stays sharp in a document. Use `"seattle.svg"` for a vector file, or `"seattle.html"` for a page that opens without internet.
 
-```python run
-pd.options.plotting.backend = "notecharts"
-weather.plot.area(x="month", title="Mean temperature, °C")
-```
+</Step>
 
+</Steps>
+
+## Check your result
+
+You should now have:
+
+- a chart in your notebook with two lines, High and Low, peaking each summer, and the editorial look;
+- `seattle.png` next to your notebook.
+
+If something went wrong:
+
+- **The cell shows `<notecharts.Chart …>` or nothing.** Make the chart the cell's last line. Outside Jupyter, JupyterLab, VS Code and Colab, call `display(chart)`.
+- **The chart's box stays empty.** The first draw needs internet to load ECharts. Offline, set the environment variable `NOTECHARTS_OFFLINE=1` to build ECharts into every chart instead (about 2 MB each).
+- **The line zigzags up and down within a month.** The data has several rows per date, and `line()` draws every one of them. Summarise first, as in step 3.
+- **`save()` raises that no browser was found.** Images are drawn by a Chromium-based browser. On Colab or a server, run `notecharts.install_browser()` once and save again.
+
+## Next
+
+<Cards>
+
+<Card title="Templates" href="/docs/templates">
+
+Bars, scatter plots, histograms and more, and how to split data into groups, stacks and panels.
+
+</Card>
+
+<Card title="Looks" href="/docs/looks">
+
+All nine looks side by side, and how to set your own font and colours.
+
+</Card>
+
+<Card title="Exporting" href="/docs/exporting">
+
+SVG, GIF and MP4 videos of the animation, and pages for a website.
+
+</Card>
+
+<Card title="ECharts options" href="/docs/echarts-options">
+
+Draw anything in the ECharts gallery by writing its options as a dict.
+
+</Card>
+
+</Cards>

@@ -328,7 +328,37 @@ Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show t
   Keep each entry to the fact and its reason.
 - **Nowhere,** for the obvious: what a reader sees in a minute of reading the code, or what git history already records.
 - **Docstrings,** for what users need. **The skill,** for how to make good charts.
-- **The docs site,** for guides, recipes and context around the docstrings. Its reference is the docstrings, generated; a guide links to a parameter instead of describing it again (`tests/test_site.py`).
+- **The docs site,** for the jobs readers have, written as below. Its reference is the docstrings, generated. A guide says in one clause what a parameter does for its task and links to it; the full meaning stays in the docstring. Saying a thing again on another kind of page, for a reader at another moment, is not the duplication this section guards against.
+
+### The docs site
+
+- **Teach, don't sell.** Every page tells the reader how to do something. Only the landing page may sell, and there every chart shows the code that made it.
+- **Four kinds of page,** each with one job:
+  - **Quickstart:** one dataset, from `read_csv` to a saved file. The finished chart comes first; every step changes that same chart; it ends with what the reader should now have.
+  - **Guide:** a job, such as comparing groups or saving an image. Its title is a verb phrase and its description the outcome. It runs in this order:
+    - the finished chart;
+    - the choice between ways of doing it, when there is one, with a table of trade-offs;
+    - what to have before starting, data shown as a table;
+    - numbered steps with imperative headings, each building on the last;
+    - "Check your chart": what the reader should see, and what to do when they don't;
+    - optional steps, then the next jobs.
+  - **Concept:** how something works: the order things happen in, what is automatic, what can be changed.
+  - **Reference:** the docstrings, generated, terse.
+- **Sentences:**
+  - The reader is the subject, in the second person and the imperative: "Set `stack=True` to show each month's total", not "`stack=True` piles the series".
+  - Every action has its purpose.
+  - Give a reason wherever a reader might do otherwise.
+  - State limits where they bite.
+  - Numbers over adjectives.
+- **No words about ourselves:** designed, finished, beautiful, powerful, seamless, effortless, simply, just. Say what happens instead. Looks are described by what you see.
+- **One cast of datasets,** loaded from vega-datasets on jsDelivr (BSD-3-Clause), so readers learn each table once:
+  - `seattle-weather.csv`: time and spread;
+  - `iowa-electricity.csv`: groups, stacks and parts of a whole;
+  - `penguins.json`: relationships;
+  - `global-temp.csv`: one long series.
+
+  A toy DataFrame is for a point the cast can't make, such as a repeated category.
+- **Navigation names jobs,** not modules: "Save as an image", not "Exporting".
 
 ## 7. Development
 
@@ -468,6 +498,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 
 ### Docs site
 
+- **Jobs, not features:** the first guides described the library: 56–321 words a page, "you" almost never, and new toy data in every block. Next to Supabase's and Stripe's docs, their pages walk a reader through a job to a result the reader can check. The house style for docstrings and this file had been carried over to the guides. The rules in §6 "The docs site" came from that comparison (`docs/REVIEW.md`).
 - **Reference from docstrings:** each page is the docstring, rendered verbatim to MDX by `docs/tooling/reference.py`, with `sync_docstrings`' parser. Text is plain by rule, so only calls, keywords, quoted values, literals and URLs are marked up. Docstring examples become ` ```python run ` blocks, one per shown result.
 - **Charts are built at build time:** `snippets.py` runs every block and stores `_bundle()`; the page draws it with the library's `chart.js`. No Python in the browser to read a page, and one rendering path. Looks with a dark twin store both, for the site's dark mode.
 - **`<nc-chart>` is a custom element** that waits while it has `data-wait`, which `Example` removes in an effect: drawing before React hydrated it gave React DOM it didn't render, and it threw the page away. Effects run only once hydrated; Astro's dropping `ssr` came too soon once pages had a last-modified date.
