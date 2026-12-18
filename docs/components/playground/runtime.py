@@ -5,7 +5,10 @@ import json
 import sys
 import traceback
 import types
-from io import StringIO
+import urllib.request
+from io import BytesIO, StringIO
+
+from pyodide.http import open_url
 
 # The package imports IPython.display for notebook display only; a stub saves downloading IPython.
 display = types.ModuleType('IPython.display')
@@ -13,6 +16,19 @@ display.HTML = lambda html: html
 display.display = lambda *values: [print(v) for v in values]
 sys.modules.setdefault('IPython', types.ModuleType('IPython'))
 sys.modules.setdefault('IPython.display', display)
+
+
+def _urlopen(url, *args, _urlopen=urllib.request.urlopen, **kwargs):
+    """Fetch an http(s) URL with the browser's own request: Pyodide has no sockets, so pd.read_csv(url) failed."""
+    address = url.full_url if isinstance(url, urllib.request.Request) else str(url)
+    if not address.startswith(('http://', 'https://')):
+        return _urlopen(url, *args, **kwargs)
+    response = BytesIO(open_url(address).getvalue().encode())
+    response.headers, response.url = {}, address  # what pandas reads from a response besides its bytes
+    return response
+
+
+urllib.request.urlopen = _urlopen
 
 import notecharts  # noqa: E402
 from notecharts._code import Code  # noqa: E402
