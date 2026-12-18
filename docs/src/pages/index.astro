@@ -4,96 +4,159 @@ import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
 import showcase from "../../generated/showcase.json";
 import { url } from "../../components/url";
 
-const hero = showcase["traffic-in-layers"];
-const gallery = [showcase["neon-donut"], showcase["seats-in-parliament"], showcase["hours-of-daylight"], showcase["fuel-economy-ridges"]];
-const chart = (c: { chart: unknown }) => JSON.stringify(c.chart);
+// Every chart on this page shows the code that made it (AGENTS.md, "The docs site").
+const { hero, gallery } = showcase;
+const looks = Object.keys(hero.looks) as (keyof typeof hero.looks)[];
+const first = looks[0];
+const codeFor = (look: string) => hero.code.replace(/theme="\w+"/, `theme="${look}"`);
+const attrs = (look: keyof typeof hero.looks) => {
+  const shown: { chart: unknown; dark?: unknown } = hero.looks[look];
+  return { "data-chart": JSON.stringify(shown.chart), "data-dark": shown.dark ? JSON.stringify(shown.dark) : undefined };
+};
+const call = hero.code.slice(hero.code.indexOf("line("));
 
-const features = [
-  { title: "Templates", text: "bar, line, scatter and five more draw a DataFrame in one call.", href: "/docs/templates" },
-  { title: "Looks", text: "Nine designed looks, with type, spacing, axes and colour decided.", href: "/docs/looks" },
-  { title: "Exports", text: "PNG, SVG with fonts, GIF, MP4 and pages that open offline.", href: "/docs/exporting" },
+const install = [
+  { label: "pip", text: "pip install notecharts" },
+  { label: "uv", text: "uv add notecharts" },
+  { label: "Agent skill", text: "npx skills add dmunish/notecharts" },
 ];
+const saves = `chart.save("seattle.png")    # PNG or JPEG, at twice the size
+chart.save("seattle.svg")    # SVG, with its fonts inside
+chart.save("seattle.gif")    # GIF, MP4 or WebP of the animation
+chart.save("seattle.html")   # a page that opens offline`;
+
 const card = "rounded-xl border bg-fd-card text-fd-card-foreground";
 const button = "inline-flex items-center rounded-lg border px-4 py-2 text-sm font-medium transition-colors hover:bg-fd-accent";
 const primary = "inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium bg-(--nc-accent) text-(--nc-on-accent) hover:bg-(--nc-accent-2)";
-
-const quick = `import pandas as pd
-from notecharts import bar
-
-sales = pd.DataFrame({
-    "month": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-    "online": [42, 48, 55, 61, 70, 82],
-    "in store": [58, 54, 57, 52, 50, 49],
-})
-bar(sales, x="month", y=["online", "in store"], stack=True)`;
+const code = "text-sm [&_pre]:bg-transparent! [&_pre]:m-0! [&_pre]:p-4! dark:[&_pre]:text-(--shiki-dark)! dark:[&_span]:text-(--shiki-dark)!";
+const themes = { light: "github-light", dark: "github-dark" } as const;
+const h2 = "text-2xl font-semibold tracking-tight";
+const muted = "text-fd-muted-foreground";
 ---
 
-<HomeLayout title="notecharts" description="Interactive Apache ECharts charts for Jupyter, VS Code and Colab, from a DataFrame or any ECharts option.">
-  <main class="mx-auto flex w-full max-w-(--fd-layout-width) flex-col gap-16 px-4 py-12 md:px-6 md:py-16">
-    <section class="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
-      <div>
-        <p class="text-sm text-fd-muted-foreground">Python · Apache ECharts 6 · Jupyter, VS Code, Colab</p>
-        <h1 class="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">Charts that look designed.</h1>
-        <p class="mt-4 max-w-xl text-lg text-fd-muted-foreground">
-          Turn a DataFrame into a finished chart in one line, or write any ECharts option as a Python dict.
-          notecharts handles the data, the fonts, the looks and the exports.
+<HomeLayout title="notecharts" description="Interactive Apache ECharts charts from pandas and polars DataFrames, in Jupyter, VS Code and Colab.">
+  <main class="mx-auto flex w-full max-w-(--fd-layout-width) flex-col gap-20 px-4 py-12 md:px-6 md:py-16">
+
+    <section class="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+      <div class="lg:pt-6">
+        <p class={`text-sm ${muted}`}>Python · Apache ECharts 6 · Jupyter, VS Code, Colab</p>
+        <h1 class="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">Interactive charts from a DataFrame, in your notebook.</h1>
+        <p class={`mt-4 max-w-xl text-lg ${muted}`}>
+          Draw a DataFrame with one call. Change any detail as ECharts options. Save it as an image, a video or a web page.
         </p>
-        <div class={`mt-6 inline-flex items-center overflow-hidden ${card}`}>
-          <code class="px-4 py-2 text-sm">pip install notecharts</code>
-          <button type="button" data-copy="pip install notecharts" class="self-stretch border-l px-3 text-sm text-fd-muted-foreground hover:bg-fd-accent">Copy</button>
+
+        <div class={`mt-6 max-w-md overflow-hidden ${card}`} data-tabs>
+          <div class="flex border-b text-xs" role="tablist">
+            {install.map((t, i) => (
+              <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-tab={i}
+                class="px-3 py-1.5 text-fd-muted-foreground aria-selected:text-fd-foreground aria-selected:font-medium">{t.label}</button>
+            ))}
+          </div>
+          {install.map((t, i) => (
+            <div class="flex items-center" data-panel={i} hidden={i !== 0}>
+              <code class="flex-1 px-4 py-2 text-sm">{t.text}</code>
+              <button type="button" data-copy={t.text} class={`self-stretch border-l px-3 text-sm ${muted} hover:bg-fd-accent`}>Copy</button>
+            </div>
+          ))}
         </div>
-        <div class="mt-4 flex flex-wrap gap-3">
-          <a class={primary} href={url("/docs")}>Get started</a>
-          <a class={button} href={url("/playground")}>Open the playground</a>
+        <p class={`mt-2 max-w-md text-xs ${muted}`}>The agent skill teaches a coding agent to make charts with notecharts.</p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a class={primary} href={url("/docs/quickstart")}>Follow the quickstart</a>
+          <a class={button} href={url(hero.playground)}>Run this in your browser</a>
         </div>
       </div>
-      <figure class="m-0 aspect-760/470 overflow-hidden rounded-xl border bg-[#05060d]">
-        <nc-chart style="height:100%" data-chart={chart(hero)}></nc-chart>
+
+      <figure class={`m-0 overflow-hidden ${card}`} data-looks>
+        {looks.map((look) => (
+          <div class={`border-b ${code}`} data-code={look} hidden={look !== first}>
+            <Code code={codeFor(look)} lang="python" themes={themes} />
+          </div>
+        ))}
+        <div class="p-3">
+          <nc-chart style={`display:block;height:${hero.looks[first].chart.height}`} {...attrs(first)}></nc-chart>
+        </div>
+        <figcaption class="flex flex-wrap items-center gap-1.5 border-t px-4 py-3 text-sm">
+          <span class={`mr-1 ${muted}`}>theme=</span>
+          {looks.map((look) => (
+            <button type="button" data-look={look} aria-pressed={look === first ? "true" : "false"} {...attrs(look)}
+              class="rounded-md border px-2 py-0.5 font-mono text-xs aria-pressed:bg-fd-primary aria-pressed:text-fd-primary-foreground hover:bg-fd-accent">"{look}"</button>
+          ))}
+        </figcaption>
       </figure>
     </section>
 
-    <section class="grid gap-3 md:grid-cols-3">
-      {features.map((f) => (
-        <a class={`block p-5 transition-colors hover:bg-fd-accent ${card}`} href={url(f.href)}>
-          <h2 class="font-medium">{f.title}</h2>
-          <p class="mt-1 text-sm text-fd-muted-foreground">{f.text}</p>
-        </a>
-      ))}
+    <section class="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+      <div>
+        <h2 class={h2}>Every chart is plain ECharts</h2>
+        <p class={`mt-3 ${muted}`}>
+          <code>line()</code> writes ECharts options, the same ones the <a class="underline underline-offset-4" href="https://echarts.apache.org/en/option.html">ECharts docs</a> describe.
+          Print them with <code>to_python()</code>. Change one key with <code>options=</code>, or start from the printed
+          code with <code>Chart()</code> and keep going.
+        </p>
+        <div class={`mt-5 overflow-hidden ${card} ${code}`}>
+          <Code code={call} lang="python" themes={themes} />
+        </div>
+        <a class="mt-4 inline-block text-sm font-medium underline underline-offset-4" href={url("/docs/echarts-options")}>Write ECharts options in Python</a>
+      </div>
+      <div class={`max-h-[26rem] overflow-auto ${card} ${code}`}>
+        <Code code={hero.options} lang="python" themes={themes} />
+      </div>
     </section>
 
-    <section class={`grid overflow-hidden lg:grid-cols-[1.2fr_1fr] ${card}`}>
-      <div class="border-b p-5 text-sm lg:border-r lg:border-b-0 [&_pre]:bg-transparent! dark:[&_pre]:text-(--shiki-dark)! dark:[&_span]:text-(--shiki-dark)!">
-        <Code code={quick} lang="python" themes={{ light: "github-light", dark: "github-dark" }} />
+    <section class="grid gap-6 md:grid-cols-2">
+      <div class={`p-6 ${card}`}>
+        <h2 class={h2}>Where it runs</h2>
+        <ul class={`mt-4 space-y-2 ${muted}`}>
+          <li>Jupyter, JupyterLab, VS Code and Colab show a chart as a cell's last line.</li>
+          <li>pandas and polars DataFrames, numpy arrays, dates and GeoJSON go straight into a chart.</li>
+          <li>Hover reads values, the mouse wheel zooms, and <code>chart.widget()</code> sends clicks back to Python.</li>
+          <li>About 12 KB of notebook output for a simple chart.</li>
+        </ul>
+        <a class="mt-4 inline-block text-sm font-medium underline underline-offset-4" href={url("/docs/installation")}>Install it</a>
       </div>
-      <div class="flex flex-col justify-center gap-3 p-6">
-        <h2 class="text-2xl font-semibold tracking-tight">One call, a finished chart.</h2>
-        <p class="text-fd-muted-foreground">Templates take tidy data and the columns to draw, with <code>group=</code>, <code>stack=</code> and <code>facet=</code> for small multiples. What they build is plain ECharts: print it with <code>to_python()</code> and keep going.</p>
-        <a class="text-sm font-medium underline underline-offset-4" href={url("/docs/quickstart")}>Quickstart</a>
+      <div class={`overflow-hidden ${card}`}>
+        <div class="p-6 pb-3">
+          <h2 class={h2}>What it saves</h2>
+          <p class={`mt-3 ${muted}`}>The suffix picks the format. Images and videos are drawn by the same script as the notebook, so the file matches what you saw.</p>
+        </div>
+        <div class={`border-t ${code}`}>
+          <Code code={saves} lang="python" themes={themes} />
+        </div>
       </div>
     </section>
 
     <section aria-label="Recipes">
-      <h2 class="mb-4 text-2xl font-semibold tracking-tight">From the recipes</h2>
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class={h2}>Built from ECharts options</h2>
+          <p class={`mt-2 max-w-2xl ${muted}`}>Each of these is <code>Chart()</code> with options written by hand, from the recipes the agent skill uses. Open one to read and run its code.</p>
+        </div>
+      </div>
       <div class="grid gap-4 md:grid-cols-2">
         {gallery.map((g) => (
           <figure class={`m-0 flex flex-col overflow-hidden ${card}`}>
-            <nc-chart style={`display:block;flex:1;min-height:${g.height}`} data-chart={chart(g)}></nc-chart>
-            <figcaption class="flex justify-between border-t px-4 py-2 text-sm">
-              <span>{g.title}</span>
-              <a class="text-fd-muted-foreground hover:text-fd-foreground" href={url(g.playground)}>Run it</a>
+            <nc-chart style={`display:block;flex:1;min-height:${g.height}`} data-chart={JSON.stringify(g.chart)}></nc-chart>
+            <figcaption class="flex items-center justify-between gap-3 border-t px-4 py-2 text-sm">
+              <span>{g.title} <span class={muted}>· {g.kind}, {g.lines} lines</span></span>
+              <a class={`${muted} hover:text-fd-foreground`} href={url(g.playground)}>Open the code</a>
             </figcaption>
           </figure>
         ))}
       </div>
     </section>
 
-    <section class={`p-8 ${card}`}>
-      <h2 class="text-2xl font-semibold tracking-tight">Write it as the ECharts docs do.</h2>
-      <div class="mt-4 flex flex-wrap gap-3">
-        <a class={primary} href={url("/docs/echarts-options")}>ECharts options</a>
-        <a class={button} href={url("/docs/reference")}>Reference</a>
+    <section class={`grid gap-6 p-8 md:grid-cols-[1fr_auto] md:items-center ${card}`}>
+      <div>
+        <h2 class={h2}>Start with the quickstart</h2>
+        <p class={`mt-2 ${muted}`}>It builds the chart at the top of this page, step by step, and saves it as a PNG.</p>
       </div>
-      <p class="mt-8 max-w-2xl text-xs text-fd-muted-foreground">
+      <div class="flex flex-wrap gap-3">
+        <a class={primary} href={url("/docs/quickstart")}>Quickstart</a>
+        <a class={button} href={url("/docs/reference")}>Reference</a>
+        <a class={button} href={url("/playground")}>Playground</a>
+      </div>
+      <p class={`text-xs ${muted} md:col-span-2`}>
         MIT licensed. Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks
         of the Apache Software Foundation.
       </p>
@@ -105,6 +168,29 @@ bar(sales, x="month", y=["online", "in store"], stack=True)`;
         await navigator.clipboard.writeText(button.dataset.copy!);
         button.textContent = "Copied";
         setTimeout(() => (button.textContent = "Copy"), 1500);
+      });
+    }
+    for (const tabs of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
+      tabs.addEventListener("click", (event) => {
+        const tab = (event.target as HTMLElement).closest<HTMLElement>("[data-tab]");
+        if (!tab) return;
+        for (const t of tabs.querySelectorAll("[data-tab]")) t.setAttribute("aria-selected", String(t === tab));
+        for (const p of tabs.querySelectorAll<HTMLElement>("[data-panel]")) p.hidden = p.dataset.panel !== tab.dataset.tab;
+      });
+    }
+    // A look button swaps the chart for the same chart in that look, and the code for the code that draws it.
+    for (const figure of document.querySelectorAll<HTMLElement>("[data-looks]")) {
+      figure.addEventListener("click", (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-look]");
+        if (!button) return;
+        for (const b of figure.querySelectorAll("[data-look]")) b.setAttribute("aria-pressed", String(b === button));
+        for (const c of figure.querySelectorAll<HTMLElement>("[data-code]")) c.hidden = c.dataset.code !== button.dataset.look;
+        const old = figure.querySelector("nc-chart")!;
+        const chart = document.createElement("nc-chart");
+        chart.setAttribute("style", old.getAttribute("style")!);
+        chart.dataset.chart = button.dataset.chart;
+        if (button.dataset.dark) chart.dataset.dark = button.dataset.dark;
+        old.replaceWith(chart);
       });
     }
   </script>
