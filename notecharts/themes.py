@@ -54,7 +54,7 @@ class Look:
 
     def theme(self) -> dict:
         """The look as an ECharts theme object."""
-        furniture = _furniture(self.surface, self.text, self.muted, self.rule, self.grid, self.accent)
+        furniture = _furniture(self.surface, self.text, self.muted, self.rule, self.grid, self.accent, self.font)
         if self.base is None:
             return merge(_web(self), furniture)
         layer = self.base.theme() if isinstance(self.base, Look) else self.base
@@ -83,10 +83,11 @@ class Look:
         }
 
 
-def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent: str) -> dict:
-    """The toolbox, zoom slider, gauge and matrix in a look's own greys: muted at rest and *text* on hover or
-    for the gauge's value and the matrix's labels, with *accent* only for the selected range. Left out,
-    ECharts draws them in its own blue and dark grey, which vanishes on a dark surface."""
+def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent: str, font: str) -> dict:
+    """The toolbox, zoom slider, gauge, matrix and calendar in a look's own greys: muted at rest and *text* on
+    hover or for the gauge's value and the matrix's labels, with *accent* only for the selected range. Left
+    out, ECharts draws them in its own blue and dark grey, which vanishes on a dark surface, and a
+    calendar's white days and sans-serif year."""
     tint = palette([accent], 1, alpha=0.12)[0]
     label = {'fontSize': 13, 'fontWeight': 500, 'color': text}
     return {
@@ -105,6 +106,9 @@ def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent
         'matrix': {'x': {'label': label, 'itemStyle': {'borderWidth': 0}, 'dividerLineStyle': {'color': rule, 'width': 0}},
                    'y': {'label': label, 'itemStyle': {'borderWidth': 0}, 'dividerLineStyle': {'color': rule, 'width': 0}},
                    'body': {'label': label, 'itemStyle': {'borderWidth': 0}}, 'backgroundStyle': {'borderWidth': 0}},
+        'calendar': {'itemStyle': {'color': surface, 'borderWidth': 0}, 'splitLine': {'lineStyle': {'color': rule, 'width': 1}},
+                     'dayLabel': {'color': muted}, 'monthLabel': {'color': muted},
+                     'yearLabel': {'color': muted, 'fontFamily': font, 'fontWeight': 600, 'fontSize': 16}},
     }
 
 
