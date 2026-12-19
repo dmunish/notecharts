@@ -358,7 +358,7 @@ Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show t
   - `global-temp.csv`: one long series.
 
   A toy DataFrame is for a point the cast can't make, such as a repeated category.
-- **Navigation names jobs,** not modules: "Save as an image", not "Exporting".
+- **Navigation uses the reader's words:** a job ("Save as an image") or a chart's name ("Bar charts"), never a module ("Exporting", "Templates"). A page's sidebar label, title and URL words agree.
 
 ### The docs site's design
 
