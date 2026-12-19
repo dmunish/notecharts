@@ -791,10 +791,9 @@ these:
   - in descriptions: "Learn", "Learn more", "This page";
   - in prose: "Let's", and "we" as the library's voice;
   - "Congratulations".
-- **The sidebar rule in AGENTS.md changes** from "Navigation names jobs, not
-  modules" to: *Navigation uses the reader's words: a job ("Save as an
-  image") or a chart's name ("Bar charts"), never a module ("Exporting",
-  "Templates").* This waits for agreement (§18).
+- **The sidebar rule in AGENTS.md** is now: *Navigation uses the reader's
+  words: a job ("Save as an image") or a chart's name ("Bar charts"), never a
+  module ("Exporting", "Templates").* Agreed 2026-12-19.
 
 ---
 
