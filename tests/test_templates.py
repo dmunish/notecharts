@@ -721,6 +721,18 @@ def test_facet_wraps_panels_and_scatter_shares_both_axes():
     assert flat['dataZoom']['yAxisIndex'] == [0, 1, 2] and flat['xAxis'][0]['max'] == 10 and flat['yAxis'][0]['inverse']
 
 
+def test_facet_labels_on_narrow_panels_keep_apart():
+    # Three panels of 700 px gave each x axis five labels, 160 to 240, that ran together.
+    penguins = pd.DataFrame({'flipper': [172, 231, 190, 210, 185, 220], 'mass': [3, 6, 4, 5, 3, 5], 'island': list('abcabc')})
+    options = scatter(penguins, x='flipper', y='mass', facet='island').options
+    assert {(a['min'], a['max'], a['interval']) for a in options['xAxis']} == {(160, 240, 40)}  # every other tick
+    assert all(a['axisLabel']['hideOverlap'] for a in options['xAxis'] + options['yAxis'])  # at any width
+    two = scatter(penguins, x='flipper', y='mass', facet=(None, 'island')).options
+    assert {a['interval'] for a in scatter(penguins[penguins['island'] != 'c'], x='flipper', y='mass',
+                                          facet='island').options['xAxis']} == {20}  # two panels have room
+    assert two['xAxis'][0]['interval'] == 40
+
+
 GRID = pd.DataFrame({'week': [1, 2] * 5, 'units': [4, 6, 5, 9, 2, 3, 7, 1, 8, 8],
                      'region': ['n'] * 6 + ['s'] * 4, 'year': [2024] * 2 + [2025] * 2 + [2026] * 2 + [2024] * 2 + [2025] * 2})
 

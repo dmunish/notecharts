@@ -709,8 +709,9 @@ def _fit_bands(options: dict, look: Look = LOOKS['light']) -> dict:
     """*options* with the bands around the plot fitted to what the chart shows, in *look*'s sizes: the theme
     holds a one-line title's and a legend's, so a missing title or legend gives its band back and a
     subtitle takes one. A legend above the plot moves with the title; a single grid's top and bottom
-    follow, and a zoom slider across the bottom gets its own band. A position the options give stays, and
-    several grids are left alone. ECharts shows a title or legend that is given unless it says show: False."""
+    follow, and so do a pie's (_fit_pies), and a zoom slider across the bottom gets its own band. A
+    position the options give stays, and several grids are left alone. ECharts shows a title or legend
+    that is given unless it says show: False."""
     titles, legend, key = options.get('title'), options.get('legend'), _shown(options.get('visualMap'))
     subtitle = any(isinstance(t, dict) and t.get('show', True) and t.get('subtext')
                    for t in (titles if isinstance(titles, list) else [titles]))
@@ -720,7 +721,9 @@ def _fit_bands(options: dict, look: Look = LOOKS['light']) -> dict:
             and not {'top', 'bottom'} & legend.keys()):
         options = {**options, 'legend': legend | {'top': fitted['legend']}}
     grid = options.get('grid') or {}
-    if 'xAxis' not in options or isinstance(grid, list):
+    if 'xAxis' not in options:
+        return _fit_pies(options, {k: fitted[k] for k in ('top', 'bottom') if fitted[k] != full[k]})
+    if isinstance(grid, list):
         return options
     if key and not look.above:
         fitted['bottom'] = 80
@@ -732,6 +735,18 @@ def _fit_bands(options: dict, look: Look = LOOKS['light']) -> dict:
             options = {**options, 'dataZoom': [lift(z) for z in zoom] if isinstance(zoom, list) else lift(zoom)}
     bands = {k: fitted[k] for k in ('top', 'bottom') if fitted[k] != full[k] and k not in grid}
     return {**options, 'grid': grid | bands} if bands else options
+
+
+def _fit_pies(options: dict, bands: dict) -> dict:
+    """*options* with each pie series given *bands*, the plot's top and bottom where they differ from the
+    theme's, unless it states its own. A look's pies fill the plot's band, as its grid does; one that states
+    its center is placed on the whole canvas, as ECharts places it, so a label set at its middle stays there."""
+    series = options.get('series')
+    pie = lambda s: isinstance(s, dict) and s.get('type') == 'pie'  # noqa: E731
+    if not any(map(pie, series if isinstance(series, list) else [series])):
+        return options
+    fit = lambda s: ({'top': 0, 'bottom': 0} if 'center' in s else bands) | s if pie(s) else s  # noqa: E731
+    return {**options, 'series': [fit(s) for s in series] if isinstance(series, list) else fit(series)}
 
 
 _SLIDER = 40  # ECharts' zoom slider, 30 px tall, and the gap above it

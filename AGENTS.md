@@ -424,6 +424,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - A grid's own `top`/`bottom` stays, and a list of grids is left alone.
 - **Bands sized row by row:** a look's top band was one number, sized for a subtitle and a legend. A one-line title left 35–55 px empty above a top legend, a single series left the legend's row empty, and without a title a top legend sat on the plot. A look now gives each row's height (`head`, `title`, `subtitle`, `legend`, `axis`, `foot`), and `_fit_bands` stacks the rows a chart shows, moving a top legend too. Academic contains its axis names in the grid (`outerBoundsContain: 'all'`) instead of keeping 72 px and 84 px bands for names most charts don't have.
 - **Zoom slider band:** a horizontal `dataZoom` slider sat on the x axis' labels. `_fit_bands` adds 40 px to the bottom band for one, and in looks whose legend is below, lifts the slider above the legend.
+- **Pies in the plot's band:** looks centred pies on the canvas, a little low, so a donut's outside labels ran into a legend below or off the bottom edge. A look's `pie` now holds the grid's `top`/`bottom` and `radius: 75%` of that box, and `_fit_pies` gives back a missing title's or legend's band. A pie that states `center` gets `top`/`bottom` 0: ECharts' examples centre a label on the canvas over it.
 - **Fixed default size:** charts default to 700 × 500 px, not `"100%"`. A `"100%"` chart exported at the headless page's width (738 px once), and switching between a template and `Chart` changed the width.
 - **`set_defaults` scope:** it holds only drawing settings, never bins or axis types, so a cell means the same in any notebook. Signatures show `None` because a literal default would lie after `set_defaults`. `pixel_ratio="auto"` exists because `None` already means "default".
 - **`with_options` copies:** a chart already shown never changes under its output. It checks only the keys it merges in, so a typo doesn't warn twice.
@@ -485,6 +486,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - `_nice` aims at five ticks; four gave 0–150 for data ending at 110.
   - Ink left an 80 px gap under its title until the matrix used the legend's `top` when no legend shows.
   - `(rows, columns)` beat a second keyword.
+  - Across three or more columns, a number x axis takes every other tick where that keeps its bounds (160–240 by 40), and every panel axis sets `hideOverlap`: five labels on a 110 px plot ran together, and the width isn't known until drawing. `hideOverlap` alone left uneven labels (160 180 200 _ 240), since ECharts keeps the last one.
   - Stack, `z` and a missing `x` are refused.
 - **Signatures:** `scatter(df, "a", "b", "c")` silently drew 3D, so `z` is keyword-only. `palette=` takes a name or list; its old dict of keywords was guessed by nobody, and `_r` covers reversing.
 - **pandas backend:** `None` counts as not given, `hist_*`/`boxplot_frame` drop values equal to pandas' defaults, and anything unhonoured raises. Defaults follow pandas.
