@@ -362,7 +362,7 @@ Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show t
 
 ### The docs site's design
 
-Charts and code on a calm page; every rule removes something. The reasons and today's breaches are in `docs/REVIEW.md` §12.
+Charts and code on a calm page; every rule removes something. The reasons and today's breaches are in `docs/REWRITE.md` §12.
 
 - **Type:**
   - four sizes: 14 px (UI, captions, code), 16 (body), 20 (lead, h3), 24 (h2); 48 (36 on phones) only for the landing's h1;
@@ -528,7 +528,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 
 ### Docs site
 
-- **Jobs, not features:** the first guides described the library: 56–321 words a page, "you" almost never, and new toy data in every block. Next to Supabase's and Stripe's docs, their pages walk a reader through a job to a result the reader can check. The house style for docstrings and this file had been carried over to the guides. The rules in §6 "The docs site" came from that comparison (`docs/REVIEW.md`).
+- **Jobs, not features:** the first guides described the library: 56–321 words a page, "you" almost never, and new toy data in every block. Next to Supabase's and Stripe's docs, their pages walk a reader through a job to a result the reader can check. The house style for docstrings and this file had been carried over to the guides. The rules in §6 "The docs site" came from that comparison (`docs/REWRITE.md`).
 - **Reference from docstrings:** each page is the docstring, rendered verbatim to MDX by `docs/tooling/reference.py`, with `sync_docstrings`' parser. Text is plain by rule, so only calls, keywords, quoted values, literals and URLs are marked up. Docstring examples become ` ```python run ` blocks, one per shown result.
 - **Charts are built at build time:** `snippets.py` runs every block and stores `_bundle()`; the page draws it with the library's `chart.js`. No Python in the browser to read a page, and one rendering path. Looks with a dark twin store both, for the site's dark mode.
 - **`<nc-chart>` is a custom element** that waits while it has `data-wait`, which `Example` removes in an effect: drawing before React hydrated it gave React DOM it didn't render, and it threw the page away. Effects run only once hydrated; Astro's dropping `ssr` came too soon once pages had a last-modified date.
