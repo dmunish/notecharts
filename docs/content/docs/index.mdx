@@ -1,11 +1,11 @@
 ---
 title: Install
-description: One package, with extras for the live widget and for videos.
+description: Install notecharts, check that a chart shows in your notebook, then pick where to start.
 ---
 
-notecharts needs Python 3.10 or later.
+You need Python 3.10 or later.
 
-<Tabs items={["pip", "uv", "conda"]} groupId="pkg" persist>
+<Tabs items={["pip", "uv", "conda", "Agent prompt"]} groupId="pkg" persist>
 
 <Tab value="pip">
 
@@ -25,39 +25,69 @@ uv add notecharts
 
 <Tab value="conda">
 
+notecharts isn't on conda-forge. Install it with pip inside the environment:
+
 ```bash
-pip install notecharts   # inside the conda environment
+conda activate myenv
+pip install notecharts
+```
+
+</Tab>
+
+<Tab value="Agent prompt">
+
+Paste this into your coding agent. It installs the package and the notecharts skill, which teaches the agent to choose, build and check charts:
+
+```text
+Install the notecharts Python package (pip install notecharts) in this project's
+environment, and the notecharts agent skill (npx skills add dmunish/notecharts).
+Then run `from notecharts import bar; bar([3, 1, 2])` in a notebook cell and
+confirm that three bars show.
 ```
 
 </Tab>
 
 </Tabs>
 
-## Extras
+Add an extra when you need it:
 
-| Extra | Adds | For |
+| Extra | Adds | Install it to |
 |---|---|---|
-| `notecharts[widget]` | anywidget | [`chart.widget()`](/docs/reference/chart-widget): a live chart that Python redraws and reads clicks from |
-| `notecharts[video]` | imageio-ffmpeg | GIF, MP4 and WebP when there is no ffmpeg on `PATH` |
+| `notecharts[widget]` | anywidget | read clicks and redraw from Python with [`chart.widget()`](/docs/reference/chart-widget) |
+| `notecharts[video]` | imageio-ffmpeg | save GIF, MP4 and WebP when there is no ffmpeg on `PATH` |
 | `notecharts[all]` | both | |
 
-```bash
-pip install "notecharts[all]"
-```
+## Check that it works
+
+Run this in a notebook cell:
+
+<Example id="install-check" />
+
+You should see three bars. Hover over one to read its value.
+
+If the cell shows `<notecharts.Chart …>` or nothing, make the chart the cell's last line. If the chart's box stays empty, the notebook can't reach the web: see [Where charts show](#where-charts-show).
 
 ## Where charts show
 
-Jupyter, JupyterLab, VS Code and Colab show a chart as a cell's last expression. Elsewhere, call `display(chart)`.
-
-Notebook charts load ECharts from jsDelivr and fonts from Google Fonts, so the first render needs internet. Set `NOTECHARTS_OFFLINE=1` to build them into every chart instead, about 2 MB each.
+- **Jupyter, JupyterLab, VS Code and Colab** show a chart when it is a cell's last expression. Elsewhere in a notebook, call `display(chart)`.
+- **A script** has no cell to show a chart in. Save it instead, with `chart.save("chart.png")` or `chart.save("chart.html")`.
+- **Offline:** a notebook chart loads ECharts from jsDelivr and its fonts from Google Fonts the first time it draws. Set the environment variable `NOTECHARTS_OFFLINE=1` to build them into every chart instead, at about 2 MB a chart.
 
 ## Exports need a browser
 
-Images and videos render in a headless Chromium-based browser that notecharts finds by itself: Chrome, Edge, Brave, Chromium or WebView2. Where there is none, as on Colab or a server, install one once:
+notecharts draws images and videos in a headless Chromium-based browser, and finds Chrome, Edge, Brave, Chromium or WebView2 by itself. Where there is none, as on Colab or a server, install one once:
 
 ```python
 import notecharts
 notecharts.install_browser()
 ```
 
-On Linux it prints the one `apt-get` command for any system libraries it is missing; [`install_browser(with_deps=True)`](/docs/reference/install-browser) runs it.
+On Linux it prints one `apt-get` command for the system libraries it is missing. Pass `with_deps=True` to [`install_browser()`](/docs/reference/install-browser) to run it.
+
+## Where to start
+
+| If you | Go to |
+|---|---|
+| are new to notecharts | [Quickstart](/docs/quickstart): one dataset, from a CSV to a saved PNG, in seven steps |
+| know which chart you want | [Templates](/docs/templates): bars, lines, scatter plots, histograms and more, from a DataFrame |
+| have an example from the ECharts gallery | [ECharts options](/docs/echarts-options): write its options as a Python dict |
