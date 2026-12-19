@@ -5,7 +5,11 @@ sources in `docs/`, Supabase's Python reference
 (`supabase.com/docs/reference/python`), its guides and its docs home, and
 ECharts' own option docs and examples (`echarts.apache.org`), and Stripe's docs
 (`docs.stripe.com`): the home page, "Accept a payment", the Checkout quickstart,
-"How Checkout works" and the API reference.
+"How Checkout works" and the API reference. Added 2026-12-19: four direct
+competitors, Altair, Chart.js, Bokeh and Plotly (§8); ECharts' handbook and
+feature page, and a plan for a "Why notecharts" page (§9, §10). The site tree
+that all of this adds up to is §11; it supersedes the sketch under "A
+job-first sidebar".
 
 ---
 
@@ -654,8 +658,538 @@ Matrix layouts. Maps.
 | 10 | "Paste an ECharts example" in the playground; measure `from_js` across the examples repo (§6.2) | Decides whether 11 is worth it | S |
 | 11 | Concept guides; verified example conversions if 10 says yes (§6.2–6.3) | Content | L |
 | 12 | One scroll per reference group, lazy payloads (3.2) | A nicety after 1 | M |
+| 0c | Name "options" once and define it; drop "ECharts" as its adjective (§8.1) | Every page uses the word | S |
+| 0d | Concept page "A chart is a dict": skeleton, who wins, three ways to change one, the same change written four ways (§8.2) | The bridge every competitor found it needed | M |
+| 14 | "Reading the ECharts docs in Python" page (§9.1) | The gap ECharts' own docs leave, and only we can fill | S |
+| 15 | "Why notecharts" page, its numbers generated at build (§10) | Needs the landing's components and 0c's wording | M |
+| 13 | Gallery entries link to their guide and reference; "what to try" on the first chart; recap at the end of the quickstart; "New in" badges (§8.3) | Cheap, borrowed from all four | S |
 
 Each needs the custom reference layout to sit inside Fumadocs' page shell
 (the `full` page width, our own two-column component). That is the main
 engineering decision: one owned layout for reference pages, with guides kept
 on Fumadocs' standard page.
+
+---
+
+## 8. Direct competitors: Altair, Chart.js, Bokeh, Plotly
+
+Studied 2026-12-19: each site's home page, getting-started path, one guide or
+chart page, gallery and reference index. Plotly's Express overview was too
+large to fetch; Bokeh was read in a browser.
+
+Stripe and Supabase showed how good docs walk a reader through a job. These
+four show what readers of *charting* docs are used to, and where each of them
+falls short in a way we can avoid.
+
+### What each does
+
+**Plotly** (`plotly.com/python`)
+- **Home:** one section per chart family (Fundamentals, Basic, Statistical,
+  Scientific, Financial, Maps, ...), each a grid of thumbnails titled by chart
+  name. "Can it draw this?" is answered before any text.
+- **Chart pages** are named by form ("Bar Charts"), open with "How to make Bar
+  Charts in Python with Plotly", and run high-level first: `px.bar`, then
+  `graph_objects` lower down. This is our template-then-`Chart(options)` order.
+- **The core idea is named and defined in one sentence:** figures are "trees
+  with named nodes called attributes". The figure-structure page gives the
+  three top-level keys (`data`, `layout`, `frames`) and a path grammar
+  (`layout.annotations[].text`, `data[type=scatter].name`).
+- **The bridge from high level to the tree is shown, not told:** `print(fig)`
+  after a `px` call prints the full figure, followed by the rule that maps one
+  to the other ("a separate trace for each column").
+- **One precedence sentence:** missing attributes come from the template, then
+  from the JavaScript defaults.
+- **The same change, five spellings:** one title-font change written as five
+  equivalent `update_layout` calls, and one figure as a dict, a `go.Figure`
+  and `to_dict()`. The best teaching device on any of the four sites.
+- **"Recommended":** the docs say which way to take ("the recommended
+  entry-point").
+- **Built-in datasets:** `px.data.gapminder()`, `tips()`, `iris()`.
+- **Weak:** the Dash and Plotly Cloud upsell on every page ("effortlessly
+  style & publish apps..."), a boilerplate banner, and the same thing called
+  attributes, properties, keys and nodes.
+
+**Chart.js** (`chartjs.org/docs`)
+- **The config is introduced as a skeleton,** `{type, data, options,
+  plugins}`, with one short subsection per key. The reader sees the whole
+  shape before any detail.
+- **Option resolution is written out:** for each context (chart, dataset,
+  element, scale, plugin), the exact chain of places a value is looked up.
+  Each chart page then lists *where* an option can be set before its table.
+- **Option tables** have Type, Scriptable (can be a function), Indexable (can
+  be a list) and Default columns.
+- **Getting started:** one copy-paste block, then "Let's break this code
+  down", repeating it piece by piece. The step-by-step guide grows one chart,
+  with a screenshot after each step.
+- **Gotcha callouts:** "Borders are filled, not stroked."
+- **Weak:** the home page leads with GitHub stars and npm downloads; the
+  tutorial needs a vendor's demo token; samples hide boilerplate, so they
+  can't be copied.
+
+**Altair** (`altair-viz.github.io`)
+- **Home:** about 23 chart thumbnails before any text, then four cards
+  (Getting Started, User Guide, Examples, API).
+- **Example first, concept after:** the overview shows a chart, then explains
+  "declaring links between data columns and visual encoding channels".
+- **A fixed dataset cast** (`altair.datasets`: cars, population, Seattle
+  weather), as ours now is.
+- **Gallery** by chart family, "new" pills on recent examples, and on each
+  example "Learn more in these related doc sections".
+- **Candid limits:** default types "are by no means always the correct choice!"
+- **Two syntaxes side by side** (method and attribute), with the reason one
+  is preferred.
+- **Weak:** the reference is a 180k-character alphabetical wall of schema
+  classes; and the Vega-Lite spec under every chart is never defined for a
+  newcomer, the same gap as our "ECharts options".
+
+**Bokeh** (`docs.bokeh.org`)
+- **Home is a router by experience:** "If you are new to Bokeh", "If you have
+  some basic knowledge", "If you need more advanced information", each with
+  two or three links.
+- **First steps:** nine numbered pages. The first page has numbered
+  instructions, each argument with its purpose ("`line_width`: define the line
+  width (in pixels, optional)"), then "This is what the completed code ...
+  should look like", then a **Recap** listing the steps the reader just did.
+- **It tells the reader what to try on the first chart:** "Use the box zoom
+  tool to zoom into an area of your plot", one line per tool.
+- **Shorthand and explicit form together:** "`x_range=fruits` is a convenient
+  shorthand for creating a FactorRange", with the explicit version and when
+  you'd need it.
+- **Guide pages open with when to use the form:** "Bar charts are useful when
+  there is one value to plot for each category."
+- **Weak:** toy data (fruits, `[6, 7, 2, 4, 5]`), "With just a few lines of
+  Python code, Bokeh enables you...", first-steps pages named after features
+  ("Vectorizing glyph properties"), and the real tutorial in a separate repo.
+
+### What none of them does
+
+- **Imperative, job-named steps.** All four use noun headings ("Bar Charts",
+  "Encodings", "Option resolution"); only Bokeh's first steps number their
+  instructions. Stripe's shape is still unclaimed among charting libraries.
+- **Show the data.** Plotly prints DataFrames on two pages; nobody shows the
+  table before the chart as a habit.
+- **Code and chart side by side** with the data, in every look, light and
+  dark.
+- **A reference that is both complete and readable.** Altair's is a wall,
+  Plotly's a bare link list, Chart.js has no nested-path reference. §6.1 would
+  be the first.
+
+### 8.1 Take: name the thing once, then use one word
+
+The four confirm the worry about "ECharts options". Plotly names its tree
+("figure", "attributes") and defines it in one sentence on a Fundamentals
+page; Altair never defines Vega-Lite's spec, and it's the weakest part of its
+onboarding. Plotly's own weakness is drifting between four words for one
+thing.
+
+The word "options" can't go: it is in the API (`Chart(options)`,
+`chart.options`, `options=`). What readers lack is its definition, and
+"ECharts" in front of it adds a name they don't know yet. So:
+
+- **Define it once,** in the quickstart where `to_python()` first prints it,
+  and on the concept page (8.2): "A chart's options are one dict that says
+  everything it draws: its axes, its series, its legend. The keys are
+  ECharts', listed in the ECharts option docs."
+- **Then say "options" or "the options dict", nothing else.** Not config,
+  spec, settings (settings are `theme`, `width` and the rest) or attributes.
+- **Use "ECharts" only where it points somewhere:** the docs a key is looked
+  up in, or the example gallery a dict is copied from. "Built from ECharts
+  options" becomes "Each one is a single options dict".
+
+### 8.2 Take: a concept page on the options dict
+
+Plotly's figure-structure page and Chart.js's configuration page solve the
+problem our templates create: a reader starts high level and must cross to
+the dict. Ours (`how-it-works.mdx`) describes the pipeline instead. A concept
+page, "A chart is a dict", in the order a reader needs it:
+
+1. **The skeleton,** as Chart.js does it: a dict with `title`, `legend`,
+   `xAxis`, `yAxis`, `series`, `dataset`, one line each, drawn as a labelled
+   diagram of a chart.
+2. **The bridge,** as Plotly does it: `line(...)`, then `to_python()`
+   printing what it wrote, and the rule that maps one to the other (one series
+   per `y` column, the data in `dataset`).
+3. **Who wins,** in one sentence and a three-row table: `options=` over what
+   the template built, which overrides the look; a `"series"` dict applies to
+   every series.
+4. **The same change, written four ways:** `options={"yAxis": {"name":
+   "°C"}}` on the template; `chart.options["yAxis"]["name"] = "°C"`;
+   `chart.with_options({...})`; and inside `Chart({...})`. Then which to use
+   when, with one marked as the usual choice.
+5. **Finding a key:** the ECharts option docs, the editor's completion from
+   `Option`, and `OptionWarning` for typos.
+
+### 8.3 Smaller takes
+
+- **Tell the reader what to try on the first chart** (Bokeh): in the
+  quickstart, hover for the tooltip, drag the zoom bar, click a legend item to
+  hide a series, the toolbox's save button.
+- **End the quickstart with a recap** (Bokeh): the steps just done, one line
+  each, before "Check your result".
+- **Gallery entries link back** to the guide and reference that explain them
+  (Altair).
+- **Say which way is usual** (Plotly's "recommended") wherever we show two
+  ways, such as template and `Chart(options)`.
+- **Gotcha lines** where a reader will trip (Chart.js, Altair): "Unknown keys
+  pass quietly: a typo close to a real key warns, a wrong one draws nothing."
+- **"New in 0.x" badges** on guide sections and reference entries (Plotly,
+  Altair).
+- **Option reference columns** (§6.1): "can be a JS function" and "can be a
+  list", after Chart.js's Scriptable and Indexable.
+- **Not taken:** popularity numbers on the home page (Chart.js), product
+  upsell (Plotly), a built-in dataset module. `px.data` is convenient, but it
+  is API surface for docs' sake; reading the cast from jsDelivr teaches
+  `read_csv`, which the reader needs anyway.
+
+---
+
+## 9. ECharts' own docs: the handbook and the feature page
+
+Studied 2026-12-19: the handbook's Get Started, Chart Container, Dataset,
+Style and Basic Bar pages, its sidebar, and `echarts.apache.org/en/feature.html`.
+
+**The handbook**
+- **Sidebar:** Get Started; Basics (download, import, help, what's new and
+  migration nested inside); Concepts (Chart Container, Style, Dataset, Data
+  Transform, Axis, Visual Mapping, Legend, Event and Action); How To Guides
+  (chart types, from Basic Bar to Waterfall, then custom series, SSR, dynamic
+  data, rich text, animation, interaction); Best Practices (Canvas vs. SVG,
+  Aria, Security).
+- **Get Started** is one script tag from jsDelivr, a fixed 600 × 400 div, and
+  a bar chart with `echarts.init` and `setOption`. It warns "the page will
+  appear blank. But don't worry", the troubleshooting line at the moment it's
+  needed.
+- **`option` is never defined.** It appears first as a variable after the
+  comment "Specify the configuration items and data for the chart". Readers
+  reach the option reference through an "[Option]" link under each chart
+  page's intro. ECharts' own users meet the word cold, as ours do (§8.1).
+- **Chart-type pages build up:** Basic Bar runs Simple Example, Multi-series,
+  Customized, each with a live example and an "edit" link to the examples
+  editor. That is our guide shape, minus the job.
+- **Concept pages start from problems:** Chart Container is a list of
+  scenarios (a fixed size, a resizing container, dispose and rebuild). Dataset
+  opens with why `dataset` beats `series.data`, shows the drawback first, then
+  the fix, then a Q&A.
+- **Weak:** non-native English ("The dimension can have their name to display
+  in the chart"), pages still citing ECharts 3 and 4 syntax as current, a
+  doubled `##` in a reference link. And everything is JavaScript.
+
+**The feature page**
+- Eleven H2 sections in order: chart types, data formats (`dataset`/`encode`,
+  TypedArray), large data (incremental rendering, streaming), mobile, renderers
+  and platforms, interaction, multi-dimensional data, dynamic data, effects,
+  3D with GL, accessibility (WAI-ARIA from the options).
+- Each is one or two paragraphs. Only two have pictures, unlabelled JPG
+  screenshots. No live chart, no code, no number beyond version numbers
+  ("millions of data points" is the only figure).
+- **Works:** each feature names its mechanism (incremental rendering,
+  `encode`, WAI-ARIA) and links to the option that does it.
+- **Doesn't:** no measurements, so no claim can be checked; adjectives fill
+  the gaps ("eye-catching", "intuitive", "simple"); it still cites IE9 and
+  ECharts 4 while the site ships 6.
+
+### 9.1 Take: the page only we can write, "Read the ECharts docs in Python"
+
+The handbook and the option reference are JavaScript, and nothing tells a
+Python reader how to read them. Every gap is something notecharts already
+handles; it is undocumented in one place:
+
+| In the ECharts docs | In notecharts |
+|---|---|
+| `var option = {...}; myChart.setOption(option)` | `Chart({...})`, or a template |
+| `true`, `false`, `null` | `True`, `False`, `None` |
+| `formatter: function (p) {...}` | `JS("function (p) {...}")` |
+| `echarts.registerMap('x', geoJson)`, then `map: 'x'` | the GeoJSON itself as `map` |
+| `echarts.init(dom, 'dark')`, `registerTheme` | `theme="dark"`, `theme(...)` |
+| `echarts.init(dom, null, {width, height})`, a sized div | `width=`, `height=` |
+| `dataset: {source: [...]}` | a DataFrame as `source` |
+| `new Date(...)`, timestamps | `datetime`, pandas timestamps |
+| `myChart.resize()`, dispose and rebuild | nothing: charts resize with their cell |
+| an example from the gallery | `from_js("...")` prints it as Python |
+
+A short concept page with this table, a worked conversion of one handbook
+example, and the link to the option reference would let a reader use the
+whole handbook. Link it from every "[ECharts docs]" mention.
+
+Also from the handbook: **put the troubleshooting line where it's needed**
+("the page will appear blank. But don't worry") rather than only at the end,
+and **open concept pages with the reader's problem**, as Chart Container does.
+
+---
+
+## 10. A "Why notecharts" page
+
+Proposed 2026-12-19: a page that says what notecharts does that other ways of
+drawing charts in Python don't, after ECharts' feature page and Chart.js's "Why
+Chart.js".
+
+### 10.1 Where it fits the thesis
+
+§0 says only the landing page sells. A features page is selling by design, so
+it belongs to the landing, not the docs: its own page (`/why`), linked from
+the landing's nav and its closing section, outside the docs sidebar. It sells
+under the landing's rule, made stricter:
+
+- **Every claim shows its evidence:** a chart, the code, or a measured number.
+  ECharts' page has no numbers, so its claims can't be checked; Chart.js
+  leads with GitHub stars and downloads, which say nothing about the library.
+  We have measurements in AGENTS.md's History that nobody publishes.
+- **Every visual is a notecharts chart,** drawn at build like the landing's.
+  The page demonstrates what it describes.
+- **Each section ends in a link** to the guide that does it. The page routes
+  into the docs; it doesn't replace them.
+- **The banned words still apply.** Say what happens, with a number.
+- **Numbers are generated, not typed.** Sizes and counts come from a build
+  script (`tooling/why.py`, like `showcase.py`), so they don't rot the way
+  ECharts' page still cites IE9. Timings, which depend on the machine, carry
+  the machine and the date.
+
+### 10.2 The sections
+
+Order by what a reader deciding asks first: does it fit how I work, what
+does it look like, what does it cost me, what can I get out.
+
+| Section | What it says | Evidence and visual |
+|---|---|---|
+| **A DataFrame in, a chart out** | Templates take columns; `group=`, `facet=`, `stack=` | A `df.head()` table beside the chart, three calls, three charts |
+| **All of ECharts, as a dict** | Any ECharts option works; templates return the same dict; `to_python()` shows it | Template call → `to_python()` → the edited chart; the count of option keys in `_option_keys.json` |
+| **Interactive where you read it** | Tooltips, zoom, legend toggles, the widget's click events, in Jupyter, VS Code and Colab | One live chart with "try this" labels; the click-event cell |
+| **Small notebooks** | Data is packed by column, timestamps as deltas, then deflated | A bar chart of sizes: 100k timestamps 4.6 MB as JSON → 170 KB; a 3-bar chart's notebook 26 → 16.5 KB; output per chart ~12 KB |
+| **Large data on canvas** | The canvas renderer, decoded in the browser, not by Python | A live 20k-point scatter; its payload (845 KB JSON → 401 KB); a 100k-point line, *to be measured* |
+| **Looks, not defaults** | Nine looks, each deciding type, colour, spacing and furniture; light and dark | The landing's look switcher, or a grid of one chart in nine looks |
+| **Colour that holds up** | 185 palettes, `palette()` and `gradient()`; the default's first six stay apart under colour-vision deficiencies | Palette strips; the default palette simulated for deuteranopia with its worst ΔE (11) |
+| **Fonts that arrive** | Google Fonts loaded once per page, weights preloaded so canvas text is never drawn in a fallback; exports embed only the glyphs used | A saved page 4.9 → 1.9 MB; an SVG's fonts 45 KB against 1.5 MB |
+| **Exports that match the screen** | PNG, SVG, GIF, MP4, WebP, offline HTML, from the same script that drew the chart; videos frame-exact | A GIF made by `save()`; export time 0.7 s with the shared browser (machine, date) |
+| **Mistakes caught early** | Editor completion and hover docs for every option; typo warnings | A screenshot of a completion popup; the warning text for `itemstyle`; cost 0.2 ms per chart |
+| **Code both ways** | `to_python()`, `to_js()`, `from_js()` | A JS gallery example → `from_js` → the chart |
+
+Eleven is as many as ECharts' page; cut to the first eight if it runs long.
+Lead each section with the reader's benefit in one line, then the mechanism
+in one or two sentences, then the evidence. That is the order ECharts' page
+gets right (mechanism named) and the evidence it leaves out.
+
+### 10.3 Measured before publishing
+
+- The large-data claims need a measurement on the site itself: draw time for
+  20k, 100k and 1M points on canvas, in a named browser on a named machine.
+  No number, no claim.
+- Re-run the export and font numbers, since they were measured during
+  development, not on a release.
+- The size chart compares against plain JSON, which is what a notebook would
+  hold otherwise; say so on the chart.
+
+---
+
+## 11. The site tree
+
+Decided 2026-12-19. This replaces the sidebar sketched under "A job-first
+sidebar", which had about thirty pages, several of them overlapping
+("Compare categories" and "Compare groups" both taught `group=`). This tree
+has 22 docs pages in four groups, read in the order a reader works: learn the
+tool, draw, refine, use. Every group and page is named for a job, and every
+fact has one home.
+
+A first draft had seven groups. It was cut to four because:
+
+- **"Go beyond templates" named a mechanism.** Its pages belonged to three
+  jobs: changing a chart is refining, starting from an ECharts example is the
+  alternative to a template, and reacting to clicks is using the chart.
+- **Two groups held one page each** (Understand, Help), and an Introduction
+  routed to pages the sidebar already lists while repeating the landing and
+  `/why`. Install became the docs home; How a chart is built moved into Get
+  started, right after the Quickstart shows `to_python()`.
+- **Getting data in shape is the first step of drawing,** not of getting
+  started.
+- **"Compare categories" and "Compare groups" read alike.** The second splits
+  any chart by a column, so it became "Break a chart down by group".
+- **Choose a chart and the Gallery overlapped,** both thumbnails by form. Now
+  Choose a chart picks a template by question, and the Gallery holds charts
+  written as options dicts, beyond what templates draw.
+
+### 11.1 The rule that prevents duplication
+
+**Every fact has one home page.** Any other page says it in one clause, for
+its own task, and links home. The table in 11.4 names each home. A fact
+said again in full is a bug, like code and docs disagreeing.
+
+Three surfaces, each with one job:
+
+- **Site pages outside the docs sell:** the landing (`/`) and Why notecharts
+  (`/why`). They show, they don't teach; every chart has its code.
+- **Docs pages teach:** guides walk through a job, the one concept page
+  explains, Troubleshooting fixes.
+- **The reference states:** every parameter, generated from the docstrings.
+  Guides never list parameters; they link to them.
+
+### 11.2 The tree
+
+```
+/                       Landing                         sells; §5
+/why                    Why notecharts                  sells with evidence; §10
+/gallery                Gallery                         charts written as options dicts
+/playground             Playground                      a full-page editor
+
+/docs
+  Get started
+    Install                         /docs                         the docs home
+    Quickstart                      /docs/quickstart
+    How a chart is built            /docs/how-a-chart-is-built
+  Draw your data
+    Get your data in shape          /docs/data
+    Choose a chart                  /docs/choose-a-chart          a template, by question
+    Start from an ECharts example   /docs/echarts-examples        JS -> Python, from_js, JS()
+    Compare categories              /docs/compare-categories      bar
+    Show change over time           /docs/change-over-time        line
+    Show how values are spread      /docs/distributions           histogram, boxplot
+    Show how two measures relate    /docs/relationships           scatter
+    Show parts of a whole           /docs/parts-of-a-whole        pie, stacked bars
+    Show a grid of values           /docs/grids                   heatmap
+    Break a chart down by group     /docs/groups                  group=, stack=, facet=
+  Refine it
+    Change the look                 /docs/looks                   looks, theme(), set_defaults
+    Choose colours                  /docs/colours                 palette(), gradient()
+    Add titles, labels and notes    /docs/labels                  title, axis names, labels, marks
+    Change any part of a chart      /docs/options                 options=, chart.options, with_options
+  Use it
+    Save as an image                /docs/images                  PNG, SVG, JPEG, size, browser
+    Make a GIF or video             /docs/videos
+    Put it in a web page            /docs/web-pages               to_html, offline pages
+    React to clicks                 /docs/clicks                  widget()
+  Troubleshooting                   /docs/troubleshooting         ungrouped, last
+
+/docs/reference         generated from the docstrings, grouped as today
+/docs/options-reference generated from ECharts' option.json (§6.1), later
+```
+
+Draw your data has ten pages. If that reads long, Show a grid of values is
+the first to drop: heatmaps would then live in Choose a chart and the
+reference.
+
+**Left out on purpose:**
+- **A guide per template.** Eight template pages would repeat the
+  reference. Guides are named by the reader's question; radar is in Choose a
+  chart and the reference only, until readers ask for more.
+- **A concept page per subsystem.** Looks, data and exports are explained
+  inside their guides, where the reader is when they need it. One concept page
+  holds what every guide relies on: what a chart is.
+- **An Introduction page.** The landing and `/why` introduce; the sidebar
+  routes. The docs home is Install, ending in the three ways in.
+- **"Where you work" as its own page.** Jupyter, VS Code, Colab and offline
+  are four lines in Install.
+- **"Size it for slides" as its own page.** Size matters when saving, so it
+  lives in Save as an image; `set_defaults` sizes every chart, in Change the
+  look.
+- **Maps and animation guides.** Both are real features, but the cast has no
+  GeoJSON and no timeline data yet. Add "Put values on a map" and "Animate a
+  chart" to Draw your data when they do. `df.plot` gets a section in Get your
+  data in shape, not a page.
+- **"Coming from plotly, matplotlib or Altair".** Worth writing once the
+  guides exist, since it is a list of links into them.
+
+### 11.3 What each page holds
+
+Datasets are the cast: weather (`seattle-weather.csv`), electricity
+(`iowa-electricity.csv`), penguins (`penguins.json`), temperatures
+(`global-temp.csv`).
+
+**Get started**
+
+| Page | Holds | Data |
+|---|---|---|
+| Install (docs home) | pip, uv, conda; extras (widget, video); where charts show (Jupyter, VS Code, Colab, `display()` elsewhere); online by default, `NOTECHARTS_OFFLINE=1` for offline; one line that exports need a browser, linking to Save as an image. It ends in three ways in: the Quickstart, Choose a chart, Start from an ECharts example. No feature list: that is `/why`. | none |
+| Quickstart | As built: one chart from `read_csv` to PNG in seven steps. Add: what to try on the chart (hover, zoom, legend), and a recap before "Check your result". | weather |
+| How a chart is built | A chart is its options plus settings (look, size, renderer, pixel ratio), and the difference between the two. The options' skeleton (`title`, `legend`, `xAxis`, `yAxis`, `series`, `dataset`) as a labelled diagram. What a template writes. Who wins: `options=` over the template, the template over the look. What happens at each draw: copy to plain values, fit the bands, compress, decode, render. One rendering path for notebook, widget and exports. Why options stay ECharts' own. | weather |
+
+**Draw your data.** Each guide has the shape in AGENTS.md: the finished
+chart, the choice when there is one, the data as a table, steps, Check your
+chart, optional steps, next.
+
+| Page | The job, in steps | Choice table | Data |
+|---|---|---|---|
+| Get your data in shape | How templates read data: column names, a list or dict of columns, the index as default x. Long against wide, with `melt`. Templates never aggregate: `groupby` first. pandas, polars, numpy, plain lists. Missing values. Dates. Many rows. `df.plot` as pandas' backend. Every guide's "Before you start" links here instead of repeating any of it. | long or wide | electricity, weather |
+| Choose a chart | Your question → the template → its guide, as a grid of thumbnails, one per question. Radar and the forms without a guide link straight to the reference. For a chart no template draws, it points to Start from an ECharts example and the Gallery. | the grid is the page | all |
+| Start from an ECharts example | The table from §9.1 (`true` → `True`, `function` → `JS()`, `registerMap` → the GeoJSON, `init(dom, 'dark')` → `theme=`, ...). Paste an example into `from_js()`; swap its data for a DataFrame; edit the result. Python values ECharts can't hold (DataFrames, arrays, dates, GeoJSON) go straight in. Every "ECharts docs" link on the site can point here first. | template or example | an ECharts gallery example, then weather |
+| Compare categories | Total generation by source in one year: draw bars, sort them, turn them horizontal for long names, label each bar. | vertical or horizontal | electricity |
+| Show change over time | Daily highs, then a monthly average, then highs and lows together; date axes, gaps, a long series with a zoom bar. It starts where the Quickstart stops and links to it rather than repeating it. | line, area or step | weather, temperatures |
+| Show how values are spread | Daily highs: a histogram, then bins, then one box per month. | histogram or boxplot | weather |
+| Show how two measures relate | Flipper length against body mass: dots, coloured by species, sized by a third column. | colour or size for the third column | penguins |
+| Show parts of a whole | Each source's share of generation: a pie, then why stacked bars over years show the change a pie can't. | pie or stacked bars | electricity |
+| Show a grid of values | Average high by month and year: a heatmap, its colour scale, its labels. | none | weather |
+| Break a chart down by group | The home of `group=`, `stack=` and `facet=`: the sketch under "A guide, sketched". Every other guide links here for groups. | side by side, stacked or panels | electricity |
+
+**Refine it**
+
+| Page | Holds | Data |
+|---|---|---|
+| Change the look | The nine looks, shown as one chart in each, light and dark, described by what you see. Pick one per chart (`theme=`) or for all (`set_defaults`, which also sets every chart's size). Adjust one with `theme()`: font, colours, overrides. | weather |
+| Choose colours | Palettes by kind (categorical, sequential, diverging), `palette=` on a template, `palette()` and `gradient()` for any colour option, `browse_palettes()`. Colour-vision safety of the default. | electricity |
+| Add titles, labels and notes | Title and subtitle, axis names and units, data labels, a formatter with `JS()`, reference lines and bands (`markLine`, `markArea`), the tooltip. All through `options=`, so it links to Change any part of a chart for the mechanism. | temperatures |
+| Change any part of a chart | The job: print a template's options with `to_python()`, find the key in the ECharts docs, change it. The choice table: `options=` on the template (usual), `chart.options[...]` in place, `with_options()` for a copy, `Chart({...})` from scratch. Check: an unknown key draws nothing, a near miss warns. | weather |
+
+**Use it**
+
+| Page | Holds | Data |
+|---|---|---|
+| Save as an image | `save("x.png")` and `to_image()`; PNG, JPEG or SVG and when to use which; size and `pixel_ratio` for slides, reports and print; fonts embedded in SVG; the browser: found by itself, `install_browser()` where there is none, Linux libraries. | weather |
+| Make a GIF or video | GIF, MP4, WebP; what is recorded (the entry animation, a timeline); `fps`, `duration` for endless motion; ffmpeg and the `video` extra. | temperatures |
+| Put it in a web page | `to_html()` for a fragment, `page=True` or `save("x.html")` for a page that works offline; size in a page; a strict CSP; when to use `to_js()` instead. | weather |
+| React to clicks | `chart.widget()`, `on_click`, redrawing from Python; the `widget` extra. | penguins |
+
+**Troubleshooting**
+
+Symptoms that cross guides, each with its cause and fix: nothing shows; a
+blank box offline; fonts look wrong; no browser found; Linux libraries
+missing; a key does nothing; a near-miss warning; a zigzag line from repeated
+x values; a chart too slow to draw. A guide's own "Check your chart" stays in
+the guide and links here only for these.
+
+### 11.4 Where each fact lives
+
+| Fact | Home | Others say one clause and link |
+|---|---|---|
+| Install commands, extras | Install | Quickstart's "Before you start" |
+| Offline (`NOTECHARTS_OFFLINE`) | Install | Troubleshooting, Put it in a web page |
+| Exports need a browser, `install_browser()` | Save as an image | Install, GIF or video, Troubleshooting |
+| Column references, long and wide, never aggregates | Get your data in shape | every Draw guide's "Before you start" |
+| `group=`, `stack=`, `facet=` | Break a chart down by group | Parts of a whole (stacked bars), Choose a chart |
+| `options=`, `chart.options`, `with_options` | Change any part of a chart | Quickstart step 6, Add titles, the templates' reference |
+| Who wins (options, template, look) | How a chart is built | Change any part, Change the look |
+| JS → Python, `from_js`, `JS()` | Start from an ECharts example | Add titles (formatter), reference `JS` |
+| Looks, `theme()`, `set_defaults` | Change the look | Quickstart step 5, landing |
+| Palettes, `palette()`, `gradient()` | Choose colours | Change the look |
+| Size, `pixel_ratio` | Save as an image | Change the look (`set_defaults`), web pages |
+| The drawing pipeline, compression | How a chart is built | `/why` (with numbers) |
+| Which template for which question | Choose a chart | the landing, Install's ways in |
+| What every parameter means | the reference | guides, in one clause for their task |
+
+### 11.5 From the current pages
+
+| Today | Becomes |
+|---|---|
+| Introduction | removed; its routes go to Install, "What comes with it" to `/why` |
+| Installation | Install, the docs home; "Exports need a browser" shrinks to a line |
+| Quickstart | Quickstart, plus "try this" and a recap |
+| How notecharts works | How a chart is built |
+| Templates | Choose a chart, Get your data in shape and Break a chart down by group |
+| ECharts options | Change any part of a chart and Start from an ECharts example |
+| Data | Get your data in shape |
+| Looks | Change the look |
+| Colour | Choose colours |
+| Exporting | Save as an image, Make a GIF or video, Put it in a web page |
+
+Old URLs redirect to their new homes. Nine pages are written new: the six
+chart-form guides (Compare categories to Show a grid of values), Add titles,
+labels and notes, React to clicks and Troubleshooting.
+
+### 11.6 Order of writing
+
+1. **The skeleton:** the sidebar, renames, redirects and the pages that only
+   move (Install, Change the look, Choose colours, How a chart is built).
+2. **The hubs everything links to:** Get your data in shape, Break a chart
+   down by group, Change any part of a chart. Written first, the other guides
+   can link instead of explaining.
+3. **The Draw guides,** one per commit, each with its finished chart.
+4. **Use it** (three guides from Exporting, then React to clicks), then Start
+   from an ECharts example and Add titles.
+5. **Choose a chart and Troubleshooting last,** since both route to pages
+   that must exist.
