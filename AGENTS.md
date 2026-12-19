@@ -360,6 +360,36 @@ Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show t
   A toy DataFrame is for a point the cast can't make, such as a repeated category.
 - **Navigation names jobs,** not modules: "Save as an image", not "Exporting".
 
+### The docs site's design
+
+Charts and code on a calm page; every rule removes something. The reasons and today's breaches are in `docs/REVIEW.md` §12.
+
+- **Type:**
+  - four sizes: 14 px (UI, captions, code), 16 (body), 20 (lead, h3), 24 (h2); 48 (36 on phones) only for the landing's h1;
+  - nothing under 14 px: remove what doesn't earn it;
+  - two weights, 400 and 600; hierarchy comes from size and space;
+  - no eyebrows, kickers, all-caps or letter-spaced labels;
+  - sentence case everywhere; no italics for emphasis; monospace only for code and literal values;
+  - prose at 60–75 characters a line.
+- **Colour:**
+  - text is ink or ink 2, at 4.5:1 or more in both modes; grey 400 is for rules and gutters, never text;
+  - orange once per view, never as text on a light surface;
+  - colour lives in the charts: no tinted sections, gradients, glows or coloured callouts.
+- **Space and surfaces:**
+  - spacing from 4, 8, 16, 24, 48, 80 px;
+  - separate with space, then a line, and only then a box;
+  - one radius (8 px), one 1 px border, no shadows except on floating popovers; no box inside a box.
+- **Components:**
+  - filled and outlined buttons only, one filled per view;
+  - icons only where they act (copy, search, theme, menu, external link);
+  - no badges except "New in", no emoji, no illustrations, no icon-title-blurb grids;
+  - labels are verbs or destinations, never "Learn more".
+- **Charts and motion:**
+  - charts are the only pictures, each with its code;
+  - one chart height per context, and thumbnails hide axis labels rather than shrink them;
+  - no entrance animations; hover and focus changes at 150 ms or less.
+- **Done** means it uses only `tokens.css` values or the matching Tailwind steps (`text-sm`, `text-base`, `text-xl`, `text-2xl`), and has been looked at in light and dark, on a phone and on a wide screen, with a visible focus ring.
+
 ## 7. Development
 
 ```powershell

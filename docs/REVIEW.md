@@ -9,7 +9,7 @@ ECharts' own option docs and examples (`echarts.apache.org`), and Stripe's docs
 competitors, Altair, Chart.js, Bokeh and Plotly (§8); ECharts' handbook and
 feature page, and a plan for a "Why notecharts" page (§9, §10). The site tree
 that all of this adds up to is §11; it supersedes the sketch under "A
-job-first sidebar".
+job-first sidebar". Design guidelines for every page are §12.
 
 ---
 
@@ -1193,3 +1193,136 @@ labels and notes, React to clicks and Troubleshooting.
    from an ECharts example and Add titles.
 5. **Choose a chart and Troubleshooting last,** since both route to pages
    that must exist.
+
+---
+
+## 12. Design guidelines
+
+Written 2026-12-19. The site should look like its content: charts and code on
+a calm page, with nothing competing for attention. Every rule below removes
+something; when in doubt, leave it out.
+
+### 12.1 Type
+
+- **Four sizes, plus one for the landing headline:**
+
+  | Name | Size | For |
+  |---|---|---|
+  | small | 14 px | UI chrome, captions, table cells, code |
+  | body | 16 px | prose, lists, card text |
+  | large | 20 px | the lead paragraph under a title, h3 |
+  | heading | 24 px | h2, page titles in cards |
+  | display | 48 px (36 on phones) | the landing's h1 only |
+
+  A docs page's own title uses Fumadocs' h1. Nothing else gets a size of its
+  own: `components.css` today has nine (0.7 to 0.92 rem), each a few pixels
+  off the next, which reads as noise, not hierarchy.
+- **Nothing under 14 px.** Not captions, not keyboard hints, not tab labels,
+  not footnotes. If a thing doesn't earn 14 px, remove it. Text that needs
+  shrinking to fit is too long.
+- **Two weights:** 400 for text, 600 for headings and the one primary button.
+  Fumadocs' own 500 in the sidebar stays. Hierarchy comes from size and space,
+  not from bold.
+- **No eyebrows.** No small line above a heading ("Python · Apache ECharts 6
+  · ...", "Features", "Step 1"), no kickers, no all-caps labels, no
+  letter-spaced small text. A heading says what the section is; what an
+  eyebrow would say goes in the sentence under it or nowhere.
+- **Sentence case** for every heading, button, tab and link. No title case,
+  no capitals for emphasis.
+- **Tight tracking only at display sizes** (the landing h1 and h2s); body text
+  keeps the font's own spacing.
+- **Measure and leading:** prose at 60 to 75 characters a line; line height
+  1.6 for body, 1.2 for headings.
+- **Monospace only for code and literal values,** never for labels, numbers
+  in prose or decoration.
+- **No italics for emphasis.** If a word needs stress, rewrite the sentence.
+
+### 12.2 Colour
+
+- **Two text colours:** ink for text, ink 2 for secondary text. Grey 400
+  (`--nc-ink-3`) is for rules, gutters and code comments, never for text a
+  reader must read: it is 2.3:1 on the light page (4.1:1 on dark).
+- **All text at 4.5:1 or more** against its surface, in light and dark.
+- **Orange once per view:** the primary button or the focus ring, never both
+  competing, and never as text on a light surface (§ Brand).
+- **Colour lives in the charts.** The page around them is sleet, paper and
+  ink. No tinted section backgrounds, gradients, glows, coloured borders or
+  highlight boxes. The sunset ramp appears only in the wordmark.
+- **Callouts are rare and plain:** a thin rule and a one-word label in body
+  weight, no coloured fills or icons. A page with more than two has too many.
+
+### 12.3 Space and surfaces
+
+- **A short spacing scale on a 4 px grid:** 4, 8, 16, 24, 48, 80. Space inside
+  a component is 8 or 16; between paragraphs 16; between sections 48; between
+  landing sections 80.
+- **Separate with space first, then a line, and only then a box.** Boxes are
+  for what a reader acts on or reads as a unit: code, charts, the install box,
+  cards that link.
+- **One radius (8 px), one border (1 px, `--nc-rule`), no shadows.**
+  Popovers and the search dialog keep Fumadocs' shadow, since they float.
+- **No box inside a box.** A card holds text or a chart, never another card.
+- **One content width** per page kind: prose at its measure, examples and
+  tables allowed to run to the page's full width.
+
+### 12.4 Components
+
+- **Two button kinds:** filled (primary) and outlined. One primary per view.
+- **Icons only where they do something:** copy, search, theme, external link,
+  menu. No icons beside headings, in cards or in lists for decoration.
+- **No badges, pills or chips** except the version badge ("New in 0.4"), in
+  one style, and the look buttons, which are controls.
+- **No emoji, no illustrations, no stock imagery.** The only pictures are
+  charts notecharts drew and, where unavoidable, screenshots of an editor.
+- **Labels are verbs or destinations:** "Copy", "Run", "Open in playground",
+  "Save as an image". Never "Learn more", "Click here", "Read more" or "→"
+  alone.
+- **Tables for comparisons, lists for sequences, prose for reasons.** No
+  feature grids of icon, title and blurb.
+
+### 12.5 Charts on the page
+
+- **Charts are the visual.** Nothing decorates around them.
+- **Every chart has its code beside or above it,** and the code runs as shown.
+- **One height per context:** guide examples, gallery cards and the landing
+  hero each have one height, so a column of charts lines up.
+- **Thumbnails are drawn for their size,** with axis labels hidden rather
+  than shrunk below 14 px on screen.
+- **Never a blank box:** a poster or a reserved space until the chart draws
+  (§3.6).
+
+### 12.6 Motion
+
+- **No entrance animations,** parallax, scroll-triggered reveals or animated
+  counters.
+- **Hover and focus changes only,** at 150 ms or less.
+- **The charts' own animation is the only motion,** and it respects
+  `prefers-reduced-motion`.
+
+### 12.7 Both modes, every size
+
+- **Light and dark are equals:** each page is checked in both before it ships,
+  as looks are (§6 of AGENTS.md).
+- **Phones get the same content,** one column, nothing hidden. Tap targets at
+  least 40 px tall.
+- **A visible focus ring** (orange) on everything that takes focus.
+
+### 12.8 What breaks these today
+
+| Where | What | Fix |
+|---|---|---|
+| Landing hero | An eyebrow: "Python · Apache ECharts 6 · Jupyter, VS Code, Colab" | Remove; where it runs is said in "Where it runs" |
+| Landing | `text-xs` (12 px) on the install tabs, the skill note, the look buttons and the licence line | 14 px, or remove the skill note |
+| `components.css` | Nine font sizes from 0.7 to 0.92 rem; the playground's `kbd` at 0.7 rem (11 px) | Map each to small (14) or body (16); drop the `kbd` hint or show it at 14 |
+| Landing and components | Weights 500 and 600 mixed for the same roles | 400 and 600 |
+
+### 12.9 Keeping them
+
+- **Sizes, colours, radius and spacing are tokens** in `tokens.css`; nothing
+  else writes a raw value. Components use the tokens or Tailwind's matching
+  steps (`text-sm`, `text-base`, `text-xl`, `text-2xl`).
+- **A test in `tests/test_site.py`** fails on `text-xs`, any `font-size`
+  under 0.875 rem, `uppercase`, `tracking-wide*` and `font-bold` in `src/`,
+  `components/` and `styles/`.
+- **A new component is done** when it uses only the scale above and has been
+  looked at in light and dark, on a phone and on a wide screen.
