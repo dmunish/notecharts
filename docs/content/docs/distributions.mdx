@@ -1,0 +1,92 @@
+---
+title: Histograms and box plots
+description: Show how a measure's values are spread, with a histogram of one measure or a box per group, and choose the bins.
+---
+
+Show how warm Seattle's days get in each month, and how much they vary:
+
+<Example id="dist-finished" />
+
+## Choose a histogram or box plots
+
+| | Shows best | Costs |
+|---|---|---|
+| Histogram | the shape of one set of values: where they bunch, whether there are two peaks, how long the tails are | more than two or three groups overlap into a blur |
+| Box plots | the middle and spread of many groups side by side, such as twelve months | hides the shape: two peaks look like one wide box |
+
+Usually draw a histogram to understand one measure, and box plots to compare it across groups.
+
+## Before you start
+
+You need one row per value, a column of numbers, and for box plots a column that names each row's group. Here each row is one day, with its high in °C:
+
+<Example id="dist-load" />
+
+Don't count or bin the values yourself: the templates do it from the raw values.
+
+<Steps>
+
+<Step>
+
+### Draw a histogram
+
+Call [`histogram()`](/docs/reference/histogram) with the DataFrame and the column to count as `x`. It cuts the values into 20 bins of equal width and draws how many fall in each:
+
+<Example id="dist-histogram" />
+
+Hover over a bar to read its range and count.
+
+</Step>
+
+<Step>
+
+### Choose the bins
+
+Pass `bins` a number for that many equal bins, or a list of edges for bins of your own. Edges at round numbers make the bars easy to read: here, one bin per 2 °C:
+
+<Example id="dist-bins" />
+
+Values outside the edges are left out, so start below the smallest value and end above the largest.
+
+</Step>
+
+<Step>
+
+### Draw a box per month
+
+Call [`boxplot()`](/docs/reference/boxplot) with the groups as `x` and the values as `y`. Each box spans the middle half of a month's days, with a line at the median:
+
+<Example id="dist-boxplot" />
+
+The whiskers reach the furthest days within 1.5 times the box's height; days beyond them are drawn as dots, as outliers. Boxes follow the order the groups first appear in.
+
+</Step>
+
+</Steps>
+
+## Check your chart
+
+You should see medians that rise from 8.3 °C in January to 26.1 °C in July and fall again, with summer boxes taller than winter ones.
+
+- **The histogram has one tall bar and nothing else.** One extreme value stretches the range. Pass `bins` edges that cover the values you care about.
+- **The months are in the wrong order.** Boxes follow the data's order. Sort the rows by date before you draw, or reorder the groups.
+- **Every box is a flat line.** Each group has one value: the data was averaged already. Use the raw rows.
+
+## Compare two groups in one histogram
+
+Pass `group=` to draw a histogram per group on the same bins, overlapping and translucent. Set `normalize=True` to draw each bin's share of its group rather than its count, so groups of different sizes compare:
+
+<Example id="dist-groups" />
+
+For more than two or three groups, use box plots, or [`facet=`](/docs/groups#draw-a-panel-per-group) for a histogram per panel.
+
+## Reference
+
+- [`histogram()`](/docs/reference/histogram) and [`boxplot()`](/docs/reference/boxplot): every keyword, and how bins and quartiles are computed.
+- ECharts' [boxplot series options](https://echarts.apache.org/en/option.html#series-boxplot): the keys for a box's style.
+
+## Next
+
+- [Scatter plots](/docs/scatter-plots): how two measures relate.
+- [Heatmaps](/docs/heatmaps): a value across two categories, such as month and year.
+- [Break a chart down by group](/docs/groups): a panel per group.

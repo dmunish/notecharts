@@ -1,0 +1,71 @@
+---
+title: Heatmaps
+description: Show a value across two categories as a grid of coloured cells, choose its colour scale, and draw a correlation matrix.
+---
+
+Show the average daily high in Seattle for every month from 2012 to 2015:
+
+<Example id="heatmap-finished" />
+
+## Before you start
+
+You need one row per cell: a column for the columns of the grid, one for its rows, and one of values. Here the daily highs are averaged by year and month, so each row is one month of one year:
+
+<Example id="heatmap-load" />
+
+A matrix, such as the result of `df.corr()`, also works as it is: see [Draw a matrix](#draw-a-matrix).
+
+<Steps>
+
+<Step>
+
+### Draw the grid
+
+Call [`heatmap()`](/docs/reference/heatmap) with the column along the bottom as `x`, the one down the side as `y` and the values as `value`:
+
+<Example id="heatmap-draw" />
+
+The colour scale beside the grid runs from the smallest value to the largest. Each cell shows its value, rounded to two decimals, while the grid has 200 cells or fewer.
+
+</Step>
+
+<Step>
+
+### Choose the colour scale
+
+Set `palette` to a scale that suits the values. Temperatures read naturally from blue to red; `RdYlBu` runs from red to blue, and `_r` reverses it:
+
+<Example id="heatmap-palette" />
+
+Use a scale from light to dark, such as `"Blues"`, for counts and amounts, and one with a pale middle, such as `"RdBu"`, for values either side of zero.
+
+</Step>
+
+</Steps>
+
+## Check your chart
+
+You should see four rows of twelve cells, warmest in July and August, with July 2015 the warmest month at 28.1 °C and January 2013 the coldest at 6.1 °C.
+
+- **A cell shows a value you didn't expect.** Several rows share its column and row, and their cells draw on top of each other. Average or sum them first, with a `groupby` on both.
+- **The months are in alphabetical order.** The rows were sorted by a `groupby`. Pass `sort=False`, as here, or sort by date first.
+- **Most cells share one colour.** One extreme value stretches the scale. Set the scale's range with `options={"visualMap": {"min": ..., "max": ...}}`.
+
+## Draw a matrix
+
+Give a DataFrame such as `df.corr()` as the data, without `x`, `y` or `value`. Its columns go across and its index down. Here every pair of the penguins' measurements is correlated:
+
+<Example id="heatmap-matrix" />
+
+`"RdBu"` puts zero in the middle, so a strong positive correlation, such as 0.87 between flipper length and body mass, and a negative one read as opposites.
+
+## Reference
+
+- [`heatmap()`](/docs/reference/heatmap): every keyword.
+- ECharts' [heatmap series options](https://echarts.apache.org/en/option.html#series-heatmap) and [visualMap options](https://echarts.apache.org/en/option.html#visualMap): the cells and the colour scale.
+
+## Next
+
+- [Choose colours](/docs/colours): every palette, and how to browse them.
+- [Histograms and box plots](/docs/distributions): the spread of the values behind each cell.
+- [Line charts](/docs/line-charts): the same months compared as a line per year.
