@@ -25,12 +25,12 @@ chart.save("seattle.svg")    # SVG, with its fonts inside
 chart.save("seattle.gif")    # GIF, MP4 or WebP of the animation
 chart.save("seattle.html")   # a page that opens offline`;
 
-const card = "rounded-xl border bg-fd-card text-fd-card-foreground";
-const button = "inline-flex items-center rounded-lg border px-4 py-2 text-sm font-medium transition-colors hover:bg-fd-accent";
-const primary = "inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium bg-(--nc-accent) text-(--nc-on-accent) hover:bg-(--nc-accent-2)";
+const card = "rounded-lg border bg-fd-card text-fd-card-foreground";
+const button = "inline-flex items-center rounded-lg border px-4 py-2 text-sm transition-colors hover:bg-fd-accent";
+const primary = "inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold bg-(--nc-accent) text-(--nc-on-accent) hover:bg-(--nc-accent-2)";
 const code = "text-sm [&_pre]:bg-transparent! [&_pre]:m-0! [&_pre]:p-4! dark:[&_pre]:text-(--shiki-dark)! dark:[&_span]:text-(--shiki-dark)!";
 const themes = { light: "github-light", dark: "github-dark" } as const;
-const h2 = "text-2xl font-semibold tracking-tight";
+const h2 = "text-2xl font-semibold";
 const muted = "text-fd-muted-foreground";
 ---
 
@@ -39,17 +39,16 @@ const muted = "text-fd-muted-foreground";
 
     <section class="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
       <div class="lg:pt-6">
-        <p class={`text-sm ${muted}`}>Python · Apache ECharts 6 · Jupyter, VS Code, Colab</p>
-        <h1 class="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">Interactive charts from a DataFrame, in your notebook.</h1>
-        <p class={`mt-4 max-w-xl text-lg ${muted}`}>
+        <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">Interactive charts from a DataFrame, in your notebook.</h1>
+        <p class={`mt-4 max-w-xl text-xl ${muted}`}>
           Draw a DataFrame with one call. Change any detail as ECharts options. Save it as an image, a video or a web page.
         </p>
 
         <div class={`mt-6 max-w-md overflow-hidden ${card}`} data-tabs>
-          <div class="flex border-b text-xs" role="tablist">
+          <div class="flex border-b text-sm" role="tablist">
             {install.map((t, i) => (
               <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-tab={i}
-                class="px-3 py-1.5 text-fd-muted-foreground aria-selected:text-fd-foreground aria-selected:font-medium">{t.label}</button>
+                class="px-3 py-1.5 text-fd-muted-foreground aria-selected:text-fd-foreground aria-selected:font-semibold">{t.label}</button>
             ))}
           </div>
           {install.map((t, i) => (
@@ -59,7 +58,7 @@ const muted = "text-fd-muted-foreground";
             </div>
           ))}
         </div>
-        <p class={`mt-2 max-w-md text-xs ${muted}`}>The agent skill teaches a coding agent to make charts with notecharts.</p>
+        <p class={`mt-2 max-w-md text-sm ${muted}`}>The agent skill teaches a coding agent to make charts with notecharts.</p>
 
         <div class="mt-6 flex flex-wrap gap-3">
           <a class={primary} href={url("/docs/quickstart")}>Follow the quickstart</a>
@@ -80,7 +79,7 @@ const muted = "text-fd-muted-foreground";
           <span class={`mr-1 ${muted}`}>theme=</span>
           {looks.map((look) => (
             <button type="button" data-look={look} aria-pressed={look === first ? "true" : "false"} {...attrs(look)}
-              class="rounded-md border px-2 py-0.5 font-mono text-xs aria-pressed:bg-fd-primary aria-pressed:text-fd-primary-foreground hover:bg-fd-accent">"{look}"</button>
+              class="rounded-lg border px-2 py-0.5 font-mono text-sm aria-pressed:bg-fd-primary aria-pressed:text-fd-primary-foreground hover:bg-fd-accent">"{look}"</button>
           ))}
         </figcaption>
       </figure>
@@ -97,7 +96,7 @@ const muted = "text-fd-muted-foreground";
         <div class={`mt-5 overflow-hidden ${card} ${code}`}>
           <Code code={call} lang="python" themes={themes} />
         </div>
-        <a class="mt-4 inline-block text-sm font-medium underline underline-offset-4" href={url("/docs/echarts-options")}>Write ECharts options in Python</a>
+        <a class="mt-4 inline-block text-sm underline underline-offset-4" href={url("/docs/echarts-options")}>Write ECharts options in Python</a>
       </div>
       <div class={`max-h-[26rem] overflow-auto ${card} ${code}`}>
         <Code code={hero.options} lang="python" themes={themes} />
@@ -113,7 +112,7 @@ const muted = "text-fd-muted-foreground";
           <li>Hover reads values, the mouse wheel zooms, and <code>chart.widget()</code> sends clicks back to Python.</li>
           <li>About 12 KB of notebook output for a simple chart.</li>
         </ul>
-        <a class="mt-4 inline-block text-sm font-medium underline underline-offset-4" href={url("/docs/installation")}>Install it</a>
+        <a class="mt-4 inline-block text-sm underline underline-offset-4" href={url("/docs/installation")}>Install it</a>
       </div>
       <div class={`overflow-hidden ${card}`}>
         <div class="p-6 pb-3">
@@ -156,7 +155,7 @@ const muted = "text-fd-muted-foreground";
         <a class={button} href={url("/docs/reference")}>Reference</a>
         <a class={button} href={url("/playground")}>Playground</a>
       </div>
-      <p class={`text-xs ${muted} md:col-span-2`}>
+      <p class={`text-sm ${muted} md:col-span-2`}>
         MIT licensed. Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks
         of the Apache Software Foundation.
       </p>

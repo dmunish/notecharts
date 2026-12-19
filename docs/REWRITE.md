@@ -1027,22 +1027,21 @@ page. Every rule below removes something; when in doubt, leave it out.
   targets are at least 40 px tall.
 - **A visible focus ring** (orange) on everything that takes focus.
 
-### 12.8 What breaks these today
+### 12.8 What broke these
 
-| Where | What | Fix |
-|---|---|---|
-| Landing hero | An eyebrow: "Python · Apache ECharts 6 · Jupyter, VS Code, Colab" | Remove it; where it runs is its own section |
-| Landing | `text-xs` (12 px) on the install tabs, the skill note, the look buttons and the licence line | 14 px, or remove the skill note |
-| `components.css` | Nine font sizes from 0.7 to 0.92 rem; the playground's `kbd` at 0.7 rem | Map each to 14 or 16; drop the `kbd` hint or show it at 14 |
-| Landing and components | Weights 500 and 600 mixed for the same roles | 400 and 600 |
+Fixed 2026-12-19: the landing's eyebrow and 12 px text, nine font sizes in
+`components.css` (now 14 or 16 px), the playground's `kbd` hint, weights 500
+and 600 mixed for one role, and radii of 6, 8 and 12 px (now 8, the
+`--nc-radius` token).
 
 ### 12.9 Keeping them
 
 - **Sizes, colours, radius and spacing are tokens** in `tokens.css`, or
   Tailwind's matching steps (`text-sm`, `text-base`, `text-xl`, `text-2xl`).
 - **A test in `tests/test_site.py`** fails on `text-xs`, any `font-size` under
-  0.875 rem, `uppercase`, `tracking-wide*` and `font-bold` in `src/`,
-  `components/` and `styles/`.
+  0.875 rem, all-caps, letter-spacing, a weight other than 400 and 600, a
+  radius other than 8 px and shadows, in `src/`, `components/`, `styles/` and
+  `adapters/`.
 
 ---
 

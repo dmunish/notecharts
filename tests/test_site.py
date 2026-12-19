@@ -74,3 +74,26 @@ def test_guides_leave_parameters_to_the_reference():
     # A parameter's meaning lives in its docstring; a guide links to it instead of writing it again.
     for path in GUIDES:
         assert '<Param ' not in path.read_text(encoding='utf-8'), path.name
+
+
+SITE_STYLES = [p for d in ('src', 'components', 'styles', 'adapters') for p in (DOCS / d).rglob('*')
+               if p.suffix in {'.astro', '.tsx', '.ts', '.css'}]
+OFF_SCALE = [
+    (r'\btext-xs\b', 'text under 14 px'),
+    (r'font-size:\s*0?\.(?:[0-7]\d*|8[0-6]\d*)rem', 'a font size under 0.875rem'),
+    (r'font-size:\s*(?:[0-9]|1[0-3])px', 'a font size under 14 px'),
+    (r'\buppercase\b|text-transform:\s*uppercase', 'all-caps'),
+    (r'\btracking-wide|letter-spacing:\s*0?\.\d', 'letter-spaced labels'),
+    (r'\bfont-(?:bold|medium|light)\b|font-weight:\s*(?!400|600)\d+', 'a weight other than 400 and 600'),
+    (r'\brounded-(?:sm|md|xl|2xl|3xl)\b', 'a radius other than 8 px'),
+    (r'box-shadow|\bshadow-', 'a shadow'),
+]
+
+
+@pytest.mark.parametrize('path', SITE_STYLES, ids=lambda p: p.name)
+def test_site_styles_stay_on_the_design_scale(path):
+    # AGENTS.md "The docs site's design": four sizes, nothing under 14 px, two weights, one radius, no shadows.
+    text = path.read_text(encoding='utf-8')
+    for pattern, what in OFF_SCALE:
+        found = re.search(pattern, text)
+        assert not found, f'{path.name}: {what} ({found and found.group()})'
