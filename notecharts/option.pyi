@@ -33444,7 +33444,7 @@ class Option(TypedDict, total=False, extra_items=Any):
     in a series, bar keys complete. Unknown keys are always allowed, so valid ECharts never
     fails to check. At runtime it is a plain dict.
 
-    Guide: https://dmunish.github.io/notecharts/docs/echarts-options
+    Guide: https://dmunish.github.io/notecharts/docs/options
 
     Examples:
         >>> options: Option = {"title": {"text": "Sales"},

@@ -1,0 +1,119 @@
+---
+title: Start from an ECharts example
+description: Turn an example from the ECharts gallery into Python, draw it from your own DataFrame and read the ECharts docs as Python.
+---
+
+Drawing bars, lines, points or a pie? A template is shorter: see [Choose a chart](/docs/choose-a-chart).
+
+Draw each day of 2015 in Seattle as a square on a calendar, coloured by its high, starting from the [calendar heatmap](https://echarts.apache.org/examples/en/editor.html?c=calendar-simple) in the ECharts gallery:
+
+<Example id="echarts-finished" />
+
+## Choose where to start
+
+| | Use it for | Costs |
+|---|---|---|
+| A template, usually | bars, lines, scatter plots, histograms, box plots, heatmaps, pies and radar charts | only the charts the templates draw, changed through [`options=`](/docs/options) |
+| An ECharts example | anything else ECharts draws: calendars, maps, networks, treemaps, sankeys, gauges, 3D | you write the options yourself, so you read the ECharts docs for each key |
+
+## Before you start
+
+You need the example's JavaScript and your data. In the gallery, open an example and copy the code from its editor. Here the data is one row per day of 2015, a date and the day's high in °C:
+
+<Example id="echarts-load" />
+
+The [ECharts option docs](https://echarts.apache.org/en/option.html) describe every key; keep them open beside your notebook.
+
+<Steps>
+
+<Step>
+
+### Turn the example into Python
+
+Pass the JavaScript to [`from_js()`](/docs/reference/from-js). It prints the `Chart()` call that draws the same chart:
+
+<Example id="echarts-from-js" />
+
+`from_js()` runs the JavaScript in the browser that saves images, with the network blocked, so the example's loop runs and its data comes out as the 365 rows it made. Comments and variable names are lost. It takes about a second.
+
+</Step>
+
+<Step>
+
+### Put your data in
+
+Copy the printed call into a cell. Replace the made-up `data` with your DataFrame as the `dataset`, and tell the series which column is which with `encode`. Change the year and the value range to fit:
+
+<Example id="echarts-data" />
+
+A DataFrame goes wherever ECharts takes a table. `encode` names columns: for a calendar, `"time"` is the date and `"value"` the colour. Each series type lists what it can encode under `encode` in the [option docs](https://echarts.apache.org/en/option.html#series-heatmap.encode).
+
+</Step>
+
+<Step>
+
+### Fit the calendar and show its colour scale
+
+The calendar runs off the right edge: ECharts draws each day 20 pixels wide, wider than a page has room for. Give it margins instead, with `top`, `left`, `right` and `bottom`, and its days take the room between them. Set the chart's height to fit one year.
+
+The example also hid its `visualMap`, the key that maps values to colours. Show it, so readers can tell 10 °C from 30 °C:
+
+<Example id="echarts-scale" />
+
+`calculable` adds handles that filter the days by value. Drag them to see only the days above 25 °C.
+
+</Step>
+
+<Step>
+
+### Write the tooltip with a function
+
+Where the ECharts docs accept a function, such as a `formatter`, pass the JavaScript as text in [`JS()`](/docs/reference/js):
+
+<Example id="echarts-tooltip" />
+
+The function gets what ECharts gives it: here `p.value` is the day's row, with the DataFrame's column names. Use a function only where a string template such as `"{c} °C"` can't say it, and only with code you trust.
+
+</Step>
+
+</Steps>
+
+## Check your chart
+
+You should see 2015 as a strip of days, a column per week, June to August at the hot end of the colour scale under it. Hover over a day to read its date and high.
+
+- **`from_js()` raises with a web address.** The example downloads its data, as many gallery examples do with `$.get`. Download the file at that address yourself, load it with pandas, and put it in the options.
+- **A function in the chart breaks once converted.** It read a variable from outside itself, such as the example's data array, and only the function's text was kept. Rewrite it to use what ECharts passes it, as in step 4.
+- **The chart is empty.** A key is in the wrong place, or `encode` names a column the table doesn't have. Check each key's path against the option docs; a key notecharts doesn't know warns when it is close to a real one.
+- **Python raises a `NameError` for `true` or `null`.** Copied JavaScript was pasted as Python. Use `from_js()`, or the table below.
+
+## Read the ECharts docs in Python
+
+The ECharts docs write JavaScript. Every option means the same in Python; only these differ:
+
+| In the ECharts docs | In notecharts |
+|---|---|
+| `option = {...}; myChart.setOption(option)` | `Chart({...})` |
+| `true`, `false`, `null` | `True`, `False`, `None` |
+| `formatter: function (p) {...}` | `"formatter": JS("function (p) {...}")` |
+| `dataset: {source: [...]}` | a DataFrame as `"source"` |
+| `new Date(...)`, timestamps | `datetime`, pandas timestamps, `datetime64` |
+| `echarts.registerMap('x', geoJson)`, then `map: 'x'` | the GeoJSON itself as `"map"`, or a GeoDataFrame |
+| `echarts.init(dom, 'dark')`, `registerTheme` | `theme="dark"`, or [`theme()`](/docs/reference/theme) |
+| `echarts.init(dom, null, {width, height})` | `width=`, `height=` |
+| `myChart.resize()` | nothing: a chart resizes with its cell |
+| `myChart.on('click', ...)` | [`widget()`](/docs/reference/chart-widget): see [React to clicks](/docs/clicks) |
+
+numpy arrays and pandas Series become lists, and `NaN`, `NaT` and `pd.NA` become `null`, which ECharts draws as a gap. A date becomes ISO text, which ECharts reads in the reader's time zone.
+
+## Reference
+
+- [`from_js()`](/docs/reference/from-js) and [`JS()`](/docs/reference/js): what converts, and what to trust.
+- [`Chart`](/docs/reference/chart): the options and settings.
+- ECharts' [option docs](https://echarts.apache.org/en/option.html) and [gallery](https://echarts.apache.org/examples/en/index.html).
+
+## Next
+
+- [Change any part of a chart](/docs/options): change a template's chart with the same keys.
+- [Put it in a web page](/docs/web-pages): give the chart back as JavaScript with `to_js()`.
+- [Choose colours](/docs/colours): colours for the `visualMap` with `gradient()`.
