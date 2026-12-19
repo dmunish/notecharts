@@ -68,8 +68,9 @@ def _require_table(template: str, table: Table, x: Any, facet: Any, need_x: bool
         raise ValueError('facet= is the name of a column in data (or a pair of them): each value gets a panel.')
 
 
-def _shared(axis: dict, columns: list[list]) -> dict:
-    """The keys that make an axis the same in every panel, from all the *columns* it draws."""
+def _shared(axis: dict, columns: list[list], narrow: bool = False) -> dict:
+    """The keys that make an axis the same in every panel, from all the *columns* it draws. Across *narrow*
+    panels, a number axis takes every other tick while that keeps its bounds, so its labels don't touch."""
     values = [v for column in columns for v in column if v is not None]
     kind = axis.get('type', 'value')
     if kind == 'category':
@@ -80,6 +81,8 @@ def _shared(axis: dict, columns: list[list]) -> dict:
     if not numbers_:
         return {}
     low, high, step = _nice(min(numbers_), max(numbers_), bool(axis.get('scale')))
+    while narrow and round((high - low) / step) % 2 == 0 and (high - low) / step > 2:
+        step *= 2
     return {'min': low, 'max': high, 'interval': step}
 
 
@@ -109,7 +112,7 @@ def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: A
               for i, (r, c) in enumerate(cells)]
     first = panels[0]
     drawn = drawn(panels) if callable(drawn) else drawn
-    shared = {side: _shared(first[side], columns_) for side, columns_ in drawn.items()}
+    shared = {side: _shared(first[side], columns_, side == 'xAxis' and shape[0] >= 3) for side, columns_ in drawn.items()}
     series = [[{**s, 'name': s.get('name', fallback)} for s in panel['series']] for panel in panels]
     names = _unique(s['name'] for panel in series for s in panel)
     look = look_of(defaults().replace(theme=style['theme']).theme)
@@ -132,8 +135,11 @@ def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: A
         },
         'grid': [{'coordinateSystem': 'matrix', 'coord': list(place), 'top': 12 if grid else 28, 'bottom': 24}
                  for place in places],
+        # A panel's width isn't known until it is drawn, so labels that would touch are dropped there.
         **{side: [{k: v for k, v in panel[side].items() if k not in ('name', 'nameLocation', 'nameGap')}
-                  | shared.get(side, {}) | {'gridIndex': i} for i, panel in enumerate(panels)]
+                  | shared.get(side, {}) | {'gridIndex': i}
+                  | {'axisLabel': panel[side].get('axisLabel', {}) | {'hideOverlap': True}}
+                  for i, panel in enumerate(panels)]
            for side in ('xAxis', 'yAxis')},
         'tooltip': first['tooltip'],
         'legend': {'show': legend},

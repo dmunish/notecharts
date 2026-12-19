@@ -255,10 +255,24 @@ def test_every_chart_gives_back_the_bands_of_a_missing_title_or_legend():
     assert _fit_bands(axes | {'legend': {}, 'title': [{'text': 'T'}]}) == axes | {'legend': {}, 'title': [{'text': 'T'}]}  # shown unless show: False
     assert _fit_bands(axes | {'legend': {'show': False}, 'title': {'show': False}})['grid'] == {'top': 40, 'bottom': 24}
     assert _fit_bands(axes | {'grid': {'top': 5}})['grid'] == {'top': 5, 'bottom': 24}
-    assert _fit_bands({'series': [{'type': 'pie'}]}) == {'series': [{'type': 'pie'}]}
+    assert _fit_bands({'series': [{'type': 'pie'}]}) == {'series': [{'type': 'pie', 'top': 40, 'bottom': 24}]}
     from notecharts import bar
     chart = bar(x=['a', 'b'], y=[1, 2])
     assert Chart(chart.options)._bundle()[1] == chart._bundle()[1]  # the same chart, wherever its options came from
+
+
+def test_a_pie_and_its_labels_fill_the_plot_s_band():
+    # Centred on the whole canvas, a pie's outside labels ran into a legend below and off the bottom edge.
+    for name, look in LOOKS.items():
+        bands = look.bands()
+        assert {k: THEMES[name]['pie'][k] for k in ('top', 'bottom')} == {'top': bands['top'], 'bottom': bands['bottom']}
+        assert 'center' not in THEMES[name]['pie']
+    shown = {'title': {'text': 'T'}, 'legend': {}}
+    assert _fit_bands(shown | {'series': {'type': 'pie'}}) == shown | {'series': {'type': 'pie'}}  # the theme's bands
+    fitted = _fit_bands({'legend': {}, 'series': [{'type': 'pie', 'bottom': 0}, {'type': 'bar'}]})
+    assert fitted['series'] == [{'type': 'pie', 'top': 40, 'bottom': 0}, {'type': 'bar'}]  # a stated side stays
+    placed = {'type': 'pie', 'center': ['50%', '50%']}  # as ECharts' examples place a pie, under a label at the middle
+    assert _fit_bands(shown | {'series': [placed]})['series'] == [placed | {'top': 0, 'bottom': 0}]
 
 
 def test_a_zoom_slider_gets_a_band_below_the_axis_labels():

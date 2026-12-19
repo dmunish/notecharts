@@ -78,6 +78,7 @@ class Look:
             'textStyle': {'fontFamily': self.font, 'color': self.body or self.text},
             'title': {'top': self.head},
             'grid': {'left': self.left, 'right': self.right, 'top': bands['top'], 'bottom': bands['bottom']},
+            'pie': {'top': bands['top'], 'bottom': bands['bottom']},
             **({'legend': {'top': bands['legend']}} if self.above else {}),
         }
 
@@ -159,8 +160,8 @@ def _web(look: Look) -> dict:
         'visualMap': {'orient': 'horizontal', 'left': 'center', 'bottom': 16, 'itemWidth': 10, 'itemHeight': 160,
                       'calculable': True, 'textStyle': {'fontSize': 12, 'color': muted},
                       'handleStyle': {'borderColor': surface}},
-        # Circular charts sit a little low, between a top title and a bottom legend.
-        'pie': {'radius': '58%', 'center': ['50%', '54%'], 'padAngle': 1.5,
+        # The slices and their labels fill the plot's band, which leaves room for the labels.
+        'pie': {**{k: look.bands()[k] for k in ('top', 'bottom')}, 'radius': '75%', 'padAngle': 1.5,
                 'itemStyle': {'borderRadius': 6, 'borderWidth': 0},
                 'label': {'color': text, 'fontSize': 12}, 'labelLine': {'lineStyle': {'color': rule}}},
         # Read by both the radar component and radar series; each uses the keys it knows.
@@ -206,7 +207,7 @@ _BASE = {
                 'emphasis': {'itemStyle': {'shadowBlur': 8, 'shadowColor': 'rgba(0, 0, 0, 0.25)'}}},
     'visualMap': {'orient': 'horizontal', 'left': 'center', 'bottom': 16, 'itemWidth': 12, 'itemHeight': 180,
                   'calculable': True, 'textStyle': {'fontSize': 12}},
-    'pie': {'radius': '55%', 'center': ['50%', '53%'], 'itemStyle': {'borderRadius': 10}},
+    'pie': {'radius': '75%', 'itemStyle': {'borderRadius': 10}},
     'radar': {'radius': '52%', 'center': ['50%', '54%'], 'shape': 'polygon', 'symbol': 'circle', 'symbolSize': 8,
               'areaStyle': {'opacity': 0.12}, 'lineStyle': {'width': 2}},
 }
@@ -261,7 +262,7 @@ _EDITORIAL = Look(
         'bar': {'barCategoryGap': '30%'},
         'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
         'heatmap': {'itemStyle': {'borderColor': '#fbfaf7', 'borderWidth': 1}},
-        'pie': {'radius': '50%', 'center': ['50%', '60%'], 'itemStyle': {'borderRadius': 0, 'borderColor': '#fbfaf7', 'borderWidth': 1.5}},
+        'pie': {'itemStyle': {'borderRadius': 0, 'borderColor': '#fbfaf7', 'borderWidth': 1.5}},
     })
 
 # Journal figures: one serif, a closed black frame with ticks inside, no gridlines, Okabe-Ito colours.
@@ -334,7 +335,7 @@ _PAPER = Look(
         'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
         'heatmap': {'itemStyle': {'borderColor': _PAPER_BG, 'borderWidth': 2, 'borderRadius': 3},
                     'emphasis': {'itemStyle': {'shadowBlur': 0}}},
-        'pie': {'radius': '50%', 'center': ['50%', '60%'], 'itemStyle': {'borderRadius': 4, 'borderColor': _PAPER_BG, 'borderWidth': 2}},
+        'pie': {'itemStyle': {'borderRadius': 4, 'borderColor': _PAPER_BG, 'borderWidth': 2}},
         'radar': {'areaStyle': {'opacity': 0.08}, 'splitArea': {'show': False},
                   'splitLine': {'lineStyle': {'color': '#dcd9d0'}}, 'axisLine': {'lineStyle': {'color': '#dcd9d0'}},
                   'axisName': {'color': '#6f6c64'}},
@@ -363,7 +364,7 @@ _STUDIO = Look(
         'line': {'symbolSize': 7, 'lineStyle': {'width': 3}},
         'bar': {'barCategoryGap': '40%', 'itemStyle': {'borderRadius': 6}},
         'scatter': {'itemStyle': {'opacity': 0.85}},
-        'pie': {'radius': '50%', 'center': ['50%', '60%'], 'padAngle': 2, 'itemStyle': {'borderRadius': 12, 'borderWidth': 0}},
+        'pie': {'padAngle': 2, 'itemStyle': {'borderRadius': 12, 'borderWidth': 0}},
         'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
         'heatmap': {'itemStyle': {'borderWidth': 2, 'borderRadius': 4}},
     })
