@@ -22,7 +22,7 @@ code, pre, kbd { font-variant-ligatures: none; }
   margin: 1.5rem 0;
   overflow: hidden;
   border: 1px solid var(--nc-rule);
-  border-radius: 0.75rem;
+  border-radius: var(--nc-radius);
   background: var(--nc-paper);
 }
 .nc-example figure.shiki {
@@ -36,7 +36,7 @@ code, pre, kbd { font-variant-ligatures: none; }
 .nc-example-output {
   margin: 0;
   padding: 0.9rem 1rem;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   white-space: pre-wrap;
   color: var(--nc-ink-2);
   border-bottom: 1px solid var(--nc-rule);
@@ -46,7 +46,7 @@ code, pre, kbd { font-variant-ligatures: none; }
   display: flex;
   justify-content: space-between;
   padding: 0.5rem 1rem;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--nc-ink-2);
 }
 .nc-example-bar a { color: inherit; }
@@ -57,7 +57,7 @@ code, pre, kbd { font-variant-ligatures: none; }
   margin: 1.25rem 0 1.75rem;
   overflow: hidden;
   border: 1px solid var(--nc-rule);
-  border-radius: 0.75rem;
+  border-radius: var(--nc-radius);
   background: var(--nc-paper);
 }
 .nc-signature figure.shiki { margin: 0; border: 0; border-radius: 0; }
@@ -66,7 +66,7 @@ code, pre, kbd { font-variant-ligatures: none; }
   justify-content: space-between;
   padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--nc-rule);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--nc-ink-2);
 }
 .nc-signature-bar a { color: inherit; }
@@ -82,13 +82,13 @@ code, pre, kbd { font-variant-ligatures: none; }
 .prose .nc-param-name {
   font-family: var(--nc-mono);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   color: var(--nc-ink);
   text-decoration: none;
 }
 .nc-param:target { background: var(--nc-paper-2); }
-.prose .nc-param-type { font-size: 0.78rem; color: var(--nc-ink-2); }
-.nc-param-default { font-family: var(--nc-mono); font-size: 0.78rem; color: var(--nc-ink-2); }
+.prose .nc-param-type { font-size: 0.875rem; color: var(--nc-ink-2); }
+.nc-param-default { font-family: var(--nc-mono); font-size: 0.875rem; color: var(--nc-ink-2); }
 .nc-param dd { margin: 0.35rem 0 0; }
 .nc-param dd > :first-child { margin-top: 0; }
 
@@ -103,14 +103,14 @@ code, pre, kbd { font-variant-ligatures: none; }
   position: relative;
   padding: 1rem;
   border: 1px solid var(--nc-rule);
-  border-radius: 0.75rem;
+  border-radius: var(--nc-radius);
   background: var(--nc-paper);
   transition: background 150ms;
 }
 .nc-card:has(> a):hover { background: var(--nc-paper-2); }
-.nc-card-title { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 500; color: var(--nc-ink); text-decoration: none; }
+.nc-card-title { display: block; margin-bottom: 0.25rem; font-size: 1rem; font-weight: 600; color: var(--nc-ink); text-decoration: none; }
 a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
-.nc-card-body { font-size: 0.875rem; color: var(--nc-ink-2); }
+.nc-card-body { font-size: 1rem; color: var(--nc-ink-2); }
 .nc-card-body a { position: relative; }
 .nc-card-body p { margin: 0; }
 
@@ -145,7 +145,7 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
   min-height: 0;
   overflow: hidden;
   border: 1px solid var(--nc-rule);
-  border-radius: 0.75rem;
+  border-radius: var(--nc-radius);
   background: var(--nc-paper);
 }
 .nc-pg-bar {
@@ -154,7 +154,7 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
   gap: 0.5rem;
   padding: 0.5rem 0.5rem 0.5rem 1rem;
   border-bottom: 1px solid var(--nc-rule);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--nc-ink-2);
 }
 .nc-pg-spacer { flex: 1; }
@@ -164,16 +164,15 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
   color: var(--nc-ink);
   background: var(--nc-paper-2);
   border: 1px solid var(--nc-rule);
-  border-radius: 0.375rem;
+  border-radius: var(--nc-radius);
   padding: 0.25rem 0.6rem;
   cursor: pointer;
 }
-.nc-pg-bar .nc-pg-run { background: var(--nc-accent); color: var(--nc-on-accent); border-color: transparent; font-weight: 500; }
+.nc-pg-bar .nc-pg-run { background: var(--nc-accent); color: var(--nc-on-accent); border-color: transparent; font-weight: 600; }
 .nc-pg-bar .nc-pg-run:hover { background: var(--nc-accent-2); }
 .nc-pg-run:disabled { opacity: 0.7; cursor: progress; }
-.nc-pg-run kbd { font-size: 0.7rem; opacity: 0.7; margin-left: 0.3rem; }
 .nc-pg-editor { flex: 1; min-height: 0; overflow: auto; }
-.nc-pg-editor .cm-editor { height: 100%; font-size: 0.88rem; background: var(--nc-paper); color: var(--nc-ink); }
+.nc-pg-editor .cm-editor { height: 100%; font-size: 0.875rem; background: var(--nc-paper); color: var(--nc-ink); }
 .nc-pg-editor .cm-scroller { font-family: var(--nc-mono); line-height: 1.6; }
 .nc-pg-editor .cm-gutters { background: var(--nc-paper); border-right: 1px solid var(--nc-rule); color: var(--nc-ink-3); }
 .nc-pg-editor .cm-activeLine, .nc-pg-editor .cm-activeLineGutter { background: color-mix(in oklch, var(--nc-paper-2) 70%, transparent); }
@@ -182,14 +181,14 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
 .nc-pg-editor .cm-selectionBackground, .nc-pg-editor .cm-focused .cm-selectionBackground { background: color-mix(in oklch, var(--nc-accent) 22%, transparent) !important; }
 .nc-pg-output { flex: 1; min-height: 0; padding: 0.75rem; }
 .nc-pg-output iframe { width: 100%; height: 100%; border: 0; display: block; }
-.nc-pg-empty { display: grid; place-items: center; height: 100%; font-size: 0.9rem; color: var(--nc-ink-2); text-align: center; }
+.nc-pg-empty { display: grid; place-items: center; height: 100%; font-size: 0.875rem; color: var(--nc-ink-2); text-align: center; }
 .nc-pg-console {
   max-height: 30%;
   overflow: auto;
   margin: 0;
   padding: 0.75rem 1rem;
   border-top: 1px solid var(--nc-rule);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   white-space: pre-wrap;
   color: var(--nc-ink-2);
 }

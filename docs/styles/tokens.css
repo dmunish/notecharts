@@ -13,6 +13,7 @@
   --nc-accent: #ef6b39;      /* orange */
   --nc-accent-2: #d95a2b;    /* orange, hovered */
   --nc-on-accent: #101210;
+  --nc-radius: 8px;          /* the one corner radius */
   --nc-font: "Google Sans", ui-sans-serif, system-ui, sans-serif;
   --nc-mono: "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, monospace;
 }

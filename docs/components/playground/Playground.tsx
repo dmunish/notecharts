@@ -116,7 +116,7 @@ export function Playground() {
           <span className="nc-pg-spacer" />
           <button type="button" onClick={share}>{copied ? "Link copied" : "Share"}</button>
           <button type="button" className="nc-pg-run" onClick={run} disabled={busy}>
-            {busy ? "Running…" : "Run"} <kbd>Ctrl ↵</kbd>
+            {busy ? "Running…" : "Run"}
           </button>
         </header>
         <div ref={host} className="nc-pg-editor" />

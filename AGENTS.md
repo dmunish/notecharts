@@ -362,7 +362,7 @@ Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show t
 
 ### The docs site's design
 
-Charts and code on a calm page; every rule removes something. The reasons and today's breaches are in `docs/REWRITE.md` §12.
+Charts and code on a calm page; every rule removes something. The reasons are in `docs/REWRITE.md` §12; `tests/test_site.py` checks the sizes, weights, radius and shadows.
 
 - **Type:**
   - four sizes: 14 px (UI, captions, code), 16 (body), 20 (lead, h3), 24 (h2); 48 (36 on phones) only for the landing's h1;
