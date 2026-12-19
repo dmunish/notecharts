@@ -158,7 +158,6 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
   color: var(--nc-ink-2);
 }
 .nc-pg-spacer { flex: 1; }
-.nc-pg-bar select,
 .nc-pg-bar button {
   font: inherit;
   color: var(--nc-ink);

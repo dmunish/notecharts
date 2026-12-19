@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { EditorView, keymap, lineNumbers, highlightActiveLine } from "@codemirror/view";
+import { EditorView, drawSelection, keymap, lineNumbers, highlightActiveLine } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { HighlightStyle, bracketMatching, indentOnInput, syntaxHighlighting } from "@codemirror/language";
 import { python } from "@codemirror/lang-python";
 import { tags } from "@lezer/highlight";
-import { PRESETS } from "./presets";
+import { START } from "./start";
 import { fromHash, toHash } from "./share";
 import { url } from "../url";
 import { stage as started, worker } from "./boot";
@@ -84,9 +84,9 @@ export function Playground() {
     view.current = new EditorView({
       parent: host.current!,
       state: EditorState.create({
-        doc: PRESETS[0].code,
+        doc: START,
         extensions: [
-          lineNumbers(), highlightActiveLine(), history(), bracketMatching(), indentOnInput(),
+          lineNumbers(), drawSelection(), highlightActiveLine(), history(), bracketMatching(), indentOnInput(),
           keymap.of([runKey, indentWithTab, ...defaultKeymap, ...historyKeymap]),
           python(), syntaxHighlighting(highlight), EditorView.lineWrapping,
         ],
@@ -108,11 +108,7 @@ export function Playground() {
     <div className="nc-playground">
       <section className="nc-pg-pane">
         <header className="nc-pg-bar">
-          <span>main.py</span>
-          <select aria-label="Examples" value="" onChange={(e) => { load(PRESETS[+e.target.value].code); run(); }}>
-            <option value="" disabled>Examples</option>
-            {PRESETS.map((p, i) => <option key={p.name} value={i}>{p.name}</option>)}
-          </select>
+          <span>Python</span>
           <span className="nc-pg-spacer" />
           <button type="button" onClick={share}>{copied ? "Link copied" : "Share"}</button>
           <button type="button" className="nc-pg-run" onClick={run} disabled={busy}>
