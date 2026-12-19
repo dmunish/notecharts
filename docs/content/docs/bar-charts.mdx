@@ -1,0 +1,102 @@
+---
+title: Bar charts
+description: Compare a value across categories, sort the bars, turn them sideways and label each one.
+---
+
+Comparing groups of bars? See [Break a chart down by group](/docs/groups).
+
+Compare how much electricity each source generated in Iowa in 2017:
+
+<Example id="bar-finished" />
+
+## Choose which way the bars run
+
+| | Shows best | Costs |
+|---|---|---|
+| Upright, usually | a handful of short category names, or categories in an order such as years | long names overlap or rotate under the axis |
+| Sideways, `horizontal=True` | long category names, which read across like text; many categories, ranked | a time order reads less naturally top to bottom |
+
+## Before you start
+
+You need one row per bar: a column of category names and a column of values. Here the rows for 2017 are kept from the electricity table, one per source:
+
+<Example id="bar-load" />
+
+If a category appears in more than one row, sum or average the rows first: see [Get your data in shape](/docs/data#aggregate-before-you-draw).
+
+<Steps>
+
+<Step>
+
+### Draw the bars
+
+Call [`bar()`](/docs/reference/bar) with the DataFrame, the column of categories as `x` and the column of values as `y`:
+
+<Example id="bar-draw" />
+
+The bars follow the order of the rows. Hover over a bar to read its value.
+
+</Step>
+
+<Step>
+
+### Sort the bars by value
+
+Sort the rows before you draw, so the reader can rank the bars at a glance:
+
+<Example id="bar-sort" />
+
+Keep the data's own order when it means something, such as years or survey answers from "never" to "always".
+
+</Step>
+
+<Step>
+
+### Turn the bars sideways
+
+Set `horizontal=True`. The first row is drawn at the top, so sort ascending to put the largest bar at the top:
+
+<Example id="bar-horizontal" />
+
+</Step>
+
+<Step>
+
+### Label each bar
+
+Show each bar's value at its end, so the reader doesn't need the axis. A `"series"` dict in `options=` applies to every series:
+
+<Example id="bar-label" />
+
+`"position": "right"` puts the label past the end of a sideways bar; use `"top"` for an upright one. Every label key, such as `formatter` and `fontSize`, is in ECharts' [label options](https://echarts.apache.org/en/option.html#series-bar.label).
+
+</Step>
+
+</Steps>
+
+## Check your chart
+
+You should see three bars, longest at the top: fossil fuels at 29,329 GWh, renewables at 21,933 and nuclear energy at 5,214.
+
+- **An error says a category appears more than once.** The data has several rows per category. Sum them first, as the error shows, or pass `group=` to draw a series per group.
+- **The bars are in an order you didn't expect.** The bars follow the rows. Sort the DataFrame, or reorder it with `df.set_index("source").loc[[...]].reset_index()`.
+- **Category names overlap or turn on their side.** They are too long for the space under each bar. Set `horizontal=True`, as in step 3.
+
+## Draw a bar per year
+
+Bars also work over time when there are few periods and each is a total. Sum each year's sources into one row, then draw a bar per year:
+
+<Example id="bar-years" />
+
+For many periods, a [line chart](/docs/line-charts) shows the change more clearly. To split each year's bar by source, see [Break a chart down by group](/docs/groups).
+
+## Reference
+
+- [`bar()`](/docs/reference/bar): every keyword, and its defaults.
+- ECharts' [bar series options](https://echarts.apache.org/en/option.html#series-bar): every key you can set in a `"series"` dict, such as `barWidth`, `itemStyle` and `label`.
+
+## Next
+
+- [Break a chart down by group](/docs/groups): bars side by side, stacked or in panels.
+- [Choose colours](/docs/colours): colour the bars with `palette=`.
+- [Save as an image](/docs/exporting#images): a PNG or SVG of the chart.
