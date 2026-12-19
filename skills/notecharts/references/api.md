@@ -339,8 +339,8 @@ chart.to_image("png")                # bytes; shows as an image as a cell's last
 - Exports run the chart in a local headless Chromium-based browser: `$NOTECHARTS_BROWSER`, then the one `install_browser()` downloaded, then browsers on `PATH`, then known install locations (Chrome, Edge, Brave, Chromium, Vivaldi, Opera and others, their beta channels, Snap, Flatpak, Playwright and Puppeteer), skipping any that can't render headless (Edge 158 on Windows can't). The browser stays open between exports and closes after a minute without one. On a machine with none (Colab, Docker, a server), `notecharts.install_browser()` downloads Google's Chrome headless shell once (about 120 MB) into notecharts' cache; run it again to update it. On Linux it may need system libraries too: `install_browser(with_deps=True)` installs the missing ones with `apt-get` first (as root or with password-free `sudo`, as on Colab and in Docker; elsewhere it does nothing), and when it can't, or without it, `install_browser()`'s error prints the `apt-get` command to run yourself.
 
 - The libraries and Google Fonts are downloaded once into a local cache, so exports then work offline.
-- A saved `.html`, or `to_html(page=True)`, is a complete page with ECharts and the fonts embedded (1.5–2.5 MB), so it opens anywhere without internet. `to_html()` is a fragment that loads them from jsDelivr and Google Fonts. `inline=` picks either way for either one.
-- `NOTECHARTS_OFFLINE=1` (in a notebook: `%env NOTECHARTS_OFFLINE=1`) makes `to_html()` and notebook charts embed them too, for machines without internet. Each chart then carries 1.5–2.5 MB.
+- A saved `.html`, or `to_html(page=True)`, is a complete page with ECharts and the fonts embedded (1.5–3.5 MB), so it opens anywhere without internet. `to_html()` is a fragment that loads them from jsDelivr and Google Fonts. `inline=` picks either way for either one.
+- `NOTECHARTS_OFFLINE=1` (in a notebook: `%env NOTECHARTS_OFFLINE=1`) makes `to_html()` and notebook charts embed them too, for machines without internet. Each chart then carries 1.5–3.5 MB.
 
 ## Charts as code
 

@@ -13,6 +13,7 @@ export default defineConfig({
     "/docs/how-it-works": "/notecharts/docs/how-a-chart-is-built",
     "/docs/colour": "/notecharts/docs/colours",
     "/docs/templates": "/notecharts/docs/choose-a-chart",
+    "/docs/exporting": "/notecharts/docs/images",
   },
   integrations: [
     press({
