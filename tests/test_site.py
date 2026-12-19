@@ -109,3 +109,30 @@ def test_an_example_file_shows_the_lines_after_its_marker_and_runs_whole(tmp_pat
     assert parsed['shown'] == 'pd.DataFrame({"a": [1]})'
     assert parsed['code'] == 'import pandas as pd\npd.DataFrame({"a": [1]})\n'
 
+
+
+def prose(path) -> str:
+    """A guide's words: no front matter, code, components or link targets."""
+    text = re.sub(r'\A---.*?---', '', path.read_text(encoding='utf-8'), flags=re.S)
+    text = re.sub(r'```.*?```|`[^`]*`|<[^>]+>|\]\([^)]*\)', ' ', text, flags=re.S)
+    return text
+
+
+WORDS_ABOUT_OURSELVES = re.compile(
+    r"\b(designed|beautiful|powerful|seamless(?:ly)?|effortless(?:ly)?|simply|just|learn more|let's"
+    r"|congratulations)\b", re.I)
+
+
+@pytest.mark.parametrize('path', GUIDES, ids=lambda p: p.stem)
+def test_guides_say_what_happens_not_how_good_it_is(path):
+    # AGENTS.md "The docs site": no words about ourselves; descriptions are outcomes too, so front matter counts.
+    text = path.read_text(encoding='utf-8')
+    found = WORDS_ABOUT_OURSELVES.findall(re.sub(r'```.*?```|`[^`]*`', ' ', text, flags=re.S))
+    assert not found, f'{path.name}: {found}'
+
+
+@pytest.mark.parametrize('path', GUIDES, ids=lambda p: p.stem)
+def test_guides_stay_within_their_length(path):
+    # docs/REWRITE.md §7.5: past about 1,500 words of prose, split the guide by job.
+    words = len(re.findall(r"[A-Za-z][A-Za-z'-]*", prose(path)))
+    assert words <= 1500, f'{path.name}: {words} words'
