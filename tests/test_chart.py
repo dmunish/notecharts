@@ -15,7 +15,7 @@ from notecharts import chart as chart_module
 from notecharts._codec import _extract_tables
 from notecharts.chart import scan
 from notecharts.js import to_js, to_plain
-from notecharts.themes import THEMES, ThemeName
+from notecharts.themes import LOOKS, THEMES, ThemeName
 
 
 def line(data):
@@ -259,6 +259,18 @@ def test_every_chart_gives_back_the_bands_of_a_missing_title_or_legend():
     from notecharts import bar
     chart = bar(x=['a', 'b'], y=[1, 2])
     assert Chart(chart.options)._bundle()[1] == chart._bundle()[1]  # the same chart, wherever its options came from
+
+
+def test_a_zoom_slider_gets_a_band_below_the_axis_labels():
+    # Without one, ECharts' slider sat on the x axis' labels.
+    axes = {'xAxis': {}, 'yAxis': {}}
+    plain = _fit_bands(axes)['grid']['bottom']
+    for zoom in ({}, [{'type': 'inside'}, {'type': 'slider'}]):
+        assert _fit_bands(axes | {'dataZoom': zoom})['grid']['bottom'] == plain + 40
+    for zoom in ({'type': 'inside'}, {'orient': 'vertical'}, {'bottom': 0}, {'show': False}):
+        assert _fit_bands(axes | {'dataZoom': zoom})['grid']['bottom'] == plain
+    below = _fit_bands(axes | {'legend': {}, 'dataZoom': [{'type': 'inside'}, {}]})  # light's legend is below
+    assert below['dataZoom'] == [{'type': 'inside'}, {'bottom': LOOKS['light'].legend + 12}]
 
 
 def test_size_numbers_are_pixels_and_attributes_escaped():

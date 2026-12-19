@@ -709,8 +709,8 @@ def _fit_bands(options: dict, look: Look = LOOKS['light']) -> dict:
     """*options* with the bands around the plot fitted to what the chart shows, in *look*'s sizes: the theme
     holds a one-line title's and a legend's, so a missing title or legend gives its band back and a
     subtitle takes one. A legend above the plot moves with the title; a single grid's top and bottom
-    follow. A position the options give stays, and several grids are left alone. ECharts shows a title or
-    legend that is given unless it says show: False."""
+    follow, and a zoom slider across the bottom gets its own band. A position the options give stays, and
+    several grids are left alone. ECharts shows a title or legend that is given unless it says show: False."""
     titles, legend, key = options.get('title'), options.get('legend'), _shown(options.get('visualMap'))
     subtitle = any(isinstance(t, dict) and t.get('show', True) and t.get('subtext')
                    for t in (titles if isinstance(titles, list) else [titles]))
@@ -724,8 +724,26 @@ def _fit_bands(options: dict, look: Look = LOOKS['light']) -> dict:
         return options
     if key and not look.above:
         fitted['bottom'] = 80
+    if _slider(zoom := options.get('dataZoom')):
+        fitted['bottom'] += _SLIDER
+        if _shown(legend) and not look.above:  # the legend keeps the bottom edge; the slider goes above it
+            fitted['bottom'] += _GAP
+            lift = lambda z: z | {'bottom': look.legend + _GAP} if _slider(z) else z  # noqa: E731
+            options = {**options, 'dataZoom': [lift(z) for z in zoom] if isinstance(zoom, list) else lift(zoom)}
     bands = {k: fitted[k] for k in ('top', 'bottom') if fitted[k] != full[k] and k not in grid}
     return {**options, 'grid': grid | bands} if bands else options
+
+
+_SLIDER = 40  # ECharts' zoom slider, 30 px tall, and the gap above it
+_GAP = 12  # between a slider and a legend below it
+
+
+def _slider(zoom: Any) -> bool:
+    """Whether *zoom* (dataZoom: a dict, a list of them, or None) shows a slider across the bottom, where it
+    would cover the x axis' labels. ECharts' default type is the slider."""
+    return any(isinstance(z, dict) and z.get('type', 'slider') == 'slider' and z.get('show', True)
+               and z.get('orient') != 'vertical' and not {'top', 'bottom'} & z.keys()
+               for z in (zoom if isinstance(zoom, list) else [zoom]))
 
 
 def _shown(component: Any) -> bool:
