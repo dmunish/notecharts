@@ -50,7 +50,7 @@ class ChartWidget(anywidget.AnyWidget):
     notebook reopened without running it, or exported to HTML, shows no
     chart there.
 
-    Guide: https://dmunish.github.io/notecharts/docs/#extras
+    Guide: https://dmunish.github.io/notecharts/docs/
 
     Attributes:
         chart: The Chart shown now.
