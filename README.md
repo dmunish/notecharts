@@ -70,45 +70,9 @@ line(power, x="year", y="net_generation", group="source", theme="editorial")
 
 `set_defaults(theme="dark")` sets it for every chart in the notebook. `palette=` changes the colours, by name from 185 palettes or as a list of your own.
 
-## <img src="https://api.iconify.design/lucide/sliders-horizontal.svg?color=%23ef6b39" width="20" height="20">&nbsp; Change anything
-
-notecharts draws with [Apache ECharts](https://echarts.apache.org), and a chart is a dict of ECharts options. `to_python()` prints that dict, so you can see what the template made:
-
-```python
-chart = bar(temperature, x="year", y="temp")
-chart.to_python()
-```
-
-To change part of it, pass `options=` with the keys you want, and they are merged into the chart's own. Here, the axis gets a unit and the bars are coloured by whether they are above or below zero:
-
-```python
-bar(temperature, x="year", y="temp", options={
-    "yAxis": {"name": "°C"},
-    "visualMap": {"show": False, "dimension": "temp",
-                  "pieces": [{"lt": 0, "color": "#5b8ff9"}, {"gte": 0, "color": "#e4572e"}]},
-})
-```
-
 <p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/temperature-split.svg?raw=true" alt="The temperature bars, blue below zero and red above" width="100%" />
+  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/seattle.svg?raw=true" alt="An area chart of Seattle's daily high temperature through 2015, red fading to transparent" width="100%" />
 </p>
-
-Option names come from the [ECharts option reference](https://echarts.apache.org/en/option.html), which lists everything you can set. Your editor completes them, and notecharts warns about misspelt ones.
-
-For a chart no template draws, such as a gauge, a sankey or a map, write the options yourself with `Chart`. DataFrames, arrays and dates can go wherever ECharts expects data.
-
-```python
-from notecharts import Chart
-
-Chart({
-    "series": [{
-        "type": "gauge",
-        "progress": {"show": True},
-        "detail": {"formatter": "{value}%"},
-        "data": [{"value": 72, "name": "Uptime"}],
-    }],
-})
-```
 
 If you already know ECharts, options from its docs work as written, and `from_js()` converts a JavaScript example into Python.
 
