@@ -170,7 +170,7 @@ class Chart:
     Change a chart by setting its attributes, such as chart.width = 600, or
     by editing chart.options in place. with_options() makes a changed copy.
 
-    Guide: https://dmunish.github.io/notecharts/docs/echarts-options
+    Guide: https://dmunish.github.io/notecharts/docs/options
 
     Args:
         options: The ECharts options. They are copied, never modified, and
@@ -289,7 +289,7 @@ class Chart:
         The chart itself stays as it is. bar(df, options=o) and
         bar(df).with_options(o) draw the same chart.
 
-        Guide: https://dmunish.github.io/notecharts/docs/echarts-options
+        Guide: https://dmunish.github.io/notecharts/docs/options
 
         Args:
             options: ECharts options merged over the chart's own. Dicts merge key

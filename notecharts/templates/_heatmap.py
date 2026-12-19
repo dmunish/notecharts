@@ -34,7 +34,7 @@ def heatmap(
     name three columns with x, y and value. Up to 200 cells show their
     value, rounded to two decimals.
 
-    Guide: https://dmunish.github.io/notecharts/docs/templates
+    Guide: https://dmunish.github.io/notecharts/docs/choose-a-chart
 
     Args:
         data: What to draw:

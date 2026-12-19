@@ -1,50 +1,113 @@
 ---
 title: Get your data in shape
-description: pandas, polars, numpy and plain Python, in templates and in options.
+description: Name the columns a template draws, turn wide data long, aggregate before you draw, and pass pandas, polars, numpy or plain lists.
 ---
 
-## In templates
+Every template takes data the same way, so this page applies to [`bar()`](/docs/reference/bar), [`line()`](/docs/reference/line), [`scatter()`](/docs/reference/scatter) and the rest. Each chart page's "Before you start" links here.
 
-Every template accepts data the same way:
+## Choose long or wide data
 
-- `data` is a pandas or polars DataFrame, or a dict of equal-length columns. The other data arguments name its columns.
-- A Series, array or list on its own is the values to draw.
-- Without `data`, the other arguments are the values themselves.
-- What a chart draws against defaults to the pandas index, else 0, 1, 2, ….
+| | Looks like | Draw it with |
+|---|---|---|
+| Long, usually | one row per observation, a column that names the group: `date`, `measure`, `temp` | `y="temp", group="measure"` |
+| Wide | one column per group: `date`, `temp_max`, `temp_min` | `y=["temp_max", "temp_min"]`, or a dict to name each line |
 
-```python run
-import pandas as pd
-from notecharts import bar
+Usually keep data long: [`group=`, `stack=` and `facet=`](/docs/groups) work on long data, and a new group is a new row rather than a new column.
 
-counts = pd.Series(["cat", "dog", "cat", "bird", "cat", "dog"]).value_counts()
-bar(counts, title="Pets")
-```
+<Steps>
 
-## polars
+<Step>
 
-```python run
-import polars as pl
-from notecharts import scatter
+### Name the columns to draw
 
-cars = pl.DataFrame({
-    "weight": [2.6, 3.2, 3.4, 2.2, 3.9, 4.4, 2.9],
-    "mpg": [33, 26, 24, 36, 19, 15, 29],
-    "origin": ["Japan", "Europe", "USA", "Japan", "USA", "USA", "Europe"],
-})
-scatter(cars, x="weight", y="mpg", group="origin")
-```
+Pass the DataFrame first, then the names of its columns. `x` goes along the bottom and `y` up the side:
 
-## Missing values
+<Example id="data-columns" />
 
-`NaN`, `NaT` and `pd.NA` become `null`, which ECharts draws as a gap rather than a zero.
+Column names are case-sensitive. A name that isn't there raises an error that lists the columns there are.
 
-```python run
-from notecharts import line
-import numpy as np
+</Step>
 
-line(x=list(range(8)), y=[3, 4, np.nan, 6, 5, np.nan, 7, 8])
-```
+<Step>
 
-## Large data
+### Pass the values themselves
 
-Tables are packed column by column and compressed before they reach the browser: 100,000 timestamps take 170 KB rather than 4.6 MB of JSON. Nothing is sampled or rounded; the chart gets the exact values.
+Leave out the DataFrame and pass lists, arrays or Series instead, for a quick look at a few numbers:
+
+<Example id="data-values" />
+
+</Step>
+
+<Step>
+
+### Draw several columns
+
+Give `y` a list of columns to draw one series each, or a dict to name each one in the legend and the tooltip:
+
+<Example id="data-several" />
+
+A dict's values can also be Series, such as `{"Range": monthly.temp_max - monthly.temp_min}`, to draw a value you computed.
+
+</Step>
+
+<Step>
+
+### Let the index be the x-axis
+
+Leave out `x` and the chart draws against the pandas index, so a Series from `value_counts()` or a `groupby` draws as it is:
+
+<Example id="data-index" />
+
+Without an index, as with a list, `x` is 0, 1, 2 and so on.
+
+</Step>
+
+<Step>
+
+### Turn wide data long
+
+`melt` turns one column per group into a column of names and a column of values. Pass the columns to keep as they are in `id_vars`:
+
+<Example id="data-melt" />
+
+Open Data under the chart to see the long table: two rows per month, one per measure.
+
+</Step>
+
+<Step>
+
+### Aggregate before you draw
+
+Templates draw the rows they are given and never sum or average them. A category that repeats raises an error that shows the `groupby` to write, rather than drawing bars on top of each other. Sum each year's sources into one row:
+
+<Example id="data-aggregate" />
+
+Use `mean()` for an average, `size()` to count rows, or `resample()` on dates, as in the [Quickstart](/docs/quickstart).
+
+</Step>
+
+</Steps>
+
+## Check your data
+
+- **The chart has one point per category, at the value you expect.** Hover to read a value, and compare it with `df.head()`.
+- **An error says a category appears more than once.** Aggregate, as in the last step, or pass `group=` to draw a series per group.
+- **Dates show as a label per row, too dense to read.** The column holds text, so it gets a category axis. Read it with `parse_dates=["date"]`, or convert it with `pd.to_datetime`, to get a time axis.
+
+## Other kinds of data
+
+- **polars:** a polars DataFrame works the same way as a pandas one. It has no index, so pass `x`.
+- **numpy:** arrays go in as values, without a DataFrame, as in "Pass the values themselves".
+- **Missing values:** `NaN`, `NaT`, `None` and `pd.NA` become gaps in a line and missing bars, never zeros:
+
+  <Example id="data-missing" />
+
+- **Dates:** `date`, `datetime`, `Timestamp` and `datetime64` columns get a time axis. ECharts reads a time without a zone as the viewer's local time.
+- **Many rows:** tables are packed column by column and compressed before they reach the browser. 100,000 timestamps take 170 KB rather than 4.6 MB of JSON, and every value arrives exactly as it was.
+- **`df.plot`:** set `pd.options.plotting.backend = "notecharts"`, and `df.plot()`, `df.plot.bar()`, `df.hist()` and `df.boxplot()` return notecharts charts. pandas keywords that have no meaning here raise an error rather than being ignored.
+
+## Next
+
+- [Break a chart down by group](/docs/groups): side by side, stacked or in panels.
+- [Choose a chart](/docs/choose-a-chart): which template answers your question.
+- [Change any part of a chart](/docs/options): the options a template writes, and how to change them.

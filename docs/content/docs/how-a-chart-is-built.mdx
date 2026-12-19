@@ -1,30 +1,85 @@
 ---
 title: How a chart is built
-description: What happens between a Python dict and the chart on screen.
+description: What a chart's options are, what a template writes into them, which wins when a look, a template and your options disagree, and what happens each time a chart draws.
 ---
 
-A chart is ECharts options plus a few settings: the look, the size, the renderer and the pixel ratio. Nothing else is stored, so a chart is as easy to read and change as a dict.
+Every chart in notecharts, from a template or written by hand, is one dict of ECharts options and a few settings. Once you can read that dict, you can change any part of any chart, and every example in the ECharts docs is one you can run.
 
-## Drawing
+## A chart is options and settings
 
-1. `Chart(options)` copies the options into plain values: DataFrames become rows, arrays lists, dates ISO text, and `NaN`, `NaT` and `pd.NA` become `null`. Your own objects are never modified.
-2. `chart.options` and the settings stay editable. Each time the chart is drawn, the bands around the plot are fitted to what it shows: a title, a subtitle, a legend.
-3. The options, any maps and the look are compressed into one payload: tables go column by column, timestamps as deltas, then deflate.
-4. In the notebook, one small script loads ECharts and the fonts once per page, decodes the payload, and draws. It resizes the chart with its container and shows any error in its place.
+The **options** are a dict that says what to draw: the title, the axes, the legend, the tooltip and the series, in ECharts' own keys. The **settings** say how to show it: `theme`, `width`, `height`, `renderer` and `pixel_ratio`. Nothing else is stored, so `chart.options` is the whole chart.
 
-A simple chart's output is about 12 KB.
+Here is a chart written as options, with each part ECharts knows by name:
 
-## One rendering path
+<Example id="built-skeleton" />
 
-The notebook, the widget, the exports and this site draw with the same script. A PNG is the chart you saw, rendered by a headless browser with its clock stepped; a video is the same chart with time advanced frame by frame, so every run gives the same file.
+| Key | Draws |
+|---|---|
+| `title` | the title and subtitle above the plot |
+| `legend` | the list of series names; click one to hide it |
+| `tooltip` | the box that shows values on hover |
+| `xAxis`, `yAxis` | the axes, their type (`category`, `value`, `time`, `log`) and labels |
+| `series` | what is drawn: a list with one dict per series, each with a `type` (`bar`, `line`, `pie`, …) and its data |
+| `dataset` | a table the series can share, instead of data inside each series |
 
-## Options stay ECharts
+Each key has dozens of keys inside it, all described in the [ECharts option reference](https://echarts.apache.org/en/option.html). notecharts uses the same names and the same nesting, written as a Python dict.
 
-notecharts mirrors the ECharts option schema exactly: no renamed keys, no reshaped values. Any example from the [ECharts docs](https://echarts.apache.org/en/option.html) works as a dict. Python adds only what ECharts can't say:
+## A template writes options
+
+A template such as [`line()`](/docs/reference/line) turns a DataFrame into options and returns a chart, like any other. Print what it wrote with [`to_python()`](/docs/reference/chart-to-python):
+
+<Example id="options-print" />
+
+What a template writes is plain and short: the DataFrame as a `dataset`, a series per column with an `encode` that names its columns, and the axis types the data calls for. So a template is a fast start, never a dead end. Anything it doesn't do is a key you add.
+
+## Which wins
+
+Three things set the options a chart draws with, from weakest to strongest:
+
+1. **The look** (`theme=`) sets defaults for every chart: fonts, colours, grid lines, spacing.
+2. **The template** sets what this chart needs: the dataset, the series, the axis types.
+3. **Your `options=`** are merged last, key by key, over both.
+
+So `options={"yAxis": {"name": "°C"}}` adds an axis name and keeps everything else the template and the look set. A dict merges into a dict; any other value replaces what was there.
+
+## The same change, written four ways
+
+Each of these adds the same axis name. Usually use the first:
+
+```python
+line(monthly, x="date", y="temp_max", options={"yAxis": {"name": "°C"}})   # as you make it
+
+chart.options["yAxis"]["name"] = "°C"                                      # on the chart itself
+
+chart.with_options({"yAxis": {"name": "°C"}})                              # on a copy
+
+Chart({**chart.options, "yAxis": {**chart.options["yAxis"], "name": "°C"}})   # a new chart from its options
+```
+
+[Change any part of a chart](/docs/options) walks through each, and how to find the key you need.
+
+## What happens each time a chart draws
+
+1. `Chart(options)` copies the options into plain values: a DataFrame becomes rows, an array a list, a date ISO text, and `NaN`, `NaT` and `pd.NA` become `null`. Your own objects are never changed.
+2. The chart stays editable. Each time it draws, the space around the plot is fitted to what it shows, so a title, subtitle and legend never overlap the plot or each other. A `grid.top` or `grid.bottom` you set yourself is kept.
+3. The options, any maps and the look are compressed into one payload: tables column by column, timestamps as differences, then deflate. A simple chart's notebook output is about 12 KB.
+4. In the notebook, one small script loads ECharts and the fonts once per page, decodes the payload and draws. The chart resizes with its cell and shows any error in its place.
+
+The notebook, the widget, image and video exports and this site all draw with that same script, so a PNG is the chart you saw.
+
+## Why options stay ECharts' own
+
+notecharts never renames a key or reshapes a value, so you can look up any key in the ECharts docs and any gallery example runs as a dict. Python adds only what ECharts can't say:
 
 - values recognised by their type: DataFrames, arrays, dates and GeoJSON;
-- `theme=` for the look, and maps given as GeoJSON wherever ECharts expects a map's name, so there is no `registerMap`;
+- `theme=` for the look, and a map given as GeoJSON wherever ECharts expects a map's name;
 - helpers that return plain values, such as [`palette()`](/docs/reference/palette) and [`gradient()`](/docs/reference/gradient);
-- [`JS()`](/docs/reference/js) for a JavaScript function, such as a formatter.
+- [`JS()`](/docs/reference/js) for a JavaScript function, such as a label formatter.
 
-A key that is close to one of ECharts' own, such as `itemstyle` for `itemStyle`, raises an `OptionWarning`. Unknown keys pass quietly, since they may be newer than notecharts.
+A key close to one of ECharts' own, such as `itemstyle` for `itemStyle`, warns with the right spelling. Other unknown keys pass quietly, since they may be newer than notecharts.
+
+## Next
+
+- [Change any part of a chart](/docs/options): find a key and change it.
+- [Get your data in shape](/docs/data): what a template expects of a DataFrame.
+- [ECharts options](/docs/echarts-options): turn an example from the ECharts gallery into Python.
