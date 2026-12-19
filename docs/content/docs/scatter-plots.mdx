@@ -1,0 +1,89 @@
+---
+title: Scatter plots
+description: Show how two measures relate, colour the points by group, give each group a panel and add a trend line.
+---
+
+Show how a penguin's flipper length relates to its body mass, for each of three species:
+
+<Example id="scatter-finished" />
+
+## Choose how to show a third column
+
+| | Shows best | Costs |
+|---|---|---|
+| Colour, `group=`, usually | whether the groups sit in different places on the same axes | more than about six colours are hard to tell apart |
+| Panels, `facet=` | each group's own pattern, when the points overlap too much to read | the reader compares across panels rather than within one |
+
+## Before you start
+
+You need one row per point, with a column for each axis. Here each row is one penguin:
+
+<Example id="scatter-load" />
+
+Rows with a missing value in either column are left out of the chart.
+
+<Steps>
+
+<Step>
+
+### Draw the points
+
+Call [`scatter()`](/docs/reference/scatter) with the DataFrame and the two columns to plot as `x` and `y`:
+
+<Example id="scatter-draw" />
+
+Both axes fit the data rather than starting at zero, so the points fill the plot. Hover over a point to read its values.
+
+</Step>
+
+<Step>
+
+### Colour the points by species
+
+Set `group=` to a column of categories. Each value gets its own colour and an entry in the legend:
+
+<Example id="scatter-group" />
+
+Click a species in the legend to hide its points.
+
+</Step>
+
+<Step>
+
+### Give each island a panel
+
+Set `facet=` to draw a panel per value of another column. The panels share their axes, so a point in the same place means the same in each:
+
+<Example id="scatter-facet" />
+
+Gentoo penguins live only on Biscoe, which the colours alone didn't show.
+
+</Step>
+
+</Steps>
+
+## Check your chart
+
+You should see two clusters: Gentoo penguins at the top right, averaging about 5,100 g, and Adelie and Chinstrap penguins overlapping lower down at about 3,700 g.
+
+- **The points form a few vertical lines.** One of the columns holds few distinct values, such as whole numbers in a narrow range. Points that share a value draw on top of each other; set `"symbolSize"` smaller or the series' `itemStyle.opacity` lower in `options=` to see where they pile up.
+- **The chart draws in 3D.** You passed a third column as `z`. 3D is for three measures; for a group, use `group=`.
+
+## Add a trend line
+
+Fit a line with numpy and append it to the chart's series as a line from one end of the data to the other. The chart's `options` is a plain dict, so a series added to it draws like any other:
+
+<Example id="scatter-trend" />
+
+The slope says each extra millimetre of flipper comes with about 50 g more body mass. See [Change any part of a chart](/docs/options) for more on editing a chart's options.
+
+## Reference
+
+- [`scatter()`](/docs/reference/scatter): every keyword, including `z` for 3D.
+- ECharts' [scatter series options](https://echarts.apache.org/en/option.html#series-scatter): `symbol`, `symbolSize` and `itemStyle`.
+
+## Next
+
+- [Break a chart down by group](/docs/groups): panels in a grid of two columns.
+- [Heatmaps](/docs/heatmaps): the correlation between every pair of measures at once.
+- [Choose colours](/docs/colours): set the species' colours with `palette=`.

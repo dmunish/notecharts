@@ -23,7 +23,7 @@ def pie(
 
         pie(df, names="answer", values="count")
 
-    Guide: https://dmunish.github.io/notecharts/docs/choose-a-chart
+    Guide: https://dmunish.github.io/notecharts/docs/pie-charts
 
     Args:
         data: The table to draw: a pandas or polars DataFrame, or a dict of

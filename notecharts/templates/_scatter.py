@@ -26,7 +26,7 @@ def scatter(
     are drawn in 3D by ECharts-GL, which loads by itself (640 KB): drag to
     rotate, scroll to zoom.
 
-    Guide: https://dmunish.github.io/notecharts/docs/choose-a-chart
+    Guide: https://dmunish.github.io/notecharts/docs/scatter-plots
 
     Args:
         data: The table to draw: a pandas or polars DataFrame, or a dict of

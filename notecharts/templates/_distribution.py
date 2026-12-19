@@ -30,7 +30,7 @@ def histogram(
     last bin includes both. Groups share the same bins, so their bars line
     up.
 
-    Guide: https://dmunish.github.io/notecharts/docs/choose-a-chart
+    Guide: https://dmunish.github.io/notecharts/docs/distributions
 
     Args:
         data: The table to draw: a pandas or polars DataFrame, or a dict of
@@ -217,7 +217,7 @@ def boxplot(
     furthest values within 1.5 times the box's height, and values beyond
     them are outliers. Quartiles interpolate linearly, as numpy's do.
 
-    Guide: https://dmunish.github.io/notecharts/docs/choose-a-chart
+    Guide: https://dmunish.github.io/notecharts/docs/distributions
 
     Args:
         data: The table to draw: a pandas or polars DataFrame, or a dict of
