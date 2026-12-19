@@ -44,13 +44,49 @@ code, pre, kbd { font-variant-ligatures: none; }
 .nc-example-output.nc-error, .nc-pg-console.nc-error { color: #c4402a; }
 .nc-example-bar {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   color: var(--nc-ink-2);
 }
+.nc-example-spacer { flex: 1; }
 .nc-example-bar a { color: inherit; }
-.nc-example-bar a:hover { color: var(--nc-ink); }
+.nc-example-bar a:hover, .nc-example-bar button:hover { color: var(--nc-ink); }
+.nc-example-bar button, .nc-example-looks button {
+  font: inherit;
+  color: var(--nc-ink-2);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--nc-radius);
+  padding: 0.125rem 0.5rem;
+  cursor: pointer;
+  transition: color 150ms, border-color 150ms;
+}
+.nc-example-bar button[aria-pressed="true"], .nc-example-looks button[aria-pressed="true"] {
+  color: var(--nc-ink);
+  border-color: var(--nc-rule);
+}
+.nc-example-panel, .nc-example-looks, .nc-example-table { border-top: 1px solid var(--nc-rule); }
+.nc-example-panel figure.shiki { margin: 0; border: 0; border-radius: 0; max-height: 24rem; overflow: auto; }
+.nc-example-looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-family: var(--nc-mono);
+  font-size: 0.875rem;
+  color: var(--nc-ink-2);
+}
+.nc-example-looks button { border-color: var(--nc-rule); }
+.nc-example-table { overflow-x: auto; font-size: 0.875rem; }
+.nc-example-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.nc-example-table th, .nc-example-table td { padding: 0.25rem 1rem; text-align: left; white-space: nowrap; }
+.nc-example-table th { font-weight: 600; color: var(--nc-ink); border-bottom: 1px solid var(--nc-rule); }
+.nc-example-table td { color: var(--nc-ink-2); }
+.nc-example-table p { margin: 0; padding: 0.5rem 1rem; color: var(--nc-ink-2); }
+.nc-example-code + .nc-example-table { border-top: 0; }
 
 /* ── Signature ── */
 .nc-signature {

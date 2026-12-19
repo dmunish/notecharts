@@ -59,7 +59,8 @@ docs/                the docs site (Fumapress on Astro); PLAN.md is its design
   content/docs/      guides as MDX; content/docs/reference/ is GENERATED from the docstrings
   components/        React components, engine-neutral (Example, Param, Cards, playground/)
   styles/            tokens.css (brand colours), components.css (our components, drawn like Fumadocs')
-  tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs examples), showcase.py, playground.py (bytecode and file list for the playground)
+  examples/          one example per file, <id>.py, each runnable alone; pages include them with <Example id="..." />
+  tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs ```python run blocks), examples.py (runs the example files), showcase.py, playground.py (bytecode and file list for the playground)
   adapters/fumapress/  the only engine-specific code: MDX component map, Sätteri plugin, colour mapping
   public/nc/charts.js  <nc-chart>: draws a pre-built payload with notecharts' own chart.js
 ```
@@ -531,6 +532,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Jobs, not features:** the first guides described the library: 56–321 words a page, "you" almost never, and new toy data in every block. Next to Supabase's and Stripe's docs, their pages walk a reader through a job to a result the reader can check. The house style for docstrings and this file had been carried over to the guides. The rules in §6 "The docs site" came from that comparison (`docs/REWRITE.md`).
 - **Reference from docstrings:** each page is the docstring, rendered verbatim to MDX by `docs/tooling/reference.py`, with `sync_docstrings`' parser. Text is plain by rule, so only calls, keywords, quoted values, literals and URLs are marked up. Docstring examples become ` ```python run ` blocks, one per shown result.
 - **Charts are built at build time:** `snippets.py` runs every block and stores `_bundle()`; the page draws it with the library's `chart.js`. No Python in the browser to read a page, and one rendering path. Looks with a dark twin store both, for the site's dark mode.
+- **One file per example:** a guide's `python run` blocks ran in one namespace per page, so each block's playground link packed every block before it, imports repeated and data defined twice. An example is now a file, `docs/examples/<id>.py`, that runs alone; a `# ---` line marks where a step's new lines start, and the page shows those with the rest a click away. The build keeps its chart, the dark twin, the data's first rows and `to_python()`; the chart in every look goes to `public/nc/looks/<id>.json`, fetched only when a reader opens Looks, because nine payloads per example would weigh down every page. `python run` blocks stay for the generated reference.
 - **`<nc-chart>` is a custom element** that waits while it has `data-wait`, which `Example` removes in an effect: drawing before React hydrated it gave React DOM it didn't render, and it threw the page away. Effects run only once hydrated; Astro's dropping `ssr` came too soon once pages had a last-modified date.
 - **Cards are not links:** a card's title is its link, stretched over the card in CSS, because a See also card's text holds links and links can't nest (the browser splits them, and hydration fails).
 - **Sätteri, not remark:** Fumapress compiles MDX with Sätteri, whose plugins are visitor objects. The lookup is engine-neutral (`tooling/examples.ts`); only the wrapper is Sätteri.

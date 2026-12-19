@@ -14,19 +14,7 @@ In this quickstart you draw one chart and take it from raw data to a file. You w
 
 This is the chart you will make:
 
-```python run
-import pandas as pd
-from notecharts import line
-
-url = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data/seattle-weather.csv"
-weather = pd.read_csv(url, parse_dates=["date"])
-monthly = (weather.resample("MS", on="date")[["temp_max", "temp_min"]]
-           .mean().round(1).reset_index())
-
-line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
-     title="Seattle, monthly mean temperature", theme="editorial",
-     options={"yAxis": {"name": "°C"}})
-```
+<Example id="quickstart-finished" />
 
 ## Before you start
 
@@ -46,13 +34,7 @@ Run each step in its own cell, in order. Every step builds on the one before.
 
 Read the CSV with pandas. Pass `parse_dates` so the `date` column holds dates rather than text: the chart then gets a time axis instead of 1,461 category labels.
 
-```python run
-import pandas as pd
-
-url = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data/seattle-weather.csv"
-weather = pd.read_csv(url, parse_dates=["date"])
-weather.head()
-```
+<Example id="quickstart-load" />
 
 Each row is one day from 2012 to 2015: rainfall in millimetres, the day's high and low in °C, wind, and a word for the weather.
 
@@ -64,11 +46,7 @@ Each row is one day from 2012 to 2015: rainfall in millimetres, the day's high a
 
 Call [`line()`](/docs/reference/line) with the DataFrame and the names of the columns to draw. `x` goes along the bottom and `y` up the side.
 
-```python run
-from notecharts import line
-
-line(weather, x="date", y="temp_max")
-```
+<Example id="quickstart-daily" />
 
 The chart is the cell's last expression, so the notebook shows it. Hover over the line to read a day's value. Scroll over the plot to zoom in on a few weeks.
 
@@ -80,12 +58,7 @@ The chart is the cell's last expression, so the notebook shows it. Hover over th
 
 1,461 days make a dense, jagged band. Average each month to see the yearly pattern. notecharts never averages for you: it draws the rows it is given, so summarise with pandas first.
 
-```python run
-monthly = (weather.resample("MS", on="date")[["temp_max", "temp_min"]]
-           .mean().round(1).reset_index())
-
-line(monthly, x="date", y="temp_max")
-```
+<Example id="quickstart-monthly" />
 
 `resample("MS", on="date")` groups the days by the month they start in. `round(1)` keeps one decimal, so the tooltip reads 7.1 rather than 7.05483870967742. `reset_index()` turns the months back into a `date` column for `x`.
 
@@ -97,10 +70,7 @@ line(monthly, x="date", y="temp_max")
 
 Give `y` a dict to draw one line per column and name each one. The names appear in the legend and the tooltip. Add a `title` to say what the chart shows.
 
-```python run
-line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
-     title="Seattle, monthly mean temperature")
-```
+<Example id="quickstart-highs-lows" />
 
 With two lines, a legend appears above the plot. The title, legend and plot are spaced so that none of them overlaps.
 
@@ -112,10 +82,7 @@ With two lines, a legend appears above the plot. The title, legend and plot are 
 
 Set `theme` to choose a [look](/docs/looks). `"editorial"` sets a serif headline in navy and brick on warm paper, for an article or a report. Your data and the rest of the call stay the same.
 
-```python run
-line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
-     title="Seattle, monthly mean temperature", theme="editorial")
-```
+<Example id="quickstart-look" />
 
 Try `"academic"` for a paper, `"ink"` for slides, or `"dark"` for a dark notebook.
 
@@ -127,20 +94,11 @@ Try `"academic"` for a paper, `"ink"` for slides, or `"dark"` for a dark noteboo
 
 A chart is plain [ECharts options](/docs/echarts-options). Keep the chart in a variable and print its options with [`to_python()`](/docs/reference/chart-to-python) to see what `line()` wrote.
 
-```python run
-chart = line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
-             title="Seattle, monthly mean temperature", theme="editorial")
-chart.to_python()
-```
+<Example id="quickstart-options" />
 
 To change anything the keywords don't cover, pass ECharts options as `options`. They are merged over the ones `line()` built. Here, `yAxis.name` labels the axis with its unit:
 
-```python run
-chart = line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
-             title="Seattle, monthly mean temperature", theme="editorial",
-             options={"yAxis": {"name": "°C"}})
-chart
-```
+<Example id="quickstart-axis-name" />
 
 Every key in the [ECharts option docs](https://echarts.apache.org/en/option.html) works the same way, written as a Python dict.
 

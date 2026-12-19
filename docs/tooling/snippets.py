@@ -108,6 +108,25 @@ def run_page(path: Path) -> dict:
     return results
 
 
+@contextlib.contextmanager
+def quiet_exports():
+    """Run examples in a scratch folder, with exports that write placeholders.
+
+    The site shows charts; test_export.py checks real files.
+    """
+    image, encode = chart_module.render_image, chart_module.encode
+    chart_module.render_image = lambda page: b''
+    chart_module.encode = lambda format, fps, frames: b''
+    cwd = os.getcwd()
+    with tempfile.TemporaryDirectory() as scratch:
+        os.chdir(scratch)
+        try:
+            yield
+        finally:
+            os.chdir(cwd)
+            chart_module.render_image, chart_module.encode = image, encode
+
+
 def write() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob('*.json'):
@@ -116,20 +135,12 @@ def write() -> int:
     # One rendering path: the site draws with the very script the notebook output carries.
     (DOCS / 'public' / 'nc' / 'chart.js').write_text(SCRIPT + '\n', encoding='utf-8')
     count = 0
-    # Exports render a placeholder: the site shows charts, and test_export.py checks real files.
-    chart_module.render_image = lambda page: b''
-    chart_module.encode = lambda format, fps, frames: b''
-    cwd = os.getcwd()
-    with tempfile.TemporaryDirectory() as scratch:
-        os.chdir(scratch)
-        try:
-            for path in sorted(CONTENT.rglob('*.mdx')):
-                results = run_page(path)
-                name = path.relative_to(CONTENT).with_suffix('').as_posix().replace('/', '__')
-                (OUT / f'{name}.json').write_text(json.dumps(results), encoding='utf-8')
-                count += len(results)
-        finally:
-            os.chdir(cwd)
+    with quiet_exports():
+        for path in sorted(CONTENT.rglob('*.mdx')):
+            results = run_page(path)
+            name = path.relative_to(CONTENT).with_suffix('').as_posix().replace('/', '__')
+            (OUT / f'{name}.json').write_text(json.dumps(results), encoding='utf-8')
+            count += len(results)
     return count
 
 

@@ -97,3 +97,15 @@ def test_site_styles_stay_on_the_design_scale(path):
     for pattern, what in OFF_SCALE:
         found = re.search(pattern, text)
         assert not found, f'{path.name}: {what} ({found and found.group()})'
+
+
+def test_an_example_file_shows_the_lines_after_its_marker_and_runs_whole(tmp_path):
+    import examples
+    path = tmp_path / 'demo.py'
+    path.write_text('# title: Demo\n# data: none\nimport pandas as pd\n# ---\npd.DataFrame({"a": [1]})\n',
+                    encoding='utf-8')
+    parsed = examples.parse(path)
+    assert parsed['title'] == 'Demo' and parsed['partial']
+    assert parsed['shown'] == 'pd.DataFrame({"a": [1]})'
+    assert parsed['code'] == 'import pandas as pd\npd.DataFrame({"a": [1]})\n'
+
