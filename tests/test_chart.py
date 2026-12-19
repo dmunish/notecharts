@@ -426,6 +426,14 @@ def test_every_look_saves_toolbox_images_at_twice_the_pixels(look):
     assert THEMES[look]['toolbox']['feature']['saveAsImage'] == {'pixelRatio': 2}
 
 
+@pytest.mark.parametrize('look', [name for name in THEMES if name not in ('echarts', 'echarts-dark')])
+def test_every_look_draws_a_calendar_on_its_own_surface_and_font(look):
+    # ECharts' calendar has white days, a #ccc frame and a sans-serif year whatever the theme's textStyle says.
+    calendar, theme = THEMES[look]['calendar'], THEMES[look]
+    assert calendar['itemStyle']['color'] == theme['backgroundColor']
+    assert calendar['yearLabel']['fontFamily'] == theme['textStyle']['fontFamily']
+
+
 def test_with_options_copies_the_chart_and_keeps_its_settings():
     chart = Chart({'series': [{'type': 'bar', 'data': [1, 2]}]}, width=600, height=300, theme='ink',
                   renderer='svg', pixel_ratio=3)
