@@ -3,6 +3,20 @@
 
 code, pre, kbd { font-variant-ligatures: none; }
 
+/* Scrollbars: a thin, muted thumb over no track, and no arrow buttons. Chromium on Windows keeps its buttons under
+   scrollbar-color and then ignores ::-webkit-scrollbar, so the standard properties are only for browsers without it. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--nc-scroll) padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--nc-ink-3); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--nc-scroll) transparent; }
+}
+
 /* ── Example: the code, then the live chart or output, then a caption ── */
 .nc-example {
   margin: 1.5rem 0;
