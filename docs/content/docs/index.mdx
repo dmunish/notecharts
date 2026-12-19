@@ -1,70 +1,63 @@
 ---
-title: Introduction
-description: Apache ECharts in Jupyter, VS Code and Colab, written the way the ECharts docs write it.
+title: Install
+description: One package, with extras for the live widget and for videos.
 ---
 
-notecharts draws [Apache ECharts](https://echarts.apache.org) charts in notebooks. Turn a DataFrame into a finished chart in one line, or write any ECharts option as a Python dict, and notecharts handles the data, the fonts, the looks and the exports.
+notecharts needs Python 3.10 or later.
 
-```python run
-import pandas as pd
-from notecharts import bar
+<Tabs items={["pip", "uv", "conda"]} groupId="pkg" persist>
 
-sales = pd.DataFrame({
-    "month": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-    "online": [42, 48, 55, 61, 70, 82],
-    "in store": [58, 54, 57, 52, 50, 49],
-})
-bar(sales, x="month", y=["online", "in store"], stack=True, theme="editorial")
+<Tab value="pip">
+
+```bash
+pip install notecharts
 ```
 
-## Two ways to make a chart
+</Tab>
 
-<Cards>
+<Tab value="uv">
 
-<Card title="Templates" href="/docs/templates">
+```bash
+uv add notecharts
+```
 
-`bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar` draw a DataFrame in one call, with `group=`, `stack=` and `facet=`.
+</Tab>
 
-</Card>
+<Tab value="conda">
 
-<Card title="ECharts options" href="/docs/echarts-options">
+```bash
+pip install notecharts   # inside the conda environment
+```
 
-`Chart(options)` takes any option from the ECharts docs or gallery as a dict. DataFrames, arrays and dates go straight in.
+</Tab>
 
-</Card>
+</Tabs>
 
-</Cards>
+## Extras
 
-Both give a `Chart`. It shows itself as a cell's last expression, and its options stay plain ECharts: edit them in place, or print them as code with `to_python()`.
+| Extra | Adds | For |
+|---|---|---|
+| `notecharts[widget]` | anywidget | [`chart.widget()`](/docs/reference/chart-widget): a live chart that Python redraws and reads clicks from |
+| `notecharts[video]` | imageio-ffmpeg | GIF, MP4 and WebP when there is no ffmpeg on `PATH` |
+| `notecharts[all]` | both | |
 
-## What comes with it
+```bash
+pip install "notecharts[all]"
+```
 
-<Cards>
+## Where charts show
 
-<Card title="Nine looks" href="/docs/looks">
+Jupyter, JupyterLab, VS Code and Colab show a chart as a cell's last expression. Elsewhere, call `display(chart)`.
 
-Each with its own type, spacing, axes and colour; titles and legends fitted to every chart.
+Notebook charts load ECharts from jsDelivr and fonts from Google Fonts, so the first render needs internet. Set `NOTECHARTS_OFFLINE=1` to build them into every chart instead, about 2 MB each.
 
-</Card>
+## Exports need a browser
 
-<Card title="185 palettes" href="/docs/colour">
+Images and videos render in a headless Chromium-based browser that notecharts finds by itself: Chrome, Edge, Brave, Chromium or WebView2. Where there is none, as on Colab or a server, install one once:
 
-As colour lists or gradients, for any colour option.
+```python
+import notecharts
+notecharts.install_browser()
+```
 
-</Card>
-
-<Card title="Exports" href="/docs/exporting">
-
-PNG, JPEG, SVG with embedded fonts, GIF, MP4, WebP and offline HTML pages.
-
-</Card>
-
-<Card title="Reference" href="/docs/reference">
-
-Every function and class, from the docstrings you see in the notebook.
-
-</Card>
-
-</Cards>
-
-Every example on this site runs when the site is built, and **Open in playground** runs it again in your browser, with nothing to install.
+On Linux it prints the one `apt-get` command for any system libraries it is missing; [`install_browser(with_deps=True)`](/docs/reference/install-browser) runs it.

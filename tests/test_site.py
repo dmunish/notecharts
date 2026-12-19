@@ -52,7 +52,7 @@ def test_each_docstring_links_to_a_guide_that_exists(name):
 
 def test_guide_links_become_site_links():
     url = reference.SITE + '/docs/looks#adjusting-a-look'
-    assert reference.inline(f'Guide: {url}') == 'Guide: [Looks: Adjusting a look](/docs/looks#adjusting-a-look)'
+    assert reference.inline(f'Guide: {url}') == 'Guide: [Change the look: Adjusting a look](/docs/looks#adjusting-a-look)'
 
 
 def test_site_charts_fill_their_box_unless_they_set_a_height():

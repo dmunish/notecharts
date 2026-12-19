@@ -664,7 +664,7 @@ class Chart:
 
         Needs pip install "notecharts[widget]".
 
-        Guide: https://dmunish.github.io/notecharts/docs/installation#extras
+        Guide: https://dmunish.github.io/notecharts/docs/#extras
 
         Returns:
             ChartWidget: the live chart.
