@@ -94,7 +94,7 @@ class Image(bytes):
     Write it to a file with Path("chart.png").write_bytes(image), or use
     Chart.save() instead.
 
-    Guide: https://dmunish.github.io/notecharts/docs/exporting#images
+    Guide: https://dmunish.github.io/notecharts/docs/images
 
     Attributes:
         format: "png", "jpeg" or "svg".
@@ -123,7 +123,7 @@ class Video(Image):
     Write it to a file with Path("chart.mp4").write_bytes(video), or use
     Chart.save() instead.
 
-    Guide: https://dmunish.github.io/notecharts/docs/exporting#videos
+    Guide: https://dmunish.github.io/notecharts/docs/videos
 
     Attributes:
         format: "gif", "mp4" or "webp".
@@ -366,7 +366,7 @@ class Chart:
         static site. Use a whole page to serve or send the chart on its own;
         save("chart.html") writes one to a file.
 
-        Guide: https://dmunish.github.io/notecharts/docs/exporting#pages
+        Guide: https://dmunish.github.io/notecharts/docs/web-pages
 
         Args:
             page: What to return:
@@ -377,7 +377,7 @@ class Chart:
                 environment variable NOTECHARTS_OFFLINE=1 is set.
                 - False: loaded from jsDelivr and Google Fonts. The page needs
                   internet, and the HTML stays a few kilobytes plus the data.
-                - True: built into the HTML, which adds 1.5-2.5 MB, so it opens
+                - True: built into the HTML, which adds 1.5-3.5 MB, so it opens
                   without internet.
 
         Returns:
@@ -411,7 +411,7 @@ class Chart:
         An image is width x height times pixel_ratio, which is 2 unless set: a
         600 x 360 chart gives a 1200 x 720 PNG. Give width and height in pixels.
 
-        Guide: https://dmunish.github.io/notecharts/docs/exporting#images
+        Guide: https://dmunish.github.io/notecharts/docs/images
 
         Args:
             format: The image format:
@@ -465,7 +465,7 @@ class Chart:
         Encoding needs ffmpeg: one on PATH (Colab, conda and most Linux images
         have it), or pip install "notecharts[video]".
 
-        Guide: https://dmunish.github.io/notecharts/docs/exporting#videos
+        Guide: https://dmunish.github.io/notecharts/docs/videos
 
         Args:
             format: The video format:
@@ -516,10 +516,10 @@ class Chart:
             chart.save("sales.png")
 
         Images and videos are made as by to_image() and to_video(). A page is
-        to_html(page=True), with ECharts and the fonts built in (1.5-2.5 MB), so
+        to_html(page=True), with ECharts and the fonts built in (1.5-3.5 MB), so
         it opens in any browser without internet.
 
-        Guide: https://dmunish.github.io/notecharts/docs/exporting
+        Guide: https://dmunish.github.io/notecharts/docs/images
 
         Args:
             path: The file to write.
@@ -610,7 +610,7 @@ class Chart:
         load and what size the chart's element needs. Every row of data is
         written.
 
-        Guide: https://dmunish.github.io/notecharts/docs/echarts-options
+        Guide: https://dmunish.github.io/notecharts/docs/web-pages
 
         Returns:
             The JavaScript code, a string that shows as highlighted code as a
@@ -664,7 +664,7 @@ class Chart:
 
         Needs pip install "notecharts[widget]".
 
-        Guide: https://dmunish.github.io/notecharts/docs/
+        Guide: https://dmunish.github.io/notecharts/docs/clicks
 
         Returns:
             ChartWidget: the live chart.

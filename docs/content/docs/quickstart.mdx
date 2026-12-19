@@ -130,7 +130,7 @@ You should now have:
 If something went wrong:
 
 - **The cell shows `<notecharts.Chart …>` or nothing.** Make the chart the cell's last line. Outside Jupyter, JupyterLab, VS Code and Colab, call `display(chart)`.
-- **The chart's box stays empty.** The first draw needs internet to load ECharts. Offline, set the environment variable `NOTECHARTS_OFFLINE=1` to build ECharts into every chart instead (about 2 MB each).
+- **The chart's box stays empty.** The first draw needs internet to load ECharts. Offline, set the environment variable `NOTECHARTS_OFFLINE=1` to build ECharts into every chart instead (1.5–3.5 MB each).
 - **The line zigzags up and down within a month.** The data has several rows per date, and `line()` draws every one of them. Summarise first, as in step 3.
 - **`save()` raises that no browser was found.** Images are drawn by a Chromium-based browser. On Colab or a server, run `notecharts.install_browser()` once and save again.
 
@@ -150,9 +150,9 @@ All nine looks side by side, and how to set your own font and colours.
 
 </Card>
 
-<Card title="Exporting" href="/docs/exporting">
+<Card title="Save as an image" href="/docs/images">
 
-SVG, GIF and MP4 videos of the animation, and pages for a website.
+Sizes for slides, reports and print, and SVG for papers.
 
 </Card>
 

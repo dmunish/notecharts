@@ -1,0 +1,116 @@
+---
+title: Put it in a web page
+description: Save a chart as a page that opens offline, or place it in a page of your own, where readers can still hover and zoom.
+---
+
+Need a picture rather than a live chart? See [Save as an image](/docs/images).
+
+Put Seattle's monthly rain in a web page, filling the page's width:
+
+<Example id="web-pages-finished" />
+
+```python
+chart.save("rain.html")
+```
+
+## Choose how the page gets the chart
+
+| | Use it for | Costs |
+|---|---|---|
+| A page of its own, `save("rain.html")`, usually | sending a chart by email or chat, or opening it on a machine without internet | 1.5–3.5 MB a page: ECharts and the fonts are inside it |
+| A fragment in your page, `to_html()` | a Flask, Django or FastAPI app, a dashboard or a static site you build | the reader's browser needs internet to load ECharts, once per page |
+| JavaScript, `to_js()` | a front-end team or a web app that already uses ECharts | notecharts is no longer involved: the team keeps the code |
+
+## Before you start
+
+You need a chart. For a page that resizes, set its width to `"100%"`, as above: the chart then fills its container and redraws when the container's width changes. Its height stays at what you set, 400 pixels here.
+
+<Steps>
+
+<Step>
+
+### Save a page that opens offline
+
+Call [`save()`](/docs/reference/chart-save) with an `.html` file name:
+
+```python
+chart.save("rain.html")
+```
+
+Open the file in any browser. ECharts and the chart's fonts are built into it, so it works without internet and keeps working when the CDN changes. Hover, the tooltip, the legend and zoom work as in the notebook.
+
+</Step>
+
+<Step>
+
+### Put the chart in a page of your own
+
+[`to_html()`](/docs/reference/chart-to-html) returns a fragment: a `<div>` and the `<script>` that draws into it. Place it in your page's HTML where the chart should go. In Flask:
+
+```python
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def rain():
+    return f"""<!doctype html>
+<html><body>
+  <h1>Seattle rain</h1>
+  {chart.to_html()}
+</body></html>"""
+```
+
+The fragment loads ECharts from jsDelivr and its fonts from Google Fonts. A page with several charts loads them once. In a Jinja template, pass the fragment through the `safe` filter, `{{ fragment | safe }}`, or it shows as text.
+
+</Step>
+
+<Step>
+
+### Make a small page for a website
+
+A page of its own is large because ECharts and the fonts are inside it. On a website, where readers have internet, load them from the CDN instead:
+
+```python
+page = chart.to_html(page=True, inline=False)
+```
+
+This chart's page goes from 3.3 MB to 12 KB. The data is the rest of it, compressed.
+
+</Step>
+
+</Steps>
+
+## Check your page
+
+Open the page. You should see the chart filling the page's width, 400 pixels high, with a tooltip when you hover over a bar.
+
+- **The box is empty, or shows an error.** Open the browser's console. A blocked request to `cdn.jsdelivr.net` means the page needs internet or a policy allowing it: use an offline page, as in step 1. A JavaScript error is the chart's own: fix the options it names.
+- **The chart is a thin strip, or doesn't appear.** A chart set to `"100%"` takes its container's width; a container with no width of its own, such as a flex item that shrinks to its content, gives it none. Give the container a width, or the chart a width in pixels.
+- **The page shows the HTML as text.** Your template escaped it. Mark the fragment as safe HTML, as in step 2.
+
+## Pages with a Content Security Policy
+
+A chart reads its data with `JSON.parse` and runs no code built from text, so it works under a policy that forbids `eval`, as long as the page allows its own `<script>` and, for a fragment, `cdn.jsdelivr.net` and Google Fonts. A chart with [`JS()`](/docs/reference/js) functions in its options, such as a formatter, needs `'unsafe-eval'`: leave them out, or use ECharts' string templates such as `"{value} mm"`.
+
+## Hand the chart to a front-end team
+
+[`to_js()`](/docs/reference/chart-to-js) prints the chart as JavaScript for ECharts itself, with the look registered and every row of data written:
+
+```python
+chart.to_js()
+```
+
+Its first lines say which ECharts version it was made with, the element's size and the fonts the page must load.
+
+## Reference
+
+- [`save()`](/docs/reference/chart-save) and [`to_html()`](/docs/reference/chart-to-html): `page` and `inline`.
+- [`to_js()`](/docs/reference/chart-to-js): the JavaScript it writes.
+- [`Chart`](/docs/reference/chart): `width` and `height`, in pixels or CSS sizes.
+
+## Next
+
+- [React to clicks](/docs/clicks): read clicks back in Python, in a notebook.
+- [Save as an image](/docs/images): a PNG or SVG for documents.
+- [Change the look](/docs/looks): match the chart to your site.

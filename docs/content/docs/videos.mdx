@@ -1,0 +1,130 @@
+---
+title: Make a GIF or video
+description: Record a chart's animation as a GIF, MP4 or WebP, at the speed and length you choose.
+---
+
+Want a still image? See [Save as an image](/docs/images).
+
+Record 140 years of global temperature drawing itself, from left to right:
+
+<Example id="videos-finished" />
+
+```python
+chart.save("temperature.gif")
+```
+
+## Choose a format
+
+| | Use it for | Costs |
+|---|---|---|
+| GIF, usually | READMEs, chat and email: it plays wherever images show | 256 colours a frame, so gradients band; the largest file once the chart is busy |
+| MP4 | slides, social posts and web pages; the smallest for busy, colourful motion | it doesn't play inside an `<img>` tag or a Markdown image |
+| WebP | GitHub and web pages, lossless and smaller than a GIF | some apps, such as older Office, don't play it |
+
+## Before you start
+
+You need:
+
+- a chart whose motion you want: ECharts animates every chart's entry, and a [timeline](https://echarts.apache.org/en/option.html#timeline) through its periods;
+- a Chromium-based browser, as for images: see [Save as an image](/docs/images#check-for-a-browser);
+- ffmpeg, to encode the frames. Colab, conda and most Linux images have one on `PATH`. Elsewhere, install the `video` extra:
+
+```bash
+pip install "notecharts[video]"
+```
+
+<Steps>
+
+<Step>
+
+### Save the animation as a GIF
+
+Call [`save()`](/docs/reference/chart-save) with a `.gif` file name:
+
+```python
+chart.save("temperature.gif")
+```
+
+It records until nothing moves, then holds the finished chart for one more second, so it can be read before the GIF starts again. A recording comes out the same on every run and every machine; a slow machine only takes longer to make it.
+
+</Step>
+
+<Step>
+
+### Set the speed of the motion
+
+The motion comes from the chart's options, as in ECharts. The chart above sets two of them:
+
+```python
+options={"animationDuration": 4000, "animationEasing": "linear"}
+```
+
+`animationDuration` is in milliseconds; ECharts' default is 1000. `"linear"` draws the line at an even pace, where the default slows down at the end. For a timeline, its `playInterval` sets how long each period shows. Every animation key is in ECharts' [option docs](https://echarts.apache.org/en/option.html#animation).
+
+</Step>
+
+<Step>
+
+### Choose the frame rate and size
+
+`fps` sets frames per second, 25 by default:
+
+```python
+chart.save("temperature.gif", fps=15)
+```
+
+Fewer frames make a smaller GIF, and more take longer to record. A video has the chart's width and height in pixels: its pixel ratio is 1, because recording time grows with the pixels. Set `pixel_ratio=2` for a sharp video on a slide, at about twice the recording time.
+
+</Step>
+
+<Step>
+
+### Save an MP4 for slides
+
+Change the suffix:
+
+```python
+chart.save("temperature.mp4")
+```
+
+The same recording is encoded as MP4, which slide software and video players play. For this line all three formats come to about 30 KB; a chart with many colours and moving parts makes a far smaller MP4 than GIF.
+
+</Step>
+
+</Steps>
+
+## Check your video
+
+Open the file. You should see the line draw from 1880 to the present over four seconds, then stay for one second.
+
+- **It raises that no ffmpeg was found.** Install the `video` extra, or ffmpeg itself, and save again.
+- **It raises that the chart was still animating after 60 seconds.** Something in the chart moves for ever, such as an `effectScatter`'s ripples or a 3D globe's `autoRotate`. Pass `duration=` in seconds, as below.
+- **The GIF shows bands where the chart has a gradient.** A GIF has 256 colours a frame. Save an MP4 or WebP instead.
+- **The video is blurry on a slide.** Set `pixel_ratio=2`, or make the chart the size it will be shown at.
+
+## Record endless motion
+
+A chart that never stops moving needs a length. Pass `duration` in seconds:
+
+```python
+chart.save("ripples.gif", duration=4)
+```
+
+## Get the video without a file
+
+[`to_video()`](/docs/reference/chart-to-video) returns the video's bytes. As a cell's last line it plays in the notebook, looping:
+
+```python
+chart.to_video("mp4")
+```
+
+## Reference
+
+- [`save()`](/docs/reference/chart-save) and [`to_video()`](/docs/reference/chart-to-video): formats, `fps`, `duration` and the errors they raise.
+- ECharts' [animation options](https://echarts.apache.org/en/option.html#animation) and [timeline](https://echarts.apache.org/en/option.html#timeline).
+
+## Next
+
+- [Save as an image](/docs/images): a still PNG or SVG.
+- [Put it in a web page](/docs/web-pages): a chart that animates in the reader's browser.
+- [Line charts](/docs/line-charts): draw the series to record.

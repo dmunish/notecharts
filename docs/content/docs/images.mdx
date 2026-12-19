@@ -1,0 +1,138 @@
+---
+title: Save as an image
+description: Save a chart as a PNG, SVG or JPEG at the size your report, slide or print needs.
+---
+
+Want the chart's animation instead? See [Make a GIF or video](/docs/videos).
+
+Save Seattle's monthly highs and lows as a PNG for a report:
+
+<Example id="images-finished" />
+
+```python
+chart.save("seattle.png")
+```
+
+## Choose a format
+
+| | Use it for | Costs |
+|---|---|---|
+| PNG, usually | notebooks, documents, slides and the web | a fixed number of pixels: it blurs when enlarged past them |
+| SVG | papers, print and anything that zooms | some apps, such as older Office and email clients, don't show it |
+| JPEG | an upload that refuses PNG | text and thin lines get fuzzy edges |
+
+## Before you start
+
+You need a chart, and a Chromium-based browser on the same machine: Chrome, Edge, Brave or Chromium. notecharts finds one by itself and draws the chart in it without a window. On Colab, in Docker or on a server there is usually none: install one in step 1.
+
+The first image also needs internet once, to cache ECharts and the chart's fonts. Later images take under a second, offline too.
+
+<Steps>
+
+<Step>
+
+### Check for a browser
+
+Save any chart. If it raises that no browser could start, run [`install_browser()`](/docs/reference/install-browser) once:
+
+```python
+import notecharts
+notecharts.install_browser(with_deps=True)
+```
+
+It downloads Google's Chrome headless shell, about 120 MB, into notecharts' cache. `with_deps=True` also installs the system libraries it needs on Linux, which Colab and Docker images lack. Skip this step where saving already works.
+
+</Step>
+
+<Step>
+
+### Save the chart as a PNG
+
+Call [`save()`](/docs/reference/chart-save) with a file name. The suffix picks the format:
+
+```python
+chart.save("seattle.png")
+```
+
+The image shows the chart as it looks in the notebook, without the toolbox and with the animation finished.
+
+</Step>
+
+<Step>
+
+### Set the size for where it goes
+
+A PNG has the chart's width and height times its pixel ratio, which is 2 for images. The 800 × 400 chart above saves as a 1600 × 800 PNG, sharp on a laptop screen. Give width and height in pixels: a chart set to `"100%"` has no size of its own to save.
+
+Pick the size from where the image goes:
+
+| Where it goes | Settings | Image |
+|---|---|---|
+| A slide, 16:9 | `width=960, height=540` | 1920 × 1080 |
+| A report, a column 6.5 inches wide at 300 dpi | `width=650, height=400, pixel_ratio=3` | 1950 × 1200 |
+| A README or a web page | `width=800, height=400` | 1600 × 800, shown at 800 × 400 |
+
+Set them on a copy with [`with_options()`](/docs/reference/chart-with-options), so the chart in your notebook stays as it is:
+
+```python
+chart.with_options(width=960, height=540).save("seattle-slide.png")
+```
+
+Text stays the same size in pixels whatever the chart's size, so a smaller chart has larger text relative to it. Make the chart the size it will be shown at, and use `pixel_ratio` for sharpness, rather than drawing a large chart and shrinking the image.
+
+</Step>
+
+<Step>
+
+### Save an SVG for print
+
+Use the `.svg` suffix:
+
+```python
+chart.save("seattle.svg")
+```
+
+An SVG is drawn with lines and text rather than pixels, so it stays sharp at any size and its text can be selected. It carries the font faces it uses, only the characters it needs, so it looks the same on a machine without those fonts: about 45 KB of fonts for a chart, not the 1.5 MB of the whole family.
+
+</Step>
+
+</Steps>
+
+## Check your image
+
+Open the file. You should see the chart as it looks in the notebook, at the size from step 3, without the toolbox in its corner.
+
+- **`save()` raises that no browser could start.** The message lists each browser tried and why it failed. Run step 1, or point `NOTECHARTS_BROWSER` at a browser's executable.
+- **`save()` raises with a JavaScript error.** The chart failed to draw. Show it in the notebook: the same error appears in the chart's place, and the options it names are the ones to fix.
+- **On Linux, an error lists missing libraries.** It ends with the `apt-get` command that installs them. Run it in a terminal, or call `install_browser(with_deps=True)`.
+- **The text is too small on the slide.** The chart was drawn larger than it is shown. Set `width` and `height` to the size on the slide.
+
+## Get the image without a file
+
+[`to_image()`](/docs/reference/chart-to-image) returns the image's bytes. As a cell's last line it shows the image itself, as a PNG would look, which is a quick check before saving. Pass the bytes to anything that takes an image file, such as an email attachment, a web response or a document library:
+
+```python
+png = chart.to_image()
+svg = chart.to_image("svg")
+```
+
+## Save many charts
+
+The browser stays open between images and closes after a minute without one, so a loop of saves takes under a second a chart:
+
+```python
+for year, rows in weather.groupby(weather["date"].dt.year):
+    line(rows, x="date", y="temp_max", title=str(year)).save(f"highs-{year}.png")
+```
+
+## Reference
+
+- [`save()`](/docs/reference/chart-save) and [`to_image()`](/docs/reference/chart-to-image): formats, and the errors they raise.
+- [`install_browser()`](/docs/reference/install-browser): the order browsers are tried in, and the download.
+- [`Chart`](/docs/reference/chart): `width`, `height` and `pixel_ratio`.
+
+## Next
+
+- [Make a GIF or video](/docs/videos): record the chart's animation.
+- [Put it in a web page](/docs/web-pages): a chart readers can still hover and zoom.
+- [Change the look](/docs/looks): set a size and look for every chart with `set_defaults()`.

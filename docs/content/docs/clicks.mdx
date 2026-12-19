@@ -1,0 +1,126 @@
+---
+title: React to clicks
+description: Read the point a reader clicks back into Python, show its row, and redraw the chart from your code.
+---
+
+Click a penguin in the chart and see its row of data under it, in a notebook:
+
+<Example id="clicks-finished" />
+
+On this page the chart only shows; in a notebook, the steps below send each click to Python.
+
+## Before you start
+
+You need:
+
+- a notebook: Jupyter, JupyterLab, VS Code or Colab. A widget is drawn by the running kernel, so it works only while the notebook runs;
+- the `widget` extra, which adds anywidget:
+
+```bash
+pip install "notecharts[widget]"
+```
+
+Restart the kernel after installing it.
+
+<Steps>
+
+<Step>
+
+### Show the chart as a widget
+
+Call [`widget()`](/docs/reference/chart-widget) on the chart and make the widget the cell's last line:
+
+```python
+w = chart.widget()
+w
+```
+
+It looks and behaves like the chart: hover, the legend and zoom work as before.
+
+</Step>
+
+<Step>
+
+### Read the last click
+
+Click a point, then read `clicked` in another cell:
+
+```python
+w.clicked
+```
+
+```text
+{'seriesIndex': 0, 'seriesName': 'Adelie', 'name': '', 'dataIndex': 0, 'value': [181.0, 3750.0]}
+```
+
+`seriesName` is the group clicked and `dataIndex` the point's position in that group's rows, in the DataFrame's order. `clicked` is `None` until the first click.
+
+</Step>
+
+<Step>
+
+### Show the row of each click
+
+Pass a function to [`on_click()`](/docs/reference/chart-widget): it is called with every click, a second click on the same point too. Show what it finds in an `Output` area, so it appears under the chart:
+
+```python
+from ipywidgets import Output
+
+out = Output()
+
+def show_row(click):
+    rows = penguins[penguins["Species"] == click["seriesName"]]
+    with out:
+        out.clear_output()
+        display(rows.iloc[[click["dataIndex"]]])
+
+w.on_click(show_row)
+display(w, out)
+```
+
+ipywidgets comes with anywidget. Without the `Output` area, what the function prints goes to JupyterLab's log rather than the notebook.
+
+</Step>
+
+<Step>
+
+### Redraw the chart from Python
+
+Call `update()` with a new chart. ECharts animates from the points shown to the new ones:
+
+```python
+from notecharts import scatter
+
+def only_species(click):
+    rows = penguins[penguins["Species"] == click["seriesName"]]
+    w.update(scatter(rows, x="Flipper Length (mm)", y="Body Mass (g)",
+                     title=click["seriesName"]))
+
+w.on_click(only_species)
+```
+
+`update()` also takes an options dict. The new options replace the old ones rather than merge into them; to change part of the chart, pass `w.chart.with_options({...})`. Stop a function from being called with `w.on_click(only_species, remove=True)`.
+
+</Step>
+
+</Steps>
+
+## Check your widget
+
+Click a point. You should see its row under the chart, and the row change with each click.
+
+- **`widget()` raises an `ImportError`.** anywidget isn't installed in the kernel's environment. Install the `widget` extra there, and restart the kernel.
+- **Nothing appears when you click.** The function's output went to the log. Show it in an `Output` area, as in step 3.
+- **A reopened notebook shows no chart where the widget was.** A widget is drawn by the running kernel, and the saved notebook holds none. Run the cells again. For a chart that stays in the saved file, show an ordinary chart instead.
+- **The wrong row appears.** The rows were filtered or sorted after the chart was drawn. Look the row up in the same DataFrame, in the same order, that drew the chart.
+
+## Reference
+
+- [`widget()`](/docs/reference/chart-widget): `update()`, `on_click()` and `clicked`.
+- ECharts' [events](https://echarts.apache.org/en/api.html#events.Mouse%20events): what a click reports for each kind of series.
+
+## Next
+
+- [Put it in a web page](/docs/web-pages): a chart that works without a kernel.
+- [Scatter plots](/docs/scatter-plots): the chart on this page, step by step.
+- [Change any part of a chart](/docs/options): build the options to update with.
