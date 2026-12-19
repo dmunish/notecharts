@@ -21,7 +21,7 @@ class OptionWarning(UserWarning):
     the warnings off with
     warnings.filterwarnings("ignore", category=nc.OptionWarning).
 
-    Guide: https://dmunish.github.io/notecharts/docs/how-it-works
+    Guide: https://dmunish.github.io/notecharts/docs/how-a-chart-is-built
     """
 
 

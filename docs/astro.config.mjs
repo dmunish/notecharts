@@ -7,6 +7,12 @@ import { examplesPlugin } from "./adapters/fumapress/examples.ts";
 export default defineConfig({
   site: "https://dmunish.github.io",
   base: "/notecharts",
+  // Old guide URLs, so links into the docs from before the rewrite keep working (docs/REWRITE.md §6.5).
+  redirects: {
+    "/docs/installation": "/notecharts/docs",
+    "/docs/how-it-works": "/notecharts/docs/how-a-chart-is-built",
+    "/docs/colour": "/notecharts/docs/colours",
+  },
   integrations: [
     press({
       collections: { docs: { dir: "content/docs" } },

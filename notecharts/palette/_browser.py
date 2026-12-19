@@ -39,7 +39,7 @@ def browse_palettes(
     Click a colour to copy its hex code, or a name to copy the name, ready
     for palette(), gradient() or a template's palette=.
 
-    Guide: https://dmunish.github.io/notecharts/docs/colour#browse-them-all
+    Guide: https://dmunish.github.io/notecharts/docs/colours#browse-them-all
 
     Args:
         palettes: Which to show. By default, all 185, in scrolling cards.
