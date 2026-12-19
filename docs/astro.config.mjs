@@ -14,6 +14,7 @@ export default defineConfig({
     "/docs/colour": "/notecharts/docs/colours",
     "/docs/templates": "/notecharts/docs/choose-a-chart",
     "/docs/exporting": "/notecharts/docs/images",
+    "/docs/echarts-options": "/notecharts/docs/echarts-examples",
   },
   integrations: [
     press({

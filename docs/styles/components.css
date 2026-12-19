@@ -38,6 +38,8 @@ code, pre, kbd { font-variant-ligatures: none; }
   padding: 0.9rem 1rem;
   font-size: 0.875rem;
   white-space: pre-wrap;
+  max-height: 24rem;
+  overflow: auto;
   color: var(--nc-ink-2);
   border-bottom: 1px solid var(--nc-rule);
 }

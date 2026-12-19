@@ -34,7 +34,7 @@ class JS:
     where the page forbids eval (a strict Content Security Policy); one
     without can.
 
-    Guide: https://dmunish.github.io/notecharts/docs/echarts-options
+    Guide: https://dmunish.github.io/notecharts/docs/echarts-examples
 
     Args:
         js: The JavaScript source, such as "v => '$' + v.toFixed(2)".
