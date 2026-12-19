@@ -77,8 +77,8 @@ def table(frame) -> dict:
     if not isinstance(frame, pd.DataFrame):
         frame = frame.to_pandas()  # polars
     head = frame.head(ROWS)
-    return {'columns': [str(c) for c in head.columns], 'rows': head.astype(str).values.tolist(),
-            'size': list(frame.shape)}
+    rows = [['' if pd.isna(v) else str(v) for v in row] for row in head.itertuples(index=False)]
+    return {'columns': [str(c) for c in head.columns], 'rows': rows, 'size': list(frame.shape)}
 
 
 def run(example: dict):
@@ -132,7 +132,7 @@ def write() -> int:
     try:
         with quiet_exports():
             for path in paths:
-                (OUT / f'{path.stem}.json').write_text(json.dumps(build(path)), encoding='utf-8')
+                (OUT / f'{path.stem}.json').write_text(json.dumps(build(path), allow_nan=False), encoding='utf-8')
     finally:
         pd.read_csv, pd.read_json = read_csv, read_json
     return len(paths)

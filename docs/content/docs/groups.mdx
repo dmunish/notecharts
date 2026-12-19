@@ -1,0 +1,88 @@
+---
+title: Break a chart down by group
+description: Split one chart into a series per group with group=, pile the series up with stack=True, or give each group its own panel with facet=.
+---
+
+Draw Iowa's electricity by source, and show how the total and each source's share changed from 2001 to 2017:
+
+<Example id="groups-finished" />
+
+## Choose how to show the groups
+
+| | Shows best | Costs |
+|---|---|---|
+| Side by side, `group=` | how the groups compare in each category | crowded past four or five groups |
+| Stacked, `group=` and `stack=True` | each category's total, and each group's part of it | only the bottom group sits on a common baseline, so the others are hard to compare |
+| Panels, `facet=` | each group's own shape, on shared axes | the reader compares across panels rather than within one |
+
+Usually start side by side, and stack when the total is the point.
+
+## Before you start
+
+You need long data: one row per category and group, with a column that names the group. Here each row is one source in one year:
+
+<Example id="groups-load" />
+
+If each group is its own column instead, turn it long with `melt` first: see [Get your data in shape](/docs/data#turn-wide-data-long).
+
+<Steps>
+
+<Step>
+
+### Split the bars into series
+
+Set `group=` to the column that names each row's group. Each of its values becomes a series, with its own colour and an entry in the legend:
+
+<Example id="groups-series" />
+
+Click a source in the legend to hide it; the axis rescales to what is left.
+
+</Step>
+
+<Step>
+
+### Stack the series
+
+Set `stack=True` to pile each year's bars on each other, so the height of a stack is the year's total:
+
+<Example id="groups-stack" />
+
+The series stack in the order their values first appear in the data. Sort the rows first to put another group at the bottom, where it is easiest to read.
+
+</Step>
+
+<Step>
+
+### Draw a panel per group
+
+Set `facet=` to a column to draw one small chart per value. The panels share their axes, so a taller line means a larger value in every panel:
+
+<Example id="groups-facet" />
+
+Up to three panels go in a row; more wrap into a roughly square block. Panels follow the order their values first appear in.
+
+</Step>
+
+</Steps>
+
+## Check your chart
+
+You should see three sources in the legend, and stacks that grow from about 41,000 GWh in 2001 to about 56,000 in 2017, with renewables growing from 4% of the total to 39%.
+
+- **An error says a year appears more than once.** Without `group=`, each category may have one row. Pass `group=`, or sum the rows per category first, as the error shows.
+- **An error says the data has no such column.** Column names are case-sensitive; the error lists the ones there are.
+- **The stacks all reach the same height.** Each row holds a share rather than an amount. Stack amounts, or show shares side by side.
+
+## Lay panels out as a grid
+
+Give `facet=` a pair, `(rows, columns)`, to draw one panel per combination of two columns. `group=` still splits each panel into series. A grid needs more height than one chart, so set `height`:
+
+<Example id="groups-facet-grid" />
+
+Use `(None, "Island")` for one row of panels, or `("Sex", None)` for one column. Stacking and 3D charts can't be faceted.
+
+## Next
+
+- [Choose a chart](/docs/choose-a-chart): the template for each kind of question.
+- [Choose colours](/docs/colours): set the colour of each group with `palette=`.
+- [Change any part of a chart](/docs/options): style one series differently from the others.

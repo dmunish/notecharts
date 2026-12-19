@@ -1,0 +1,101 @@
+---
+title: Change any part of a chart
+description: Print the options a template wrote, find the key you need in the ECharts docs, and change it with options=, on the chart itself, or on a copy.
+---
+
+A template's keywords cover the common changes. Everything else is one key in the chart's [options](/docs/how-a-chart-is-built), the dict ECharts draws from. Here an axis name and a line at each series' mean are added to the Quickstart's chart:
+
+<Example id="options-merge" />
+
+## Choose where to make the change
+
+| | Use it to | Returns |
+|---|---|---|
+| `options=` on the template, usually | change a chart as you make it | the new chart |
+| `chart.options[...]` | change a chart you already have, key by key | nothing: the chart changes |
+| `chart.with_options()` | make a variant and keep the original, such as one for slides | a changed copy |
+| `Chart({...})` | write every key yourself, when no template fits | the new chart |
+
+All four take the same keys, the ones in the [ECharts option reference](https://echarts.apache.org/en/option.html), written as a Python dict.
+
+<Steps>
+
+<Step>
+
+### Print the options a template wrote
+
+Keep the chart in a variable and call [`to_python()`](/docs/reference/chart-to-python). It prints the call that rebuilds the chart from options, with long tables cut to three rows:
+
+<Example id="options-print" />
+
+Each top-level key is a part of the chart: `title`, `xAxis`, `yAxis`, `tooltip`, `legend`, `series`. A key you want to change sits inside one of them.
+
+</Step>
+
+<Step>
+
+### Find the key in the ECharts docs
+
+Look up the part in the [option reference](https://echarts.apache.org/en/option.html), then the key inside it. The reference writes paths with dots, `yAxis.name`; in Python each dot is one level of dict, `{"yAxis": {"name": "°C"}}`.
+
+The same keys complete in your editor: notecharts ships types for every ECharts option, and a hover shows ECharts' own description.
+
+</Step>
+
+<Step>
+
+### Merge your options over the template's
+
+Pass the keys as `options=`. They are merged over the ones the template built, key by key, so the rest stays. A `"series"` dict applies to every series:
+
+<Example id="options-merge" />
+
+Dicts merge into dicts; any other value, a list included, replaces what was there. So to change one series rather than all of them, edit it on the chart, as in the next step.
+
+</Step>
+
+<Step>
+
+### Edit a chart after you make it
+
+`chart.options` is a plain dict. Change it in place, and set `width`, `height`, `theme`, `renderer` or `pixel_ratio` on the chart itself. The next time the chart shows, it shows the change:
+
+<Example id="options-edit" />
+
+A chart you already showed stays as it was: its output is a picture of the chart at that moment.
+
+</Step>
+
+<Step>
+
+### Make a changed copy
+
+[`with_options()`](/docs/reference/chart-with-options) merges options and settings into a copy and leaves the original alone, for a second version of the same chart:
+
+<Example id="options-copy" />
+
+</Step>
+
+</Steps>
+
+## Check your chart
+
+You should see the change you made, and the rest of the chart as it was.
+
+- **Nothing changed.** The key's name or its place is wrong, and ECharts ignores what it doesn't know. A name close to a real one, such as `itemstyle` for `itemStyle`, warns with the right spelling; one further off passes quietly, since it may be newer than notecharts. Print the options with `to_python()` and compare the path with the option reference.
+- **A part of the chart disappeared.** You gave a list where the template had a dict, or the other way round, and the list replaced it. Merge a dict into a dict.
+- **The change applies to every series.** A `"series"` dict applies to all of them. Change one with `chart.options["series"][i]`.
+
+## Write the options yourself
+
+When no template draws the chart you want, start from [`Chart`](/docs/reference/chart) and an options dict. This one draws the same chart as the template, with a DataFrame as the dataset:
+
+<Example id="options-chart" />
+
+To start from an example in the ECharts gallery instead, see [ECharts options](/docs/echarts-options).
+
+## Next
+
+- [How a chart is built](/docs/how-a-chart-is-built): what options are, and which wins when a template, a look and your options disagree.
+- [Change the look](/docs/looks): change type, colour and spacing for a whole chart at once.
+- [Choose colours](/docs/colours): `palette()` and `gradient()` for any colour key.

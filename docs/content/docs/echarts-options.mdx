@@ -59,19 +59,6 @@ Chart({
 })
 ```
 
-## Edit a chart in place
-
-`chart.options` is a plain dict. Change it, or set the chart's attributes, and the next display shows the change. `with_options()` makes a changed copy instead.
-
-```python run
-from notecharts import bar
-
-chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150])
-chart.options["series"][0]["itemStyle"] = {"color": "#ef6b39"}
-chart.height = 300
-chart
-```
-
 ## Converting JavaScript examples
 
 [`from_js()`](/docs/reference/from-js) turns an ECharts example, as copied from the gallery, into Python; [`to_js()`](/docs/reference/chart-to-js) goes the other way, for use with ECharts itself.

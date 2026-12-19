@@ -27,7 +27,7 @@ def radar(
     best with up to about five items and measures on a similar scale: set
     max to put them on one.
 
-    Guide: https://dmunish.github.io/notecharts/docs/templates
+    Guide: https://dmunish.github.io/notecharts/docs/choose-a-chart
 
     Args:
         data: The table to draw: a pandas or polars DataFrame, or a dict of
