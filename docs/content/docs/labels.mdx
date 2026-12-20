@@ -1,0 +1,112 @@
+---
+title: Add titles, labels and notes
+description: Say what a chart shows, with a title, units, a reference line, a shaded band and a label on the value that matters.
+---
+
+Label a chart of global temperature so that a reader who sees only the chart knows what it measures, what zero means and where it stands now:
+
+<Example id="labels-finished" />
+
+## Choose what to add
+
+| To say | Add |
+|---|---|
+| what the chart shows | `title=`, and a `subtext` for the unit or the source |
+| what an axis measures | the axis's `name`, or a `formatter` for its labels |
+| where a threshold or average lies | a `markLine` |
+| which period or range matters | a `markArea` |
+| the value of one point | a `markPoint` |
+| the value of every point | `"label": {"show": True}` on the series, for a few bars or slices: see [Bar charts](/docs/bar-charts) |
+
+Everything but `title=` is an ECharts option, passed as [`options=`](/docs/options). In `options=`, a `"series"` dict applies to every series the template drew.
+
+## Before you start
+
+You need a chart. This one is a line of yearly temperatures, each the difference in °C from the 1951–1980 average:
+
+<Example id="labels-load" />
+
+<Steps>
+
+<Step>
+
+### Add a title and subtitle
+
+Pass `title=` to say what is drawn. Add `subtext` to say what the numbers are, so the axis doesn't have to:
+
+<Example id="labels-title" />
+
+The chart makes room for both. A title can't see your data: write what was measured, not what you hope readers conclude.
+
+</Step>
+
+<Step>
+
+### Name the axis with its unit
+
+Give `yAxis` a `name`. While you are at it, fit the x axis to the years: left alone, a number axis rounds its ends outward.
+
+<Example id="labels-axis" />
+
+`max` leaves room above the highest value for the label in step 4.
+
+</Step>
+
+<Step>
+
+### Add a reference line and a band
+
+A `markLine` draws a line at a value, here zero. A `markArea` shades between two, here the years the average was taken over:
+
+<Example id="labels-marks" />
+
+`"silent": True` stops them reacting to the mouse. A `markArea` takes pairs of corners: give `xAxis` for a span of time, `yAxis` for a range of values, such as a target.
+
+</Step>
+
+<Step>
+
+### Label the warmest year
+
+A `markPoint` marks one point. `"type": "max"` finds the highest value, and `{c}` in the `formatter` stands for it:
+
+<Example id="labels-point" />
+
+The year in the label is text you typed, so check it when the data changes.
+
+</Step>
+
+<Step>
+
+### Write the numbers with a function
+
+A difference reads better with its sign. A string template such as `"{value} °C"` can't add one, so write a JavaScript function in [`JS()`](/docs/reference/js), for the axis labels and the tooltip:
+
+<Example id="labels-format" />
+
+`valueFormatter` changes the number in the tooltip and keeps the rest of it.
+
+</Step>
+
+</Steps>
+
+## Check your chart
+
+You should see the line cross a dashed line labelled "1951–1980 average", a shaded band over those years and a dot on 2023. Hover over the line to read a year with a signed value.
+
+- **The label is cut off or crosses the frame.** Raise the axis's `max`, or set `position` to `"left"`, `"top"` or `"bottom"`.
+- **The line or band is missing.** `xAxis` and `yAxis` in its `data` must be values on those axes. On a category axis, give the category's name.
+- **The marks repeat.** A `"series"` dict applies to every series. With several, make the chart first, then add the mark to one: `chart.options["series"][0]["markLine"] = {...}`.
+- **The function shows as text.** It was passed as a plain string. Wrap it in `JS()`.
+
+## Reference
+
+- [`line()`](/docs/reference/line): `title=` and `options=`.
+- [`JS()`](/docs/reference/js): when a function runs, and what to trust.
+- ECharts' [`markLine`](https://echarts.apache.org/en/option.html#series-line.markLine), [`markArea`](https://echarts.apache.org/en/option.html#series-line.markArea) and [`markPoint`](https://echarts.apache.org/en/option.html#series-line.markPoint).
+
+## Next
+
+- [Change any part of a chart](/docs/options): find the key for anything else.
+- [Change the look](/docs/looks): type, colours and spacing in one setting.
+- [Save as an image](/docs/images): put the chart in a report.
