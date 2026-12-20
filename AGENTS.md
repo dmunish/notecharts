@@ -508,6 +508,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Position defaults:** a theme's `right` doesn't clear ECharts' default `left`. The toolbox once wrapped into the plot. A look that sets one side sets the other (`'auto'`), and a test checks this.
 - **Axis types:** `timeAxis`/`logAxis` copy the category and value axis styles; dates were 2.5:1 contrast on studio.
 - **Calendar:** ECharts draws a calendar's days white with a `#ccc` frame, and its year in sans-serif whatever `textStyle` says; on dark looks the frame showed as white dots between heatmap cells. `_furniture` gives it the look's surface, rules, greys and font.
+- **Marked areas:** ECharts fills a `markArea` with its series' colour, which in ink and academic was a solid grey block behind the line. `_furniture` gives it a 14 % tint of the look's muted grey.
 - **Look-specific fixes:**
   - academic's legend sets `borderWidth: 0`, because chips inherited a black outline;
   - top-legend looks set `nameGap` 8, because axis names read as a second legend row;
