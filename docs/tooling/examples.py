@@ -25,7 +25,7 @@ import pandas as pd
 
 import notecharts
 from notecharts.themes import THEMES
-from snippets import DARK, DOCS, drawn, quiet_exports, share
+from snippets import DARK, DOCS, drawn, quiet_exports
 
 EXAMPLES = DOCS / 'examples'
 OUT = DOCS / 'generated' / 'examples'
@@ -106,14 +106,15 @@ def build(path: Path) -> dict:
         raise
     except Exception as error:
         raise SystemExit(f'{path.relative_to(DOCS)}: {type(error).__name__}: {error}') from error
-    shown = {**example, 'playground': share(example['code'])}
+    shown = {**example, 'playground': f'/examples/{path.stem}'}
     if data is not None:
         shown['table'] = table(data)
     if not isinstance(value, notecharts.Chart):
         # A step that shows data, or what a call printed, rather than a chart.
         return shown | ({'output_table': table(value)} if hasattr(value, 'columns') else {'output': str(value)})
     shown |= {'chart': drawn(value), 'options': str(value.to_python()),
-              'theme': value.theme if isinstance(value.theme, str) else None}
+              'theme': value.theme if isinstance(value.theme, str) else None,
+              'js': str(value.to_js()), 'renderer': value.renderer, 'looks': list(THEMES)}
     if isinstance(value.theme, str) and value.theme in DARK:
         shown['dark'] = drawn(value.with_options(theme=DARK[value.theme]))
     looks = {look: drawn(value.with_options(theme=look)) for look in THEMES}
