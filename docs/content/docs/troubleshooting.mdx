@@ -1,0 +1,137 @@
+---
+title: Troubleshooting
+description: Find what you see, the cause in one sentence, the fix and how to check it worked.
+---
+
+Each heading is what you see. Errors from notecharts end with a link to their entry here.
+
+## The cell shows nothing
+
+A chart draws when it is the cell's last expression, and only in a notebook that may run scripts. Show a chart you assigned to a name, or made inside a loop:
+
+```python
+from IPython.display import display
+
+chart = line(temps, "year", "temp")
+display(chart)
+```
+
+If the cell did that and the notebook came from someone else, trust it: in JupyterLab, run "Trust Notebook" from the command palette, or run the cell again. GitHub shows notebooks without running their scripts, so there [save an image](/docs/images) and show that.
+
+You should see the chart under the cell.
+
+## The chart shows "could not load"
+
+The browser couldn't fetch ECharts from its CDN, because you are offline or a network blocks it. Set `NOTECHARTS_OFFLINE` before drawing, so each chart carries its own copy:
+
+```python
+import os
+os.environ["NOTECHARTS_OFFLINE"] = "1"
+```
+
+The first chart downloads ECharts once into notecharts' cache, so draw one while connected. Each chart then adds 1.5 to 3.5 MB to the notebook.
+
+You should see the chart with your network off.
+
+## No browser was found
+
+Saving PNG, JPEG, SVG and video draws the chart in a headless Chromium-based browser, and none on this machine started. Download one:
+
+```python
+import notecharts
+notecharts.install_browser(with_deps=True)
+```
+
+`with_deps=True` also installs the system libraries it needs on Linux. To use a browser you already have, set `NOTECHARTS_BROWSER` to its path. The error lists what each browser it tried printed.
+
+You should be able to run `chart.save("chart.png")`.
+
+## A video needs ffmpeg
+
+GIF, MP4 and WebP are encoded by ffmpeg, and none with the right encoder was found. Install the extra:
+
+```bash
+pip install "notecharts[video]"
+```
+
+An ffmpeg on `PATH` is used first, if it has the encoder. The error names the ones that lack it.
+
+You should be able to run `chart.save("chart.gif")`.
+
+## OSError: Could not download
+
+Saving images and offline pages use copies of ECharts and the fonts, downloaded once into the folder the error names, and the download failed. Save any chart once while connected:
+
+```python
+chart.save("chart.html")
+```
+
+On a machine that is never connected, copy that folder from one that is: it is `notecharts` under `%LOCALAPPDATA%` on Windows, `~/Library/Caches` on macOS and `~/.cache` on Linux.
+
+You should be able to save with the network off.
+
+## Fonts look different in the PNG
+
+A saved image uses the look's fonts from the cache, and if they couldn't be downloaded it falls back to the machine's own without an error. Save the chart again while connected. A font that Google Fonts doesn't have must be installed on the machine that saves.
+
+You should see the same letters in the file as in the notebook.
+
+## A key does nothing
+
+ECharts ignores a key it doesn't know, or one in the wrong place. Print the options the chart draws, and compare each key's path with the [ECharts option docs](https://echarts.apache.org/en/option.html):
+
+```python
+chart.to_python()
+```
+
+For example, `color` for bars goes in `series.itemStyle.color`, not `series.barColor`. [Change any part of a chart](/docs/options) shows where the parts live.
+
+You should see the change after moving the key.
+
+## OptionWarning: isn't an ECharts option
+
+A key is close to a real one but spelled differently, so ECharts would ignore it:
+
+```text
+OptionWarning: series[0].itemstyle isn't an ECharts option; did you mean itemStyle?
+```
+
+Use the spelling it suggests. Keys are case-sensitive. If the key is right, because an extension reads it, silence the warnings:
+
+```python
+import warnings
+import notecharts
+warnings.filterwarnings("ignore", category=notecharts.OptionWarning)
+```
+
+You should see no warning when the cell runs again.
+
+## The line zigzags
+
+A line joins points in the order of the rows, so rows out of order draw back and forth. Sort by `x` first:
+
+```python
+line(df.sort_values("date"), "date", "temp_max")
+```
+
+With several rows for one `x`, the line still jumps between them: aggregate them, or split them with `group=`. See [Get your data in shape](/docs/data).
+
+You should see one line running left to right.
+
+## The chart is slow to draw
+
+ECharts draws every point, and hundreds of thousands take a while. Sample a long line, or draw a large scatter in batches:
+
+```python
+line(df, "time", "value", options={"series": {"sampling": "lttb"}})
+scatter(df, "x", "y", options={"series": {"large": True}, "animation": False})
+```
+
+`"lttb"` keeps the line's shape while drawing about one point per pixel. Aggregating before you plot is faster still, and makes a smaller notebook.
+
+You should see the chart appear and hover without delay.
+
+## Next
+
+- [Save as an image](/docs/images): browsers and sizes.
+- [How a chart is built](/docs/how-a-chart-is-built): which wins when a template, a look and your options disagree.
