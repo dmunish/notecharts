@@ -1,0 +1,31 @@
+---
+// One page per example file: the playground with that example loaded, and the chart the build drew for it.
+import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
+import { Playground } from "../../../components/playground/Playground";
+import { url } from "../../../components/url";
+
+export function getStaticPaths() {
+  const files = import.meta.glob<{ default: Record<string, any> }>("../../../generated/examples/*.json", { eager: true });
+  return Object.values(files).map(({ default: example }) => ({ params: { id: example.id }, props: { example } }));
+}
+
+const { example } = Astro.props;
+const opened = {
+  code: example.code,
+  result: example.chart
+    ? { chart: { ...example.chart, theme: example.theme ?? "light" }, options: example.options, js: example.js, renderer: example.renderer, looks: example.looks }
+    : {},
+};
+const [page] = (example.guide ?? "/docs").split("#");
+---
+
+<HomeLayout title={example.title} description={`${example.title}: a notecharts example you can edit and run in your browser.`}>
+  <main class="nc-pg-page nc-pg-example">
+    <header class="flex flex-wrap items-baseline justify-between gap-2">
+      <h1 class="text-xl font-semibold">{example.title}</h1>
+      <a class="text-sm underline underline-offset-4" href={url(page)}>Read the guide</a>
+    </header>
+    <Playground client:only="react" opened={opened} />
+  </main>
+  <script>import "../../../components/playground/boot";</script>
+</HomeLayout>

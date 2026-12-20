@@ -32,8 +32,47 @@ urllib.request.urlopen = _urlopen
 
 import notecharts  # noqa: E402
 from notecharts._code import Code  # noqa: E402
+from notecharts.themes import THEMES  # noqa: E402
 
 FILE = '<playground>'
+
+
+# The calls that take each keyword; any other last line gets it through with_options().
+TAKES = {'theme': {'Chart', 'with_options', 'bar', 'line', 'scatter', 'histogram', 'boxplot', 'heatmap', 'pie', 'radar'},
+         'renderer': {'Chart', 'with_options'}}
+
+
+def restyle(code: str, keyword: str, value: str) -> str:
+    """*code* with *keyword* (theme or renderer) set to *value* on the chart its last line shows."""
+    tree = ast.parse(code)
+    if not tree.body or not isinstance(tree.body[-1], ast.Expr):
+        return code
+    node, data = tree.body[-1].value, code.encode()
+    starts = [0]
+    for line in data.split(b'\n'):
+        starts.append(starts[-1] + len(line) + 1)
+    start = lambda n: starts[n.lineno - 1] + n.col_offset  # noqa: E731  ast counts columns in bytes
+    end = lambda n: starts[n.end_lineno - 1] + n.end_col_offset  # noqa: E731
+    text, call = f'"{value}"', isinstance(node, ast.Call)
+    # Look along the chain: the keyword may sit on the call that with_options() was added to.
+    chain = node
+    given = None
+    while isinstance(chain, ast.Call) and not given:
+        given = next((k for k in chain.keywords if k.arg == keyword), None)
+        attribute = isinstance(chain.func, ast.Attribute) and chain.func.attr == 'with_options'
+        chain = chain.func.value if attribute else None
+    if given:
+        a, b, new = start(given.value), end(given.value), text
+    elif call and getattr(node.func, 'id', getattr(node.func, 'attr', None)) in TAKES[keyword]:
+        a = b = end(node) - 1  # before the closing parenthesis
+        before = data[:a].rstrip()
+        comma = '' if before.endswith((b'(', b',')) else ','
+        a = b = len(before)
+        new = f'{comma}{" " if not before.endswith(b"(") else ""}{keyword}={text}'
+    else:
+        a = b = end(node)
+        new = f'.with_options({keyword}={text})'
+    return (data[:a] + new.encode() + data[b:]).decode()
 
 
 def run(code: str) -> str:
@@ -49,6 +88,8 @@ def run(code: str) -> str:
             config, payload = value.with_options(width='100%', height='100%')._bundle()
             result['chart'] = {'config': config, 'payload': payload, 'theme': value.theme
                                if isinstance(value.theme, str) else 'custom'}
+            result['options'], result['js'] = str(value.to_python()), str(value.to_js())
+            result['renderer'], result['looks'] = value.renderer, list(THEMES)
         elif isinstance(value, Code):
             result['value'] = str(value)
         elif value is not None:

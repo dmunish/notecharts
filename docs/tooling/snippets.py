@@ -21,6 +21,7 @@ import re
 import sys
 import tempfile
 import traceback
+import warnings
 import zlib
 from pathlib import Path
 
@@ -74,6 +75,17 @@ def show(value) -> dict:
     return {'output': str(value) if isinstance(value, Code) else repr(value)}
 
 
+def alone(code: str) -> bool:
+    """Whether a block runs without the blocks before it, so its playground link can carry it alone."""
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            exec(compile(code, '<block>', 'exec'), {'__name__': '__main__'})
+    except Exception:
+        return False
+    return True
+
+
 def run_page(path: Path) -> dict:
     """Every block of the page, run in order in one namespace."""
     text = path.read_text(encoding='utf-8')
@@ -89,7 +101,8 @@ def run_page(path: Path) -> dict:
         last = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
         stdout = io.StringIO()
         # Docstring examples lean on the prelude's names; guides import what they use.
-        result: dict = {'playground': share(('' if strict else PRELUDE + '\n') + ''.join(c + '\n' for c in earlier) + code)}
+        lead = '' if strict else PRELUDE + '\n'
+        result: dict = {'playground': share(lead + (code if alone(lead + code) else ''.join(c + '\n' for c in earlier) + code))}
         try:
             with contextlib.redirect_stdout(stdout):
                 exec(compile(tree, str(path), 'exec'), namespace)

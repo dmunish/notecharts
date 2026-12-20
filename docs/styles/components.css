@@ -196,6 +196,16 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
   color: var(--nc-ink-2);
 }
 .nc-pg-spacer { flex: 1; }
+.nc-pg-example { display: flex; flex-direction: column; gap: 0.5rem; }
+.nc-pg-example .nc-playground { flex: 1; min-height: 0; }
+.nc-pg-bar { flex-wrap: wrap; }
+.nc-pg-bar .nc-pg-tab { background: transparent; border-color: transparent; color: var(--nc-ink-2); }
+.nc-pg-bar .nc-pg-tab[aria-pressed="true"] { border-color: var(--nc-rule); color: var(--nc-ink); font-weight: 600; }
+.nc-pg-bar button[aria-pressed="true"]:not(.nc-pg-tab) { font-weight: 600; border-color: var(--nc-ink-2); }
+.nc-pg-bar button:disabled { opacity: 0.7; cursor: default; }
+.nc-pg-bar select { font: inherit; color: var(--nc-ink); background: var(--nc-paper-2); border: 1px solid var(--nc-rule); border-radius: var(--nc-radius); padding: 0.25rem 0.4rem; }
+.nc-pg-foot { border-bottom: 0; border-top: 1px solid var(--nc-rule); }
+.nc-pg-code { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0.75rem 1rem; font-family: var(--nc-mono); font-size: 0.875rem; line-height: 1.6; }
 .nc-pg-bar button {
   font: inherit;
   color: var(--nc-ink);
