@@ -9,6 +9,8 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
+from ._assets import TROUBLESHOOTING
+
 _ARGUMENTS = {
     'mp4': ['-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
             '-crf', '18', '-tune', 'animation', '-movflags', '+faststart'],
@@ -27,7 +29,8 @@ def find_ffmpeg(format: str) -> str:
             return path
     lacking = ''.join(f'\n  {path} has no {encoder} encoder' for path in candidates)
     raise RuntimeError(f'Exporting {format.upper()} needs ffmpeg with the {encoder} encoder: '
-                       f'pip install "notecharts[video]", or put such an ffmpeg on PATH.{lacking}')
+                       f'pip install "notecharts[video]", or put such an ffmpeg on PATH.{lacking}'
+                       f'\nSee {TROUBLESHOOTING}a-video-needs-ffmpeg')
 
 
 def _bundled_ffmpeg() -> str | None:

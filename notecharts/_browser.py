@@ -16,7 +16,7 @@ from pathlib import Path
 
 import websocket
 
-from ._assets import HEADLESS_SHELL_INDEX, _fetch, cache_dir
+from ._assets import HEADLESS_SHELL_INDEX, TROUBLESHOOTING, _fetch, cache_dir
 from ._cdp import Browser, close_shared, is_root
 
 _EXECUTABLES = (
@@ -122,7 +122,8 @@ def find_browser() -> str:
     raise RuntimeError(
         f'Exporting to PNG/JPEG/SVG needs a Chromium-based browser that runs headless, and none was found. '
         f'Run {install}. You can also install Chrome, Edge, Brave or Chromium, or set NOTECHARTS_BROWSER '
-        f'to a browser\'s path.' + ('\n\nTried:\n' + '\n'.join(problems) if problems else ''))
+        f'to a browser\'s path.' + ('\n\nTried:\n' + '\n'.join(problems) if problems else '')
+        + f'\n\nSee {TROUBLESHOOTING}no-browser-was-found')
 
 
 def install_browser(with_deps: bool = False) -> str:

@@ -50,6 +50,14 @@ def test_each_docstring_links_to_a_guide_that_exists(name):
     assert reference.guide(urls[0]), urls[0]
 
 
+def test_errors_link_to_troubleshooting_entries_that_exist():
+    anchors = [anchor for path in (DOCS.parent / 'notecharts').glob('*.py')
+               for anchor in re.findall(r'\{TROUBLESHOOTING\}([\w-]+)', path.read_text(encoding='utf-8'))]
+    assert len(anchors) == 3, 'a missing browser, a missing ffmpeg and a failed download'
+    for anchor in anchors:
+        assert reference.guide(f'{reference.SITE}/docs/troubleshooting#{anchor}'), anchor
+
+
 def test_guide_links_become_site_links():
     url = reference.SITE + '/docs/looks#adjusting-a-look'
     assert reference.inline(f'Guide: {url}') == 'Guide: [Change the look: Adjusting a look](/docs/looks#adjusting-a-look)'

@@ -28,6 +28,9 @@ HEADLESS_SHELL_INDEX = 'https://googlechromelabs.github.io/chrome-for-testing/la
 # Google serves the weights a family has from this list and ignores the rest.
 FONT_WEIGHTS = (300, 400, 500, 600, 700, 800)
 
+# Errors a reader can fix end with their entry on this page; tests/test_site.py checks each anchor.
+TROUBLESHOOTING = 'https://dmunish.github.io/notecharts/docs/troubleshooting#'
+
 # Google Fonts serves compressed woff2 files, a ninth the size of its default TTF, only to browsers.
 _USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
 
@@ -132,7 +135,7 @@ def _cached(url: str, name: str, transform=lambda data: data) -> Path:
             data = transform(_fetch(url))
         except urllib.error.URLError as error:
             raise OSError(f'Could not download {url}, which notecharts keeps in {path.parent} once it has '
-                          f'been downloaded: {error.reason}') from error
+                          f'been downloaded: {error.reason}. See {TROUBLESHOOTING}oserror-could-not-download') from error
         path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix('.part')
         partial.write_bytes(data)
