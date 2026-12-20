@@ -84,10 +84,11 @@ class Look:
 
 
 def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent: str, font: str) -> dict:
-    """The toolbox, zoom slider, gauge, matrix and calendar in a look's own greys: muted at rest and *text* on
+    """The toolbox, zoom slider, gauge, matrix, calendar and marked areas in a look's own greys: muted at rest and *text* on
     hover or for the gauge's value and the matrix's labels, with *accent* only for the selected range. Left
     out, ECharts draws them in its own blue and dark grey, which vanishes on a dark surface, and a
-    calendar's white days and sans-serif year."""
+    calendar's white days and sans-serif year, and a marked area in the series' own colour, heavy enough to
+    hide its line."""
     tint = palette([accent], 1, alpha=0.12)[0]
     label = {'fontSize': 13, 'fontWeight': 500, 'color': text}
     return {
@@ -109,6 +110,7 @@ def _furniture(surface: str, text: str, muted: str, rule: str, grid: str, accent
         'calendar': {'itemStyle': {'color': surface, 'borderWidth': 0}, 'splitLine': {'lineStyle': {'color': rule, 'width': 1}},
                      'dayLabel': {'color': muted}, 'monthLabel': {'color': muted},
                      'yearLabel': {'color': muted, 'fontFamily': font, 'fontWeight': 600, 'fontSize': 16}},
+        'markArea': {'itemStyle': {'color': palette([muted], 1, alpha=0.14)[0]}},
     }
 
 

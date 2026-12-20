@@ -434,6 +434,13 @@ def test_every_look_draws_a_calendar_on_its_own_surface_and_font(look):
     assert calendar['yearLabel']['fontFamily'] == theme['textStyle']['fontFamily']
 
 
+@pytest.mark.parametrize('look', [name for name in THEMES if name not in ('echarts', 'echarts-dark')])
+def test_every_look_shades_a_marked_area_lightly(look):
+    # ECharts fills a markArea with its series' colour, a solid block behind the line in monochrome looks.
+    color = THEMES[look]['markArea']['itemStyle']['color']
+    assert color.startswith('rgba(') and float(color.rstrip(')').split(',')[-1]) <= 0.2
+
+
 def test_with_options_copies_the_chart_and_keeps_its_settings():
     chart = Chart({'series': [{'type': 'bar', 'data': [1, 2]}]}, width=600, height=300, theme='ink',
                   renderer='svg', pixel_ratio=3)
