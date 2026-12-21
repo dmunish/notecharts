@@ -29,6 +29,7 @@ export default app.config({
         { url: "/docs", text: "Docs", active: "nested-url" },
         { url: "/docs/reference", text: "Reference", active: "nested-url" },
         { url: "/showcase", text: "Showcase" },
+        { url: "/why", text: "Why notecharts" },
         { url: "/playground", text: "Playground" },
       ],
     },

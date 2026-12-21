@@ -131,6 +131,7 @@ const muted = "text-fd-muted-foreground";
           <h2 class={h2}>Built from ECharts options</h2>
           <p class={`mt-2 max-w-2xl ${muted}`}>Each of these is <code>Chart()</code> with options written by hand, from the recipes the agent skill uses. Open one to read and run its code.</p>
         </div>
+        <a class="text-sm underline underline-offset-4" href={url("/showcase")}>See the Showcase</a>
       </div>
       <div class="grid gap-4 md:grid-cols-2">
         {gallery.map((g) => (
@@ -152,6 +153,7 @@ const muted = "text-fd-muted-foreground";
       </div>
       <div class="flex flex-wrap gap-3">
         <a class={primary} href={url("/docs/quickstart")}>Quickstart</a>
+        <a class={button} href={url("/why")}>Why notecharts</a>
         <a class={button} href={url("/docs/reference")}>Reference</a>
         <a class={button} href={url("/playground")}>Playground</a>
       </div>
