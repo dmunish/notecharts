@@ -566,4 +566,5 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Why:** the ramp is loud, so it decorates; text and surfaces get the calmer orange, sleet, greys and near black of a sleet-and-orange reference.
   - Tried before: BluYl; jade and lime, which read as neon; four unrelated colours (Bauhaus, vintage, cyberpunk) were busy in thin stripes; single hues were flat at README size.
   - Bands follow the ramp's order so the marble reads as one sunset; random colours put wine against cream.
+- **Site in light mode:** one sheet of paper, `#eeebe3`, for the page, cards, code and sidebar alike, told apart by rules and not by fills (three beige and grey surfaces read as too many colours). Ink `#1a1a18`, one grey `#5c5b55` for secondary text (5.9:1), and orange as the one highlight; hover is the ink at 6 %. Dark mode keeps the sleet greens. All of it is in `docs/styles/tokens.css`.
 - **Charts keep their looks:** docs examples render in notecharts' own looks; the brand colours dress the page around them.

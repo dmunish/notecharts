@@ -1,15 +1,16 @@
-/* Design tokens: the brand's sleet, greys and near black (AGENTS.md, Brand), a warm paper for cards and orange as
-   the one highlight. Orange is a fill, never text on a light surface (3.1:1); near black on orange is 6.1:1. */
+/* Design tokens: in light mode one sheet of paper, ink, one grey and orange as the one highlight; surfaces are
+   told apart by rules, not fills. Dark mode keeps the brand's sleet greens. Orange is a fill, never text on a light
+   surface (3.1:1); near black on orange is 6.1:1. */
 
 :root {
-  --nc-field: #eef1ed;       /* sleet 50: the page */
-  --nc-paper: #f8f4ea;       /* warm paper: cards, code, charts */
-  --nc-paper-2: #efe8d9;     /* card footers, hover */
-  --nc-ink: #101210;         /* near black: text */
-  --nc-ink-2: #60655f;       /* grey 600: secondary text */
-  --nc-ink-3: #9ba09a;       /* grey 400: gutters, comments */
-  --nc-rule: rgb(16 18 16 / 0.13);
-  --nc-scroll: rgb(16 18 16 / 0.2);    /* scrollbar thumbs */
+  --nc-field: #eeebe3;       /* paper: the page, and the cards, code and sidebar on it */
+  --nc-paper: #eeebe3;
+  --nc-paper-2: rgb(26 26 24 / 0.06);  /* hover and card footers: the ink, thinned */
+  --nc-ink: #1a1a18;         /* text */
+  --nc-ink-2: #5c5b55;       /* secondary text (5.9:1 on the paper) */
+  --nc-ink-3: #8e8c84;       /* gutters, comments */
+  --nc-rule: rgb(26 26 24 / 0.16);
+  --nc-scroll: rgb(26 26 24 / 0.25);   /* scrollbar thumbs */
   --nc-accent: #ef6b39;      /* orange */
   --nc-accent-2: #d95a2b;    /* orange, hovered */
   --nc-on-accent: #101210;
