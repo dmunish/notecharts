@@ -323,6 +323,32 @@ def examples(lines: list[str]) -> str:
 
 # ── Pages ─────────────────────────────────────────────────────────────────
 
+STYLE = ('title', 'theme', 'palette', 'width', 'height', 'options')  # the keywords every template ends with
+
+
+def chips(text: str) -> str:
+    """The Examples section as <Chip>s, one per example: its caption (the prose before it) becomes the chip's
+    label, and the first example, which has none, is the basic one."""
+    chips_, caption, current = [], [], None
+    for part in text.split('\n\n'):
+        if part.startswith('```python'):
+            current = [part]
+            chips_.append((caption, current))
+            caption = []
+        elif part.startswith('```text') and current is not None:
+            current.append(part)
+        else:
+            caption.append(part)
+            current = None
+    out = []
+    for i, (caption, parts) in enumerate(chips_):
+        label = re.sub(r'[`:]', '', ' '.join(caption)).strip() or ('Basic' if i == 0 else f'Example {i + 1}')
+        words = label.split(',')[0].split()
+        short = ' '.join(words[:5]) + ('…' if len(words) > 5 else '')
+        out += [f'<Chip label={{{json.dumps(short, ensure_ascii=False)}}}>', '', *caption, *parts, '', '</Chip>', '']
+    return '\n'.join(['<Chips>', '', *out, '</Chips>'])
+
+
 def doc_of(name: str, obj) -> str:
     """The docstring help() shows; Option's lives in its stub, since at runtime it is dict."""
     if name != 'Option':
@@ -353,6 +379,9 @@ def page(name: str) -> str:
         '{/* Generated from the docstring by docs/tooling/reference.py. Edit the docstring, not this file. */}',
         '',
     ]
+    split = 'Examples' in parts
+    if split:
+        lines += ['<Split>', '', '<Doc>', '']
     if name != 'Option' and (sig := signature(name, obj)):
         source = inspect.getsourcefile(obj)
         line = inspect.getsourcelines(obj)[1]
@@ -363,14 +392,26 @@ def page(name: str) -> str:
         lines += [text, '']
     if 'Args' in parts:
         types = defaults(obj)
-        lines += ['## Parameters', '', '<Params>', '']
-        for entry in entries(parts['Args']).values():
-            param, desc = dedent_entry(entry)
+        args = entries(parts['Args'])
+        # The six keywords every template ends with fold into one row; the docstrings keep their full text.
+        folded = [a for a in args if a in STYLE] if sum(a in STYLE for a in args) >= 5 else []
+        written = {}
+        for param, entry in args.items():
+            _, desc = dedent_entry(entry)
             tp, default = types.get(param, ('', ''))
             attrs = f'name="{param}"' + (f' type={{{json.dumps(tp)}}}' if tp else '') + \
                 (f' default={{{json.dumps(default)}}}' if default else '')
-            lines += [f'<Param {attrs}>', '', body(desc), '', '</Param>', '']
+            written[param] = [f'<Param {attrs}>', '', body(desc), '', '</Param>', '']
+        lines += ['## Parameters', '', '<Params>', '']
+        for param in (a for a in args if a not in folded):
+            lines += written[param]
         lines += ['</Params>', '']
+        if folded:
+            lines += ['<details className="nc-style-keywords">', '',
+                      f'<summary>Style keywords: {", ".join(folded)}</summary>', '', '<Params>', '']
+            for param in folded:
+                lines += written[param]
+            lines += ['</Params>', '', '</details>', '']
     for section, heading in (('Attributes', 'Attributes'), ('Returns', 'Returns'), ('Raises', 'Raises')):
         if section not in parts:
             continue
@@ -382,9 +423,6 @@ def page(name: str) -> str:
                 lines += [f'<Param name={json.dumps(key)}>', '', body(desc), '', '</Param>', '']
         else:
             lines += [body([line[4:] if line.startswith('    ') else line.strip() for line in content]), '']
-    if 'Examples' in parts:
-        shown = examples(parts['Examples'])
-        lines += ['## Examples', '', shown.replace('```python run', '```python') if name in NOT_RUN else shown, '']
     if inspect.isclass(obj) and name not in ('Chart', 'Option'):
         for method, f in vars(obj).items():
             if method.startswith('_') or not inspect.isfunction(f) or not f.__doc__:
@@ -392,6 +430,10 @@ def page(name: str) -> str:
             mdoc = inspect.getdoc(f)
             lines += [f'## {method}()', '', f'```python\n{signature(f"{name.lower()}.{method}", f)}\n```', '',
                       body(mdoc.split('\n')), '']
+    if split:
+        shown = examples(parts['Examples'])
+        lines += ['</Doc>', '', chips(shown.replace('```python run', '```python') if name in NOT_RUN else shown),
+                  '', '</Split>', '']
     if 'See Also' in parts:
         lines += ['## See also', '', '<Cards>', '']
         for entry in entries(parts['See Also']).values():

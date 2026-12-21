@@ -239,3 +239,31 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
   white-space: pre-wrap;
   color: var(--nc-ink-2);
 }
+
+/* ── Reference pages: the text, and beside it the examples ── */
+.nc-chips-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.nc-chips-bar button {
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--nc-ink-2);
+  background: transparent;
+  border: 1px solid var(--nc-rule);
+  border-radius: var(--nc-radius);
+  padding: 0.25rem 0.6rem;
+  cursor: pointer;
+  transition: border-color 150ms;
+}
+.nc-chips-bar button:hover { border-color: var(--nc-ink-2); }
+.nc-chips-bar button[aria-pressed="true"] { color: var(--nc-ink); font-weight: 600; border-color: var(--nc-ink); }
+.nc-chips > .nc-example:first-of-type, .nc-chips > :nth-child(2) { margin-top: 0; }
+.nc-style-keywords { margin: 0 0 2rem; border: 1px solid var(--nc-rule); border-radius: var(--nc-radius); padding: 0.5rem 1rem; }
+.nc-style-keywords summary { cursor: pointer; font-size: 0.875rem; color: var(--nc-ink-2); }
+.nc-style-keywords[open] summary { margin-bottom: 0.5rem; }
+.nc-style-keywords .nc-params { margin: 0; }
+@media (min-width: 1280px) {
+  .nc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .nc-chips { position: sticky; top: 5rem; }
+  /* The examples take the table of contents' column: a reference page's headings are its parameters. */
+  body:has(.nc-split) #nd-toc { display: none; }
+  body:has(.nc-split) article { max-width: min(100%, 1280px); }
+}
