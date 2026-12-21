@@ -38,7 +38,7 @@ const label = ({ stage, error }: typeof started) => (stage === "failed" ? `faile
 type Tab = "python" | "options" | "js";
 const TABS: [Tab, string][] = [["python", "Python"], ["options", "Options"], ["js", "JavaScript"]];
 /** An example file opened at /examples/<id>: its code and the chart the site's build drew. */
-export interface Opened { code: string; result: Result }
+export interface Opened { code: string; result: Result; missing?: string[] }
 
 /** The dark or light twin of *look*, where it has one. */
 const twin = (look: string, looks: string[]) => {
@@ -121,7 +121,9 @@ export function Playground({ opened }: { opened?: Opened }) {
     };
   }, []);
 
-  const ready = stage === "ready";
+  // An example that imports what the browser's Python lacks is read and drawn, not run.
+  const lacks = opened?.missing?.join(", ");
+  const ready = stage === "ready" && !lacks;
   const chart = result.chart;
   const looks = result.looks ?? [];
   const look = chart?.theme ?? "light";
@@ -162,7 +164,7 @@ export function Playground({ opened }: { opened?: Opened }) {
           </select>
           <span className="nc-pg-spacer" />
           <span className="nc-pg-status">
-            {ready ? (result.ms != null ? `ran in ${result.ms} ms` : "ready") : stage.startsWith("failed") ? stage : "Python is loading; you can edit meanwhile"}
+            {lacks ? `Needs ${lacks}: run it in your notebook` : ready ? (result.ms != null ? `ran in ${result.ms} ms` : "ready") : stage.startsWith("failed") ? stage : "Python is loading; you can edit meanwhile"}
           </span>
         </header>
         <div ref={output} className="nc-pg-output">

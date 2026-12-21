@@ -28,6 +28,7 @@ export default app.config({
       links: [
         { url: "/docs", text: "Docs", active: "nested-url" },
         { url: "/docs/reference", text: "Reference", active: "nested-url" },
+        { url: "/showcase", text: "Showcase" },
         { url: "/playground", text: "Playground" },
       ],
     },
