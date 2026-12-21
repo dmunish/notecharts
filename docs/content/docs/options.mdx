@@ -36,7 +36,7 @@ Each top-level key is a part of the chart: `title`, `xAxis`, `yAxis`, `tooltip`,
 
 ### Find the key in the ECharts docs
 
-Look up the part in the [option reference](https://echarts.apache.org/en/option.html), then the key inside it. The reference writes paths with dots, `yAxis.name`; in Python each dot is one level of dict, `{"yAxis": {"name": "°C"}}`.
+Look up the part in the [options reference](/docs/options-reference), then the key inside it; each key shows its path as Python. The reference writes paths with dots, `yAxis.name`; in Python each dot is one level of dict, `{"yAxis": {"name": "°C"}}`.
 
 The same keys complete in your editor: notecharts ships types for every ECharts option, and a hover shows ECharts' own description.
 

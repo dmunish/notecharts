@@ -267,3 +267,18 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
   body:has(.nc-split) #nd-toc { display: none; }
   body:has(.nc-split) article { max-width: min(100%, 1280px); }
 }
+
+/* ── Options reference: one nested, collapsible row per ECharts key ── */
+.nc-options { margin: 1rem 0 2rem; }
+.nc-opt { border-top: 1px solid var(--nc-rule); padding: 0.5rem 0; }
+.nc-opt > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; cursor: pointer; }
+.nc-opt .nc-opt-key { font-weight: 600; }
+.nc-opt .nc-opt-types, .nc-opt .nc-opt-default { font-size: 0.875rem; color: var(--nc-ink-2); }
+.nc-opt .nc-opt-default { font-family: var(--nc-mono); }
+.nc-opt .nc-opt-flag { font-size: 0.875rem; font-family: var(--nc-mono); border: 1px solid var(--nc-rule); border-radius: var(--nc-radius); padding: 0 0.4rem; color: var(--nc-ink-2); }
+.nc-opt-body { padding: 0.5rem 0 0.5rem 1rem; }
+.nc-opt-body > p { margin: 0.25rem 0; }
+.nc-opt-children { margin-top: 0.5rem; margin-left: 0.5rem; border-left: 1px solid var(--nc-rule); padding-left: 0.75rem; }
+.nc-opt-children > .nc-opt:first-child { border-top: 0; }
+.nc-opt .nc-opt-python { font-size: 0.875rem; overflow-wrap: anywhere; }
+
