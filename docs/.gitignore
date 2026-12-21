@@ -5,6 +5,7 @@ dist/
 # Written by tooling/generate.py (bun run gen)
 generated/
 content/docs/reference/
+content/docs/releases.mdx
 public/nc/chart.js
 public/nc/playground.json
 public/wheels/
