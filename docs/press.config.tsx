@@ -23,6 +23,7 @@ export default app.config({
     { tag: "script", attrs: { src: url("/nc/prefetch.js"), type: "module" } },
   ],
   ui: {
+    renderPage: ({ renderDefault }) => renderDefault({ layout: "notebook", layoutProps: { tabs: false } }),
     layoutProps: {
       nav: { title: "notecharts" },
       links: [
