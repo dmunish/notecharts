@@ -207,10 +207,8 @@ Chart({
 - A rim in the surface colour separates the rows, as a border would, without adding a line. Heights have no axis, because only the shapes are compared.
 
 ```python
-from vega_datasets import data
-
-cars = data.cars().dropna(subset=["Miles_per_Gallon"])
-by_year = cars.groupby(cars["Year"].dt.year)["Miles_per_Gallon"]
+cars = pd.read_json("https://cdn.jsdelivr.net/npm/vega-datasets@2/data/cars.json").dropna(subset=["Miles_per_Gallon"])
+by_year = cars.groupby(pd.to_datetime(cars["Year"]).dt.year)["Miles_per_Gallon"]
 mpg = np.linspace(5, 50, 120)
 
 
@@ -255,9 +253,7 @@ Chart({
 - The centre of a circle is empty and the eye starts there, so the headline goes there. The radius axis starts well below zero to make the room.
 
 ```python
-from vega_datasets import data
-
-weather = data.seattle_weather()
+weather = pd.read_csv("https://cdn.jsdelivr.net/npm/vega-datasets@2/data/seattle-weather.csv", parse_dates=["date"])
 weather = weather[weather["date"].dt.year == 2015].reset_index(drop=True)
 dry = weather["date"].dt.month.isin([5, 6, 7])
 share = weather.loc[dry, "precipitation"].sum() / weather["precipitation"].sum()
@@ -311,9 +307,7 @@ Chart({
 - Each line stops where its points stop: a fit says nothing beyond its data.
 
 ```python
-from vega_datasets import data
-
-iris = data.iris()
+iris = pd.read_json("https://cdn.jsdelivr.net/npm/vega-datasets@1/data/iris.json")
 MARKS = {"setosa": ("Setosa", "#0072b2", "circle"), "versicolor": ("Versicolor", "#d55e00", "triangle"),
          "virginica": ("Virginica", "#009e73", "diamond")}
 GREY, INK = "#8a8a8a", "#000000"
@@ -676,7 +670,7 @@ import json
 import pandas as pd
 from notecharts import Chart, JS, palette
 
-rows = json.load(urlopen("https://echarts.apache.org/examples/data/asset/data/life-expectancy-table.json"))
+rows = json.load(urlopen("https://cdn.jsdelivr.net/gh/apache/echarts-examples@gh-pages/public/data/asset/data/life-expectancy-table.json"))
 world = pd.DataFrame(rows[1:], columns=rows[0])
 income = world[world["Year"] >= 1950].pivot(index="Year", columns="Country", values="Income")
 income.index = pd.to_datetime(income.index.astype(str))

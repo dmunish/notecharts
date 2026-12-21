@@ -1,16 +1,20 @@
-"""Draw the landing page's charts.
+"""Draw the landing page's charts, and every recipe as an example of the Showcase.
 
 The hero is the quickstart's chart, drawn in every look; the gallery comes from the skill's recipes, which
 tests/test_skill.py keeps running.
 
 Writes generated/showcase.json: {hero: {code, looks: {look: {chart, dark?}}, options}, gallery: [{title, code,
-kind, lines, height, chart, playground}]}.
+kind, lines, height, chart, playground}]}, generated/showcase-index.json: [{id, title, kind}], and for each recipe
+generated/examples/<id>.json (its /examples page) and public/nc/thumbs/<id>.png.
 """
 
+import ast
 import json
 import re
+import sys
 from pathlib import Path
 
+from notecharts.themes import THEMES
 from snippets import DARK, DOCS, drawn, share, site_height
 
 RECIPES = DOCS.parent / 'skills' / 'notecharts' / 'references' / 'recipes.md'
@@ -18,6 +22,11 @@ SHOWN = ['Traffic in layers', 'Neon donut', 'Seats in parliament', 'Hours of day
          'Where the money goes']
 LOOKS = ['editorial', 'light', 'academic', 'ink', 'studio', 'echarts']
 OUT = DOCS / 'generated' / 'showcase.json'
+INDEX = DOCS / 'generated' / 'showcase-index.json'
+EXAMPLES = DOCS / 'generated' / 'examples'
+THUMBS = DOCS / 'public' / 'nc' / 'thumbs'
+BROWSER = {'numpy', 'pandas', 'notecharts', *sys.stdlib_module_names}  # what the playground's Python can import
+LONGEST = 200_000  # characters of to_python() or to_js() a page carries; longer is shown after a run
 
 # The quickstart's finished chart (content/docs/quickstart.mdx), minus the axis name, so the call stays short.
 HERO = '''import pandas as pd
@@ -47,11 +56,10 @@ def run(code: str, setup: str = ''):
     """The value of *code*'s last statement, the chart, after running everything before it."""
     namespace: dict = {'__name__': '__main__'}
     exec(setup, namespace)
-    lines = code.rstrip().split('\n')
-    # The last statement is the chart: everything from its first line on is the expression.
-    start = max(i for i, line in enumerate(lines) if re.match(r'^\w+\(', line))
-    exec('\n'.join(lines[:start]), namespace)
-    return eval('\n'.join(lines[start:]), namespace)
+    tree = ast.parse(code)
+    last = tree.body.pop()
+    exec(compile(tree, '<recipe>', 'exec'), namespace)
+    return eval(compile(ast.Expression(last.value), '<recipe>', 'eval'), namespace)
 
 
 def hero() -> dict:
@@ -62,6 +70,46 @@ def hero() -> dict:
         looks[look] = {'chart': drawn(shown)} | ({'dark': drawn(shown.with_options(theme=DARK[look]))}
                                                  if look in DARK else {})
     return {'code': HERO, 'looks': looks, 'options': str(chart.to_python()), 'playground': share(HERO)}
+
+
+def slug(title: str) -> str:
+    return re.sub(r'[^a-z0-9]+', '-', title.lower().replace("'", '')).strip('-')
+
+
+def missing(code: str) -> list[str]:
+    """The packages *code* imports that the playground doesn't have."""
+    roots = {name.split('.')[0] for node in ast.walk(ast.parse(code))
+             if isinstance(node, (ast.Import, ast.ImportFrom))
+             for name in ([node.module] if isinstance(node, ast.ImportFrom) else [a.name for a in node.names])}
+    return sorted(roots - BROWSER)
+
+
+def pages() -> list[dict]:
+    """Write each recipe's example page data and thumbnail, and list them in the recipes' order."""
+    recipes = blocks()
+    setup = recipes.pop('Setup')
+    THUMBS.mkdir(parents=True, exist_ok=True)
+    listed = []
+    for title, body in recipes.items():
+        # A recipe that records a video ends by showing its chart: the page draws that and leaves saving out.
+        body = re.sub(r'^\w+\.save\(.*\n', '', body, flags=re.M)
+        name, code = slug(title), setup + '\n' + body
+        if (EXAMPLES / f'{name}.json').exists():
+            raise SystemExit(f'recipes.md: "{title}" has the id of an example file, {name}')
+        chart = run(body, setup)
+        # A real picture, unlike the examples' exports; one the build's browser can't draw leaves a bare card.
+        try:
+            (THUMBS / f'{name}.png').write_bytes(chart.with_options(pixel_ratio=1).to_image())
+        except RuntimeError as error:
+            print(f'  warning: {name}: no thumbnail: {error}', file=sys.stderr)
+        texts = {'options': str(chart.to_python()), 'js': str(chart.to_js())}
+        shown = {'id': name, 'title': title, 'code': code, 'guide': '/showcase', 'chart': drawn(chart),
+                 'theme': chart.theme if isinstance(chart.theme, str) else None, 'renderer': chart.renderer,
+                 'looks': list(THEMES), 'missing': missing(code),
+                 **{key: text for key, text in texts.items() if len(text) <= LONGEST}}
+        (EXAMPLES / f'{name}.json').write_text(json.dumps(shown), encoding='utf-8')
+        listed.append({'id': name, 'title': title, 'thumb': (THUMBS / f'{name}.png').exists()})
+    return listed
 
 
 def gallery() -> list[dict]:
@@ -76,14 +124,18 @@ def gallery() -> list[dict]:
         result.append({'title': title, 'code': body, 'height': site_height(chart), 'chart': drawn(chart),
                        'kind': 'Chart(options)' if call == 'Chart' else f'{call}()',
                        'lines': sum(1 for line in body.splitlines() if line.strip()),
-                       'playground': share(setup + '\n' + body)})
+                       'playground': f'/examples/{slug(title)}'})
     return result
 
 
 def write() -> int:
+    for old in THUMBS.glob('*.png'):
+        old.unlink()
+    listed = pages()
     shown = {'hero': hero(), 'gallery': gallery()}
     OUT.write_text(json.dumps(shown), encoding='utf-8')
-    return len(shown['hero']['looks']) + len(shown['gallery'])
+    INDEX.write_text(json.dumps(listed), encoding='utf-8')
+    return len(shown['hero']['looks']) + len(listed)
 
 
 if __name__ == '__main__':
