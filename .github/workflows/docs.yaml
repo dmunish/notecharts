@@ -28,6 +28,8 @@ jobs:
         working-directory: docs
       - run: bun run build  # regenerates the reference and runs every example first
         working-directory: docs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # the releases page reads the project's releases
       - run: bun run check
         working-directory: docs
       - uses: actions/upload-pages-artifact@v4
