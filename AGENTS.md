@@ -56,11 +56,11 @@ scripts/             generate_option.py (writes option.pyi, _option_keys.json); 
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
 examples/            notebooks for the README gallery
 docs/                the docs site (Fumapress on Astro); PLAN.md is its design
-  content/docs/      guides as MDX; content/docs/reference/ is GENERATED from the docstrings
+  content/docs/      guides as MDX; reference/ is GENERATED from the docstrings, options-reference/ from ECharts' option docs, releases.mdx from GitHub
   components/        React components, engine-neutral (Example, Param, Cards, playground/)
   styles/            tokens.css (brand colours), components.css (our components, drawn like Fumadocs')
   examples/          one example per file, <id>.py, each runnable alone; pages include them with <Example id="..." />
-  tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs ```python run blocks), examples.py (runs the example files), showcase.py, playground.py (bytecode and file list for the playground)
+  tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs ```python run blocks), examples.py (runs the example files), showcase.py, options.py (options reference), releases.py, why.py (measured numbers), playground.py (bytecode and file list for the playground)
   adapters/fumapress/  the only engine-specific code: MDX component map, Sätteri plugin, colour mapping
   public/nc/charts.js  <nc-chart>: draws a pre-built payload with notecharts' own chart.js
 ```
@@ -548,6 +548,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Releases page:** `releases.py` writes it from the GitHub API at build, keeping the last answer in `.cache/` (anonymous requests hit GitHub's limit quickly; the docs workflow passes its token). Notes are escaped for MDX and stripped of emoji, and the site's word checks skip the page, since GitHub is where it is written.
 - **Reference beside its examples:** a page with Examples puts them in a sticky second column from 1280 px, one at a time behind chips named from the docstring's captions (the table of contents is hidden there, since the headings are the parameters). The six style keywords fold into one `<details>` row; the docstrings keep their full text, and the anchors still open it. Left out: a chip per parameter that selects its example, and a one-line signature.
 - **Why page:** `/why` shows each claim with a chart, code or a number that `tooling/why.py` measures in the build (payload and cell sizes, the typo check, one export), with the date and machine in its footer. Canvas draw times for 20k to 1M points are not on it: no measurement, no claim.
+- **Options reference:** `options.py` writes a page per component and series type (70) from the `option.json` that `generate_option.py` reads, as a small MDX page and a JSON tree that `OptionTree` draws server-side (7,000 keys as MDX would compile slowly). Each key shows its path as Python and ECharts' first paragraph, nested in collapsible rows; keys with nothing under them share one page. The text is Apache-2.0, said on every page, and the site's word checks skip it. Search doesn't scope to it yet.
 - **Served under `/notecharts`:** GitHub Pages serves a project site under its name, set once as `base` in `astro.config.mjs`. Fumapress prefixes the sidebar, navigation and Markdown links itself; our own components put a site path through `components/url.ts`. Content keeps writing `/docs/...`.
 - **Fumadocs' own styling:** the first version drew the reference image's drafting look (chamfered cards, `◇` rules with dotted leaders, `001` numbers, halftone fields, line-art icons). It was taken out for Fumadocs UI's layout, cards and code blocks, with only the brand's colours and fonts mapped onto its variables (`adapters/fumapress/theme.css`). Primary is near black in light mode, where orange text fails contrast, and orange in dark mode.
 - **Bun:** the site installs with Bun and `bunfig.toml` runs its tools (Astro, tsc) on Bun's runtime, not Node.

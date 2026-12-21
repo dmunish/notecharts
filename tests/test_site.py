@@ -16,8 +16,9 @@ sys.path.insert(0, str(DOCS / 'tooling'))
 import reference  # noqa: E402
 import sync_docstrings  # noqa: E402  (on the path through reference)
 
-# Releases is written on GitHub, so its words aren't ours to check.
-GUIDES = [p for p in (DOCS / 'content' / 'docs').rglob('*.mdx') if 'reference' not in p.parts and p.name != 'releases.mdx']
+# Releases is written on GitHub and the options reference by ECharts, so their words aren't ours to check.
+GUIDES = [p for p in (DOCS / 'content' / 'docs').rglob('*.mdx')
+          if not {'reference', 'options-reference'} & set(p.parts) and p.name != 'releases.mdx']
 
 
 def test_every_public_name_and_method_has_a_page():

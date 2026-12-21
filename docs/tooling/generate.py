@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 import examples
+import options
 import playground
 import reference
 import releases
@@ -36,6 +37,7 @@ if __name__ == '__main__':
     name = wheel()
     print(f'wheel: {name}; playground: {len(playground.write(name)["prefetch"])} files')
     print(f'reference: {len(reference.write())} pages')
+    print(f'options reference: {options.write()} pages')
     print(f'releases: {releases.write()} found')
     print(f'snippets: {snippets.write()} blocks run')
     print(f'examples: {examples.write()} built')

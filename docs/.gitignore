@@ -6,6 +6,7 @@ dist/
 generated/
 content/docs/reference/
 content/docs/releases.mdx
+content/docs/options-reference/
 public/nc/chart.js
 public/nc/playground.json
 public/wheels/
