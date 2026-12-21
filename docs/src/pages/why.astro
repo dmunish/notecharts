@@ -1,0 +1,163 @@
+---
+// Why notecharts: each claim next to its evidence, and each section's cost. Numbers come from tooling/why.py.
+import { Code } from "astro:components";
+import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
+import why from "../../generated/why.json";
+import bars from "../../generated/examples/bar-finished.json";
+import lines from "../../generated/examples/line-finished.json";
+import points from "../../generated/examples/scatter-finished.json";
+import fromJs from "../../generated/examples/echarts-from-js.json";
+import { url } from "../../components/url";
+
+const card = "rounded-lg border bg-fd-card text-fd-card-foreground";
+const code = "text-sm [&_pre]:bg-transparent! [&_pre]:m-0! [&_pre]:p-4! dark:[&_pre]:text-(--shiki-dark)! dark:[&_span]:text-(--shiki-dark)!";
+const themes = { light: "github-light", dark: "github-dark" } as const;
+const h2 = "text-2xl font-semibold";
+const muted = "text-fd-muted-foreground";
+const link = "underline underline-offset-4";
+const attrs = (example: { chart: unknown; dark?: unknown }) => ({
+  "data-chart": JSON.stringify(example.chart), "data-dark": example.dark ? JSON.stringify(example.dark) : undefined,
+});
+const tail = (text: string, lines: number) => text.split("\n").slice(-lines).join("\n");
+const kb = (bytes: number) => bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.round(bytes / 1e3)} KB`;
+const date = new Date(why.date).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const keys = (Math.round(why.option_keys / 100) * 100).toLocaleString("en");
+const { payload, export: made, typos } = why;
+const table = points.table;
+---
+
+<HomeLayout title="Why notecharts" description="What notecharts does, each claim with a chart, the code that made it or a number this site's build measured.">
+  <main class="mx-auto flex w-full max-w-4xl flex-col gap-20 px-4 py-12 md:px-6 md:py-16">
+    <header>
+      <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">Why notecharts</h1>
+      <p class={`mt-4 max-w-2xl text-xl ${muted}`}>
+        Each claim has its evidence: a chart, the code that made it, or a number this site's build measured. Each section also says what it costs.
+      </p>
+    </header>
+
+    <section class="flex flex-col gap-4">
+      <h2 class={h2}>A DataFrame in, a chart out</h2>
+      <p class={muted}>One call turns a table into a chart. The columns you name are the ones it draws.</p>
+      <div class={`overflow-x-auto ${card}`}>
+        <table class="m-0 w-full text-sm">
+          <thead><tr>{table.columns.map((c) => <th class="px-4 py-2 text-left font-semibold">{c}</th>)}</tr></thead>
+          <tbody>{table.rows.map((row) => <tr class="border-t">{row.map((v) => <td class="px-4 py-2">{v}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        {[bars, lines, points].map((example) => (
+          <figure class={`m-0 flex flex-col overflow-hidden ${card}`}>
+            <div class="p-2"><nc-chart style="display:block;height:280px" {...attrs(example)}></nc-chart></div>
+            <figcaption class={`border-t ${code}`}><Code code={tail(example.shown, 3)} lang="python" themes={themes} /></figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class={muted}>Cost: templates never aggregate. Repeated rows raise an error that shows the <code>groupby</code> to write, so a bar is never a number you didn't compute.</p>
+      <a class={`text-sm ${link}`} href={url("/docs/choose-a-chart")}>Choose a chart</a>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class={h2}>All of ECharts, as a dict</h2>
+      <p class={muted}>
+        A template writes plain ECharts options, and <code>to_python()</code> prints them. ECharts has about {keys} option keys, and every one is a key in that dict, with the name ECharts gives it.
+      </p>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class={`overflow-hidden ${card} ${code}`}><Code code={lines.shown} lang="python" themes={themes} /></div>
+        <div class={`max-h-80 overflow-auto ${card} ${code}`}><Code code={lines.options} lang="python" themes={themes} /></div>
+      </div>
+      <p class={muted}>Cost: a key outside the templates' reach comes from the ECharts docs, which describe it in JavaScript. <a class={link} href={url("/docs/echarts-examples")}>Read the ECharts docs in Python</a> shows the differences.</p>
+      <a class={`text-sm ${link}`} href={url("/docs/options")}>Change any part of a chart</a>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class={h2}>Interactive where you read it</h2>
+      <p class={muted}>Hover over a penguin to read its values, use the mouse wheel to zoom, and click a legend entry to hide a species. <code>chart.widget()</code> sends clicks back to Python.</p>
+      <div class={`p-2 ${card}`}><nc-chart style="display:block;height:380px" {...attrs(points)}></nc-chart></div>
+      <p class={muted}>Cost: click events need the optional <code>anywidget</code> package, <code>pip install "notecharts[widget]"</code>.</p>
+      <a class={`text-sm ${link}`} href={url("/docs/clicks")}>React to clicks</a>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class={h2}>Small notebooks</h2>
+      <p class={muted}>
+        A chart's data travels as compressed columns. {payload.rows.toLocaleString("en")} timestamps with a value each are {kb(payload.json)} as JSON and {kb(payload.sent)} as notecharts sends them. A three-bar chart adds {(why.cell / 1000).toFixed(1)} KB to the notebook file.
+      </p>
+      <p class={muted}>Cost: each chart carries its own script and data, and its libraries load from a CDN unless <code>NOTECHARTS_OFFLINE</code> is set, which adds 1.5 to 3.5 MB per chart.</p>
+      <a class={`text-sm ${link}`} href={url("/docs/web-pages")}>Put it in a web page</a>
+    </section>
+
+    <section class="flex flex-col gap-4" data-why-looks data-url={url("/nc/looks/line-finished.json")}>
+      <h2 class={h2}>Looks, not defaults</h2>
+      <p class={muted}>
+        Nine looks set the type, colours, spacing and axes of a whole chart. Pick one to redraw the chart below; only <code>theme=</code> changes.
+      </p>
+      <div class={`p-2 ${card}`}><nc-chart style="display:block;height:380px" {...attrs(lines)}></nc-chart></div>
+      <div class="flex flex-wrap gap-2 text-sm">
+        {why.looks.map((look) => (
+          <button type="button" data-look={look} aria-pressed={look === "light" ? "true" : "false"}
+            class="rounded-lg border px-2 py-1 font-mono aria-pressed:bg-fd-primary aria-pressed:text-fd-primary-foreground hover:bg-fd-accent">"{look}"</button>
+        ))}
+      </div>
+      <p class={muted}>Cost: a canvas chart can't be styled with CSS. A look, or <code>theme()</code>, is how you change one.</p>
+      <a class={`text-sm ${link}`} href={url("/docs/looks")}>Change the look</a>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class={h2}>Colour that holds up</h2>
+      <p class={muted}>
+        The first six colours of the default look stay apart under the common kinds of colour-vision deficiency: the worst pair is ΔE 11 apart (Machado 2009 simulation). ECharts' own palette has a slate that vanishes on dark.
+      </p>
+      <div class="flex gap-2" role="img" aria-label="The default look's first six colours">
+        {why.colors.map((color) => <span class="h-12 flex-1 rounded-lg" style={`background:${color}`}></span>)}
+      </div>
+      <p class={muted}>Cost: six distinct colours is the limit for a chart you can read at a glance. Past it, group the small series or use panels.</p>
+      <a class={`text-sm ${link}`} href={url("/docs/colours")}>Choose colours</a>
+    </section>
+
+    {made.seconds && (
+      <section class="flex flex-col gap-4">
+        <h2 class={h2}>Exports that match the screen</h2>
+        <p class={muted}>
+          An image is drawn by the same script as the notebook, in headless Chromium. On this build a PNG took {made.seconds} s once the browser was running, and an SVG with its fonts embedded was {(made.svg / 1000).toFixed(1)} KB. GIF, MP4 and WebP record the same chart.
+        </p>
+        <p class={muted}>Cost: exports need a Chromium-based browser. <code>install_browser()</code> downloads one, about 120 MB.</p>
+        <a class={`text-sm ${link}`} href={url("/docs/images")}>Save as an image</a>
+      </section>
+    )}
+
+    <section class="flex flex-col gap-4">
+      <h2 class={h2}>Mistakes caught early</h2>
+      <p class={muted}>ECharts ignores a key it doesn't know. notecharts warns when one is a near miss of a real key, and the check takes {typos.ms} ms a chart:</p>
+      <div class={`overflow-hidden ${card} ${code}`}><Code code={`OptionWarning: ${typos.message}`} lang="text" themes={themes} /></div>
+      <p class={muted}>Cost: only near misses warn. An unknown key that isn't close to a real one passes, because options newer than notecharts must work.</p>
+      <a class={`text-sm ${link}`} href={url("/docs/troubleshooting#optionwarning-isnt-an-echarts-option")}>Troubleshooting</a>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class={h2}>Code both ways</h2>
+      <p class={muted}><code>from_js()</code> turns an ECharts example into Python, and <code>to_js()</code> turns a chart into JavaScript for a web page. This is the end of the first call's output:</p>
+      <div class={`max-h-80 overflow-auto ${card} ${code}`}><Code code={tail(fromJs.output, 18)} lang="python" themes={themes} /></div>
+      <p class={muted}>Cost: <code>from_js()</code> runs the JavaScript in the export browser, so it needs one, and it can't convert a function that reads a variable from outside itself.</p>
+      <a class={`text-sm ${link}`} href={url("/docs/echarts-examples")}>Start from an ECharts example</a>
+    </section>
+
+    <footer class={`border-t pt-6 text-sm ${muted}`}>
+      Measured by this site's build on {date}: {why.machine}, notecharts {why.version}.
+    </footer>
+  </main>
+  <script>
+    const section = document.querySelector<HTMLElement>("[data-why-looks]")!;
+    let looks: Record<string, unknown> | undefined;
+    section.addEventListener("click", async (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-look]");
+      if (!button) return;
+      looks ??= await (await fetch(section.dataset.url!)).json();
+      for (const b of section.querySelectorAll("[data-look]")) b.setAttribute("aria-pressed", String(b === button));
+      const old = section.querySelector("nc-chart")!;
+      const chart = document.createElement("nc-chart");
+      chart.setAttribute("style", old.getAttribute("style")!);
+      chart.dataset.chart = JSON.stringify(looks![button.dataset.look!]);
+      old.replaceWith(chart);
+    });
+  </script>
+</HomeLayout>

@@ -16,6 +16,7 @@ import reference
 import releases
 import showcase
 import snippets
+import why
 
 DOCS = Path(__file__).parents[1]
 
@@ -39,4 +40,5 @@ if __name__ == '__main__':
     print(f'snippets: {snippets.write()} blocks run')
     print(f'examples: {examples.write()} built')
     print(f'showcase: {showcase.write()} charts')
+    print(f'why: {why.write()} measurements')
     print(f'done in {time.perf_counter() - start:.1f} s')
