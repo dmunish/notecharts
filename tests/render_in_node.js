@@ -18,7 +18,7 @@ const window = {
             result.theme = theme;
             const nothing = () => {};  // chart.js fits the merged options to the width, which needs ECharts itself
             return { setOption: (options, how) => { how ? result.options = options : window.requestAnimationFrame(draw); },
-                     getZr: () => ({}), getModel: () => ({ getComponent: nothing, eachComponent: nothing }),
+                     getZr: () => ({}), getModel: () => ({ option: { aria: {} }, getComponent: nothing, eachComponent: nothing }),
                      resize() { result.resizes++; }, getDataURL: () => { result.frames = frames; return ''; } };
         },
         registerMap: (name, geo) => { result.maps[name] = geo; },

@@ -245,6 +245,9 @@ function notecharts(config, payload) {
             chart.getZr().notecharts = true;
             if (config.export === 'video') window.__notechartsFrame = recorder(chart, advance, options);
             chart.setOption(options, { notMerge: true, lazyUpdate: true });
+            // ECharts describes the chart to screen readers: its title, its series and their first values
+            const { aria } = chart.getModel().option;
+            if (aria.enabled === undefined) aria.enabled = true;
             chart.fit = fitter(chart, options);
             chart.fit();
             // Draws what lazyUpdate put off

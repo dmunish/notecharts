@@ -132,6 +132,7 @@ look_of(theme) -> Look                  # bands, surface and colours of any them
    - loads fonts, ECharts, and ECharts-GL only when used, each once per page;
    - decodes the payload;
    - waits for the fonts, registers the maps, and renders with the theme;
+   - gives the chart its text alternative (ECharts' `aria`, unless the options set it);
    - picks black or white for a label inside a mark, and fits what depends on the width (`fitter`): a long title wraps before the toolbox and moves the plot down, and category names wrap or slant instead of being dropped;
    - resizes with its container and shows any error in the chart's place.
 
