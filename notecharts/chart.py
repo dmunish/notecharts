@@ -608,7 +608,8 @@ class Chart:
         The code draws the same chart with ECharts alone, without notecharts. It
         registers the chart's theme and maps, and says which fonts the page must
         load and what size the chart's element needs. Every row of data is
-        written.
+        written. Fitting long names to the width is notecharts' own work, so
+        there ECharts drops the category names that don't fit.
 
         Guide: https://dmunish.github.io/notecharts/docs/web-pages
 

@@ -1,4 +1,5 @@
 import functools
+import html
 import io
 import json
 import os
@@ -13,7 +14,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from notecharts import Chart, JS, _assets, _browser, _cdp, _export, _video, line, scatter
+from notecharts import Chart, JS, _assets, _browser, _cdp, _export, _video, bar, line, scatter
 from notecharts import chart as chart_module
 from notecharts._assets import LIBRARIES
 
@@ -347,6 +348,25 @@ def test_an_exported_svg_carries_its_fonts():
     svg = Chart({'title': {'text': 'Hamburgefonstiv', 'textStyle': {'fontFamily': 'Lobster'}}}, width=400,
                 height=100).to_image('svg')
     assert b"font-family: 'Lobster';" in svg and b'url(data:font/woff2;base64,' in svg
+
+
+def texts(chart) -> list[str]:
+    """The lines of text an SVG of *chart* shows."""
+    return [html.unescape(text).strip() for text in re.findall(r'<text[^>]*>([^<]*)</text>', chart.to_image('svg').decode())]
+
+
+TEAMS = ['Customer success', 'Engineering', 'Marketing', 'Operations', 'Sales', 'Human resources', 'Finance', 'Legal']
+
+
+@needs_browser
+def test_every_category_keeps_its_name_while_there_is_room():
+    chart = bar(x=TEAMS, y=range(8))
+    assert {'Customer', 'success', *TEAMS[1:5], 'Human', 'resources', *TEAMS[6:]} <= set(texts(chart))  # on two lines
+    assert set(TEAMS) <= set(texts(chart.with_options(width=375)))  # slanted
+    assert set(TEAMS) <= set(texts(chart.with_options(width=1100)))  # on one
+    own = chart.with_options({'xAxis': {'axisLabel': {'interval': 6}}})
+    assert set(TEAMS) & set(texts(own)) == {'Customer success', 'Legal'}
+    assert len(texts(bar(x=[f'Item {i}' for i in range(60)], y=range(60)))) < 30
 
 
 def test_offline_exports_still_use_installed_fonts(monkeypatch, tmp_path, run_js):
