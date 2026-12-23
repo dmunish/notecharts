@@ -5,7 +5,7 @@ from typing import Any, Literal
 from ..chart import Chart
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _require
+from ._data import Table, _require, _require_numbers
 from ._layout import _TOOLBOX, _chart, _style
 
 
@@ -84,7 +84,8 @@ def radar(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
-        ValueError: a column isn't in data.
+        ValueError: a column isn't in data, or holds text where numbers
+            are drawn.
 
     Examples:
         >>> players = pd.DataFrame({"player": ["Ana", "Ben"], "speed": [7, 6],
@@ -108,6 +109,7 @@ def radar(
         values = {str(label): list(row.values()) for label, row in zip(labels, rows)}
     else:
         _require('radar', axes=axes, values=values)
+    _require_numbers('radar', values)
     if isinstance(max, dict):
         limits = {str(axis): limit for axis, limit in max.items()}
         limits = [limits.get(str(axis)) for axis in axes]

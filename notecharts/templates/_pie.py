@@ -5,7 +5,7 @@ from typing import Any, Literal
 from ..chart import Chart
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _require
+from ._data import Table, _require, _require_numbers
 from ._layout import _TOOLBOX, _chart, _style
 from ._stats import _NUMBERS
 
@@ -74,7 +74,8 @@ def pie(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
-        ValueError: a column isn't in data, or the columns differ in length.
+        ValueError: a column isn't in data, the columns differ in length, or
+            one holds text where numbers are drawn.
 
     Examples:
         >>> pie({"Yes": 62, "No": 30, "Unsure": 8})
@@ -106,6 +107,7 @@ def pie(
     if names is None:
         names = Table.index([values])
     columns = table.columns({'name': names, 'value': values})
+    _require_numbers('pie', {table.name(values) or 'values': columns['value']})
     if names is not None:  # ECharts names slices by strings and numbers only, and leaves True and False blank
         columns['name'] = [str(name) for name in columns['name']]
     encode = {'value': 'value'} | ({'itemName': 'name'} if names is not None else {})

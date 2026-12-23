@@ -8,7 +8,7 @@ from ..chart import Chart
 from ..js import JS
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _require
+from ._data import Table, _require, _require_numbers
 from ._layout import _TOOLBOX, _chart, _drawn, _facet, _require_table, _style
 from ._stats import _is_number
 
@@ -244,7 +244,8 @@ def line(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
-        ValueError: a column isn't in data, or the columns differ in length.
+        ValueError: a column isn't in data, the columns differ in length, or
+            one holds text where numbers are drawn.
 
     Examples:
         >>> history = pd.DataFrame({"epoch": [1, 2, 3, 4],
@@ -329,6 +330,8 @@ def _cartesian_base(kind: str, table: Table, x: Any, y: Any, group: Any, style: 
             categories.append(a)
             heights.append(b)
         series = [{'name': name, 'data': [*map(list, zip(*flip(*xy)))]} for name, xy in points.items()]
+    drawn = {table.name(y) or 'y': columns['y']} if group is not None else {name: columns[name] for name in refs}
+    _require_numbers(kind, drawn, 'xAxis' if horizontal else 'yAxis', style['options'])
     if kind == 'bar':
         _reject_repeats(table, x, list(refs.values()), group, points)
     axis = {'type': _axis_type(xs) if kind == 'line' else 'category'}

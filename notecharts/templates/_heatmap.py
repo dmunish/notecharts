@@ -8,7 +8,7 @@ from ..option import Option
 from ..palette import PaletteName
 from ..palette import palette as sample
 from ..themes import look_of
-from ._data import Table, _require
+from ._data import Table, _require, _require_numbers, _warn_empty
 from ._layout import _NUMBER, _TOOLBOX, _chart, _colors, _crowded, _style
 from ._stats import _is_number, _unique
 
@@ -88,6 +88,7 @@ def heatmap(
         TypeError: a needed argument is missing. The message names it.
         ValueError: one of these:
             - a column isn't in data, or the columns differ in length;
+            - the values are text, not numbers;
             - value holds a list for a cell (a matrix goes in as data);
             - data on its own isn't a matrix.
 
@@ -119,6 +120,8 @@ def heatmap(
     if data is not None and x is None and y is None and value is None:
         xs, ys, columns = _matrix(data)
         cells = [[xc, yc, v] for xc, column in zip(xs, columns) for yc, v in zip(ys, column)]
+        if not cells:
+            _warn_empty()
     else:
         _require('heatmap', x=x, y=y, value=value)
         columns = Table(data).columns({'x': x, 'y': y, 'value': value})
@@ -127,6 +130,8 @@ def heatmap(
                              'Pass a matrix as data instead: heatmap(pd.DataFrame(matrix, index=y, columns=x)).')
         xs, ys = _unique(map(str, columns['x'])), _unique(map(str, columns['y']))
         cells = [[str(a), str(b), v] for a, b, v in zip(columns['x'], columns['y'], columns['value'])]
+    _require_numbers('heatmap', {Table(data).name(value) or 'value' if value is not None else 'data': [v for _, _, v in cells]},
+                     parsed=False)
     present = [v for v in to_plain([v for _, _, v in cells]) if _is_number(v)] or [0]
     low, high = min(present), max(present)
     diverging = low < 0 < high
