@@ -25,9 +25,9 @@ DOCS = Path(__file__).parents[1]
 OUT = DOCS / 'content' / 'docs' / 'reference'
 EXTRA = DOCS / 'reference-extra'
 SOURCE = 'https://github.com/dmunish/notecharts/blob/main/'
-# Where the site is served, from astro.config.mjs: docstrings link to its guides by full URL.
-SITE = ''.join(re.search(rf'^  {key}: "(.*)",$', (DOCS / 'astro.config.mjs').read_text(encoding='utf-8'), re.M)[1]
-               for key in ('site', 'base'))
+# The released site, from astro.config.mjs: docstrings link to its guides by full URL, in every version built.
+SITE = ''.join(re.search(pattern, (DOCS / 'astro.config.mjs').read_text(encoding='utf-8'), re.M)[1]
+               for pattern in (r'^  site: "(.*)",$', r'DOCS_BASE \?\? "(.*)"'))
 GUIDES = DOCS / 'content' / 'docs'
 
 # The sidebar: (separator, [(name, object)]). Methods are named Class.method.

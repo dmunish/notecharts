@@ -250,7 +250,7 @@ A candidate counts only if it starts headless and renders a test page, checked o
 - **Detail paragraph:** add one (`-m "<detail>"`) only for the why, a non-obvious behaviour change or a measured result. Never restate the diff.
 - **One commit per theme:** everything a change touches goes in its commit: code, tests, docstrings, README, AGENTS.md and the skill. No commit leaves code and docs disagreeing. Split themes when the files separate; when one file mixes themes, commit them together rather than splitting hunks. Docs that describe no single change get a `[docs]` commit.
 - **No co-authors:** no `Co-Authored-By` trailers or "Generated with" lines. Commits list only the team.
-- **Straight to `main`:** the project ships through releases, not branches.
+- **Straight to `dev`:** development is committed to `dev`, without feature branches. `main` holds the last release: it moves to `dev` when one is made.
 
 ## 6. How code is written here
 
@@ -399,7 +399,7 @@ uv sync --group dev --inexact
 ```
 
 - **`--inexact` always,** with `uv sync`/`uv add`: the venv holds hand-installed packages that a plain sync would strip.
-- **Docs site:** in `docs/`, `bun install`, then `bun run dev`. `bun run gen` rebuilds the reference, runs every ` ```python run ` block (a failing guide block fails it) and builds the wheel and precompiled bytecode the playground installs (uv fetches CPython 3.14 for it); `build` runs it first. `.github/workflows/docs.yaml` builds and deploys it to GitHub Pages (`https://dmunish.github.io/notecharts/`) on every push to `main`.
+- **Docs site:** in `docs/`, `bun install`, then `bun run dev`. `bun run gen` rebuilds the reference, runs every ` ```python run ` block (a failing guide block fails it) and builds the wheel and precompiled bytecode the playground installs (uv fetches CPython 3.14 for it); `build` runs it first. `.github/workflows/docs.yaml` runs on every push to `main` or `dev` and deploys both to one GitHub Pages site: `main`'s docs at `https://dmunish.github.io/notecharts/`, `dev`'s at `/notecharts/dev/`. While `main` has no `docs/`, the root and every missing page show `.github/pages/unreleased.html`, which links to `dev`'s. `DOCS_BASE` sets the path a build is served under.
 - **Tools:** Node ≥ 22 (`DecompressionStream('deflate-raw')`) for the tests' `run_js`, Bun for the docs site, a Chromium-based browser and anywidget. The tests that need a missing tool are skipped.
 - **Default run (~1 min):** skips `slow` tests.
   - Run `-m slow` or `-m ""` after changing the skill, `option.pyi`, `_browser.py`, `_cdp.py`, `_export.py` or `_video.py`, and before a release.
@@ -409,7 +409,7 @@ uv sync --group dev --inexact
   - `run_js(chart, eval=False)` runs `chart.js` under a strict CSP.
   - `OptionWarning` is an error in tests.
 - **Build:** `uv build` (backend `uv_build`). Bump the version in `pyproject.toml` with `uv version --bump minor`.
-- **CI:** `.github/workflows/tests.yaml` runs the default tests on Python 3.10 and 3.14 on every push to `main`. Publishing a GitHub release runs them again, then `publish.yaml` builds and uploads through PyPI trusted publishing (environment `pypi`), with no token stored.
+- **CI:** `.github/workflows/tests.yaml` runs the default tests on Python 3.10 and 3.14 on every push to `main` or `dev`. Publishing a GitHub release runs them again, then `publish.yaml` builds and uploads through PyPI trusted publishing (environment `pypi`), with no token stored.
 - **Python floor:** 3.10, because public signatures use `X | None` without `from __future__ import annotations`. Raise it only for a feature worth the users it drops.
 
 ## 8. History
@@ -549,6 +549,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Reference beside its examples:** a page with Examples puts them in a sticky second column from 1280 px, one at a time behind chips named from the docstring's captions (the table of contents is hidden there, since the headings are the parameters). The six style keywords fold into one `<details>` row; the docstrings keep their full text, and the anchors still open it. Left out: a chip per parameter that selects its example, and a one-line signature.
 - **Why page:** `/why` shows each claim with a chart, code or a number that `tooling/why.py` measures in the build (payload and cell sizes, the typo check, one export), with the date and machine in its footer. Canvas draw times for 20k to 1M points are not on it: no measurement, no claim.
 - **Options reference:** `options.py` writes a page per component and series type (70) from the `option.json` that `generate_option.py` reads, as a small MDX page and a JSON tree that `OptionTree` draws server-side (7,000 keys as MDX would compile slowly). Each key shows its path as Python and ECharts' first paragraph, nested in collapsible rows; keys with nothing under them share one page. The text is Apache-2.0, said on every page, and the site's word checks skip it. Search doesn't scope to it yet.
+- **Two versions, one deploy:** a repository has one Pages site and each deploy replaces all of it, so every run builds both branches. The `github-pages` environment must allow both to deploy.
 - **Served under `/notecharts`:** GitHub Pages serves a project site under its name, set once as `base` in `astro.config.mjs`. Fumapress prefixes the sidebar, navigation and Markdown links itself; our own components put a site path through `components/url.ts`. Content keeps writing `/docs/...`.
 - **Fumadocs' own styling:** the first version drew the reference image's drafting look (chamfered cards, `◇` rules with dotted leaders, `001` numbers, halftone fields, line-art icons). It was taken out for Fumadocs UI's layout, cards and code blocks, with only the brand's colours and fonts mapped onto its variables (`adapters/fumapress/theme.css`). Primary is near black in light mode, where orange text fails contrast, and orange in dark mode.
 - **Bun:** the site installs with Bun and `bunfig.toml` runs its tools (Astro, tsc) on Bun's runtime, not Node.

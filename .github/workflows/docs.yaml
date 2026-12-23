@@ -1,8 +1,9 @@
 name: Docs
 
+# One Pages site holds both versions: main's docs at /notecharts/, dev's at /notecharts/dev/.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -20,21 +21,39 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: main
+          path: main
           fetch-depth: 0  # each page's last-modified date comes from git history
+      - uses: actions/checkout@v5
+        with:
+          ref: dev
+          path: dev
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync --group dev
-      - run: bun install --frozen-lockfile
-        working-directory: docs
-      - run: bun run build  # regenerates the reference and runs every example first
-        working-directory: docs
+      - name: Build both versions
         env:
           GITHUB_TOKEN: ${{ github.token }}  # the releases page reads the project's releases
-      - run: bun run check
-        working-directory: docs
+        run: |
+          build() {  # <checkout> <base path>
+            (cd "$1" && uv sync --group dev)
+            # `bun run build` regenerates the reference and runs every example first
+            (cd "$1/docs" && bun install --frozen-lockfile && DOCS_BASE="$2" bun run build && bun run check)
+          }
+          if [ -d main/docs ]; then
+            build main /notecharts
+            mv main/docs/dist site
+          else
+            # until a release has docs, the root only says so, also where a page is missing
+            mkdir site
+            cp dev/.github/pages/unreleased.html site/index.html
+            cp dev/.github/pages/unreleased.html site/404.html
+          fi
+          build dev /notecharts/dev
+          mv dev/docs/dist site/dev
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: docs/dist
+          path: site
 
   deploy:
     needs: build
