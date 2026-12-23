@@ -108,6 +108,48 @@ function notecharts(config, payload) {
         };
     }
 
+    // ── Layout that depends on the drawn width ────────────────────────────
+
+    function fitter(chart) {
+        // Called between setOption and the first drawing. The function it returns fits the chart to its
+        // width now, by writing into the merged options that ECharts draws from.
+        const model = chart.getModel();
+        const measure = (text, font) => new window.echarts.graphic.Text({ style: { text, font } }).getBoundingRect();
+        const px = size => String(size).endsWith('%') ? parseFloat(size) * chart.getWidth() / 100 : +size || 0;
+
+        // Category names along the bottom. ECharts drops the names that don't fit; every name shows here, on
+        // up to three lines or else slanted, while its category is wide enough. Names with numbers in them
+        // (dates, years) have an order to read the gaps by, so those are dropped rather than slanted.
+        const names = [];
+        model.eachComponent('xAxis', axis => {
+            const label = axis.option.axisLabel;
+            const own = label.rotate || label.width || label.formatter || label.interval !== 'auto';
+            if (axis.option.type === 'category' && !own) names.push({ axis, label });
+        });
+        function fitNames({ axis, label }) {
+            const matrix = model.getComponent('matrix'), sides = box => px(box.left) + px(box.right);
+            const grid = model.getComponent('grid', axis.option.gridIndex || 0).option;
+            let width = chart.getWidth();
+            if (matrix) {
+                // facet=: the grid is in one of its cells
+                const { x, y } = matrix.option;
+                width = (width - sides(matrix.option) - (y.show ? y.levelSize : 0)) / (x.length || x.data.length);
+            }
+            // Where the y axis' labels take their room from the plot, 40 px for them: they aren't drawn yet
+            width -= sides(grid) + (grid.outerBoundsMode === 'same' ? 40 : 0);
+            const categories = axis.getCategories(), band = width / categories.length, room = band - 6;
+            const texts = band < 18 ? [] : categories.map(String), font = axis.getModel('axisLabel').getFont();
+            const wraps = texts.length > 0 && texts.every(text => measure(text, font).width <= room * 2.5
+                && measure(text.split(/\s+/).join('\n'), font).width <= room);
+            const slants = !wraps && !texts.every(text => /\d/.test(text));
+            Object.assign(label, {
+                interval: wraps || slants ? 0 : 'auto', rotate: slants ? 45 : 0, hideOverlap: true,
+                width: wraps ? room : slants ? 140 : undefined, overflow: wraps ? 'break' : 'truncate',
+            });
+        }
+        return () => names.forEach(fitNames);
+    }
+
     // ── Rendering ─────────────────────────────────────────────────────────
 
     function element() {
@@ -147,7 +189,11 @@ function notecharts(config, payload) {
                 [].concat(base.series || []).forEach(series => { series.animation = false; });
             }
             if (config.export === 'video') window.__notechartsFrame = recorder(chart, advance, options);
-            chart.setOption(options, { notMerge: true });
+            chart.setOption(options, { notMerge: true, lazyUpdate: true });
+            chart.fit = fitter(chart);
+            chart.fit();
+            // Draws what lazyUpdate put off
+            chart.setOption({});
             if (config.export && config.export !== 'video') {
                 // ECharts-GL draws on later frames and loads label textures between them.
                 for (let frame = 0; frame < 5; frame++) {
@@ -160,7 +206,7 @@ function notecharts(config, payload) {
                 let size = `${el.clientWidth}x${el.clientHeight}`;
                 new ResizeObserver(() => {
                     const now = `${el.clientWidth}x${el.clientHeight}`;
-                    if (now !== size) { size = now; chart.resize(); }
+                    if (now !== size) { size = now; chart.fit(); chart.resize(); }
                 }).observe(el);
             }
             return chart;

@@ -60,7 +60,7 @@ This section is their only statement. The first table is about honesty and legib
 | Same thing, same colour | readers carry colour meaning between charts | fix each category's colour across all charts; never reuse it for something else |
 | Sequential runs light to dark; diverging needs a real centre | hue order doesn't read as quantity; rainbows draw false boundaries | `palette("Viridis", n)`; `palette("RdBu", n)` centred on 0 or the average |
 | Never colour alone | 1 in 12 men confuse some hues; printers go grey | a second cue: label, pattern, shape; never red against green ([pattern](references/patterns.md#dont-rely-on-colour-alone)) |
-| Text ≥ 12 px, horizontal | small or rotated text gets skipped | [wrap, shorten or flip the axis](references/patterns.md#make-labels-easy-to-read); the heatmap template rotates column labels only when they can't fit |
+| Text ≥ 12 px, horizontal | small or rotated text gets skipped | [wrap, shorten or flip the axis](references/patterns.md#make-labels-easy-to-read); category names along the bottom wrap by themselves, and slant only when a word is wider than its bar |
 
 ### Unless the composition does better
 

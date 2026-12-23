@@ -700,7 +700,7 @@ Chart(options, **LOOK)
 
 ### Make labels easy to read
 
-**Nobody reads at 45°.** Rotated labels get skipped; a sideways axis title is read last. Wrap labels, put the axis title where reading starts, keep all text horizontal.
+**Nobody reads at 45°.** Rotated labels get skipped; a sideways axis title is read last. Names along the bottom wrap by themselves; when they still slant, flip the chart or shorten them. Put the axis title where reading starts, keep all text horizontal.
 **When:** category labels longer than a word or two; any vertical axis title.
 
 ```python
@@ -712,13 +712,13 @@ revenue = pd.DataFrame({"region": ["Northern region", "Southern region", "Easter
 Chart({
     "title": {"text": "The north earns twice as much as the centre"},
     "dataset": {"source": revenue},
-    "xAxis": {"type": "category", "axisLabel": {"interval": 0, "width": 80, "overflow": "break", "lineHeight": 16}},
+    "xAxis": {"type": "category"},
     "yAxis": {"name": "Revenue ($M)", "nameTextStyle": {"align": "left", "padding": [0, 0, 6, -30]}},
     "series": [{"type": "bar", "encode": {"x": "region", "y": "revenue"}, "color": ACCENT, "barCategoryGap": "40%"}],
 }, **LOOK)
 ```
 
-- `width` + `overflow: "break"` wraps at spaces; `"truncate"` adds an ellipsis, for long *and* unimportant labels.
+- `"axisLabel": {"width": 80, "overflow": "truncate"}` adds an ellipsis, for long *and* unimportant labels.
 - **> ~6 categories or labels > 3 words:** horizontal bars, `bar(..., horizontal=True)` (raw: `"yAxis": {"type": "category", "inverse": True}`, first item on top). Keep time and ordinal categories on x.
 - Shorten before wrapping: "North", not "Northern region", when context says "region".
 

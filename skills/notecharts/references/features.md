@@ -80,7 +80,7 @@ Small options that separate a finished chart from a default one. Each is cheap; 
 - **Counts:** `"minInterval": 1` stops an axis of people or orders showing 2.5.
 - **Dates:** a `"type": "time"` axis with `"axisLabel": {"formatter": {"year": "{yyyy}", "month": "{MMM}", "day": "{d} {MMM}"}}` prints each level of date once: the year at January, months between.
 - **Crowded labels:** `"axisLabel": {"hideOverlap": True}` drops labels that would collide.
-- **Long category names:** `"axisLabel": {"width": 90, "overflow": "truncate"}` (or `"break"` to wrap) keeps them horizontal, and the tooltip shows the full name ([pattern](patterns.md#make-labels-easy-to-read)).
+- **Long category names:** names along the bottom wrap onto up to three lines by themselves, and slant when a word is wider than its category. `"axisLabel": {"width": 90, "overflow": "truncate"}` cuts them instead, and the tooltip shows the full name ([pattern](patterns.md#make-labels-easy-to-read)).
 - **Lines meet the axes:** `"boundaryGap": False` on a category x axis starts the line at the y axis instead of half a step in.
 - **Two value axes:** `"alignTicks": True` on the second axis lines its gridlines up with the first.
 
