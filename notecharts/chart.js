@@ -187,6 +187,22 @@ function notecharts(config, payload) {
         return () => { free && fitTitle(); names.forEach(fitNames); };
     }
 
+    function pickLabelInk() {
+        // A label inside a mark (a heatmap's cell, a bar) is black or white, whichever stands out more: at
+        // least 4.58:1 on any colour. ECharts picks from three greys by a rougher rule, down to 3:1.
+        const echarts = window.echarts, path = Object.getPrototypeOf(echarts.graphic.Rect.prototype);
+        const theirs = path.getInsideTextFill;
+        if (loading.ink) return;
+        loading.ink = true;
+        path.getInsideTextFill = function () {
+            const fill = this.style.fill, color = typeof fill === 'string' && echarts.color.parse(fill);
+            // Charts that others drew on the page keep their own
+            if (!color || color[3] < 1 || !this.__zr || !this.__zr.notecharts) return theirs.call(this);
+            const [r, g, b] = color.map(v => v > 10 ? ((v / 255 + 0.055) / 1.055) ** 2.4 : v / 3294.6);
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff';
+        };
+    }
+
     // ── Rendering ─────────────────────────────────────────────────────────
 
     function element() {
@@ -211,6 +227,7 @@ function notecharts(config, payload) {
             await Promise.all(Object.keys(config.libraries).filter(name => name !== 'echarts').map(load));
             const { options, maps, theme } = await decode(payload);
             await fonts;
+            pickLabelInk();
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 
             // A widget redrawing its chart
@@ -225,6 +242,7 @@ function notecharts(config, payload) {
                 base.animation = false;
                 [].concat(base.series || []).forEach(series => { series.animation = false; });
             }
+            chart.getZr().notecharts = true;
             if (config.export === 'video') window.__notechartsFrame = recorder(chart, advance, options);
             chart.setOption(options, { notMerge: true, lazyUpdate: true });
             chart.fit = fitter(chart, options);

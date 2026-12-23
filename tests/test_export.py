@@ -10,13 +10,15 @@ import sys
 import urllib.error
 import zipfile
 from pathlib import Path
+from typing import get_args
 
 import pandas as pd
 import pytest
 
-from notecharts import Chart, JS, _assets, _browser, _cdp, _export, _video, bar, line, scatter
+from notecharts import Chart, JS, _assets, _browser, _cdp, _export, _video, bar, heatmap, line, scatter
 from notecharts import chart as chart_module
 from notecharts._assets import LIBRARIES
+from notecharts.themes import ThemeName
 
 OPTIONS = {
     'title': {'text': 'Température'},
@@ -353,6 +355,30 @@ def test_an_exported_svg_carries_its_fonts():
 def texts(chart) -> list[str]:
     """The lines of text an SVG of *chart* shows."""
     return [html.unescape(text).strip() for text in re.findall(r'<text[^>]*>([^<]*)</text>', chart.to_image('svg').decode())]
+
+
+def luminance(rgb: str) -> float:
+    return sum(w * (v / 255 / 12.92 if v <= 10 else ((v / 255 + 0.055) / 1.055) ** 2.4)
+               for w, v in zip((0.2126, 0.7152, 0.0722), map(int, re.findall(r'\d+', rgb))))
+
+
+@needs_browser
+@pytest.mark.parametrize('look', get_args(ThemeName))
+def test_every_cell_s_label_stands_out_from_its_colour(look):
+    steps = range(100, 140)
+    svg = heatmap(x=[*steps], y=['a'] * 40, value=[*steps], theme=look, width=1600).to_image('svg').decode()
+    cells = [cell for cell in re.findall(r'<path[^>]*fill="(rgb\([^"]+\))"', svg) if cell != 'rgb(0,0,0)'][:40]
+    labels = re.findall(r'<text[^>]*fill="#(000|fff)"[^>]*>1\d\d</text>', svg)
+    assert len(cells) == len(labels) == 40
+    for cell, label in zip(cells, labels):
+        contrast = 1.05 / (luminance(cell) + 0.05) if label == 'fff' else (luminance(cell) + 0.05) / 0.05
+        assert contrast >= 4.5, (cell, label)
+
+
+@needs_browser
+def test_a_label_colour_the_options_give_stays():
+    chart = heatmap([[1, 2], [3, 4]]).with_options({'series': {'label': {'color': '#ff0000'}}})
+    assert chart.to_image('svg').count(b'fill="#ff0000"') == 4
 
 
 TEAMS = ['Customer success', 'Engineering', 'Marketing', 'Operations', 'Sales', 'Human resources', 'Finance', 'Legal']
