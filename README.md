@@ -70,10 +70,6 @@ line(power, x="year", y="net_generation", group="source", theme="editorial")
 
 `set_defaults(theme="dark")` sets it for every chart in the notebook. `palette=` changes the colours, by name from 185 palettes or as a list of your own.
 
-<p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/seattle.svg?raw=true" alt="An area chart of Seattle's daily high temperature through 2015, red fading to transparent" width="100%" />
-</p>
-
 If you already know ECharts, options from its docs work as written, and `from_js()` converts a JavaScript example into Python.
 
 ## <img src="https://api.iconify.design/lucide/save.svg?color=%23ef6b39" width="20" height="20">&nbsp; Save it
