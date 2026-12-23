@@ -456,6 +456,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - `finished` fires before GL draws.
   - One second of virtual time missed GL's second frame in one export of ten.
   - `autoRotate` kept the virtual budget busy until it timed out.
+- **WebGL without a GPU:** Chromium no longer falls back to SwiftShader, its software WebGL, unless `--enable-unsafe-swiftshader` is passed. Without it, 3D exports failed on Linux machines with no GPU (CI) with "Cannot read properties of undefined (reading 'indexOf')", since ECharts-GL carries on without a context. Windows hid this behind Direct3D's software renderer.
 - **One rendering path:** server-side rendering in a JS engine was rejected; it can't do 3D and only estimates font metrics.
 - **No `ResizeObserver` in video:** its first callback ended the entry animation before frame one.
 - **Frames as PNG:** 18 ms each at 740 × 500, about 20 KB.
