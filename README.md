@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/logo.svg?raw=true" alt="notecharts" width="100%" />
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/logo.svg?raw=true" alt="notecharts" width="100%" />
 </p>
 
 <p align="center">
   <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/pypi/v/notecharts?style=for-the-badge&labelColor=101210&color=d4d9d3&label=pypi&logo=pypi&logoColor=ef6b39" alt="PyPI" /></a>
-  <a href="https://github.com/dmunish/notecharts/actions/workflows/tests.yaml"><img src="https://img.shields.io/github/actions/workflow/status/dmunish/notecharts/tests.yaml?branch=main&style=for-the-badge&labelColor=101210&color=d4d9d3&label=tests&logo=githubactions&logoColor=ef6b39" alt="Tests" /></a>
+  <a href="https://github.com/dmunish/notecharts/actions/workflows/tests.yaml"><img src="https://img.shields.io/github/actions/workflow/status/dmunish/notecharts/tests.yaml?branch=dev&style=for-the-badge&labelColor=101210&color=d4d9d3&label=tests&logo=githubactions&logoColor=ef6b39" alt="Tests" /></a>
   <a href="https://dmunish.github.io/notecharts/"><img src="https://img.shields.io/badge/read%20the-docs-d4d9d3?style=for-the-badge&labelColor=101210&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWY2YjM5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDd2MTQiLz48cGF0aCBkPSJNMyAxOGExIDEgMCAwIDEtMS0xVjRhMSAxIDAgMCAxIDEtMWg1YTQgNCAwIDAgMSA0IDQgNCA0IDAgMCAxIDQtNGg1YTEgMSAwIDAgMSAxIDF2MTNhMSAxIDAgMCAxLTEgMWgtNmEzIDMgMCAwIDAtMyAzIDMgMyAwIDAgMC0zLTN6Ii8+PC9zdmc+" alt="Read the docs" /></a>
   <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/badge/python-3.10%2B-d4d9d3?style=for-the-badge&labelColor=101210&logo=python&logoColor=ef6b39" alt="Python 3.10+" /></a>
   <a href="https://colab.research.google.com/drive/16kv-MJ4yuTcnSDQelMJm8QyDiaHJuEFz"><img src="https://img.shields.io/badge/open%20in-colab-d4d9d3?style=for-the-badge&labelColor=101210&logo=googlecolab&logoColor=ef6b39" alt="Open in Colab" /></a>
@@ -24,7 +24,7 @@ bar(temperature, x="year", y="temp", title="Global temperature against the 1951�
 ```
 
 <p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/temperature.svg?raw=true" alt="Bars of global temperature for each year from 1880 to 2023, below the 1951–1980 average until about 1940 and rising above it since the late 1970s" width="100%" />
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/temperature.svg?raw=true" alt="Bars of global temperature for each year from 1880 to 2023, below the 1951–1980 average until about 1940 and rising above it since the late 1970s" width="100%" />
 </p>
 
 In the notebook, the chart shows values on hover and zooms with the mouse wheel.
@@ -62,16 +62,16 @@ line(power, x="year", y="net_generation", group="source", theme="editorial")
 ```
 
 <p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-editorial.svg?raw=true" alt="Iowa's electricity by source from 2001 to 2017 in the editorial look, with a serif title on cream" width="49%" />
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-dark.svg?raw=true" alt="The same chart in the dark look" width="49%" />
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-ink-dark.svg?raw=true" alt="The same chart in the ink-dark look, in greys on near black" width="49%" />
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/look-academic.svg?raw=true" alt="The same chart in the academic look, boxed axes with serif text" width="49%" />
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/look-editorial.svg?raw=true" alt="Iowa's electricity by source from 2001 to 2017 in the editorial look, with a serif title on cream" width="49%" />
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/look-dark.svg?raw=true" alt="The same chart in the dark look" width="49%" />
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/look-ink-dark.svg?raw=true" alt="The same chart in the ink-dark look, in greys on near black" width="49%" />
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/look-academic.svg?raw=true" alt="The same chart in the academic look, boxed axes with serif text" width="49%" />
 </p>
 
 `set_defaults(theme="dark")` sets it for every chart in the notebook. `palette=` changes the colours, by name from 185 palettes or as a list of your own.
 
 <p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/main/assets/readme/seattle.svg?raw=true" alt="An area chart of Seattle's daily high temperature through 2015, red fading to transparent" width="100%" />
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/seattle.svg?raw=true" alt="An area chart of Seattle's daily high temperature through 2015, red fading to transparent" width="100%" />
 </p>
 
 If you already know ECharts, options from its docs work as written, and `from_js()` converts a JavaScript example into Python.
@@ -87,15 +87,15 @@ A saved HTML page works offline. A GIF or video records the chart's animation.
 
 ## <img src="https://api.iconify.design/lucide/images.svg?color=%23ef6b39" width="20" height="20">&nbsp; Examples
 
-These charts were written as ECharts options, with more care than a template takes. Each one is a notebook in [examples](https://github.com/dmunish/notecharts/tree/main/examples); click one to see its code.
+These charts were written as ECharts options, with more care than a template takes. Each one is a notebook in [examples](https://github.com/dmunish/notecharts/tree/dev/examples); click one to see its code.
 
 <p align="center">
-  <a href="https://github.com/dmunish/notecharts/blob/main/examples/seattle-day-by-day.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/seattle-day-by-day.svg?raw=true" alt="A year of Seattle weather as a ring of daily temperature bars" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/main/examples/seats-in-parliament.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/seats-in-parliament.svg?raw=true" alt="A parliament chart, one dot per seat" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/main/examples/fuel-economy-ridges.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/fuel-economy-ridges.svg?raw=true" alt="A ridgeline of fuel economy by model year" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/main/examples/neon-donut.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/neon-donut.svg?raw=true" alt="A glowing donut of a conservation fund, split five ways" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/main/examples/traffic-in-layers.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/traffic-in-layers.svg?raw=true" alt="Stacked areas of server traffic with annotated peaks" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/main/examples/where-the-money-goes.ipynb"><img src="https://github.com/dmunish/notecharts/blob/main/assets/gallery/where-the-money-goes.svg?raw=true" alt="A sankey of where $100 of revenue goes" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/seattle-day-by-day.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/seattle-day-by-day.svg?raw=true" alt="A year of Seattle weather as a ring of daily temperature bars" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/seats-in-parliament.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/seats-in-parliament.svg?raw=true" alt="A parliament chart, one dot per seat" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/fuel-economy-ridges.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/fuel-economy-ridges.svg?raw=true" alt="A ridgeline of fuel economy by model year" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/neon-donut.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/neon-donut.svg?raw=true" alt="A glowing donut of a conservation fund, split five ways" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/traffic-in-layers.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/traffic-in-layers.svg?raw=true" alt="Stacked areas of server traffic with annotated peaks" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/where-the-money-goes.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/where-the-money-goes.svg?raw=true" alt="A sankey of where $100 of revenue goes" width="49%" /></a>
 </p>
 
 ## <img src="https://api.iconify.design/lucide/info.svg?color=%23ef6b39" width="20" height="20">&nbsp; Good to know
