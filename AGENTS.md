@@ -132,7 +132,7 @@ look_of(theme) -> Look                  # bands, surface and colours of any them
    - loads fonts, ECharts, and ECharts-GL only when used, each once per page;
    - decodes the payload;
    - waits for the fonts, registers the maps, and renders with the theme;
-   - fits what depends on the width (`fitter`): a long title wraps before the toolbox and moves the plot down, and category names wrap or slant instead of being dropped;
+   - picks black or white for a label inside a mark, and fits what depends on the width (`fitter`): a long title wraps before the toolbox and moves the plot down, and category names wrap or slant instead of being dropped;
    - resizes with its container and shows any error in the chart's place.
 
 Libraries and fonts come from one of three sources (`_assets.Source`):
@@ -494,6 +494,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - Stack, `z` and a missing `x` are refused.
 - **Signatures:** `scatter(df, "a", "b", "c")` silently drew 3D, so `z` is keyword-only. `palette=` takes a name or list; its old dict of keywords was guessed by nobody, and `_r` covers reversing.
 - **pandas backend:** `None` counts as not given, `hist_*`/`boxplot_frame` drop values equal to pandas' defaults, and anything unhonoured raises. Defaults follow pandas.
+- **Labels inside marks:** ECharts picks a label's colour from three greys by a rough lightness rule, down to 2.6:1 on ink's Viridis. `pickLabelInk` in `chart.js` replaces that rule on zrender's prototype, for our charts only, with whichever of black and white stands out more: 4.58:1 or better on any colour. A look's own ink and paper can't promise that (light's meet at 3.99:1). Per-cell colours or `rich` styles in the options would have beaten a user's `label.color`.
 - **Heatmap scales:** a diverging scale runs through the theme's surface, because RdBu's pale middle glared on dark cards.
 - **Decimals:** they become floats, since Decimal raises when mixed with float.
 - **pandas scalars:** `Period` and `Interval` become text. There is no general `str()` fallback, which would draw a mistake instead of raising.
