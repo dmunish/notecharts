@@ -37,7 +37,9 @@ class Browser:
         self.process = subprocess.Popen(
             [
                 path, '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-                '--hide-scrollbars', *(['--no-sandbox'] if is_root() else []),
+                '--hide-scrollbars',
+                '--enable-unsafe-swiftshader',  # WebGL without a GPU, for 3D; "unsafe" only for untrusted pages
+                *(['--no-sandbox'] if is_root() else []),
                 '--remote-debugging-port=0', 'about:blank',
             ],
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace',
