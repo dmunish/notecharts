@@ -2,6 +2,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import uuid
 from collections import Counter
 import dataclasses
@@ -35,6 +36,10 @@ _GENERIC_FONTS = {'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'sys
                   'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong',
                   'inherit', 'initial', 'unset'}
 _PIXEL_RATIOS = {None: None, 'video': 1}  # None: ECharts takes the screen's
+# A length with its unit, a function such as calc(100% - 20px), or a keyword such as auto or fit-content.
+_CSS_SIZE = re.compile(r'''(\d+\.?\d*|\.\d+)(px|%|in|cm|mm|q|pt|pc|r?em|r?ex|r?ch|r?cap|r?ic|r?lh|[sld]?v(w|h|i|b|min|max)
+                              |cq(w|h|i|b|min|max))|0|[a-z-]+\(.+\)|auto|(min|max|fit)-content|stretch|inherit|initial|unset|revert''',
+                       re.IGNORECASE | re.VERBOSE)
 _GL_COMPONENTS = {'globe', 'geo3D', 'mapbox3D', 'grid3D'}
 _GEOJSON_TYPES = {'FeatureCollection', 'Feature', 'GeometryCollection', 'Point', 'MultiPoint',
                   'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'}
@@ -64,7 +69,10 @@ class Settings:
             raise ValueError(f'Invalid pixel_ratio {ratio!r}. Supported: "auto" or a positive number.')
         for name in ('width', 'height'):
             size = getattr(self, name)
-            object.__setattr__(self, name, f'{size}px' if isinstance(size, (int, float)) else size.strip())
+            css = f'{size}px' if isinstance(size, (int, float)) else str(size).strip()
+            if not _CSS_SIZE.fullmatch(css):
+                raise ValueError(f'Invalid {name} {size!r}. Supported: pixels, such as 600, or a CSS size, such as "100%" or "40em".')
+            object.__setattr__(self, name, css)
 
     def replace(self, **given: Any) -> 'Settings':
         """A copy with the settings in *given* that aren't None."""
@@ -208,8 +216,7 @@ class Chart:
 
     Raises:
         TypeError: options is not a dict.
-        ValueError: theme, renderer or pixel_ratio is not one of the values
-            above.
+        ValueError: a setting is not one of the values above.
 
     Attributes:
         options: The options as plain JSON values (dicts, lists, strings,
@@ -327,8 +334,7 @@ class Chart:
 
         Raises:
             TypeError: options is not a dict.
-            ValueError: theme, renderer or pixel_ratio is not one of the values
-                above.
+            ValueError: a setting is not one of the values above.
 
         Examples:
             >>> chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150])
@@ -871,8 +877,7 @@ def set_defaults(
             - A number, used everywhere: 3 for print, 2 for a sharp video.
 
     Raises:
-        ValueError: theme, renderer or pixel_ratio is not one of the values
-            above.
+        ValueError: a setting is not one of the values above.
 
     Examples:
         >>> set_defaults(theme="academic", width=600, height=360)

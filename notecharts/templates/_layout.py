@@ -98,6 +98,8 @@ def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: A
     row_ref, col_ref, wrap = _facet_refs(facet)
     keys = {side: to_plain(table.resolve(ref)) if ref is not None else None for side, ref in (('row', row_ref), ('col', col_ref))}
     size = len(next(k for k in keys.values() if k is not None))
+    if not size:
+        return _chart(build(table), None, style)
     cells: dict[tuple, list[int]] = {}
     for i in range(size):
         cells.setdefault((keys['row'][i] if keys['row'] else None, keys['col'][i] if keys['col'] else None), []).append(i)

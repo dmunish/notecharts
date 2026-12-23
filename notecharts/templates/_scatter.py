@@ -5,7 +5,7 @@ from typing import Any, Literal
 from ..chart import Chart
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _require
+from ._data import Table, _require, _require_numbers
 from ._layout import _TOOLBOX, _chart, _drawn, _facet, _require_table, _style
 
 
@@ -89,7 +89,8 @@ def scatter(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
-        ValueError: a column isn't in data, or the columns differ in length.
+        ValueError: a column isn't in data, the columns differ in length, or
+            one holds text where numbers are drawn.
 
     Examples:
         >>> penguins = pd.DataFrame({
@@ -123,16 +124,19 @@ def scatter(
         if z is not None:
             raise ValueError('facet= draws 2D panels, so it can\'t take z.')
         _require_table('scatter', table, x, facet)
-        return _facet(lambda panel: _scatter_base(panel, x, y, z, group), table, facet, style,
+        return _facet(lambda panel: _scatter_base(panel, x, y, z, group, style), table, facet, style,
                       _drawn(table, x, [y], False), table.name(y) or 'y')
-    base = _scatter_base(table, x, y, z, group)
+    base = _scatter_base(table, x, y, z, group, style)
     return _chart(base, len(base['series']), style)
 
 
-def _scatter_base(table: Table, x: Any, y: Any, z: Any, group: Any) -> dict:
+def _scatter_base(table: Table, x: Any, y: Any, z: Any, group: Any, style: dict[str, Any]) -> dict:
     """The options of a scatter chart, before the shared keywords."""
     columns = table.columns({'x': x, 'y': y, 'z': z, 'group': group})
     groups = columns.pop('group', None)
+    for key, ref in {'x': x, 'y': y, 'z': z}.items():
+        if key in columns:
+            _require_numbers('scatter', {table.name(ref) or key: columns[key]}, f'{key}Axis' + '3D' * (z is not None), style['options'])
     points: dict[str | None, list] = {}
     for i, point in enumerate(zip(*columns.values())):
         points.setdefault(str(groups[i]) if groups else None, []).append(list(point))

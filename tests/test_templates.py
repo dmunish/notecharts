@@ -1,4 +1,5 @@
 import datetime
+import re
 from decimal import Decimal
 
 import numpy as np
@@ -274,6 +275,58 @@ def test_nullable_columns_draw_like_columns_with_none(build):
 def test_a_missing_argument_is_named(build, message):
     with pytest.raises(TypeError, match=message):
         build()
+
+
+TEXT = pd.DataFrame({'day': ['Mon', 'Tue'], 'sales': [1, 2], 'txt': ['a', 'b'], 'price': ['1,200', '300'],
+                     'date': pd.to_datetime(['2024-01-01', '2024-01-02'])})
+
+
+@pytest.mark.parametrize('build, message', [
+    (lambda: line(TEXT, 'day', 'txt'), "line() draws numbers, but 'txt' holds text, such as 'a'"),
+    (lambda: line(TEXT, 'day', ['sales', 'txt']), "'txt' holds text"),
+    (lambda: bar(TEXT, 'day', 'price', group='txt'), "'price' holds text, such as '1,200'"),
+    (lambda: bar(TEXT, 'day', 'txt', horizontal=True), 'options={"xAxis": {"type": "category"}}'),
+    (lambda: line(TEXT, 'day', 'txt', facet='day'), "'txt' holds text"),
+    (lambda: scatter(TEXT, 'day', 'sales'), "'day' holds text"),
+    (lambda: scatter(TEXT, 'date', 'sales'), '\'date\' holds dates, such as \'2024-01-01T00:00:00\'. Give it numbers, or give '
+                                             'the axis its type: options={"xAxis": {"type": "time"}}'),
+    (lambda: histogram(TEXT, 'txt'), "histogram() draws numbers, but 'txt'"),
+    (lambda: boxplot(TEXT, 'day', 'txt'), "'txt' holds text"),
+    (lambda: boxplot(TEXT, y=['sales', 'txt']), "'txt' holds text"),
+    (lambda: heatmap(TEXT, 'day', 'day', value='txt'), "'txt' holds text"),
+    (lambda: pie(TEXT, 'day', 'txt'), "'txt' holds text"),
+    (lambda: radar(TEXT[['sales', 'txt']]), 'holds text'),
+])
+def test_text_and_dates_where_numbers_are_drawn_are_rejected(build, message):
+    with pytest.raises(ValueError, match=re.escape(message)):
+        build()
+
+
+@pytest.mark.parametrize('y', [
+    [Decimal('1.5'), None], [True, False], [None, None], ['1', '2.5'], [1, '-'], [np.float32(1), np.nan], [pd.NA, 1],
+])
+def test_what_echarts_draws_as_a_number_or_a_gap_is_taken(y):
+    for build in (line, bar):
+        build(x=['a', 'b'], y=y)
+        build(x=['a', 'b'], y=y, group=['g', 'g'])
+
+
+def test_an_axis_given_a_type_takes_text_and_dates():
+    line(TEXT, 'day', 'txt', options={'yAxis': {'type': 'category'}})
+    scatter(TEXT, 'day', 'sales', options={'xAxis': {'type': 'category'}})
+    scatter(TEXT, 'date', 'sales', options={'xAxis': {'type': 'time'}})
+
+
+@pytest.mark.parametrize('build', [
+    lambda none: bar(none, 'day', 'sales'), lambda none: line(none, 'day', 'sales', facet='txt'), lambda none: line([]),
+    lambda none: scatter(none, 'sales', 'sales', group='day'), lambda none: histogram(none, 'sales', facet='day'),
+    lambda none: boxplot(none, 'day', 'sales'), lambda none: heatmap(none[['sales']]), lambda none: pie(none, 'day', 'sales'),
+    lambda none: radar(none[['sales']]),
+])
+def test_data_without_rows_warns_where_the_chart_is_made(build):
+    with pytest.warns(UserWarning, match='no rows') as caught:
+        build(TEXT[:0])
+    assert [warning.filename for warning in caught] == [__file__]
 
 
 def test_group_makes_one_series_per_value():

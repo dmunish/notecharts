@@ -288,7 +288,7 @@ def test_a_zoom_slider_gets_a_band_below_the_axis_labels():
 
 
 def test_size_numbers_are_pixels_and_attributes_escaped():
-    html = Chart({}, width=600, height='300px"><b').to_html()
+    html = Chart({}, width=600, height='calc(300px"><b)').to_html()
     assert 'width:600px;' in html and '"><b' not in html
 
 
@@ -538,6 +538,21 @@ def test_settings_are_checked_and_sized_in_css_and_replace_ignores_none():
     for bad in ({'theme': 'paper'}, {'renderer': 'webgl'}, {'pixel_ratio': True}):
         with pytest.raises(ValueError):
             Settings(**bad)
+
+
+@pytest.mark.parametrize('size', ['big', '600', '', '10 px', '10bananas', -5, float('nan'), '100%;color:red'])
+def test_sizes_css_does_not_know_are_rejected(size):
+    for name in ('width', 'height'):
+        with pytest.raises(ValueError, match=f'Invalid {name}'):
+            chart_module.Settings(**{name: size})
+
+
+@pytest.mark.parametrize('size, css', [
+    (600, '600px'), (600.5, '600.5px'), (' 720px ', '720px'), ('100%', '100%'), ('40EM', '40EM'), ('.5in', '.5in'), ('80dvh', '80dvh'),
+    ('calc(100% - 20px)', 'calc(100% - 20px)'), ('min(100%, 40rem)', 'min(100%, 40rem)'), ('var(--w)', 'var(--w)'), ('auto', 'auto'),
+])
+def test_css_sizes_are_kept(size, css):
+    assert chart_module.Settings(width=size, height=size).width == css
 
 
 def test_set_defaults_changes_what_later_charts_take_and_restores_with_no_arguments():

@@ -4,8 +4,10 @@ A reference is a column's name when there is data (any single value is one, as `
 files give integer columns; a tuple isn't, since ``y=("a", "b")`` means two columns), else the values
 themselves. Series and row keys are the names as strings."""
 
+import datetime
 from typing import Any
 
+from .._typos import _warn
 from ..js import to_plain
 
 _MAX_LISTED = 20  # column names in an error
@@ -15,6 +17,41 @@ def _require(template: str, **arguments: Any) -> None:
     """Raise when an argument the template can't do without is left out."""
     if missing := [name for name, value in arguments.items() if value is None]:
         raise TypeError(f'{template}() needs {" and ".join(missing)}: the name of a column in data, or the values themselves.')
+
+
+def _require_numbers(template: str, columns: dict[Any, Any], axis: str | None = None, options: Any = None,
+                     parsed: bool = True) -> None:
+    """Raise when one of *columns*, values by name, has text or dates where numbers are drawn: ECharts would
+    draw nothing there, without a word. *axis* is the one they lie along, which takes anything once *options*
+    give it a type. ECharts reads numbers written as text and '-', its own gap; a template that computes with
+    the values itself (*parsed* is False) doesn't."""
+    own = (options or {}).get(axis) or {}
+    if isinstance(own, dict) and own.get('type', 'value') not in ('value', 'log'):
+        return
+    for name, values in columns.items():
+        if set(map(type, values)) <= {int, float, bool, type(None)}:
+            continue
+        for value, plain in zip(values, to_plain(values)):
+            if not isinstance(plain, str) or parsed and (plain.strip() in ('', '-') or _reads_as_number(plain)):
+                continue
+            kind = 'text' if isinstance(value, str) else 'dates' if isinstance(value, datetime.date) else type(value).__name__
+            raise ValueError(
+                f'{template}() draws numbers, but {name!r} holds {kind}, such as {plain!r}. '
+                + ('Choose a column of numbers, or convert this one with pd.to_numeric()' if kind == 'text' else 'Give it numbers')
+                + (f', or give the axis its type: options={{"{axis}": {{"type": "{"time" if kind == "dates" else "category"}"}}}}.'
+                   if axis is not None else '.'))
+
+
+def _reads_as_number(text: str) -> bool:
+    try:
+        float(text)
+    except ValueError:
+        return False
+    return True
+
+
+def _warn_empty() -> None:
+    _warn('The data has no rows, so the chart is empty.', UserWarning)
 
 
 class Table:
@@ -70,6 +107,8 @@ class Table:
         columns = {name: convert(self.resolve(ref)) for name, ref in refs.items() if ref is not None}
         if len({len(c) for c in columns.values()}) > 1:
             raise ValueError(f'Columns differ in length: { {name: len(c) for name, c in columns.items()} }')
+        if columns and not any(columns.values()):
+            _warn_empty()
         return columns
 
     def take(self, rows: list[int]) -> 'Table':

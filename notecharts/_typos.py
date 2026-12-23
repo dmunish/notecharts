@@ -73,8 +73,8 @@ def _near(name: str, names: Any) -> str | None:
     return (folded or difflib.get_close_matches(name, list(names), n=1, cutoff=0.8) or [None])[0]
 
 
-def _warn(message: str) -> None:
+def _warn(message: str, category: type[Warning] = OptionWarning) -> None:
     frame, level = sys._getframe(1), 2  # point at the user's code, past notecharts' own frames
     while frame is not None and frame.f_code.co_filename.startswith(_PACKAGE):
         frame, level = frame.f_back, level + 1
-    warnings.warn(message, OptionWarning, stacklevel=level)
+    warnings.warn(message, category, stacklevel=level)

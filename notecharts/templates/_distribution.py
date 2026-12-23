@@ -7,7 +7,7 @@ from ..chart import Chart
 from ..js import JS, to_plain
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _require
+from ._data import Table, _require, _require_numbers
 from ._layout import _NUMBER, _TOOLBOX, _chart, _facet, _require_table, _style
 from ._stats import _even_edges, _is_number, _quantile, _unique
 
@@ -102,7 +102,8 @@ def histogram(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
-        ValueError: a column isn't in data.
+        ValueError: a column isn't in data, or holds text where numbers
+            are drawn.
 
     Examples:
         >>> scores = pd.DataFrame({"score": [52, 61, 64, 68, 70,
@@ -151,6 +152,7 @@ def histogram(
 def _histogram_base(table: Table, x: Any, group: Any, bins: int | list, normalize: bool) -> dict:
     names = None if group is None else [str(g) for g in table.resolve(group)]
     columns = table.columns({'x': x} | ({'group': names} if names else {}), plain=True)
+    _require_numbers('histogram', {table.name(x) or 'x': columns['x']}, parsed=False)
     groups: dict[Any, list] = {}
     for i, v in enumerate(columns['x']):
         if _is_number(v):
@@ -283,7 +285,8 @@ def boxplot(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
-        ValueError: a column isn't in data, or the columns differ in length.
+        ValueError: a column isn't in data, the columns differ in length, or
+            one holds text where numbers are drawn.
 
     Examples:
         >>> penguins = pd.DataFrame({
@@ -321,11 +324,13 @@ def boxplot(
 def _boxplot_base(table: Table, x: Any, y: Any, order: list[str] | None) -> dict:
     if x is not None:
         columns = table.columns({'group': x, 'y': y})
+        _require_numbers('boxplot', {table.name(y) or 'y': columns['y']}, parsed=False)
         groups: dict[str, list] = {g: [] for g in order or []}
         for g, v in zip(columns['group'], columns['y']):
             groups.setdefault(str(g), []).append(v)
     else:
         groups = table.columns(table.series(y))
+        _require_numbers('boxplot', groups, parsed=False)
     boxes, outliers = [], []
     for name, values in groups.items():
         values = sorted(v for v in to_plain(values) if _is_number(v))  # plain: Decimals don't mix with floats
