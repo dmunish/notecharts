@@ -369,6 +369,28 @@ def test_every_category_keeps_its_name_while_there_is_room():
     assert len(texts(bar(x=[f'Item {i}' for i in range(60)], y=range(60)))) < 30
 
 
+@needs_browser
+def test_a_long_title_wraps_and_the_plot_moves_down():
+    title = 'Net revenue per active customer by product line, all regions, 2019 to 2025'
+
+    def lines_and_plot(chart) -> tuple[list[str], float]:
+        """The title's lines, and how far down the y axis' top label is."""
+        svg = chart.to_image('svg').decode()
+        placed = re.findall(r'<text[^>]*?(?: y="([\d.]+)")?[^>]*transform="translate\([\d.]+ ([\d.]+)\)"[^>]*>([^<]*)</text>', svg)
+        return [text for _, _, text in placed if len(text) > 2 and text in title], min(float(y) for _, y, text in placed if text == '3')
+
+    chart = bar(x=['a', 'b'], y=[1, 3], title='Net')
+    _, top = lines_and_plot(chart)
+    for look in ('light', 'studio', 'echarts'):
+        lines, _ = lines_and_plot(bar(x=['a', 'b'], y=[1, 3], title=title, theme=look))
+        assert len(lines) == 2 and ' '.join(lines) == title
+    long = chart.with_options({'title': {'text': title}})
+    assert lines_and_plot(long)[1] - top > 15
+    assert lines_and_plot(long.with_options(width=375))[1] - top > 35
+    own = long.with_options({'grid': {'top': 100}, 'title': {'left': 0}})
+    assert lines_and_plot(own)[0] == [title]  # placed by its options, so left as given
+
+
 def test_offline_exports_still_use_installed_fonts(monkeypatch, tmp_path, run_js):
     monkeypatch.setattr(_assets, 'cache_dir', lambda: tmp_path)
     monkeypatch.setattr(chart_module, 'library_urls', lambda names, source: {})  # stubbed in Node

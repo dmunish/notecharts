@@ -110,44 +110,81 @@ function notecharts(config, payload) {
 
     // ── Layout that depends on the drawn width ────────────────────────────
 
-    function fitter(chart) {
+    function fitter(chart, options) {
         // Called between setOption and the first drawing. The function it returns fits the chart to its
         // width now, by writing into the merged options that ECharts draws from.
-        const model = chart.getModel();
-        const measure = (text, font) => new window.echarts.graphic.Text({ style: { text, font } }).getBoundingRect();
+        const model = chart.getModel(), all = (name, use) => model.eachComponent(name, use);
+        const part = (name, i = 0) => (model.getComponent(name, i) || {}).option;
         const px = size => String(size).endsWith('%') ? parseFloat(size) * chart.getWidth() / 100 : +size || 0;
+        const sides = box => px(box.left) + px(box.right);
+        const typeset = (text, font, width) => {
+            const block = new window.echarts.graphic.Text({ style: { text, font, width, overflow: 'break' } });
+            const { width: wide, height } = block.getBoundingRect();
+            // A broken line can start with the space it broke at
+            return { wide, height, lines: block.childrenRef().map(line => line.style.text.trim()).join('\n') };
+        };
+
+        // A title wraps before the toolbox, or a colour key beside it, and what sits under it moves down by
+        // the lines it adds. One the options place or wrap themselves stays as given, and so does a top they
+        // state, unless it is the one notecharts gave for a single line (config.bands).
+        const title = model.getComponent('title'), given = options.title || {}, style = given.textStyle || {};
+        const free = title && title.option.show && !Array.isArray(given) && !style.width && !style.rich
+            && !['left', 'right', 'top', 'bottom', 'textAlign'].some(key => key in given);
+        const { text, subtext } = free ? title.option : {}, under = [];
+        ['legend', 'matrix', 'grid', 'series'].forEach(name => all(name, ({ option }, i) => {
+            const { top } = [].concat(options[name] || [])[i] || {};
+            const ours = top === undefined || top === (config.bands[name] || config.bands.top);
+            if (ours && typeof option.top === 'number') under.push({ option, top: option.top });
+        }));
+        function fitTitle() {
+            const box = title.option, left = px(box.left), tools = part('toolbox'), key = part('visualMap');
+            const icons = tools && tools.show ? Object.values(tools.feature).filter(icon => icon.show !== false).length : 0;
+            const edge = Math.max(left, icons && px(tools.right) + icons * (tools.itemSize + tools.itemGap),
+                // 24 px for the labels at the ends of the key
+                key && typeof key.top === 'number' ? px(key.right) + key.itemHeight + 24 : 0);
+            const width = chart.getWidth() - edge - (box.left === 'center' ? edge : left);
+            let extra = 0;
+            [['text', text, 'textStyle'], ['subtext', subtext, 'subtextStyle']].forEach(([key, words, style]) => {
+                if (!words) return;
+                const font = title.getModel(style).getFont(), { lines, height } = typeset(words, font, width);
+                box[key] = lines;
+                extra += height - typeset('A', font).height;
+            });
+            under.forEach(({ option, top }) => { option.top = top + extra; });
+        }
 
         // Category names along the bottom. ECharts drops the names that don't fit; every name shows here, on
         // up to three lines or else slanted, while its category is wide enough. Names with numbers in them
         // (dates, years) have an order to read the gaps by, so those are dropped rather than slanted.
         const names = [];
-        model.eachComponent('xAxis', axis => {
-            const label = axis.option.axisLabel;
+        all('xAxis', axis => {
+            const { type, axisLabel: label, gridIndex } = axis.option, grid = part('grid', gridIndex);
             const own = label.rotate || label.width || label.formatter || label.interval !== 'auto';
-            if (axis.option.type === 'category' && !own) names.push({ axis, label });
+            if (type === 'category' && !own) names.push({ axis, label, grid, mode: grid.outerBoundsMode });
         });
-        function fitNames({ axis, label }) {
-            const matrix = model.getComponent('matrix'), sides = box => px(box.left) + px(box.right);
-            const grid = model.getComponent('grid', axis.option.gridIndex || 0).option;
+        function fitNames({ axis, label, grid, mode }) {
+            const matrix = part('matrix');
             let width = chart.getWidth();
             if (matrix) {
                 // facet=: the grid is in one of its cells
-                const { x, y } = matrix.option;
-                width = (width - sides(matrix.option) - (y.show ? y.levelSize : 0)) / (x.length || x.data.length);
+                const { x, y } = matrix;
+                width = (width - sides(matrix) - (y.show ? y.levelSize : 0)) / (x.length || x.data.length);
             }
             // Where the y axis' labels take their room from the plot, 40 px for them: they aren't drawn yet
-            width -= sides(grid) + (grid.outerBoundsMode === 'same' ? 40 : 0);
+            width -= sides(grid) + (mode === 'same' ? 40 : 0);
             const categories = axis.getCategories(), band = width / categories.length, room = band - 6;
             const texts = band < 18 ? [] : categories.map(String), font = axis.getModel('axisLabel').getFont();
-            const wraps = texts.length > 0 && texts.every(text => measure(text, font).width <= room * 2.5
-                && measure(text.split(/\s+/).join('\n'), font).width <= room);
-            const slants = !wraps && !texts.every(text => /\d/.test(text));
+            const wide = name => typeset(name, font).wide;
+            const wraps = texts.length && texts.every(name => wide(name) <= room * 2.5 && wide(name.replace(/\s+/g, '\n')) <= room);
+            const slants = !wraps && !texts.every(name => /\d/.test(name));
             Object.assign(label, {
                 interval: wraps || slants ? 0 : 'auto', rotate: slants ? 45 : 0, hideOverlap: true,
                 width: wraps ? room : slants ? 140 : undefined, overflow: wraps ? 'break' : 'truncate',
             });
+            // Slanted names take their room from the plot, not from a legend under it
+            grid.outerBoundsMode = slants ? 'same' : mode;
         }
-        return () => names.forEach(fitNames);
+        return () => { free && fitTitle(); names.forEach(fitNames); };
     }
 
     // ── Rendering ─────────────────────────────────────────────────────────
@@ -190,7 +227,7 @@ function notecharts(config, payload) {
             }
             if (config.export === 'video') window.__notechartsFrame = recorder(chart, advance, options);
             chart.setOption(options, { notMerge: true, lazyUpdate: true });
-            chart.fit = fitter(chart);
+            chart.fit = fitter(chart, options);
             chart.fit();
             // Draws what lazyUpdate put off
             chart.setOption({});

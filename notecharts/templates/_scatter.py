@@ -49,8 +49,8 @@ def scatter(
             Panels follow the order their values first appear in.
         z: The depth positions. Giving them draws the points in 3D, which
             facet= can't do.
-        title: Text above the chart. Without one, the plot moves up into its
-            space.
+        title: Text above the chart. A long one wraps, and the plot moves down;
+            without one, the plot moves up into its space.
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.

@@ -44,8 +44,8 @@ def radar(
             - 10: one maximum for every axis.
             - [10, 5, 100]: one per axis, in order.
             - {"speed": 10, "power": 5}: by axis name.
-        title: Text above the chart. Without one, the plot moves up into its
-            space.
+        title: Text above the chart. A long one wraps, and the plot moves down;
+            without one, the plot moves up into its space.
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.

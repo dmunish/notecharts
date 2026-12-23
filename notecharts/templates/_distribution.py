@@ -62,8 +62,8 @@ def histogram(
             - (None, "year"): one row of panels.
             - ("region", None): one column of panels.
             Panels follow the order their values first appear in.
-        title: Text above the chart. Without one, the plot moves up into its
-            space.
+        title: Text above the chart. A long one wraps, and the plot moves down;
+            without one, the plot moves up into its space.
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
@@ -243,8 +243,8 @@ def boxplot(
             - (None, "year"): one row of panels.
             - ("region", None): one column of panels.
             Panels follow the order their values first appear in.
-        title: Text above the chart. Without one, the plot moves up into its
-            space.
+        title: Text above the chart. A long one wraps, and the plot moves down;
+            without one, the plot moves up into its space.
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.

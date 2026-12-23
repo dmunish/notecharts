@@ -608,8 +608,9 @@ class Chart:
         The code draws the same chart with ECharts alone, without notecharts. It
         registers the chart's theme and maps, and says which fonts the page must
         load and what size the chart's element needs. Every row of data is
-        written. Fitting long names to the width is notecharts' own work, so
-        there ECharts drops the category names that don't fit.
+        written. Fitting text to the width is notecharts' own work, so there
+        a long title runs on, and ECharts drops the category names that don't
+        fit.
 
         Guide: https://dmunish.github.io/notecharts/docs/web-pages
 
@@ -685,7 +686,8 @@ class Chart:
         """The config and the payload that chart.js's function takes: every output is made from them."""
         source = source or ('cache' if export else 'inline' if _offline() else 'cdn')
         theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
-        found = scan(_fit_bands(self.options, look_of(self.theme)), theme)
+        look = look_of(self.theme)
+        found = scan(_fit_bands(self.options, look), theme)
         families = found.fonts
         names = [name for name in LIBRARIES if name != 'echarts-gl' or found.uses_gl]
         config = {
@@ -699,11 +701,21 @@ class Chart:
             'renderer': self.renderer if export is None else ('svg' if export == 'svg' else 'canvas'),
             'devicePixelRatio': _PIXEL_RATIOS.get(export, 2) if self.pixel_ratio == 'auto' else self.pixel_ratio,
             'export': export,
+            'bands': _bands(self.options, look),
         }
         return config, compress({'options': found.options, 'maps': found.maps, 'theme': theme})
 
     def _html(self, export: str | None = None, source: Source | None = None) -> str:
         return _fragment(*self._bundle(export, source), self.width, self.height)
+
+
+def _bands(options: dict, look: Look) -> dict[str, int]:
+    """The bands around the plot, in *look*'s sizes, for the title, subtitle and legend that *options* show."""
+    titles = options.get('title')
+    subtitle = any(isinstance(t, dict) and t.get('show', True) and t.get('subtext')
+                   for t in (titles if isinstance(titles, list) else [titles]))
+    # A look with its legend above puts a visualMap's key beside the title, in the title's band.
+    return look.bands(_shown(titles) or _shown(options.get('visualMap')) and look.above, subtitle, _shown(options.get('legend')))
 
 
 def _fit_bands(options: dict, look: Look = LOOKS['light']) -> dict:
@@ -713,11 +725,8 @@ def _fit_bands(options: dict, look: Look = LOOKS['light']) -> dict:
     follow, and so do a pie's (_fit_pies), and a zoom slider across the bottom gets its own band. A
     position the options give stays, and several grids are left alone. ECharts shows a title or legend
     that is given unless it says show: False."""
-    titles, legend, key = options.get('title'), options.get('legend'), _shown(options.get('visualMap'))
-    subtitle = any(isinstance(t, dict) and t.get('show', True) and t.get('subtext')
-                   for t in (titles if isinstance(titles, list) else [titles]))
-    # A look with its legend above puts a visualMap's key beside the title, in the title's band.
-    fitted, full = look.bands(_shown(titles) or key and look.above, subtitle, _shown(legend)), look.bands()
+    legend, key = options.get('legend'), _shown(options.get('visualMap'))
+    fitted, full = _bands(options, look), look.bands()
     if (look.above and isinstance(legend, dict) and fitted['legend'] != full['legend']
             and not {'top', 'bottom'} & legend.keys()):
         options = {**options, 'legend': legend | {'top': fitted['legend']}}
