@@ -18,6 +18,7 @@ import pytest
 from notecharts import Chart, JS, _assets, _browser, _cdp, _export, _video, bar, heatmap, line, scatter
 from notecharts import chart as chart_module
 from notecharts._assets import LIBRARIES
+from notecharts._html import page as _page
 from notecharts.themes import ThemeName
 
 OPTIONS = {
@@ -379,6 +380,18 @@ def test_every_cell_s_label_stands_out_from_its_colour(look):
 def test_a_label_colour_the_options_give_stays():
     chart = heatmap([[1, 2], [3, 4]]).with_options({'series': {'label': {'color': '#ff0000'}}})
     assert chart.to_image('svg').count(b'fill="#ff0000"') == 4
+
+
+@needs_browser
+def test_a_chart_describes_itself_to_screen_readers():
+    def described(chart) -> str:
+        dom = _export._with_browser(lambda browser: browser.load(_page(chart._html(export='png'))))
+        return re.search(r'<div id="notecharts-[^>]*>', dom)[0]
+
+    chart = bar(x=['a', 'b'], y=[1, 3], title='Net revenue')
+    assert 'role="img"' in described(chart) and 'about &quot;Net revenue&quot; with type Bar chart' in described(chart)
+    assert 'aria-label="Mine"' in described(chart.with_options({'aria': {'label': {'description': 'Mine'}}}))
+    assert 'aria-label' not in described(chart.with_options({'aria': {'enabled': False}}))
 
 
 TEAMS = ['Customer success', 'Engineering', 'Marketing', 'Operations', 'Sales', 'Human resources', 'Finance', 'Legal']

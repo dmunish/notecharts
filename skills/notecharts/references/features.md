@@ -79,6 +79,7 @@ Small options that separate a finished chart from a default one. Each is cheap; 
 - **Units:** `"formatter": "{value}%"` on axis labels, or the unit in the axis `name` once (`"name": "$ thousands"`), never in every tick.
 - **Counts:** `"minInterval": 1` stops an axis of people or orders showing 2.5.
 - **Dates:** a `"type": "time"` axis with `"axisLabel": {"formatter": {"year": "{yyyy}", "month": "{MMM}", "day": "{d} {MMM}"}}` prints each level of date once: the year at January, months between.
+- **Screen readers:** every chart describes itself from its title, series and first ten values. Say what it shows instead with `"aria": {"label": {"description": "Sales doubled in 2024"}}`.
 - **Crowded labels:** `"axisLabel": {"hideOverlap": True}` drops labels that would collide.
 - **Long category names:** names along the bottom wrap onto up to three lines by themselves, and slant when a word is wider than its category. `"axisLabel": {"width": 90, "overflow": "truncate"}` cuts them instead, and the tooltip shows the full name ([pattern](patterns.md#make-labels-easy-to-read)).
 - **Lines meet the axes:** `"boundaryGap": False` on a category x axis starts the line at the y axis instead of half a step in.
