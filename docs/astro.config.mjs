@@ -4,17 +4,20 @@ import tailwindcss from "@tailwindcss/vite";
 import press from "@fumapress/astro";
 import { examplesPlugin } from "./adapters/fumapress/examples.ts";
 
+// The dev branch's docs are built under /notecharts/dev (.github/workflows/docs.yaml).
+const base = process.env.DOCS_BASE ?? "/notecharts";
+
 export default defineConfig({
   site: "https://dmunish.github.io",
-  base: "/notecharts",
+  base,
   // Old guide URLs, so links into the docs from before the rewrite keep working (docs/REWRITE.md §6.5).
   redirects: {
-    "/docs/installation": "/notecharts/docs",
-    "/docs/how-it-works": "/notecharts/docs/how-a-chart-is-built",
-    "/docs/colour": "/notecharts/docs/colours",
-    "/docs/templates": "/notecharts/docs/choose-a-chart",
-    "/docs/exporting": "/notecharts/docs/images",
-    "/docs/echarts-options": "/notecharts/docs/echarts-examples",
+    "/docs/installation": `${base}/docs`,
+    "/docs/how-it-works": `${base}/docs/how-a-chart-is-built`,
+    "/docs/colour": `${base}/docs/colours`,
+    "/docs/templates": `${base}/docs/choose-a-chart`,
+    "/docs/exporting": `${base}/docs/images`,
+    "/docs/echarts-options": `${base}/docs/echarts-examples`,
   },
   integrations: [
     press({
