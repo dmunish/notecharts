@@ -7,3 +7,9 @@ export let stage: { stage: string; error?: string } = { stage: "idle" };
 worker.addEventListener("message", ({ data }) => {
   if (data.stage) stage = data;
 });
+// A worker whose own script didn't load posts nothing: say so as it would.
+worker.addEventListener("error", () => {
+  if (stage.stage !== "ready") {
+    worker.dispatchEvent(new MessageEvent("message", { data: { stage: "failed", error: "its files didn't load" } }));
+  }
+});

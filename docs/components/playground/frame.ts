@@ -5,7 +5,7 @@ import { url } from "../url";
 export interface Drawn { config: Record<string, unknown>; payload: string }
 
 export const script = () =>
-  fetch(url("/nc/chart.js")).then((r) => r.text()).then((js) => js.replace(/<\/script/gi, "<\\/script"));
+  fetch(url("/nc/chart.js")).then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((js) => js.replace(/<\/script/gi, "<\\/script"));
 
 export function frame(chart: Drawn, js: string, extra: Record<string, unknown> = {}, after = "") {
   const data = JSON.stringify({ config: { ...chart.config, ...extra, id: "chart" }, payload: chart.payload })
