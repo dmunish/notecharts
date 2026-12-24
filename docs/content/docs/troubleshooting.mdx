@@ -116,6 +116,8 @@ bar(df, x="year", y="net_generation", group="source", palette="Set2")
 
 You should see a series per value of the column, each with a legend entry.
 
+Charts without `group=` answer with the argument that does the job there: `names=` in `pie()` and `radar()`, `value=` in `heatmap()`, and `x=` or `facet=` in `boxplot()`.
+
 ## The line zigzags
 
 A line joins points in the order of the rows, so rows out of order draw back and forth. Sort by `x` first:

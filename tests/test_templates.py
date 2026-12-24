@@ -805,6 +805,11 @@ def test_facet_wraps_panels_and_scatter_shares_both_axes():
 @pytest.mark.parametrize('call, message', [
     (lambda: bar(FRAME, x='day', y='sales', color='day'), r'bar\(\) has no color=. Use group='),
     (lambda: scatter(FRAME, x='sales', y='costs', hue='day'), r'scatter\(\) has no hue=. Use group='),
+    (lambda: histogram(FRAME, x='sales', hue='day'), r'histogram\(\) has no hue=. Use group='),
+    (lambda: pie(FRAME, names='day', values='sales', color='day'), r'pie\(\) has no color=. Use names= .* palette='),
+    (lambda: heatmap(FRAME, x='day', y='day', color='sales'), r'heatmap\(\) has no color=. Use value= .* palette='),
+    (lambda: boxplot(FRAME, x='day', y='sales', hue='day'), r'boxplot\(\) has no hue=. Use x= .* facet= .* palette='),
+    (lambda: radar(FRAME, color='day'), r'radar\(\) has no color=. Use names= .* palette='),
     (lambda: bar(FRAME, x='day', y='sales', colour='day'), 'unexpected keyword argument'),
     (lambda: bar('sales.csv', 'day', 'sales'), r"data is 'sales.csv', not a table.*pd.read_csv"),
     (lambda: line(pathlib.Path('sales.csv')), r"data is 'sales.csv', not a table"),

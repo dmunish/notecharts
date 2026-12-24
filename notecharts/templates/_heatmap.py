@@ -8,7 +8,7 @@ from ..option import Option
 from ..palette import PaletteName
 from ..palette import palette as sample
 from ..themes import look_of
-from ._data import Table, _require, _require_numbers, _warn_empty
+from ._data import Table, _colored_by, _require, _require_numbers, _warn_empty
 from ._layout import _NUMBER, _TOOLBOX, _chart, _colors, _crowded, _style
 from ._stats import _is_number, _unique
 
@@ -17,6 +17,7 @@ _DIVERGING = sample('RdBu', 2, reverse=True)
 _MAX_LABELLED_CELLS = 200
 
 
+@_colored_by('Use value= for the numbers that colour the cells')
 def heatmap(
     data: Any = None, x: Any = None, y: Any = None, *, value: Any = None,
     title: str | None = None,

@@ -7,7 +7,7 @@ from ..chart import Chart
 from ..js import JS, to_plain
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _groups, _require, _require_numbers
+from ._data import Table, _colored_by, _groups, _require, _require_numbers
 from ._layout import _NUMBER, _TOOLBOX, _chart, _facet, _require_table, _style
 from ._stats import _even_edges, _is_number, _quantile, _unique
 
@@ -202,6 +202,7 @@ def _histogram_base(table: Table, x: Any, group: Any, bins: int | list, normaliz
     }
 
 
+@_colored_by('Use x= for a box per value of a column, facet= for a panel per value')
 def boxplot(
     data: Any = None, x: Any = None, y: Any = None, *, facet: Any = None,
     title: str | None = None,
