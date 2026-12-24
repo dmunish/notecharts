@@ -14,7 +14,7 @@ import { url } from "../../components/url";
         ECharts options written by hand with <code>Chart()</code>.
       </p>
     </header>
-    <ul class="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
+    <ul class="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
       {listed.map(({ id, title, thumb }) => (
         <li>
           <a href={url(`/examples/${id}`)} class="block h-full overflow-hidden rounded-lg border bg-fd-card transition-colors hover:border-fd-foreground">

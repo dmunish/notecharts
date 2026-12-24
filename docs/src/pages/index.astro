@@ -37,7 +37,7 @@ const muted = "text-fd-muted-foreground";
 <HomeLayout title="notecharts" description="Interactive Apache ECharts charts from pandas and polars DataFrames, in Jupyter, VS Code and Colab.">
   <main class="mx-auto flex w-full max-w-(--fd-layout-width) flex-col gap-20 px-4 py-12 md:px-6 md:py-16">
 
-    <section class="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+    <section class="grid grid-cols-1 items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
       <div class="lg:pt-6">
         <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">Interactive charts from a DataFrame, in your notebook.</h1>
         <p class={`mt-4 max-w-xl text-xl ${muted}`}>
@@ -85,7 +85,7 @@ const muted = "text-fd-muted-foreground";
       </figure>
     </section>
 
-    <section class="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-[0.85fr_1.15fr]">
       <div>
         <h2 class={h2}>Every chart is plain ECharts</h2>
         <p class={`mt-3 ${muted}`}>
@@ -103,7 +103,7 @@ const muted = "text-fd-muted-foreground";
       </div>
     </section>
 
-    <section class="grid gap-6 md:grid-cols-2">
+    <section class="grid grid-cols-1 gap-6 md:grid-cols-2">
       <div class={`p-6 ${card}`}>
         <h2 class={h2}>Where it runs</h2>
         <ul class={`mt-4 space-y-2 ${muted}`}>
@@ -133,7 +133,7 @@ const muted = "text-fd-muted-foreground";
         </div>
         <a class="text-sm underline underline-offset-4" href={url("/showcase")}>See the Showcase</a>
       </div>
-      <div class="grid gap-4 md:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         {gallery.map((g) => (
           <figure class={`m-0 flex flex-col overflow-hidden ${card}`}>
             <nc-chart style="display:block;width:100%;height:480px" data-chart={JSON.stringify(g.chart)}></nc-chart>
@@ -146,7 +146,7 @@ const muted = "text-fd-muted-foreground";
       </div>
     </section>
 
-    <section class={`grid gap-6 p-8 md:grid-cols-[1fr_auto] md:items-center ${card}`}>
+    <section class={`grid grid-cols-1 gap-6 p-8 md:grid-cols-[1fr_auto] md:items-center ${card}`}>
       <div>
         <h2 class={h2}>Start with the quickstart</h2>
         <p class={`mt-2 ${muted}`}>It builds the chart at the top of this page, step by step, and saves it as a PNG.</p>
