@@ -254,7 +254,7 @@ INK, MUTED = "#000000", "#555555"
 ```
 
 **Build:**
-- **Print:** export SVG (`chart.save("fig.svg")`) for vector output. For greyscale, `"aria": {"enabled": True, "decal": {"show": True}}` hatches every series.
+- **Print:** export SVG, or PDF for LaTeX (`chart.save("fig.pdf")`), for vector output. For greyscale, `"aria": {"enabled": True, "decal": {"show": True}}` hatches every series.
 - **Axes:** name every axis with its unit (`"name": "Dose (mg)"`). Panel letters are titles (`"title": [{"text": "(a)", ...}]`).
 - **Panels:** one chart with a `grid` list and an axis per grid (`gridIndex`) keeps type, scales and colours consistent.
 - **Math:** ECharts has no LaTeX. Use Unicode (`"σ²"`, `"μ ± 1.96 SE"`) and put equations in the caption.

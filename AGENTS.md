@@ -7,7 +7,7 @@ notecharts renders Apache ECharts in Jupyter, VS Code and Colab. You write EChar
 - **Data in options:** DataFrames (pandas, polars), numpy arrays, dates and GeoJSON go straight into options.
 - **Templates:** `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar` turn a DataFrame into plain, readable options, with `group=`, `facet=` (small multiples), `stack=` and more.
 - **Looks:** nine built-in looks (`light`, `dark`, `editorial`, `academic`, `ink`, `ink-dark`, `studio`, `echarts`, `echarts-dark`), `theme()` to adjust one, and `palette()`/`gradient()` over 185 palettes.
-- **Exports:** PNG, JPEG, SVG (fonts embedded), GIF, MP4, WebP and offline HTML pages, rendered by headless Chromium.
+- **Exports:** PNG, JPEG, SVG (fonts embedded), PDF, GIF, MP4, WebP and offline HTML pages, rendered by headless Chromium.
 - **Code:** `to_python()` and `to_js()` print a chart as code; `from_js()` turns an ECharts JavaScript example into Python.
 - **More:** a pandas plotting backend (`df.plot`), an anywidget with click events, and typo warnings for ECharts keys.
 
@@ -75,7 +75,7 @@ Chart(options, *, theme=None, width=None, height=None, renderer=None, pixel_rati
   .width .height .theme .renderer .pixel_ratio   # settable; checked like constructor arguments
   .with_options(options=None, /, *, theme, width, height, renderer, pixel_ratio) -> Chart   # a copy
   .to_html(*, page=False, inline=None) -> str
-  .to_image(format='png') -> Image          # png, jpeg, jpg, svg
+  .to_image(format='png') -> Image          # png, jpeg, jpg, svg, pdf
   .to_video(format='gif', *, fps=25, duration=None) -> Video   # gif, mp4, webp
   .save(path, format=None, *, fps=None, duration=None)
   .to_python(*, data=False) -> Code
@@ -111,7 +111,7 @@ scan(options, theme) -> Scan            # chart.py: one pass that lifts maps, fi
 Settings.replace(**given)               # frozen; None is ignored
 _codec.compress(tree) -> str
 _html.fragment(config, payload, width, height) -> str;  _html.page(fragment) -> str
-_export.render_image(page) -> bytes;  _export.render_video(page, fps, duration) -> list[bytes]
+_export.render_image(page) -> bytes;  render_pdf(image, width, height) -> bytes;  _export.render_video(page, fps, duration) -> list[bytes]
 _cdp.with_browser(find, task);  _video.encode(format, fps, record) -> bytes
 _assets.library_urls(names, source);  font_stylesheet(families, source);  embed_fonts(svg, families)
 Table(data).columns(refs, plain=False)  # templates/_data.py
@@ -165,6 +165,7 @@ The two sides must agree on shape and constants; `tests/test_chart.py::test_opti
 4. Format rules:
    - PNG and JPEG need the canvas renderer.
    - SVG gets its fonts' `@font-face` rules for the glyphs it uses (`embed_fonts`).
+   - PDF is the SVG printed by the same browser on a page of its size (`render_pdf`), so `chart.js` knows nothing of it. A chart that uses GL goes in as a PNG at 4 pixels to one.
 5. The browser closes after `_IDLE_SECONDS` without an export. A dead one is replaced once per export.
 
 ### Video export
@@ -473,6 +474,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **GIF palettes:** a palette per frame was 901 KB and 6.9 s, against 261 KB and 2.0 s for one shared palette. A single pass kept every frame in memory.
 - **Timeline videos:** a timeline plays with `loop: false`, because bar races animate for the whole `playInterval`.
 - **ffmpeg source:** `imageio-ffmpeg` won over PyAV, which would be a second encoding path. Browsers come from `install_browser()`: Chromium has no official PyPI build and needs security updates.
+- **PDF fonts:** Chrome embeds Google's variable fonts as Type 3 glyphs: vector and selectable, but some journals ask for TrueType or Type 1. A look with an installed font (`echarts`) embeds TrueType.
 - **Browser quirks:**
   - Don't pass `--user-data-dir` (Brave hangs on a new profile). Use `--no-sandbox` only as root.
   - Since Edge 158, WebView2 ships no `msedge.exe`, and EdgeCore's is a stub, hence the test render.

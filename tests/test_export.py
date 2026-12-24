@@ -520,12 +520,33 @@ def test_exported_text_uses_each_weight_of_a_font():
 
 
 @needs_browser
-@pytest.mark.parametrize('fmt, magic', [('png', b'\x89PNG'), ('jpeg', b'\xff\xd8\xff'), ('svg', b'<svg')])
+@pytest.mark.parametrize('fmt, magic', [('png', b'\x89PNG'), ('jpeg', b'\xff\xd8\xff'), ('svg', b'<svg'), ('pdf', b'%PDF-')])
 def test_every_format_exports_and_displays(fmt, magic):
     image = Chart(OPTIONS, width=400, height=300).to_image(fmt)
     assert image.startswith(magic)
-    shown = {'png': image._repr_png_, 'jpeg': image._repr_jpeg_, 'svg': image._repr_svg_}[fmt]()
+    shown = {'png': image._repr_png_, 'jpeg': image._repr_jpeg_, 'svg': image._repr_svg_, 'pdf': image._repr_pdf_}[fmt]()
     assert shown is not None
+    assert re.fullmatch(rf'<Image {fmt}, \d+ KB>', repr(image))  # not every byte, in a notebook that can't show it
+
+
+@needs_browser
+def test_a_pdf_is_one_vector_page_of_the_chart_s_size(tmp_path):
+    long = 'Net revenue per active customer by product line, all regions, 2019 to 2025'
+    bar(x=['a', 'b'], y=[1, 3], title=long, theme='dark', width=481, height=333).save(tmp_path / 'chart.pdf')
+    pdf = (tmp_path / 'chart.pdf').read_bytes()
+    boxes = re.findall(rb'/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]', pdf)
+    assert len(boxes) == 1 and re.findall(rb'/Count (\d+)', pdf) == [b'1']
+    for points, pixels in zip(map(float, boxes[0]), (481, 333)):
+        assert abs(points * 96 / 72 - pixels) < 1.5  # Chrome rounds pages up
+    assert b'/Type /Font' in pdf and b'/ToUnicode' in pdf and b'/Subtype /Image' not in pdf
+
+
+@slow
+@needs_browser
+def test_a_3d_chart_goes_into_a_pdf_as_a_sharp_image():
+    pdf = scatter(x=[1, 2], y=[3, 4], z=[5, 6], width=300, height=200).to_image('pdf')
+    image = re.search(rb'<<[^>]*/Subtype /Image[^>]*>>', pdf)[0]
+    assert b'/Width 1200' in image and b'/Height 800' in image
 
 
 DOT = re.compile(r'<path d="M1 0A1 1[^>]*transform="matrix\(([^)]*)\)"')

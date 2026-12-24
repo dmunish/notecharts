@@ -1,6 +1,6 @@
 ---
 title: Save as an image
-description: Save a chart as a PNG, SVG or JPEG at the size your report, slide or print needs.
+description: Save a chart as a PNG, SVG, PDF or JPEG at the size your report, slide or print needs.
 ---
 
 Want the chart's animation instead? See [Make a GIF or video](/docs/videos).
@@ -19,6 +19,7 @@ chart.save("seattle.png")
 |---|---|---|
 | PNG, usually | notebooks, documents, slides and the web | a fixed number of pixels: it blurs when enlarged past them |
 | SVG | papers, print and anything that zooms | some apps, such as older Office and email clients, don't show it |
+| PDF | LaTeX, and apps and printers that take a page | a file of one page, about 30 KB; thousands of points make it slow to open |
 | JPEG | an upload that refuses PNG | text and thin lines get fuzzy edges |
 
 ## Before you start
@@ -84,7 +85,7 @@ Text stays the same size in pixels whatever the chart's size, so a smaller chart
 
 <Step>
 
-### Save an SVG for print
+### Save an SVG or a PDF for print
 
 Use the `.svg` suffix:
 
@@ -93,6 +94,14 @@ chart.save("seattle.svg")
 ```
 
 An SVG is drawn with lines and text rather than pixels, so it stays sharp at any size and its text can be selected. It carries the font faces it uses, only the characters it needs, so it looks the same on a machine without those fonts: about 45 KB of fonts for a chart, not the 1.5 MB of the whole family.
+
+Where a paper or an app doesn't take SVG, such as LaTeX, save a PDF instead:
+
+```python
+chart.save("seattle.pdf")
+```
+
+It is one page of the chart's size, without margins, with the same lines, selectable text and fonts. 96 pixels are an inch, so a figure for a column 6.5 inches wide is `width=624`. A 3D chart can't be drawn with lines, so it goes in as an image at 384 dpi.
 
 </Step>
 
@@ -115,6 +124,8 @@ Open the file. You should see the chart as it looks in the notebook, at the size
 png = chart.to_image()
 svg = chart.to_image("svg")
 ```
+
+A PDF shows as a cell's last line only where the notebook can show one, as JupyterLab does.
 
 ## Save many charts
 
