@@ -410,7 +410,7 @@ def test_polars_frames_reach_echarts_as_rows(run_js):
 
 
 def test_a_chart_resizes_only_when_its_size_changes(run_js):
-    # observe() reports the size at once, and a resize ends the entry animation
+    # observe() reports the size at once, and a resize ends the entry animation. A disposed chart has no size to fit.
     assert run_js(Chart({'series': []}))['resizes'] == 1
 
 
