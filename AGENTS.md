@@ -492,6 +492,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - `_nice` aims at five ticks; four gave 0–150 for data ending at 110.
   - Ink left an 80 px gap under its title until the matrix used the legend's `top` when no legend shows.
   - `(rows, columns)` beat a second keyword.
+  - Each shared axis is named once, by a middle outer panel, in the margin outside its plot: a name under every panel ran into the next, and names inside the panels' bounds took a third of a narrow plot.
   - Across three or more columns, a number x axis takes every other tick where that keeps its bounds (160–240 by 40), and every panel axis sets `hideOverlap`: five labels on a 110 px plot ran together, and the width isn't known until drawing. `hideOverlap` alone left uneven labels (160 180 200 _ 240), since ECharts keeps the last one.
   - Stack, `z` and a missing `x` are refused.
 - **Signatures:** `scatter(df, "a", "b", "c")` silently drew 3D, so `z` is keyword-only. `palette=` takes a name or list; its old dict of keywords was guessed by nobody, and `_r` covers reversing.

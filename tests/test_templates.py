@@ -801,6 +801,22 @@ def test_facet_wraps_panels_and_scatter_shares_both_axes():
     assert flat['dataZoom']['yAxisIndex'] == [0, 1, 2] and flat['xAxis'][0]['max'] == 10 and flat['yAxis'][0]['inverse']
 
 
+def test_scatter_axes_are_named_after_their_columns():
+    options = scatter(FRAME, x='sales', y='costs').options
+    assert (options['xAxis']['name'], options['yAxis']['name']) == ('sales', 'costs')
+    assert scatter(FRAME, x='sales', y='costs', options={'xAxis': {'name': 'USD'}}).options['xAxis']['name'] == 'USD'
+    assert 'name' not in scatter(x=[1, 2], y=[3, 4]).options['xAxis']
+    assert scatter(FRAME, x='sales', y='costs', z='sales').options['zAxis3D'] == {'name': 'sales'}
+
+
+def test_facet_names_each_shared_axis_once():
+    # Repeated under every panel, a long name ran into the next one.
+    many = pd.DataFrame({'a': range(10), 'b': range(10), 'f': list('abcde') * 2})
+    options = scatter(many, x='a', y='b', facet='f').options  # three panels over two
+    assert [a.get('name') for a in options['xAxis']] == [None, None, None, None, 'a']
+    assert [a.get('name') for a in options['yAxis']] == ['b', None, None, None, None]
+
+
 def test_facet_labels_on_narrow_panels_keep_apart():
     # Three panels of 700 px gave each x axis five labels, 160 to 240, that ran together.
     penguins = pd.DataFrame({'flipper': [172, 231, 190, 210, 185, 220], 'mass': [3, 6, 4, 5, 3, 5], 'island': list('abcabc')})
@@ -855,7 +871,7 @@ def test_facet_histogram_bins_every_panel_on_the_same_edges_and_height():
     assert [r[:2] for r in first] == [r[:2] for r in second] and first[0][0] == 1 and first[-1][1] == 10   # edges from all values
     assert [r[2] for r in second] == [4, 0, 0] and [r[2] for r in first] == [3, 3, 4]
     assert {a['max'] for a in options['yAxis']} == {4} and {a['min'] for a in options['yAxis']} == {0}
-    assert all('name' not in a for a in options['xAxis']) and options['legend']['show'] is False
+    assert [a.get('name') for a in options['xAxis']] == ['v', None] and options['legend']['show'] is False
     shares = histogram(wide, x='v', group='f', facet='f', bins=3, normalize=True).options
     assert max(r[2] for s in shares['series'] for r in s['data']) == 1
 
