@@ -132,7 +132,7 @@ look_of(theme) -> Look                  # bands, surface and colours of any them
    - loads fonts, ECharts, and ECharts-GL only when used, each once per page;
    - decodes the payload;
    - waits for the fonts, registers the maps, and renders with the theme;
-   - gives the chart its text alternative (ECharts' `aria`, unless the options set it);
+   - gives the chart its text alternative (`describe`, as ECharts' `aria.label.description`, unless the options set `aria`);
    - picks black or white for a label inside a mark, and fits what depends on the width (`fitter`): a long title wraps before the toolbox and moves the plot down, category names wrap or slant instead of being dropped, and numbers along the bottom that would touch are thinned evenly (`spaceTicks`);
    - resizes with its container and shows any error in the chart's place.
 
@@ -436,6 +436,8 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - Lifting skips `data`/`source`.
   - `scan` doesn't enter a lifted map, so a feature's own `type` or `fontFamily` doesn't count.
   - SVG maps can't be recognised by type, so they're unsupported.
+
+- **Descriptions written here:** ECharts' own `aria` text reads its table out as stored: a category's position, a stack's internal columns, milliseconds, `NaN`, `{n|…}` markup. Its `aria.label` templates can only drop the values, not mend them, so `describe` writes the text (1.8 KB a chart): each value up to ten, then the count and ranges, which say more than the first ten of 1,461 days. An `aria.label` in the options turns it off.
 
 ### Payload and output size
 

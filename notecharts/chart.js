@@ -194,6 +194,34 @@ function notecharts(config, payload) {
         return () => { free && fitTitle(); names.forEach(fitNames); };
     }
 
+    function describe(model) {
+        // What a screen reader says: the titles, the kinds of chart, then each series' values, or their ranges
+        // past ten. ECharts' own text reads its table out as stored: positions for categories, milliseconds, NaN.
+        const kinds = model.getLocaleModel().get(['series', 'typeNames']);
+        const { title, grid, matrix } = model.option, { text, subtext } = [].concat(title)[0] || {};
+        const say = (value, { type, ordinalMeta }) => type === 'ordinal' ? (ordinalMeta ? ordinalMeta.categories[value] : value)
+            : !Number.isFinite(value) ? 'no value'
+            : type === 'time' ? window.echarts.time.format(value, '{yyyy}-{MM}-{dd} {HH}:{mm}').replace(' 00:00', '')
+            : +value.toPrecision(6);
+        const all = model.getSeries(), types = new Set(all.map(one => kinds[one.subType.replace(/3D|custom/, '')] || kinds.chart));
+        const values = all.slice(0, 10).map(one => {
+            const data = one.getRawData(), count = data.count(), named = one.name.includes('\0') ? '' : one.name;
+            const dims = data.dimensions.map(name => data.getDimensionInfo(name)).filter(dim => !dim.isExtraCoord);
+            // facet= names its panels in a matrix' cells
+            const { coord } = [].concat(grid)[one.option.xAxisIndex] || {};
+            const panel = coord && [].concat(matrix?.[0]?.body?.data || []).find(cell => `${cell.coord}` === `${coord}`);
+            const items = count > 10 ? [`${count} values`, ...dims.filter(dim => dim.type !== 'ordinal' && !dim.coordDimIndex)
+                .map(dim => `${dim.name} ${data.getDataExtent(dim.name).map(value => say(value, dim)).join(' to ')}`)]
+                : data.mapArray(i => {
+                    const parts = dims.map(dim => say(data.get(dim.name, i), dim)), name = data.getName(i);
+                    return [...(name === named || parts.includes(name) ? [] : [name]), ...parts].join(' ').trim();
+                });
+            return [panel && panel.value, named].filter(Boolean).join(', ') + ': ' + (items.join(', ') || 'no values');
+        });
+        return [text, subtext, [...types].join(', '), ...values].filter(Boolean).join('. ')
+            .replace(/{\w+\|([^}]*)}/g, '$1').replace(/\. : /g, '. ');
+    }
+
     function spaceTicks() {
         // Where the numbers along the bottom would touch, every 2nd, 4th, 5th or 10th tick is kept, or the
         // two ends, on an axis as long as before. It runs after ECharts lays out the axes, when the ticks and
@@ -288,9 +316,9 @@ function notecharts(config, payload) {
             chart.getZr().notecharts = true;
             if (config.export === 'video') window.__notechartsFrame = recorder(chart, advance, options);
             chart.setOption(options, { notMerge: true, lazyUpdate: true });
-            // ECharts describes the chart to screen readers: its title, its series and their first values
             const { aria } = chart.getModel().option;
             if (aria.enabled === undefined) aria.enabled = true;
+            if (!Object.keys(aria.label || {}).length) aria.label = { description: describe(chart.getModel()) };
             chart.fit = fitter(chart, options);
             chart.fit();
             // Draws what lazyUpdate put off
