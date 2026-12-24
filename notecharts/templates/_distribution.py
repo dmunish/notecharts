@@ -7,11 +7,12 @@ from ..chart import Chart
 from ..js import JS, to_plain
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _require, _require_numbers
+from ._data import Table, _groups, _require, _require_numbers
 from ._layout import _NUMBER, _TOOLBOX, _chart, _facet, _require_table, _style
 from ._stats import _even_edges, _is_number, _quantile, _unique
 
 
+@_groups
 def histogram(
     data: Any = None, x: Any = None, *, bins: int | list = 20, group: Any = None, normalize: bool = False,
     facet: Any = None,

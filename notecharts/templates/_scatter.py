@@ -5,10 +5,11 @@ from typing import Any, Literal
 from ..chart import Chart
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _require, _require_numbers
+from ._data import Table, _groups, _require, _require_numbers
 from ._layout import _TOOLBOX, _chart, _drawn, _facet, _require_table, _style
 
 
+@_groups
 def scatter(
     data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, facet: Any = None, z: Any = None,
     title: str | None = None,

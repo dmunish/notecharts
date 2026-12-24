@@ -97,7 +97,7 @@ def docstring_nodes() -> dict[str, tuple[Path, ast.Expr]]:
     nodes = {}
     for name in names:
         obj = resolve(name)
-        path = Path(inspect.getsourcefile(obj))
+        path = Path(inspect.getsourcefile(inspect.unwrap(obj)))
         tree = ast.parse(path.read_text(encoding='utf-8'))
         node = tree
         for part in obj.__qualname__.split('.'):

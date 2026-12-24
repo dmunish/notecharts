@@ -1,5 +1,6 @@
 import datetime
 import json
+import pathlib
 import re
 from decimal import Decimal
 
@@ -799,6 +800,18 @@ def test_facet_wraps_panels_and_scatter_shares_both_axes():
     assert len({(a['min'], a['max']) for a in options['xAxis']}) == 1 and len({(a['min'], a['max']) for a in options['yAxis']}) == 1
     flat = bar(SPLIT, x='week', y='units', facet='region', horizontal=True).options
     assert flat['dataZoom']['yAxisIndex'] == [0, 1, 2] and flat['xAxis'][0]['max'] == 10 and flat['yAxis'][0]['inverse']
+
+
+@pytest.mark.parametrize('call, message', [
+    (lambda: bar(FRAME, x='day', y='sales', color='day'), r'bar\(\) has no color=. Use group='),
+    (lambda: scatter(FRAME, x='sales', y='costs', hue='day'), r'scatter\(\) has no hue=. Use group='),
+    (lambda: bar(FRAME, x='day', y='sales', colour='day'), 'unexpected keyword argument'),
+    (lambda: bar('sales.csv', 'day', 'sales'), r"data is 'sales.csv', not a table.*pd.read_csv"),
+    (lambda: line(pathlib.Path('sales.csv')), r"data is 'sales.csv', not a table"),
+    (lambda: pie('sales.csv', 'day', 'sales'), r"data is 'sales.csv', not a table")])
+def test_habits_from_other_libraries_get_an_answer(call, message):
+    with pytest.raises(TypeError, match=message):
+        call()
 
 
 def test_scatter_axes_are_named_after_their_columns():
