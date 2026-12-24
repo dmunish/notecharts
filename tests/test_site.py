@@ -109,6 +109,15 @@ def test_site_styles_stay_on_the_design_scale(path):
         assert not found, f'{path.name}: {what} ({found and found.group()})'
 
 
+@pytest.mark.parametrize('path', sorted((DOCS / 'src' / 'pages').rglob('*.astro')), ids=lambda p: p.name)
+def test_page_grids_and_tables_fit_a_phone(path):
+    # A grid's implicit column is as wide as its widest code line: the landing page was 604 px wide on a 375 px phone.
+    text = path.read_text(encoding='utf-8')
+    for classes in re.findall(r'class=(?:"|\{`)([^"`]*:grid-cols-[^"`]*)', text):
+        assert 'grid-cols-1' in classes.split(), classes
+    assert text.count('<table>') == len(re.findall(r'overflow-x-auto">\s*<table>', text)), 'a table scrolls in its own box'
+
+
 def test_an_example_file_shows_the_lines_after_its_marker_and_runs_whole(tmp_path):
     import examples
     path = tmp_path / 'demo.py'
