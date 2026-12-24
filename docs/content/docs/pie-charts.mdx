@@ -32,7 +32,7 @@ Call [`pie()`](/docs/reference/pie) with the DataFrame, the slice labels as `nam
 
 <Example id="pie-draw" />
 
-Hover over a slice to read its amount and share.
+Each slice is labelled with its name and its share of the total. Hover over a slice to read its amount too.
 
 </Step>
 
@@ -48,13 +48,13 @@ Give the series an inner and an outer radius. The hole leaves room for the eye t
 
 <Step>
 
-### Label each slice with its share
+### Label each slice with its amount
 
-Set the label's `formatter`: `{b}` is the slice's name and `{d}` its share in percent. `\n` starts a new line:
+To show the amounts as well as the shares, set the label's `formatter`: `{b}` is the slice's name, `{c}` its amount and `{d}` its share in percent. `\n` starts a new line:
 
 <Example id="pie-labels" />
 
-ECharts' [label formatter](https://echarts.apache.org/en/option.html#series-pie.label.formatter) lists every placeholder, such as `{c}` for the amount.
+ECharts' [label formatter](https://echarts.apache.org/en/option.html#series-pie.label.formatter) lists every placeholder. To get a legend as well, add `"legend": {}` to the options.
 
 </Step>
 
@@ -66,7 +66,7 @@ You should see three slices: fossil fuels at 52%, renewables at 39% and nuclear 
 
 - **The slices are all equal.** Each row has the same value, often a count of 1. Count or sum the rows per name first, with `value_counts()` or a `groupby`.
 - **A name appears twice.** The data has several rows per name. Sum them first.
-- **Small slices' labels overlap.** Group the smallest parts into "Other", or use stacked bars.
+- **A small slice has no label.** With dozens of slices there is no room for every name, and ECharts leaves out the ones that would overlap. Group the smallest parts into "Other", or use stacked bars.
 
 ## Show how the shares changed
 

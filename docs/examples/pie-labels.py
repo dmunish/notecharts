@@ -1,4 +1,4 @@
-# title: Label each slice with its share
+# title: Label each slice with its amount
 # data: iowa-electricity
 # guide: /docs/pie-charts
 import pandas as pd
@@ -9,4 +9,4 @@ elec = pd.read_csv(url)
 latest = elec[elec["year"] == "2017-01-01"]
 # ---
 pie(latest, names="source", values="net_generation",
-    options={"series": {"radius": ["45%", "70%"], "label": {"formatter": "{b}\n{d}%"}}})
+    options={"series": {"radius": ["45%", "70%"], "label": {"formatter": "{b}\n{c} GWh ({d}%)"}}})

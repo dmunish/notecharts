@@ -184,6 +184,28 @@ function notecharts(config, payload) {
             // Slanted names take their room from the plot, not from a legend under it
             grid.outerBoundsMode = slants ? 'same' : mode;
         }
+        // A pie whose labels wrap, as pie()'s do, makes room beside it for each on one line, or for its longest
+        // word where that would leave a pie under 30 % of the width.
+        const pies = [];
+        all('series', series => {
+            const { type, label, radius } = series.option;
+            if (type === 'pie' && label.show && label.overflow === 'break' && !label.width) pies.push({ series, radius });
+        });
+        function fitPie({ series, radius }) {
+            const box = series.option, width = chart.getWidth(), font = series.getModel('label').getFont();
+            const labels = series.getRawData().mapArray(i => `${series.getRawData().getName(i)} 88.8%`);
+            // Beside the text: its line, the gaps around it and a few pixels for kerning, which ECharts leaves
+            // out when it breaks a line. It would break some that fit, so those that fit aren't left to it.
+            const left = texts => width - 2 * Math.max(...texts.map(text => typeset(text, font).wide + 40));
+            const line = left(labels), least = width * 0.3, fits = line > least;
+            const room = fits ? line : Math.max(least, left(labels.map(text => text.replace(/\s+/g, '\n'))));
+            const size = Math.min(width, chart.getHeight() - px(box.top) - px(box.bottom)) * parseFloat([].concat(radius).pop()) / 100;
+            const fit = r => String(r).endsWith('%') ? parseFloat(r) * Math.min(1, room / size) + '%' : r;
+            box.radius = Array.isArray(radius) ? radius.map(fit) : fit(radius);
+            Object.assign(box.label, fits ? { overflow: 'truncate', width: undefined }
+                : { overflow: 'break', width: (width - Math.min(size, room)) / 2 - 36 });
+        }
+
         // Numbers along the bottom: spaceTicks may drop some, unless the options say how many there are. facet=
         // does, and hides the labels that touch.
         all('xAxis', (axis, i) => {
@@ -191,7 +213,7 @@ function notecharts(config, payload) {
             const { interval, splitNumber } = [].concat((options.baseOption || options).xAxis || [])[i] || {};
             axis.spaced = type === 'value' && !label.rotate && (part('matrix') && label.hideOverlap || (interval || splitNumber) === undefined);
         });
-        return () => { free && fitTitle(); names.forEach(fitNames); };
+        return () => { free && fitTitle(); names.forEach(fitNames); pies.forEach(fitPie); };
     }
 
     function describe(model) {

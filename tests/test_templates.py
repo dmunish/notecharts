@@ -214,6 +214,14 @@ def test_periods_and_intervals_are_categories_in_the_order_given(index, labels):
     assert [row['name'] for row in pie(counts).options['series'][0]['data']] == labels
 
 
+def test_pies_label_their_slices_instead_of_a_legend():
+    options = pie({'a': 2, 'b': 1}).options
+    assert 'legend' not in options and options['series'][0]['label']['formatter'] == '{b} {d}%'
+    own = pie({'a': 2}, options={'legend': {}, 'series': {'label': {'formatter': '{c}'}}}).options
+    assert own['legend'] == {'type': 'scroll'} and own['series'][0]['label']['formatter'] == '{c}'
+    assert pie({'a': 2}, options={'legend': {'type': 'plain'}}).options['legend']['type'] == 'plain'
+
+
 def test_pies_name_their_slices_by_the_label_or_the_index():
     rows = [{'name': 'a', 'value': 2}, {'name': 'b', 'value': 1}]
     for chart in (pie({'a': 2, 'b': 1}), pie(values={'a': 2, 'b': 1}), pie(pd.Series(list('aab')).value_counts()),
