@@ -20,14 +20,17 @@ function reader(bytes) {
             do { b = bytes[at++]; value += (b & 0x7f) * scale; scale *= 128; } while (b & 0x80);
             return value;
         },
+        // only tables
         string() { const n = r.uvarint(); at += n; return utf8.decode(bytes.subarray(at - n, at)); },
         float64() { at += 8; return view.getFloat64(at - 8, true); },
+        // end
         uint32() { at += 4; return view.getUint32(at - 4, true); },
         take(n) { at += n; return bytes.subarray(at - n, at); },
     };
     return r;
 }
 
+// only tables
 // A count, then zigzag-coded differences
 function readDeltas(r) {
     const ints = new Array(r.uvarint());
@@ -38,6 +41,7 @@ function readDeltas(r) {
     return ints;
 }
 
+// only times
 const twoDigits = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
 
 // YYYY-MM-DD of a day count since 1970 (H. Hinnant's civil_from_days)
@@ -62,6 +66,7 @@ function timeTexts(counts, unit, suffix) {
         return (micro ? `${text}.${String(micro).padStart(6, '0')}` : text) + suffix;
     });
 }
+// end
 
 function readValues(r, kind, n) {
     // Integers at a decimal scale
@@ -75,9 +80,11 @@ function readValues(r, kind, n) {
         const strings = Array.from({ length: r.uvarint() }, r.string);
         return Array.from({ length: n }, () => strings[r.uvarint()]);
     }
+    // only times
     // ISO timestamps
     const unit = r.byte(), suffix = r.string();
     return timeTexts(readDeltas(r), unit, suffix);
+    // end
 }
 
 function readColumn(r, rows) {
@@ -118,6 +125,7 @@ function restoreTables(node, tables) {
     }
     return node;
 }
+// end
 
 async function decode(text) {
     const inflated = new Blob([fromBase64(text)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
@@ -126,6 +134,9 @@ async function decode(text) {
     const javascript = r.byte() === 1;
     const source = utf8.decode(r.take(r.uint32()));
     const tree = javascript ? new Function('return ' + source)() : JSON.parse(source);
+    // only tables
     const tables = Array.from({ length: r.uvarint() }, () => readTable(r));
-    return tables.length ? restoreTables(tree, tables) : tree;
+    if (tables.length) restoreTables(tree, tables);
+    // end
+    return tree;
 }

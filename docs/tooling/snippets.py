@@ -28,7 +28,7 @@ from pathlib import Path
 import notecharts
 from notecharts import chart as chart_module
 from notecharts._code import Code
-from notecharts._html import SCRIPT
+from notecharts._html import DRAWING, EXPORT, script
 
 DOCS = Path(__file__).parents[1]
 CONTENT = DOCS / 'content' / 'docs'
@@ -60,7 +60,7 @@ def site_height(chart) -> str:
 
 def drawn(chart) -> dict:
     """What a page needs to draw *chart*: its config and payload, filling its box, and the box's height."""
-    config, payload = chart.with_options(width='100%', height='100%')._bundle()
+    config, payload, _ = chart.with_options(width='100%', height='100%')._bundle()
     return {'config': config, 'payload': payload, 'height': site_height(chart)}
 
 
@@ -153,7 +153,7 @@ def write() -> int:
         old.unlink()
     (DOCS / 'public' / 'nc').mkdir(parents=True, exist_ok=True)
     # One rendering path: the site draws with the very script the notebook output carries.
-    (DOCS / 'public' / 'nc' / 'chart.js').write_text(SCRIPT + '\n', encoding='utf-8')
+    (DOCS / 'public' / 'nc' / 'chart.js').write_text(script(DRAWING | EXPORT) + '\n', encoding='utf-8')
     count = 0
     with quiet_exports():
         for path in sorted(CONTENT.rglob('*.mdx')):

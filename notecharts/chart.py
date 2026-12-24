@@ -15,6 +15,7 @@ from ._code import _ROWS, Code
 from ._code import source as _source
 from ._codec import compress
 from ._export import render_image, render_pdf, render_video
+from ._html import DRAWING
 from ._html import fragment as _fragment
 from ._html import page as _page
 from ._merge import merge
@@ -40,6 +41,8 @@ _PIXEL_RATIOS = {None: None, 'video': 1}  # None: ECharts takes the screen's
 _CSS_SIZE = re.compile(r'''(\d+\.?\d*|\.\d+)(px|%|in|cm|mm|q|pt|pc|r?em|r?ex|r?ch|r?cap|r?ic|r?lh|[sld]?v(w|h|i|b|min|max)
                               |cq(w|h|i|b|min|max))|0|[a-z-]+\(.+\)|auto|(min|max|fit)-content|stretch|inherit|initial|unset|revert''',
                        re.IGNORECASE | re.VERBOSE)
+# Series that write nothing inside their marks unless a label says so.
+_UNLABELLED = {'bar', 'line', 'scatter', 'effectScatter', 'boxplot', 'candlestick', 'heatmap', 'radar', 'lines', 'pie'}
 _GL_COMPONENTS = {'globe', 'geo3D', 'mapbox3D', 'grid3D'}
 _GEOJSON_TYPES = {'FeatureCollection', 'Feature', 'GeometryCollection', 'Point', 'MultiPoint',
                   'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'}
@@ -458,8 +461,8 @@ class Chart:
         format = 'jpeg' if _choice(format, ImageFormat, 'format') == 'jpg' else format
         if format == 'pdf':
             return Image(self._pdf(), format, self.width, self.height)
-        config, payload = self._bundle(export=format)
-        image = render_image(_page(_fragment(config, payload, self.width, self.height)))
+        config, payload, parts = self._bundle(export=format)
+        image = render_image(_page(_fragment(config, payload, parts, self.width, self.height)))
         # An SVG names its fonts, which the page loaded, so it carries them to where they aren't installed.
         if format == 'svg' and config['fonts']:
             image = embed_fonts(image, config['fonts']['families'])
@@ -706,8 +709,9 @@ class Chart:
         from .widget import ChartWidget
         return ChartWidget(self)
 
-    def _bundle(self, export: str | None = None, source: Source | None = None) -> tuple[dict[str, Any], str]:
-        """The config and the payload that chart.js's function takes: every output is made from them."""
+    def _bundle(self, export: str | None = None, source: Source | None = None) -> tuple[dict[str, Any], str, frozenset[str]]:
+        """The config and the payload that chart.js's function takes, and the parts of it they need: every
+        output is made from them."""
         source = source or ('cache' if export else 'inline' if _offline() else 'cdn')
         theme = THEMES[self.theme] if isinstance(self.theme, str) else to_plain(self.theme)
         look = look_of(self.theme)
@@ -727,7 +731,9 @@ class Chart:
             'export': export,
             'bands': _bands(self.options, look),
         }
-        return config, compress({'options': found.options, 'maps': found.maps, 'theme': theme})
+        payload, decoder = compress({'options': found.options, 'maps': found.maps, 'theme': theme})
+        exports = {'export'} | ({'video'} if export == 'video' else set()) if export else set()
+        return config, payload, frozenset(found.parts | decoder | exports)
 
     def _pdf(self) -> bytes:
         if scan(self.options, {}).uses_gl:  # drawn on a canvas alone, so an image: 4 pixels to one is 384 dpi
@@ -817,6 +823,7 @@ class Scan:
     maps: dict[str, Any]
     fonts: list[str]  # the non-generic families named by fontFamily, in order of appearance
     uses_gl: bool  # an ECharts-GL component or series (``*3D``, ``*GL``, ``surface``)
+    parts: set[str]  # of chart.js, for what depends on the options (_parts)
 
 
 def scan(options: Any, theme: Any = None) -> Scan:
@@ -826,12 +833,12 @@ def scan(options: Any, theme: Any = None) -> Scan:
     ``fontFamily`` property doesn't count as an option."""
     maps: dict[str, Any] = {}
     fonts: dict[str, None] = {}
-    uses_gl = False
+    uses_gl = labels = False
 
-    def walk(node: Any, inert: bool) -> Any:
-        nonlocal uses_gl
+    def walk(node: Any, inert: bool, within: str | None = None) -> Any:
+        nonlocal uses_gl, labels
         if isinstance(node, list):
-            return [walk(item, inert) if isinstance(item, (dict, list)) else item for item in node]
+            return [walk(item, inert, within) if isinstance(item, (dict, list)) else item for item in node]
         if not inert and isinstance(node.get('type'), str) and node['type'] in _GEOJSON_TYPES:
             name = 'geojson-' + hashlib.sha1(to_json(node).encode()).hexdigest()[:12]
             maps[name] = node
@@ -845,13 +852,54 @@ def scan(options: Any, theme: Any = None) -> Scan:
             elif not inert and (key in _GL_COMPONENTS or key == 'type' and isinstance(value, str)
                                 and (value.endswith(('3D', 'GL')) or value == 'surface')):
                 uses_gl = True
-            copy[key] = walk(value, inert or key in DATA_KEYS) if isinstance(value, (dict, list)) else value
+            # An axisPointer's label isn't on a mark
+            labels = labels or key in ('label', 'markPoint', 'markArea') and within != 'axisPointer'
+            copy[key] = walk(value, inert or key in DATA_KEYS, key) if isinstance(value, (dict, list)) else value
         return copy
 
     lifted = walk(options, False)
+    parts = _parts(options) | ({'labels'} if labels else set())
     if isinstance(theme, dict):
         walk(theme, True)
-    return Scan(lifted, maps, list(fonts), uses_gl)
+        # Every look styles labels; a theme of the user's own may show them too
+        styles = [style for kind in _UNLABELLED if isinstance(style := theme.get(kind), dict)]
+        if any(isinstance(label := style.get('label'), dict) and label.get('show')
+               for style in styles + [style.get('emphasis') or {} for style in styles]):
+            parts.add('labels')
+    return Scan(lifted, maps, list(fonts), uses_gl, parts)
+
+
+def _parts(options: dict) -> set[str]:
+    """The parts of chart.js that *options* may need, going by the components in them, in a timeline's
+    options and in media queries. One too many costs bytes; one too few would draw another chart, so what
+    can't be told here (a JS value) counts as needed."""
+    base = options.get('baseOption')
+    states = [options, base, *_listed(options.get('options')), *(
+        medium.get('option') for medium in _listed(options.get('media')) if isinstance(medium, dict))]
+    parts = set()
+    for state in states:
+        if not isinstance(state, dict):
+            if state is not None:
+                return set(DRAWING)
+            continue
+        axes, series = _listed(state.get('xAxis')), _listed(state.get('series'))
+        if not all(isinstance(item, dict) for item in axes + series):
+            return set(DRAWING)
+        if state.get('title'):
+            parts.add('title')
+        for axis in axes:
+            kind = axis.get('type') or ('category' if 'data' in axis else 'value')  # as ECharts decides
+            parts |= {'category': {'names'}, 'value': {'numbers'}, 'time': set(), 'log': set()}.get(kind, {'names', 'numbers'})
+        for one in series:
+            if one.get('type') == 'pie':
+                parts.add('pie')
+            if one.get('type') not in _UNLABELLED:
+                parts.add('labels')
+    return parts
+
+
+def _listed(value: Any) -> list:
+    return value if isinstance(value, list) else [] if value is None else [value]
 
 
 def set_defaults(

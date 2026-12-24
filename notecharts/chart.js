@@ -48,6 +48,7 @@ function notecharts(config, payload) {
 
     // ── Exports: a clock that moves only when it is stepped ────────────────
 
+    // only export
     function stoppedClock() {
         // ECharts animates on requestAnimationFrame and Date, and a timeline plays on setTimeout.
         // Replacing them before ECharts loads makes each frame depend on its time alone: headless
@@ -79,7 +80,9 @@ function notecharts(config, payload) {
             run.forEach(frame => frame.callback(now));
         };
     }
+    // end
 
+    // only video
     function recorder(chart, advance, options) {
         // Called before setOption, whose options it may change. The function it returns moves the clock
         // on by ms and returns the frame as a PNG, or null when nothing was drawn since the last one,
@@ -107,23 +110,28 @@ function notecharts(config, payload) {
             return { image, done: !changed && zr.animation.isFinished() && index === last };
         };
     }
+    // end
 
     // ── Layout that depends on the drawn width ────────────────────────────
 
+    // only title names pie numbers
     function fitter(chart, options) {
         // Called between setOption and the first drawing. The function it returns fits the chart to its
         // width now, by writing into the merged options that ECharts draws from.
-        const model = chart.getModel(), all = (name, use) => model.eachComponent(name, use);
+        const model = chart.getModel(), all = (name, use) => model.eachComponent(name, use), fits = [];
         const part = (name, i = 0) => (model.getComponent(name, i) || {}).option;
         const px = size => String(size).endsWith('%') ? parseFloat(size) * chart.getWidth() / 100 : +size || 0;
         const sides = box => px(box.left) + px(box.right);
+        // only title names pie
         const typeset = (text, font, width) => {
             const block = new window.echarts.graphic.Text({ style: { text, font, width, overflow: 'break' } });
             const { width: wide, height } = block.getBoundingRect();
             // A broken line can start with the space it broke at
             return { wide, height, lines: block.childrenRef().map(line => line.style.text.trim()).join('\n') };
         };
+        // end
 
+        // only title
         // A title wraps before the toolbox, or a colour key beside it, and what sits under it moves down by
         // the lines it adds. One the options place or wrap themselves stays as given, and so does a top they
         // state, unless it is the one notecharts gave for a single line (config.bands).
@@ -152,17 +160,19 @@ function notecharts(config, payload) {
             });
             under.forEach(({ option, top }) => { option.top = top + extra; });
         }
+        if (free) fits.push(fitTitle);
+        // end
 
+        // only names
         // Category names along the bottom. ECharts drops the names that don't fit; every name shows here, on
         // up to three lines or else slanted, while its category is wide enough. Names with numbers in them
         // (dates, years) have an order to read the gaps by, so those are dropped rather than slanted.
-        const names = [];
         all('xAxis', axis => {
-            const { type, axisLabel: label, gridIndex } = axis.option, grid = part('grid', gridIndex);
+            const { type, axisLabel: label, gridIndex } = axis.option, grid = part('grid', gridIndex), mode = grid.outerBoundsMode;
             const own = label.rotate || label.width || label.formatter || label.interval !== 'auto';
-            if (type === 'category' && !own) names.push({ axis, label, grid, mode: grid.outerBoundsMode });
+            if (type === 'category' && !own) fits.push(() => fitNames(axis, label, grid, mode));
         });
-        function fitNames({ axis, label, grid, mode }) {
+        function fitNames(axis, label, grid, mode) {
             const matrix = part('matrix');
             let width = chart.getWidth();
             if (matrix) {
@@ -184,14 +194,16 @@ function notecharts(config, payload) {
             // Slanted names take their room from the plot, not from a legend under it
             grid.outerBoundsMode = slants ? 'same' : mode;
         }
+        // end
+
+        // only pie
         // A pie whose labels wrap, as pie()'s do, makes room beside it for each on one line, or for its longest
         // word where that would leave a pie under 30 % of the width.
-        const pies = [];
         all('series', series => {
             const { type, label, radius } = series.option;
-            if (type === 'pie' && label.show && label.overflow === 'break' && !label.width) pies.push({ series, radius });
+            if (type === 'pie' && label.show && label.overflow === 'break' && !label.width) fits.push(() => fitPie(series, radius));
         });
-        function fitPie({ series, radius }) {
+        function fitPie(series, radius) {
             const box = series.option, width = chart.getWidth(), font = series.getModel('label').getFont();
             const labels = series.getRawData().mapArray(i => `${series.getRawData().getName(i)} 88.8%`);
             // Beside the text: its line, the gaps around it and a few pixels for kerning, which ECharts leaves
@@ -205,7 +217,9 @@ function notecharts(config, payload) {
             Object.assign(box.label, fits ? { overflow: 'truncate', width: undefined }
                 : { overflow: 'break', width: (width - Math.min(size, room)) / 2 - 36 });
         }
+        // end
 
+        // only numbers
         // Numbers along the bottom: spaceTicks may drop some, unless the options say how many there are. facet=
         // does, and hides the labels that touch.
         all('xAxis', (axis, i) => {
@@ -213,8 +227,10 @@ function notecharts(config, payload) {
             const { interval, splitNumber } = [].concat((options.baseOption || options).xAxis || [])[i] || {};
             axis.spaced = type === 'value' && !label.rotate && (part('matrix') && label.hideOverlap || (interval || splitNumber) === undefined);
         });
-        return () => { free && fitTitle(); names.forEach(fitNames); pies.forEach(fitPie); };
+        // end
+        return () => fits.forEach(fit => fit());
     }
+    // end
 
     function describe(model) {
         // What a screen reader says: the titles, the kinds of chart, then each series' values, or their ranges
@@ -244,6 +260,7 @@ function notecharts(config, payload) {
             .replace(/{\w+\|([^}]*)}/g, '$1').replace(/\. : /g, '. ');
     }
 
+    // only numbers
     function spaceTicks() {
         // Where the numbers along the bottom would touch, every 2nd, 4th, 5th or 10th tick is kept, or the
         // two ends, on an axis as long as before. It runs after ECharts lays out the axes, when the ticks and
@@ -277,7 +294,9 @@ function notecharts(config, payload) {
             grid.resize(grid.model, api);
         }));
     }
+    // end
 
+    // only labels
     function pickLabelInk() {
         // A label inside a mark (a heatmap's cell, a bar) is black or white, whichever stands out more: at
         // least 4.58:1 on any colour. ECharts picks from three greys by a rougher rule, down to 3:1.
@@ -291,6 +310,7 @@ function notecharts(config, payload) {
             return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff';
         };
     }
+    // end
 
     // ── Rendering ─────────────────────────────────────────────────────────
 
@@ -316,11 +336,13 @@ function notecharts(config, payload) {
             await Promise.all(Object.keys(config.libraries).filter(name => name !== 'echarts').map(load));
             const { options, maps, theme } = await decode(payload);
             await fonts;
-            if (!loading.once) {
-                loading.once = true;
-                pickLabelInk();
-                spaceTicks();
-            }
+            // Once a page, by the first chart that needs it: they change ECharts itself
+            // only labels
+            loading.labels = loading.labels || (pickLabelInk(), true);
+            // end
+            // only numbers
+            loading.numbers = loading.numbers || (spaceTicks(), true);
+            // end
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 
             // A widget redrawing its chart
@@ -328,6 +350,7 @@ function notecharts(config, payload) {
             const chart = existing || window.echarts.init(el, theme, {
                 renderer: config.renderer, devicePixelRatio: config.devicePixelRatio,
             });
+            // only export
             // Capture the final frame, not one mid-animation
             if (config.export && config.export !== 'video') {
                 // A timeline's options sit under baseOption
@@ -335,16 +358,22 @@ function notecharts(config, payload) {
                 base.animation = false;
                 [].concat(base.series || []).forEach(series => { series.animation = false; });
             }
+            // end
             chart.getZr().notecharts = true;
+            // only video
             if (config.export === 'video') window.__notechartsFrame = recorder(chart, advance, options);
+            // end
             chart.setOption(options, { notMerge: true, lazyUpdate: true });
             const { aria } = chart.getModel().option;
             if (aria.enabled === undefined) aria.enabled = true;
             if (!Object.keys(aria.label || {}).length) aria.label = { description: describe(chart.getModel()) };
+            // only title names pie numbers
             chart.fit = fitter(chart, options);
             chart.fit();
+            // end
             // Draws what lazyUpdate put off
             chart.setOption({});
+            // only export
             if (config.export && config.export !== 'video') {
                 // ECharts-GL draws on later frames and loads label textures between them.
                 for (let frame = 0; frame < 5; frame++) {
@@ -352,12 +381,14 @@ function notecharts(config, payload) {
                     await new Promise(resolve => turn(resolve));
                 }
                 publish('notecharts-image', chart.getDataURL({ type: config.export, excludeComponents: ['toolbox'] }));
-            } else if (!config.export && !existing) {
+            }
+            // end
+            if (!config.export && !existing) {
                 // observe() reports the size at once, and a resize ends the entry animation
                 let size = `${el.clientWidth}x${el.clientHeight}`;
                 new ResizeObserver(() => {
                     const now = `${el.clientWidth}x${el.clientHeight}`;
-                    if (now !== size && !chart.isDisposed()) { size = now; chart.fit(); chart.resize(); }
+                    if (now !== size && !chart.isDisposed()) { size = now; chart.fit && chart.fit(); chart.resize(); }
                 }).observe(el);
             }
             return chart;

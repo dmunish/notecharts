@@ -2,6 +2,7 @@ import datetime
 import json
 import typing
 from decimal import Decimal
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -11,8 +12,9 @@ import pytest
 from notecharts.chart import _fit_bands
 
 from notecharts import Chart, JS
-from notecharts import chart as chart_module
+from notecharts import _html, bar, chart as chart_module, heatmap, line as line_chart, pie, scatter, theme
 from notecharts._codec import _extract_tables
+from notecharts._html import DRAWING, EXPORT, script
 from notecharts.chart import scan
 from notecharts.js import to_js, to_plain
 from notecharts.themes import LOOKS, THEMES, ThemeName
@@ -63,7 +65,7 @@ def test_options_reach_echarts_unchanged(run_js, case):
 
 def test_columns_of_one_type_plus_nulls_are_columnarized():
     tables = []
-    skeleton = _extract_tables({'a': {'data': [1, 2, None, 4]}, 'b': {'data': [1, 2, 3, '-']}}, tables)
+    skeleton = _extract_tables({'a': {'data': [1, 2, None, 4]}, 'b': {'data': [1, 2, 3, '-']}}, tables, set())
     assert skeleton == {'a': {'data': '@@C0@@'}, 'b': {'data': [1, 2, 3, '-']}}
 
 
@@ -100,7 +102,7 @@ def test_a_charts_options_keep_its_maps(run_js):
 def test_map_contents_are_not_options():
     feature = {'type': 'Feature', 'geometry': None, 'properties': {'type': 'surface', 'fontFamily': 'Lobster'}}
     chart = Chart({'geo': {'map': feature}}, theme='echarts')
-    config, _ = chart._bundle()
+    config, *_ = chart._bundle()
     assert list(config['libraries']) == ['echarts'] and config['fonts'] is None
 
 
@@ -184,9 +186,47 @@ def test_a_theme_with_js_values_renders(run_js):
 
 
 def test_the_script_is_chart_js_with_the_decoder_of_codec_js_built_in():
-    from notecharts._html import SCRIPT
-    assert SCRIPT.startswith('function notecharts(config, payload) {') and SCRIPT.index('async function decode') < SCRIPT.index('function load(')
-    assert '\n' not in SCRIPT and '// include' not in SCRIPT and '//  ' not in SCRIPT
+    whole = script(DRAWING | EXPORT)
+    assert whole.startswith('function notecharts(config, payload) {') and whole.index('async function decode') < whole.index('function load(')
+    assert '\n' not in whole and '// ' not in whole.replace('http://', '')
+
+
+def test_the_script_s_parts_are_the_ones_python_picks():
+    marked = {part for name in ('chart.js', '_codec.js') for line in
+              Path(_html.__file__).with_name(name).read_text(encoding='utf-8').splitlines()
+              if line.strip().startswith('// only ') for part in line.split()[2:]}
+    assert marked == DRAWING | EXPORT
+
+
+DAYS = [datetime.date(2024, 1, day) for day in range(1, 11)]
+BARS = {'x': ['a', 'b'], 'y': [1, 2]}
+
+
+@pytest.mark.parametrize('chart, parts', [
+    (Chart({}), set()),
+    (bar(**BARS), {'names'}),
+    (bar(**BARS, title='T'), {'names', 'title'}),
+    (bar(**BARS, horizontal=True), {'numbers'}),
+    (bar(**BARS, options={'series': {'label': {'show': True}}}), {'names', 'labels'}),
+    (bar(**BARS, theme=theme('light', {'bar': {'label': {'show': True}}})), {'names', 'labels'}),
+    (bar(**BARS, theme='ink'), {'names'}),
+    (line_chart(x=DAYS, y=list(range(10))), {'tables', 'times'}),
+    (line_chart(x=list(range(10)), y=list(range(10))), {'numbers', 'tables'}),
+    (pie({'a': 1, 'b': 2}), {'pie', 'labels'}),
+    (heatmap([[1, 2]]), {'names', 'labels'}),
+    (scatter(x=[1, 2], y=[1, 2]), {'numbers'}),
+    (Chart({'xAxis': {'data': ['a']}, 'yAxis': {}, 'series': []}), {'names'}),
+    (Chart({'series': [{'type': 'treemap', 'data': []}]}), {'labels'}),
+    (Chart({'series': [{'type': 'line', 'markPoint': {}}]}), {'labels'}),
+    (Chart({'baseOption': {'xAxis': {}}, 'options': [{'title': {'text': 'T'}}, {'series': {'type': 'pie'}}]}),
+     {'numbers', 'title', 'pie'}),
+    (Chart({'media': [{'option': {'title': {'text': 'T'}}}]}), {'title'}),
+    (Chart({'series': JS('[]')}), DRAWING),
+])
+def test_a_chart_carries_only_the_parts_of_the_script_it_needs(chart, parts):
+    assert chart._bundle()[2] == parts
+    assert chart._bundle('png')[2] == parts | {'export'} and chart._bundle('video')[2] == parts | EXPORT
+    assert script(frozenset(parts)) in chart.to_html()
 
 
 def test_strings_cannot_close_the_script_tag(run_js):

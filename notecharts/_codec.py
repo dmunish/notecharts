@@ -48,10 +48,11 @@ _OFFSET = re.compile(r'[+-]\d{2}:\d{2}', re.ASCII)
 _SAMPLE = 64
 
 
-def compress(tree: Any) -> str:
-    """*tree* as a JS string literal holding the compressed payload."""
+def compress(tree: Any) -> tuple[str, set[str]]:
+    """*tree* as a JS string literal holding the compressed payload, and the parts of the decoder it takes."""
     tables: list[bytes] = []
-    tree = _extract_tables(tree, tables)
+    kinds: set[int] = set()
+    tree = _extract_tables(tree, tables, kinds)
     try:
         kind, text = _JSON, to_json(tree)
     except TypeError:  # a JS value
@@ -62,11 +63,12 @@ def compress(tree: Any) -> str:
     for table in tables:
         packed += table
     deflate = zlib.compressobj(_DEFLATE_LEVEL, zlib.DEFLATED, -15)
-    return to_json(base64.b64encode(deflate.compress(packed) + deflate.flush()).decode('ascii'))
+    literal = to_json(base64.b64encode(deflate.compress(packed) + deflate.flush()).decode('ascii'))
+    return literal, ({'tables'} if tables else set()) | ({'times'} if _TIME in kinds else set())
 
 
-def _extract_tables(node: Any, tables: list[bytes]) -> Any:
-    """A copy of *node* with column-typed arrays moved into *tables*."""
+def _extract_tables(node: Any, tables: list[bytes], kinds: set[int]) -> Any:
+    """A copy of *node* with column-typed arrays moved into *tables*, and their columns' kinds into *kinds*."""
     if isinstance(node, list):
         # Lists of plain values, or of lists of them (a GeoJSON ring), are shared, not copied, and
         # checked in one pass rather than a call per item.
@@ -74,21 +76,21 @@ def _extract_tables(node: Any, tables: list[bytes]) -> Any:
             map(isinstance, chain.from_iterable(node), repeat((dict, list)))
         ):
             return node
-        return [_extract_tables(item, tables) if isinstance(item, (dict, list)) else item for item in node]
+        return [_extract_tables(item, tables, kinds) if isinstance(item, (dict, list)) else item for item in node]
     if not isinstance(node, dict):
         return node
     out = {}
     for key, value in node.items():
-        table = _encode_table(value) if key in DATA_KEYS else None
+        table = _encode_table(value, kinds) if key in DATA_KEYS else None
         if table is None:
-            out[key] = _extract_tables(value, tables) if isinstance(value, (dict, list)) else value
+            out[key] = _extract_tables(value, tables, kinds) if isinstance(value, (dict, list)) else value
         else:
             out[key] = f'@@C{len(tables)}@@'
             tables.append(table)
     return out
 
 
-def _encode_table(data: Any) -> bytes | None:
+def _encode_table(data: Any, kinds: set[int]) -> bytes | None:
     """Columnar bytes for *data*, or None unless every column holds only numbers or only
     strings (plus nulls)."""
     if not isinstance(data, list) or len(data) < _MIN_ROWS:
@@ -119,17 +121,18 @@ def _encode_table(data: Any) -> bytes | None:
         _write_string(buf, key)
     _write_uvarint(buf, len(data))
     for column in columns:
-        if not _write_column(buf, column):
+        if not _write_column(buf, column, kinds):
             return None
     return bytes(buf)
 
 
-def _write_column(buf: bytearray, column: list) -> bool:
+def _write_column(buf: bytearray, column: list, kinds: set[int]) -> bool:
     nulls = [i for i, v in enumerate(column) if v is None] if None in column else []
     encoded = _encode_values([v for v in column if v is not None] if nulls else column)
     if encoded is None:
         return False
     kind, body = encoded
+    kinds.add(kind)
     buf.append(kind)
     _write_deltas(buf, nulls)
     buf += body
