@@ -12,7 +12,8 @@ import { url } from "../../components/url";
 
 const themes = { light: "github-light", dark: "github-dark" } as const;
 const code = "border-b border-(--nc-rule) text-sm [&_pre]:m-0! [&_pre]:bg-transparent! [&_pre]:p-4! dark:[&_pre]:text-(--shiki-dark)! dark:[&_span]:text-(--shiki-dark)!";
-const attrs = (example: { chart: unknown; dark?: unknown }) => ({
+const attrs = (example: { title: string; chart: unknown; dark?: unknown }) => ({
+  role: "img", "aria-label": example.title,
   "data-chart": JSON.stringify(example.chart), "data-dark": example.dark ? JSON.stringify(example.dark) : undefined,
 });
 /** The call that draws an example's chart, whole: the last statement, which starts at the margin. */
@@ -149,8 +150,8 @@ const table = bars.table;  // of the first chart below it
       looks ??= await (await fetch(section.dataset.url!)).json();
       for (const b of section.querySelectorAll("[data-look]")) b.setAttribute("aria-pressed", String(b === button));
       const old = section.querySelector("nc-chart")!;
-      const chart = document.createElement("nc-chart");
-      chart.setAttribute("style", old.getAttribute("style")!);
+      const chart = old.cloneNode() as HTMLElement;
+      delete chart.dataset.dark;
       chart.dataset.chart = JSON.stringify(looks![button.dataset.look!]);
       old.replaceWith(chart);
     });

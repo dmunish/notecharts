@@ -4,7 +4,7 @@ import { url } from "./url";
 interface Drawn { config: unknown; payload: string; height: string }
 interface Table { columns: string[]; rows: string[][]; size: [number, number] }
 interface Shown {
-  id?: string; partial?: boolean; table?: Table; output_table?: Table;
+  id?: string; title?: string; partial?: boolean; table?: Table; output_table?: Table;
   chart?: Drawn; dark?: Drawn; theme?: string | null; output?: string; error?: string; playground: string;
 }
 type Panel = "data" | "options" | "looks";
@@ -56,6 +56,8 @@ export function Example({ data, children }: { data: string; children?: ReactNode
         <div className="nc-example-chart">
           <nc-chart
             key={look ?? ""}
+            role="img"
+            aria-label={shown.title}
             data-wait={hydrated ? undefined : ""}
             style={{ height: shown.chart!.height }}
             data-chart={JSON.stringify(chart)}
@@ -95,7 +97,7 @@ declare module "react" {
   namespace JSX {
     interface IntrinsicElements {
       "nc-chart": {
-        "data-chart": string; "data-dark"?: string; "data-wait"?: string; style?: React.CSSProperties;
+        role: string; "aria-label"?: string; "data-chart": string; "data-dark"?: string; "data-wait"?: string; style?: React.CSSProperties;
         ref?: React.Ref<HTMLElement>; key?: string;
       };
     }

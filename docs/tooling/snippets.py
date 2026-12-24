@@ -64,9 +64,16 @@ def drawn(chart) -> dict:
     return {'config': config, 'payload': payload, 'height': site_height(chart)}
 
 
+def name(chart) -> str:
+    """What a screen reader calls *chart*: its own title, else what it draws, such as "Bar chart"."""
+    title, series = chart.options.get('title') or {}, chart.options.get('series') or {}
+    title, series = (part[0] if isinstance(part, list) else part for part in (title, series))
+    return title.get('text') or f'{series.get("type", "")} chart'.strip().capitalize()
+
+
 def show(value) -> dict:
     if isinstance(value, notecharts.Chart):
-        result = {'chart': drawn(value)}
+        result = {'chart': drawn(value), 'title': name(value)}
         if isinstance(value.theme, str) and value.theme in DARK:
             result['dark'] = drawn(value.with_options(theme=DARK[value.theme]))
         return result
