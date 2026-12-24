@@ -16,16 +16,20 @@ _MAX_LISTED = 20  # column names in an error
 _Template = TypeVar('_Template', bound=Callable)
 
 
-def _groups(template: _Template) -> _Template:
-    """Answer the names other libraries give group=, which Python alone calls unexpected. The template keeps
-    its own signature for editors and help()."""
-    @functools.wraps(template)
-    def call(*args: Any, **kwargs: Any) -> Any:
-        if other := next((name for name in ('color', 'hue') if name in kwargs), None):
-            raise TypeError(f'{template.__name__}() has no {other}=. Use group= for a series per value of a column, '
-                            'and palette= to choose the colours.')
-        return template(*args, **kwargs)
-    return call
+def _colored_by(instead: str) -> Callable[[_Template], _Template]:
+    """Answer color= and hue=, other libraries' names for what colours the marks, which Python alone calls
+    unexpected: *instead* says what does it here. The template keeps its own signature for editors and help()."""
+    def answer(template: _Template) -> _Template:
+        @functools.wraps(template)
+        def call(*args: Any, **kwargs: Any) -> Any:
+            if other := next((name for name in ('color', 'hue') if name in kwargs), None):
+                raise TypeError(f'{template.__name__}() has no {other}=. {instead}, and palette= to choose the colours.')
+            return template(*args, **kwargs)
+        return call
+    return answer
+
+
+_groups = _colored_by('Use group= for a series per value of a column')
 
 
 def _require(template: str, **arguments: Any) -> None:

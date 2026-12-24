@@ -5,10 +5,11 @@ from typing import Any, Literal
 from ..chart import Chart
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _require, _require_numbers
+from ._data import Table, _colored_by, _require, _require_numbers
 from ._layout import _TOOLBOX, _chart, _style
 
 
+@_colored_by('Use names= for a colour per shape')
 def radar(
     data: Any = None, *, axes: list | None = None, names: Any = None, values: dict | None = None,
     max: float | list | dict | None = None,

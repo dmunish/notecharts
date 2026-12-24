@@ -5,11 +5,12 @@ from typing import Any, Literal
 from ..chart import Chart
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _require, _require_numbers
+from ._data import Table, _colored_by, _require, _require_numbers
 from ._layout import _TOOLBOX, _chart, _style
 from ._stats import _NUMBERS
 
 
+@_colored_by('Use names= for a colour per slice')
 def pie(
     data: Any = None, names: Any = None, values: Any = None, *,
     title: str | None = None,
