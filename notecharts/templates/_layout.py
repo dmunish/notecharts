@@ -32,9 +32,11 @@ def _chart(base: dict, n_colors: int | None, style: dict[str, Any]) -> Chart:
         base['title'] = {'text': title}
     if (spec := style.pop('palette', None)) is not None and n_colors:
         base['color'] = _colors(spec, n_colors)
-    if 'legend' in base:  # ECharts reads a component's subtype from the option only, never the theme
-        base['legend']['type'] = 'scroll'
-    return Chart(merge(base, style.pop('options') or {}), **style)
+    options = merge(base, style.pop('options') or {})
+    if isinstance(legend := options.get('legend'), dict):
+        # ECharts reads a component's subtype from the option only, never the theme
+        options['legend'] = {'type': 'scroll'} | legend
+    return Chart(options, **style)
 
 
 def _drawn(table: Table, x: Any, ys: list, horizontal: bool) -> dict[str, list]:

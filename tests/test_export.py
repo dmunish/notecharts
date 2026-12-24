@@ -420,7 +420,23 @@ def test_a_pie_s_tooltip_and_labels_read_its_amounts():
     def tooltip(browser) -> str:
         with browser.tab(_page(chart._html(export='video'))) as session:
             return browser.evaluate(session, with_tooltip)
-    assert _export._with_browser(tooltip) == 'a: 2 (66.67%)'
+    assert _export._with_browser(tooltip) == 'a: 2 (66.7%)'
+
+
+@needs_browser
+@pytest.mark.parametrize('width', [700, 375, 320])
+def test_every_slice_of_a_pie_is_named_beside_it(width):
+    # Without a legend, a label ECharts cuts or hides leaves its slice nameless.
+    def named(sizes, **style) -> str:
+        return ' '.join(texts(pie(sizes, width=width, height=400, **style)))
+
+    assert named({'Yes': 5, 'No': 0, 'Later': 3}) == 'Yes 62.5% No 0% Later 37.5%'
+    fuels = {'Fossil Fuels': 52, 'Renewables': 39, 'Nuclear Energy': 9}
+    assert named(fuels) == 'Fossil Fuels 52% Renewables 39% Nuclear Energy 9%'
+    assert named(fuels, options={'series': {'radius': ['45%', '70%']}}) == named(fuels)
+    # Kerning made "Waste 1%" wrap where it fitted, and hid its neighbours.
+    small = {'Coal': 60, 'Gas': 25, 'Wind': 5, 'Solar': 3, 'Hydro': 2, 'Biomass': 2, 'Oil': 1, 'Waste': 1, 'Tidal': 1}
+    assert named(small) == ' '.join(f'{name} {share}%' for name, share in small.items())
 
 
 TEAMS = ['Customer success', 'Engineering', 'Marketing', 'Operations', 'Sales', 'Human resources', 'Finance', 'Legal']

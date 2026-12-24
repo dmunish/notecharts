@@ -797,7 +797,7 @@ Chart({
 sources = pd.Series({"Search": 412, "Direct": 188, "Social": 96, "Email": 64, "Partners": 41,
                      "Ads": 22, "Podcasts": 15, "Print": 9, "Events": 6})
 
-# Not this: nine slices and a legend
+# Not this: nine slices to compare by angle
 pie(values=sources.to_dict(), **LOOK)
 ```
 
@@ -819,5 +819,5 @@ Chart({
 ```
 
 - "Other" last whatever its size, in grey: a remainder, not a competitor.
-- **Pie OK for 2–5 parts** when the point is a simple fraction (~half, ~quarter): direct labels (`"label": {"formatter": "{b}\n{d}%"}`, `"alignTo": "edge"`), no legend.
+- **Pie OK for 2–5 parts** when the point is a simple fraction (~half, ~quarter): `pie()` labels each slice with its name and share, with no legend; for a pie built with `Chart`, set `"label": {"formatter": "{b} {d}%"}`.
 - Several wholes (each year, region): one 100% stacked bar per whole, never several pies.

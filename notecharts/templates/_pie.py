@@ -24,6 +24,12 @@ def pie(
 
         pie(df, names="answer", values="count")
 
+    Each slice's label says its name and share, so there is no legend. On a
+    narrow chart the labels wrap and the pie makes room for them. Change their
+    text with options={"series": {"label": {"formatter": "{b}: {c}"}}}, where
+    {b} is the name, {c} the size and {d} the percentage. options={"legend":
+    {}} adds a legend.
+
     Guide: https://dmunish.github.io/notecharts/docs/pie-charts
 
     Args:
@@ -113,8 +119,11 @@ def pie(
         columns['name'] = [str(name) for name in columns['name']]
     return _chart({
         'tooltip': {'trigger': 'item', 'formatter': '{b}: {c} ({d}%)'},
-        'legend': {},
         'toolbox': _TOOLBOX,
         # Not a dataset, whose whole row would be the tooltip's {c}
-        'series': [{'type': 'pie', 'data': Table.rows(columns)}],
+        'series': [{
+            'type': 'pie', 'data': Table.rows(columns), 'percentPrecision': 1,
+            'label': {'formatter': '{b} {d}%', 'overflow': 'break'},
+            'labelLine': {'length': 10, 'length2': 10},
+        }],
     }, len(columns['value']), style)
