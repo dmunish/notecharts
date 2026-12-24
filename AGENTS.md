@@ -51,7 +51,7 @@ notecharts/
   _typos.py          OptionWarning
   palette/           palette/gradient (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md, references/ (patterns, looks, features, recipes, api), evals/
-scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_logo.py (assets/logo.svg); make_gallery.py (assets/gallery/); make_readme.py (assets/readme/);
+scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_logo.py (assets/logo.svg); make_gallery.py (assets/gallery/); make_readme.py (assets/readme/); brand.py (the brand's colours);
                      payload.py (benchmark: codec vs JSON, deflate, zstd) with decode.js
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
 examples/            notebooks for the README gallery
@@ -573,6 +573,12 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 
 ### Brand
 
+- **Palette by role:** `scripts/brand.py` holds the brand's colours: paper, text, muted, quiet, blue and teal for light and dark, white, and one ramp. It replaces the sunset ramp, orange and sleet greens below, which stay in the wordmark, README pictures and site until each is redrawn.
+  - Roles, not shades: a first version had 19 swatches in four families, and in-between shades are how a palette drifts. Lines are the text colour at 14 %.
+  - The ramp is used whole, for decoration and scales of values. Its inner colours are never used alone.
+  - Blue leads and teal is rare. Both are for fills and marks; the one that is also text is blue on light paper. On dark, a link is text underlined in blue. White on the light mode's blue, and dark text on the dark mode's teal, work in both modes.
+  - At most three series: blue, teal, quiet. Teal is 1.8:1 on light paper, so it draws bars, areas and thick lines there, not thin ones.
+  - Why these values: dark mode's teal vanished on paper (1.3:1), and a teal dark enough for text looked dull. The light mode's blue sank into the dark paper as a line (2.6:1; `#3f4cff` is 3.3:1), and a blue light enough for text turned lavender. The paper is warm because a cool one dulled the blue; the greys are neutral because warm ones looked brown beside it.
 - **Two sets:** a sunset ramp for decoration, and plain colours for everything that holds text.
   - Ramp, light to dark: cream `#faedbc`, amber `#edb25a`, tangerine `#e27949`, brick `#c95242`, wine `#72313b`. Muted from a sunset-stripes reference (chroma about 0.15 where it was 0.2), with cream added at the light end.
   - Plain: orange `#ef6b39` (OKLCH 0.70, 0.185, 40), sleet `#d4d9d3`, sleet 50 `#eef1ed`, grey 400 `#9ba09a`, grey 600 `#60655f`, grey 800 `#2c2f2b`, near black `#101210`. The greys lean slightly green (hue 140), like sleet.
