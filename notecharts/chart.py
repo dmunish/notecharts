@@ -617,7 +617,7 @@ class Chart:
         written. Fitting text to the width, and picking black or white for the
         labels inside a heatmap's cells, is notecharts' own work, so there a
         long title runs on, ECharts drops the category names that don't fit,
-        and some labels stand out less.
+        numbers can touch on a narrow axis, and some labels stand out less.
 
         Guide: https://dmunish.github.io/notecharts/docs/web-pages
 

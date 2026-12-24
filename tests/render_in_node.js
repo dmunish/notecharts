@@ -13,7 +13,7 @@ const window = {
     requestAnimationFrame() {},  // headless, a page may be given no frame before its time is up
     'echarts-gl': {},
     echarts: {
-        graphic: { Rect: class extends class {} {} },
+        registerLayout() {}, graphic: { Rect: class extends class {} {} },
         init: (el, theme) => {
             result.theme = theme;
             const nothing = () => {};  // chart.js fits the merged options to the width, which needs ECharts itself

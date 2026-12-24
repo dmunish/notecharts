@@ -184,7 +184,48 @@ function notecharts(config, payload) {
             // Slanted names take their room from the plot, not from a legend under it
             grid.outerBoundsMode = slants ? 'same' : mode;
         }
+        // Numbers along the bottom: spaceTicks may drop some, unless the options say how many there are. facet=
+        // does, and hides the labels that touch.
+        all('xAxis', (axis, i) => {
+            const { type, axisLabel: label } = axis.option;
+            const { interval, splitNumber } = [].concat((options.baseOption || options).xAxis || [])[i] || {};
+            axis.spaced = type === 'value' && !label.rotate && (part('matrix') && label.hideOverlap || (interval || splitNumber) === undefined);
+        });
         return () => { free && fitTitle(); names.forEach(fitNames); };
+    }
+
+    function spaceTicks() {
+        // Where the numbers along the bottom would touch, every 2nd, 4th, 5th or 10th tick is kept, or the
+        // two ends, on an axis as long as before. It runs after ECharts lays out the axes, when the ticks and
+        // the width are known, and before the marks. Each update makes new scales, with all their ticks.
+        window.echarts.registerLayout(999, (model, api) => model.eachComponent('xAxis', ({ axis, spaced, option }) => {
+            const { scale, grid } = axis, ticks = scale.getTicks, all = ticks.call(scale).map(tick => tick.value);
+            // The first and last gaps can be shorter: an axis may end off its step
+            const step = all[2] - all[1], font = axis.getLabelModel().getFont();
+            const touch = () => {
+                let end = -Infinity, half = 0;
+                const labels = axis.getViewLabels().filter(label => label.formattedLabel);
+                return labels.length < 2 || labels.some(({ formattedLabel: text, tick }) => {
+                    const from = end, room = half + 8;
+                    end = axis.dataToCoord(tick.value);
+                    half = new window.echarts.graphic.Text({ style: { text, font } }).getBoundingRect().width / 2;
+                    return Math.abs(end - from) < room + half;
+                });
+            };
+            if (!spaced || !step || !touch()) return;
+            const least = [1, 2, 4, 5, 10, 0].find(times => {
+                // 0 is for the two ends
+                scale.getTicks = how => ticks.call(scale, how).filter(({ value }) =>
+                    Math.abs(value / step - Math.round(value / step / (times || 1)) * (times || 1)) < 1e-6
+                    && (times || value === all[0] || value === all[all.length - 1]));
+                return !touch();
+            });
+            if (least === undefined) {
+                scale.getTicks = ticks;
+                option.axisLabel.hideOverlap = true;
+            }
+            grid.resize(grid.model, api);
+        }));
     }
 
     function pickLabelInk() {
@@ -192,8 +233,6 @@ function notecharts(config, payload) {
         // least 4.58:1 on any colour. ECharts picks from three greys by a rougher rule, down to 3:1.
         const echarts = window.echarts, path = Object.getPrototypeOf(echarts.graphic.Rect.prototype);
         const theirs = path.getInsideTextFill;
-        if (loading.ink) return;
-        loading.ink = true;
         path.getInsideTextFill = function () {
             const fill = this.style.fill, color = typeof fill === 'string' && echarts.color.parse(fill);
             // Charts that others drew on the page keep their own
@@ -227,7 +266,11 @@ function notecharts(config, payload) {
             await Promise.all(Object.keys(config.libraries).filter(name => name !== 'echarts').map(load));
             const { options, maps, theme } = await decode(payload);
             await fonts;
-            pickLabelInk();
+            if (!loading.once) {
+                loading.once = true;
+                pickLabelInk();
+                spaceTicks();
+            }
             for (const [name, geo] of Object.entries(maps)) window.echarts.registerMap(name, geo);
 
             // A widget redrawing its chart

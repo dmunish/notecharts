@@ -409,6 +409,21 @@ def test_every_category_keeps_its_name_while_there_is_room():
 
 
 @needs_browser
+def test_numbers_along_the_bottom_never_touch_and_stay_evenly_spaced():
+    # On a phone, 0 5,000 10,000 ... 30,000 ran together under horizontal bars.
+    chart = bar(x=['Nuclear Energy', 'Fossil Fuels'], y=[5214, 29329], horizontal=True, height=200)
+    def numbers(chart, width, options=None):
+        return [int(t.replace(',', '')) for t in texts(chart.with_options(options, width=width)) if t[:1].isdigit()]
+    every = list(range(0, 30001, 5000))
+    assert numbers(chart, 700) == every
+    assert numbers(chart, 375) == numbers(chart, 320) == [0, 10000, 20000, 30000]
+    assert numbers(chart, 375, {'xAxis': {'inverse': True}}) == [0, 10000, 20000, 30000]
+    assert numbers(chart, 375, {'xAxis': {'interval': 5000}})[:6] == every[:6]  # the options' own ticks stay
+    panels = scatter({'x': [0, 590000] * 2, 'y': [1, 2] * 2, 'k': ['A', 'A', 'B', 'B']}, 'x', 'y', facet='k', height=200)
+    assert [t for t in texts(panels.with_options(width=375)) if t == '0' or ',' in t] == ['0', '400,000'] * 2
+
+
+@needs_browser
 def test_a_long_title_wraps_and_the_plot_moves_down():
     title = 'Net revenue per active customer by product line, all regions, 2019 to 2025'
 
