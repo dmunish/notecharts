@@ -135,6 +135,14 @@ def test_readme_code_runs_from_top_to_bottom(monkeypatch):
     assert saved == ['temperature.png', 'temperature.gif']
 
 
+def test_every_chart_on_the_site_has_a_name():
+    # Charts draw when scrolled to, so ECharts' own label comes too late, and says nothing of a chart without a title.
+    for path in [*(DOCS / 'src').rglob('*.astro'), *(DOCS / 'components').rglob('*.tsx')]:
+        text = path.read_text(encoding='utf-8')
+        for tag in re.findall(r'<nc-chart\s.*?(?:/>|</nc-chart>)', text, re.S):
+            assert 'aria-label=' in tag or '{...attrs(' in tag and '"aria-label": example.title' in text, tag
+
+
 def test_an_example_file_shows_the_lines_after_its_marker_and_runs_whole(tmp_path):
     import examples
     path = tmp_path / 'demo.py'

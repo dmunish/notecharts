@@ -3,7 +3,8 @@
 // dark mode it draws its dark twin, when the look has one. A custom element, so it redraws itself whenever a
 // framework puts it back into the page. Inside hydrated content it waits while it has data-wait: drawing first gave
 // React DOM it didn't render, and it threw the page away. The component removes it in an effect, which React runs
-// only once hydrated; Astro's ssr attribute went sooner.
+// only once hydrated; Astro's ssr attribute went sooner. Its aria-label names the chart from the start: an image until
+// it is drawn, then a group around the drawing, whose own label (ECharts') reads out the data.
 
 let script;
 const load = () => (script ??= new Promise((resolve, reject) => {
@@ -21,6 +22,7 @@ class NcChart extends HTMLElement {
     if (this.near) this.draw();
   }
   connectedCallback() {
+    this.setAttribute('role', 'img');
     seen.observe(this);
   }
   disconnectedCallback() {
@@ -44,6 +46,7 @@ class NcChart extends HTMLElement {
     const div = Object.assign(document.createElement('div'), { id });
     div.style.cssText = 'width:100%;height:100%';
     this.append(div);
+    this.setAttribute('role', 'group');
     window.notecharts({ ...config, id }, JSON.parse(payload)); // the payload is kept as the script's string literal
   }
 }
