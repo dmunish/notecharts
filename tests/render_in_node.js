@@ -6,7 +6,7 @@ const html = require('fs').readFileSync(0, 'utf8');
 const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
 const result = { options: null, maps: {}, theme: null, error: null, fonts: [], resizes: 0, frames: 0 };
-let frames = 0;
+let frames = 0, disposed = false;
 const draw = () => { if (++frames < 3) window.requestAnimationFrame(draw); };  // as ECharts-GL does
 const element = { clientWidth: 600, clientHeight: 400, set textContent(text) { result.error = text; } };
 const window = {
@@ -19,7 +19,7 @@ const window = {
             const nothing = () => {};  // chart.js fits the merged options to the width, which needs ECharts itself
             return { setOption: (options, how) => { how ? result.options = options : window.requestAnimationFrame(draw); },
                      getZr: () => ({}), getModel: () => ({ option: { aria: {} }, getComponent: nothing, eachComponent: nothing }),
-                     resize() { result.resizes++; }, getDataURL: () => { result.frames = frames; return ''; } };
+                     isDisposed: () => disposed, resize() { result.resizes++; }, getDataURL: () => { result.frames = frames; return ''; } };
         },
         registerMap: (name, geo) => { result.maps[name] = geo; },
         getInstanceByDom: () => null,
@@ -37,7 +37,8 @@ const context = {
     window, document, console, TextDecoder, Blob, Response, DecompressionStream, atob,
     // As in a browser: observe() reports the current size at once, then each change
     ResizeObserver: class { constructor(callback) { this.callback = callback; }
-                            observe(el) { this.callback(); el.clientWidth = 500; this.callback(); } },
+                            observe(el) { this.callback(); el.clientWidth = 500; this.callback();
+                                          disposed = true; el.clientWidth = 0; this.callback(); } },  // taken off the page
     requestAnimationFrame: setImmediate, setTimeout, performance: {},
 };
 const codeGeneration = { strings: process.argv[2] !== 'no-eval' };  // as a strict Content Security Policy

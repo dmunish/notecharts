@@ -264,7 +264,7 @@ function notecharts(config, payload) {
                 let size = `${el.clientWidth}x${el.clientHeight}`;
                 new ResizeObserver(() => {
                     const now = `${el.clientWidth}x${el.clientHeight}`;
-                    if (now !== size) { size = now; chart.fit(); chart.resize(); }
+                    if (now !== size && !chart.isDisposed()) { size = now; chart.fit(); chart.resize(); }
                 }).observe(el);
             }
             return chart;
