@@ -143,6 +143,14 @@ def test_every_chart_on_the_site_has_a_name():
             assert 'aria-label=' in tag or '{...attrs(' in tag and '"aria-label": example.title' in text, tag
 
 
+def test_the_playground_shows_code_and_a_chart_before_python():
+    # /playground stayed blank for the ten seconds or so that Python takes to start.
+    page = (DOCS / 'components' / 'playground' / 'Page.astro').read_text(encoding='utf-8')
+    assert re.search(r'slot="fallback".*\{example\.code\}', page, re.S)
+    for path in ('playground.astro', 'examples/[id].astro'):
+        assert '<PlaygroundPage example={' in (DOCS / 'src' / 'pages' / path).read_text(encoding='utf-8'), path
+
+
 def test_an_example_file_shows_the_lines_after_its_marker_and_runs_whole(tmp_path):
     import examples
     path = tmp_path / 'demo.py'

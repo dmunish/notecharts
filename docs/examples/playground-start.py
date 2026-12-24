@@ -1,6 +1,7 @@
-// The code an empty playground opens with: a complete script whose last line is a chart.
-
-export const START = `import pandas as pd
+# title: Sales by channel
+# data: none
+# guide: /docs/quickstart
+import pandas as pd
 from notecharts import bar
 
 sales = pd.DataFrame({
@@ -11,4 +12,3 @@ sales = pd.DataFrame({
 
 bar(sales, x="month", y=["online", "in store"], stack=True,
     title="Sales by channel", theme="editorial")
-`;

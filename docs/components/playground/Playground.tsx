@@ -5,7 +5,6 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirro
 import { HighlightStyle, bracketMatching, indentOnInput, syntaxHighlighting } from "@codemirror/language";
 import { python } from "@codemirror/lang-python";
 import { tags } from "@lezer/highlight";
-import { START } from "./start";
 import { fromHash, toHash } from "./share";
 import { url } from "../url";
 import { stage as started, worker } from "./boot";
@@ -37,8 +36,11 @@ const label = ({ stage, error }: typeof started) => (stage === "failed" ? `faile
 
 type Tab = "python" | "options" | "js";
 const TABS: [Tab, string][] = [["python", "Python"], ["options", "Options"], ["js", "JavaScript"]];
-/** An example file opened at /examples/<id>: its code and the chart the site's build drew. */
+/** An example file, opened at /playground or /examples/<id>: its code and the chart the site's build drew. */
 export interface Opened { code: string; result: Result; missing?: string[] }
+
+/** Whether the address carries its own code, which then replaces the example's. */
+const LINKED = location.hash.startsWith("#code=");
 
 /** The dark or light twin of *look*, where it has one. */
 const twin = (look: string, looks: string[]) => {
@@ -46,17 +48,18 @@ const twin = (look: string, looks: string[]) => {
   return looks.includes(other) ? other : undefined;
 };
 
-export function Playground({ opened }: { opened?: Opened }) {
+export function Playground({ opened }: { opened: Opened }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   const runs = useRef(0);
   const [stage, setStage] = useState(label(started));
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<Result>(opened?.result ?? {});
+  const [result, setResult] = useState<Result>(LINKED ? {} : opened.result);
   const [tab, setTab] = useState<Tab>("python");
   const output = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const [js, setJs] = useState("");
+  const [lost, setLost] = useState(false); // the script that draws charts didn't load
 
   const code = () => view.current?.state.doc.toString() ?? "";
 
@@ -71,7 +74,7 @@ export function Playground({ opened }: { opened?: Opened }) {
 
   async function share() {
     // An example left as it was has its own address; anything edited travels in the playground's hash.
-    if (opened && code() === opened.code) {
+    if (code() === opened.code) {
       await navigator.clipboard.writeText(location.origin + location.pathname);
     } else {
       const link = `${url("/playground")}#code=${await toHash(code())}`;
@@ -97,7 +100,7 @@ export function Playground({ opened }: { opened?: Opened }) {
     view.current = new EditorView({
       parent: host.current!,
       state: EditorState.create({
-        doc: opened?.code ?? START,
+        doc: LINKED ? "" : opened.code,
         extensions: [
           lineNumbers(), drawSelection(), highlightActiveLine(), history(), bracketMatching(), indentOnInput(),
           keymap.of([runKey, indentWithTab, ...defaultKeymap, ...historyKeymap]),
@@ -105,11 +108,11 @@ export function Playground({ opened }: { opened?: Opened }) {
         ],
       }),
     });
-    script().then(setJs);
+    script().then(setJs, () => setLost(true));
     // An example with its chart already drawn waits to be run; anything else runs once Python is up.
-    if (!opened) {
+    if (LINKED) {
       fromHash(location.hash).then((text) => {
-        if (text) load(text);
+        load(text ?? opened.code);
         run();
       });
     } else if (!opened.result.chart) {
@@ -122,9 +125,15 @@ export function Playground({ opened }: { opened?: Opened }) {
   }, []);
 
   // An example that imports what the browser's Python lacks is read and drawn, not run.
-  const lacks = opened?.missing?.join(", ");
+  const lacks = opened.missing?.join(", ");
   const ready = stage === "ready" && !lacks;
   const chart = result.chart;
+  const failed = stage.startsWith("failed");
+  const empty = lost ? "The chart couldn't load. Reload the page to try again."
+    : chart ? "Loading the chart…"
+    : failed ? "Reload the page to try again, or run the code in your notebook."
+    : ready || result.error ? "The last line's chart shows here."
+    : "Starting Python in your browser: about 15 s the first time, then cached.";
   const looks = result.looks ?? [];
   const look = chart?.theme ?? "light";
   const other = twin(look, looks);
@@ -164,16 +173,14 @@ export function Playground({ opened }: { opened?: Opened }) {
           </select>
           <span className="nc-pg-spacer" />
           <span className="nc-pg-status">
-            {lacks ? `Needs ${lacks}: run it in your notebook` : ready ? (result.ms != null ? `ran in ${result.ms} ms` : "ready") : stage.startsWith("failed") ? stage : "Python is loading; you can edit meanwhile"}
+            {lacks ? `Needs ${lacks}: run it in your notebook` : ready ? (result.ms != null ? `ran in ${result.ms} ms` : "ready") : failed ? "Python didn't start" : "Python is loading; you can edit meanwhile"}
           </span>
         </header>
         <div ref={output} className="nc-pg-output">
           {chart && js ? (
             <iframe title="Chart" sandbox="allow-scripts" srcDoc={frame(chart, js)} />
           ) : (
-            <div className="nc-pg-empty">
-              {ready || result.error ? "The last line's chart shows here." : "Starting Python in your browser: about 15 s the first time, then cached."}
-            </div>
+            <div className="nc-pg-empty">{empty}</div>
           )}
         </div>
         {chart && js && (

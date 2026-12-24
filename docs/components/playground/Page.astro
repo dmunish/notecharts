@@ -1,0 +1,31 @@
+---
+// The playground opened on an example, with the chart the build drew for it. Until the editor has loaded, the page
+// shows the example's code; a link that carries its own code (#code=) says so instead.
+import { Playground } from "./Playground";
+
+const { example } = Astro.props as { example: Record<string, any> };
+const opened = {
+  code: example.code,
+  missing: example.missing,
+  result: example.chart
+    ? { chart: { ...example.chart, theme: example.theme ?? "light" }, options: example.options, js: example.js, renderer: example.renderer, looks: example.looks }
+    : {},
+};
+---
+
+<Playground client:only="react" opened={opened}>
+  <div slot="fallback" class="nc-playground">
+    <section class="nc-pg-pane">
+      <header class="nc-pg-bar">Python</header>
+      <pre id="nc-pg-first" class="nc-pg-code">{example.code}</pre>
+    </section>
+    <section class="nc-pg-pane">
+      <header class="nc-pg-bar">Chart</header>
+      <div class="nc-pg-output"><div class="nc-pg-empty">Loading the editor…</div></div>
+    </section>
+    <script is:inline>
+      if (location.hash.startsWith("#code=")) document.getElementById("nc-pg-first").textContent = "Opening the code in this link…";
+    </script>
+  </div>
+</Playground>
+<script>import "./boot";</script>
