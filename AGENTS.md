@@ -483,6 +483,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Isolated dots:** ECharts draws every dot of a line or none. A line with isolated points (`_isolated`) shows dots through a `symbol` function returning `'none'` for connected ones.
   - A custom `showSymbol` hook broke the schema rule.
   - Size-0 dots misplaced `markPoint`s once stacked.
+- **Number x axes of lines:** ECharts rounds an axis out to its ticks, so 1880–2023 drew on 1860–2040, a fifth of it empty. `min`/`max` of `dataMin`/`dataMax` end it at the data, but then ECharts labels the ends too (1880 beside 1890). `showMinLabel` can't tell a round end from an odd one, so the label's function leaves out the ends that miss the step `_echarts_step` works out as ECharts does. Zooming and a `min`/`max` in `options=` still label theirs.
 - **Histogram:** a `custom` series, since ECharts has none. `normalize=True` divides by bin width when widths differ.
 - **Toolbox:** `saveAsImage`, plus `restore` on bar and line. `magicType` went: it let readers stack rates. The wheel zoom stays, because any inside `dataZoom` blocks page scroll anyway.
 - **Facets:**
