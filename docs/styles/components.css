@@ -270,8 +270,11 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
 
 /* ── Options reference: one nested, collapsible row per ECharts key ── */
 .nc-options { margin: 1rem 0 2rem; }
-.nc-opt { border-top: 1px solid var(--nc-rule); padding: 0.5rem 0; }
+.nc-opt { border-top: 1px solid var(--nc-rule); padding: 0.5rem 0; scroll-margin-top: 4rem; }
 .nc-opt > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; cursor: pointer; }
+/* flex takes the browser's own arrow away */
+.nc-opt > summary::before { content: ""; align-self: center; width: 0.45rem; height: 0.45rem; border: solid var(--nc-ink-2); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform 150ms; }
+.nc-opt[open] > summary::before { transform: rotate(45deg); }
 .nc-opt .nc-opt-key { font-weight: 600; }
 .nc-opt .nc-opt-types, .nc-opt .nc-opt-default { font-size: 0.875rem; color: var(--nc-ink-2); }
 .nc-opt .nc-opt-default { font-family: var(--nc-mono); }
