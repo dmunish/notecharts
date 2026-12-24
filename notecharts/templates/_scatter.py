@@ -22,9 +22,9 @@ def scatter(
 
         scatter(df, x="bill", y="mass")
 
-    The axes fit the data instead of starting at zero. With z, the points
-    are drawn in 3D by ECharts-GL, which loads by itself (640 KB): drag to
-    rotate, scroll to zoom.
+    The axes fit the data instead of starting at zero, and are named after
+    their columns. With z, the points are drawn in 3D by ECharts-GL, which
+    loads by itself (640 KB): drag to rotate, scroll to zoom.
 
     Guide: https://dmunish.github.io/notecharts/docs/scatter-plots
 
@@ -142,8 +142,10 @@ def _scatter_base(table: Table, x: Any, y: Any, z: Any, group: Any, style: dict[
         points.setdefault(str(groups[i]) if groups else None, []).append(list(point))
     kind = 'scatter' if z is None else 'scatter3D'
     series = [{'type': kind, 'data': p} | ({'name': name} if name is not None else {}) for name, p in points.items()]
-    if z is None:
-        base = {'xAxis': {'scale': True}, 'yAxis': {'scale': True}}
+    names = {key: {'name': name} if (name := table.name(ref)) else {} for key, ref in {'x': x, 'y': y, 'z': z}.items()}
+    if z is None:  # the axis names take their room from the plot
+        base = {'grid': {'outerBoundsContain': 'all'},
+                **{f'{key}Axis': {'scale': True, **names[key], 'nameLocation': 'middle'} for key in 'xy'}}
     else:
-        base = {'grid3D': {}, 'xAxis3D': {}, 'yAxis3D': {}, 'zAxis3D': {}}
+        base = {'grid3D': {}, **{f'{key}Axis3D': names[key] for key in 'xyz'}}
     return {**base, 'tooltip': {}, 'legend': {'show': len(series) > 1}, 'toolbox': _TOOLBOX, 'series': series}

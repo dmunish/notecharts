@@ -143,6 +143,10 @@ def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: A
     titles = {'data': [{'coord': list(place), 'value': str(r if col_ref is None else c)}
                        for place, (r, c) in zip(places, cells)],
               'label': {'position': 'insideTopLeft'}}
+    # The axes are shared, so each is named once, by the panel at the foot of the middle column or the start of
+    # the middle row: a name can be wider than a panel, so repeated ones would touch.
+    named = {'xAxis': places.index(max(place for place in places if place[0] == (shape[0] - 1) // 2)),
+             'yAxis': places.index(min(place for place in places if place[1] == (shape[1] - 1) // 2))}
     base = {
         **({'dataset': [panel['dataset'] for panel in panels]} if 'dataset' in first else {}),
         'matrix': {
@@ -152,10 +156,11 @@ def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: A
             **(headers if grid else {'x': {'show': False, 'length': shape[0]}, 'y': {'show': False, 'length': shape[1]}}),
             **({} if grid else {'body': titles}),
         },
-        'grid': [{'coordinateSystem': 'matrix', 'coord': list(place), 'top': 12 if grid else 28, 'bottom': 24}
-                 for place in places],
+        # The axis names sit in the margin between panels, so every plot keeps the same size.
+        'grid': [{'coordinateSystem': 'matrix', 'coord': list(place), 'top': 12 if grid else 28, 'bottom': 24,
+                  'outerBoundsMode': 'same', 'outerBoundsContain': 'axisLabel'} for place in places],
         # A panel's width isn't known until it is drawn, so labels that would touch are dropped there.
-        **{side: [{k: v for k, v in panel[side].items() if k not in ('name', 'nameLocation', 'nameGap')}
+        **{side: [{k: v for k, v in panel[side].items() if k != 'name' or i == named[side]} | {'nameGap': 8}
                   | shared.get(side, {}) | {'gridIndex': i}
                   | {'axisLabel': (panel[side] | shared.get(side, {})).get('axisLabel', {}) | {'hideOverlap': True}}
                   for i, panel in enumerate(panels)]
