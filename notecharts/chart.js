@@ -127,7 +127,12 @@ function notecharts(config, payload) {
             const block = new window.echarts.graphic.Text({ style: { text, font, width, overflow: 'break' } });
             const { width: wide, height } = block.getBoundingRect();
             // A broken line can start with the space it broke at
-            return { wide, height, lines: block.childrenRef().map(line => line.style.text.trim()).join('\n') };
+            return { wide, height, lines: block.childrenRef().map(line => line.style.text.trim()) };
+        };
+        // ECharts spaces lines by the width of a Chinese character, so they overlap where no font has one
+        const space = (style, font) => {
+            style.lineHeight = style.lineHeight || +(/([\d.]+)px/.exec(font) || [])[1] || typeset('A', font).height;
+            return style.lineHeight;
         };
         // end
 
@@ -154,9 +159,9 @@ function notecharts(config, payload) {
             let extra = 0;
             [['text', text, 'textStyle'], ['subtext', subtext, 'subtextStyle']].forEach(([key, words, style]) => {
                 if (!words) return;
-                const font = title.getModel(style).getFont(), { lines, height } = typeset(words, font, width);
-                box[key] = lines;
-                extra += height - typeset('A', font).height;
+                const font = title.getModel(style).getFont(), { lines } = typeset(words, font, width);
+                box[key] = lines.join('\n');
+                if (lines.length > 1) extra += (lines.length - 1) * space(box[style], font);
             });
             under.forEach(({ option, top }) => { option.top = top + extra; });
         }
@@ -191,6 +196,7 @@ function notecharts(config, payload) {
                 interval: wraps || slants ? 0 : 'auto', rotate: slants ? 45 : 0, hideOverlap: true,
                 width: wraps ? room : slants ? 140 : undefined, overflow: wraps ? 'break' : 'truncate',
             });
+            if (wraps) space(label, font);
             // Slanted names take their room from the plot, not from a legend under it
             grid.outerBoundsMode = slants ? 'same' : mode;
         }
@@ -216,6 +222,7 @@ function notecharts(config, payload) {
             box.radius = Array.isArray(radius) ? radius.map(fit) : fit(radius);
             Object.assign(box.label, fits ? { overflow: 'truncate', width: undefined }
                 : { overflow: 'break', width: (width - Math.min(size, room)) / 2 - 36 });
+            if (!fits) space(box.label, font);
         }
         // end
 
