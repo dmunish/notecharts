@@ -324,7 +324,7 @@ Other GL series: `bar3D`, `line3D`, `surface`, `scatterGL` (millions of 2D point
 
 ```python
 chart = bar(week, x="day", y="sales", width=600, height=360)
-chart.save("sales.png")              # format from the suffix: .png, .jpg, .svg or .html
+chart.save("sales.png")              # format from the suffix: .png, .jpg, .svg, .pdf or .html
 chart.with_options(renderer="svg").save("sales.svg")   # vector, for papers
 chart.save("sales.html")             # a whole page, ECharts and fonts inside: opens offline
 chart.save("figure", format="png")   # explicit format
@@ -334,6 +334,7 @@ chart.to_image("png")                # bytes; shows as an image as a cell's last
 ```
 
 - Exports use `width` and `height`, so give them in pixels. PNG and JPEG are scaled by `pixel_ratio`, 2 unless given: this one is 1200 × 720.
+- `.svg` and `.pdf` are vector, with fonts inside and selectable text, whatever the `renderer`. A PDF is one page of the chart's size, 96 pixels to an inch: `width=624` for a 6.5-inch column. A 3D chart goes in as an image.
 - `.jpg` and `.jpeg` are the same format. A path without a suffix needs `format=`. `fps` and `duration` are only for videos: on an image they raise `TypeError`.
 - Images take the background from the option or theme, switch animation off and leave the toolbox out.
 - Exports run the chart in a local headless Chromium-based browser: `$NOTECHARTS_BROWSER`, then the one `install_browser()` downloaded, then browsers on `PATH`, then known install locations (Chrome, Edge, Brave, Chromium, Vivaldi, Opera and others, their beta channels, Snap, Flatpak, Playwright and Puppeteer), skipping any that can't render headless (Edge 158 on Windows can't). The browser stays open between exports and closes after a minute without one. On a machine with none (Colab, Docker, a server), `notecharts.install_browser()` downloads Google's Chrome headless shell once (about 120 MB) into notecharts' cache; run it again to update it. On Linux it may need system libraries too: `install_browser(with_deps=True)` installs the missing ones with `apt-get` first (as root or with password-free `sudo`, as on Colab and in Docker; elsewhere it does nothing), and when it can't, or without it, `install_browser()`'s error prints the `apt-get` command to run yourself.

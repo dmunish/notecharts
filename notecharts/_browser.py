@@ -120,7 +120,7 @@ def find_browser() -> str:
                'system libraries it needs' if sys.platform == 'linux' else
                '`notecharts.install_browser()` once to download one (about 120 MB)')
     raise RuntimeError(
-        f'Exporting to PNG/JPEG/SVG needs a Chromium-based browser that runs headless, and none was found. '
+        f'Exporting to PNG/JPEG/SVG/PDF needs a Chromium-based browser that runs headless, and none was found. '
         f'Run {install}. You can also install Chrome, Edge, Brave or Chromium, or set NOTECHARTS_BROWSER '
         f'to a browser\'s path.' + ('\n\nTried:\n' + '\n'.join(problems) if problems else '')
         + f'\n\nSee {TROUBLESHOOTING}no-browser-was-found')

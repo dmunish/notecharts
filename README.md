@@ -76,7 +76,7 @@ If you already know ECharts, options from its docs work as written, and `from_js
 
 ```python
 chart = bar(temperature, x="year", y="temp")
-chart.save("temperature.png")    # or .jpeg, .svg, .html
+chart.save("temperature.png")    # or .jpeg, .svg, .pdf, .html
 chart.save("temperature.gif")    # or .mp4, .webp; needs pip install "notecharts[video]"
 ```
 

@@ -14,7 +14,7 @@ from ._assets import FONT_WEIGHTS, LIBRARIES, Source, embed_fonts, font_styleshe
 from ._code import _ROWS, Code
 from ._code import source as _source
 from ._codec import compress
-from ._export import render_image, render_video
+from ._export import render_image, render_pdf, render_video
 from ._html import fragment as _fragment
 from ._html import page as _page
 from ._merge import merge
@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from .widget import ChartWidget
 
 Renderer = Literal['canvas', 'svg']
-ImageFormat = Literal['png', 'jpeg', 'jpg', 'svg']
+ImageFormat = Literal['png', 'jpeg', 'jpg', 'svg', 'pdf']
 VideoFormat = Literal['gif', 'mp4', 'webp']
 SaveFormat = Literal['html', ImageFormat, VideoFormat]
 
@@ -105,7 +105,7 @@ class Image(bytes):
     Guide: https://dmunish.github.io/notecharts/docs/images
 
     Attributes:
-        format: "png", "jpeg" or "svg".
+        format: "png", "jpeg", "svg" or "pdf".
     """
 
     def __new__(cls, data: bytes, format: str, width: str, height: str):
@@ -122,6 +122,12 @@ class Image(bytes):
 
     def _repr_svg_(self):
         return self.decode() if self.format == 'svg' else None
+
+    def _repr_pdf_(self):
+        return bytes(self) if self.format == 'pdf' else None
+
+    def __repr__(self):  # shown where a notebook can't show the format, such as a PDF in VS Code
+        return f'<{type(self).__name__} {self.format}, {len(self) / 1024:,.0f} KB>'
 
 
 class Video(Image):
@@ -405,7 +411,7 @@ class Chart:
         fragment = self._html(source='inline' if inline else 'cdn')
         return _page(fragment) if page else fragment
 
-    def to_image(self, format: Literal['png', 'jpeg', 'jpg', 'svg'] = 'png') -> Image:
+    def to_image(self, format: Literal['png', 'jpeg', 'jpg', 'svg', 'pdf'] = 'png') -> Image:
         """Render the chart as an image.
 
         The chart is drawn in a headless browser on this machine, with animation
@@ -426,6 +432,9 @@ class Chart:
                   edges.
                 - "svg": vector, for papers and print. It scales without
                   blurring, its text stays selectable, and it carries its fonts.
+                - "pdf": vector too, as one page of the chart's size, for LaTeX
+                  and for apps that don't take SVG. A 3D chart goes in as a
+                  sharp image. JupyterLab shows it; elsewhere, save it.
 
         Returns:
             The image file's bytes, which show the image as a cell's last
@@ -447,6 +456,8 @@ class Chart:
             install_browser: how the browser is found, and one to download.
         """
         format = 'jpeg' if _choice(format, ImageFormat, 'format') == 'jpg' else format
+        if format == 'pdf':
+            return Image(self._pdf(), format, self.width, self.height)
         config, payload = self._bundle(export=format)
         image = render_image(_page(_fragment(config, payload, self.width, self.height)))
         # An SVG names its fonts, which the page loaded, so it carries them to where they aren't installed.
@@ -515,7 +526,7 @@ class Chart:
         return Video(data, format, self.width, self.height)
 
     def save(self, path: str | os.PathLike,
-             format: Literal['png', 'jpeg', 'jpg', 'svg', 'gif', 'mp4', 'webp', 'html'] | None = None, *,
+             format: Literal['png', 'jpeg', 'jpg', 'svg', 'pdf', 'gif', 'mp4', 'webp', 'html'] | None = None, *,
              fps: float | None = None, duration: float | None = None) -> None:
         """Write the chart to a file: an image, a video, or a page that opens offline.
 
@@ -530,7 +541,7 @@ class Chart:
         Args:
             path: The file to write.
             format: The file format. By default, path's suffix: ".png", ".jpeg",
-                ".jpg", ".svg", ".gif", ".mp4", ".webp" or ".html".
+                ".jpg", ".svg", ".pdf", ".gif", ".mp4", ".webp" or ".html".
             fps: Frames per second. By default 25, smooth for a chart's motion.
                 More takes longer to record; fewer makes a smaller GIF.
             duration: Seconds to record. By default, until nothing moves and a
@@ -717,6 +728,16 @@ class Chart:
             'bands': _bands(self.options, look),
         }
         return config, compress({'options': found.options, 'maps': found.maps, 'theme': theme})
+
+    def _pdf(self) -> bytes:
+        if scan(self.options, {}).uses_gl:  # drawn on a canvas alone, so an image: 4 pixels to one is 384 dpi
+            ratio = 4 if self.pixel_ratio == 'auto' else self.pixel_ratio
+            image = self.with_options(pixel_ratio=ratio).to_image()
+            width, height = (int.from_bytes(image[at:at + 4], 'big') / ratio for at in (16, 20))
+            return render_pdf(f'<img src="data:image/png;base64,{base64.b64encode(image).decode()}">', width, height)
+        svg = self.to_image('svg').decode()
+        width, height = (float(re.search(rf'<svg[^>]* {side}="([\d.]+)', svg)[1]) for side in ('width', 'height'))
+        return render_pdf(svg.replace('<svg', '<svg preserveAspectRatio="none"', 1), width, height)
 
     def _html(self, export: str | None = None, source: Source | None = None) -> str:
         return _fragment(*self._bundle(export, source), self.width, self.height)

@@ -1,4 +1,4 @@
-"""Export a chart to PNG/JPEG/SVG, or record a video's frames, by running its HTML in a local
+"""Export a chart to PNG/JPEG/SVG/PDF, or record a video's frames, by running its HTML in a local
 headless Chromium, which stays open between exports and closes after a minute without one."""
 
 import base64
@@ -31,6 +31,21 @@ def render_image(page: str) -> bytes:
     if header.endswith(';base64'):
         return base64.b64decode(data)
     return urllib.parse.unquote_to_bytes(data)  # SVG data URLs are percent-encoded
+
+
+def render_pdf(image: str, width: float, height: float) -> bytes:
+    """Print *image*, the markup of a chart of *width* x *height* pixels, as a PDF of one page that size."""
+    # Chrome rounds a page up by as much as a pixel, a white line beside a dark chart unless the chart fills it
+    page = ('<!DOCTYPE html><meta charset="utf-8"><title>Chart</title><style>body > * '
+            f'{{ position: fixed; inset: 0; width: 100%; height: 100% }}</style>{image}')
+
+    def render(browser: _cdp.Browser) -> str:
+        with browser.tab(page) as session:
+            # 96 CSS pixels to an inch
+            return browser.call('Page.printToPDF', session, paperWidth=width / 96, paperHeight=height / 96, marginTop=0,
+                                marginBottom=0, marginLeft=0, marginRight=0, printBackground=True, pageRanges='1')['data']
+
+    return base64.b64decode(_with_browser(render))
 
 
 def render_video(page: str, fps: float, duration: float | None) -> list[bytes]:
