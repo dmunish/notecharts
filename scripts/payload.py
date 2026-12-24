@@ -76,7 +76,7 @@ def text(tree) -> tuple[int, str]:
 def pack(tree) -> bytes:
     """_codec.compress without its deflate and base64."""
     tables: list[bytes] = []
-    kind, source = text(_codec._extract_tables(tree, tables))
+    kind, source = text(_codec._extract_tables(tree, tables, set()))
     encoded = source.encode()
     packed = bytearray(struct.pack('<BI', kind, len(encoded)) + encoded)
     _codec._write_uvarint(packed, len(tables))

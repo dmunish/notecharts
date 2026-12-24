@@ -25,7 +25,7 @@ notecharts renders Apache ECharts in Jupyter, VS Code and Colab. You write EChar
 notecharts/
   __init__.py        public API; __version__ from installed metadata (pyproject.toml holds it)
   chart.py           Chart, Settings, defaults/set_defaults, Image/Video, _fit_bands, scan
-  _html.py           the one-line script, the fragment (<div> + <script>) and the page
+  _html.py           the one-line script with the parts a chart needs, the fragment (<div> + <script>) and the page
   chart.js           everything in the browser: load libraries and fonts, decode, render, export
   _codec.py          payload encoder (columnar tables + deflate + base64)
   _codec.js          its decoder, spliced into chart.js by _html.py
@@ -105,12 +105,12 @@ radar(data=None, *, axes=None, names=None, values=None, max=None, ...)
 Internals worth knowing:
 
 ```python
-Chart._bundle(export=None, source=None) -> (config, payload)   # every output starts here
+Chart._bundle(export=None, source=None) -> (config, payload, parts)   # every output starts here
 _fit_bands(options, look) -> options    # chart.py: title/legend bands, applied on every draw
-scan(options, theme) -> Scan            # chart.py: one pass that lifts maps, finds fonts and GL
+scan(options, theme) -> Scan            # chart.py: one pass that lifts maps, finds fonts, GL and the script's parts
 Settings.replace(**given)               # frozen; None is ignored
-_codec.compress(tree) -> str
-_html.fragment(config, payload, width, height) -> str;  _html.page(fragment) -> str
+_codec.compress(tree) -> (str, parts of the decoder)
+_html.script(parts) -> str;  _html.fragment(config, payload, parts, width, height) -> str;  _html.page(fragment) -> str
 _export.render_image(page) -> bytes;  render_pdf(image, width, height) -> bytes;  _export.render_video(page, fps, duration) -> list[bytes]
 _cdp.with_browser(find, task);  _video.encode(format, fps, record) -> bytes
 _assets.library_urls(names, source);  font_stylesheet(families, source);  embed_fonts(svg, families)
@@ -125,9 +125,10 @@ look_of(theme) -> Look                  # bands, surface and colours of any them
 
 1. `Chart(options)` copies the options with `to_plain`: DataFrames become row objects, arrays lists, dates ISO strings, and NaN/NaT/`pd.NA` `None`.
 2. `chart.options` stays editable, and so do the settings. Every draw runs `_fit_bands`, then `scan`, on the options as they are then.
-3. `_bundle()` returns the two arguments of `chart.js`'s function:
+3. `_bundle()` returns the two arguments of `chart.js`'s function, and the parts of it the chart needs:
    - `config`: element id, library URLs, fonts, renderer, pixel ratio, export mode;
-   - `payload`: `{options, maps, theme}`, compressed.
+   - `payload`: `{options, maps, theme}`, compressed;
+   - parts: names from the `// only a b` … `// end` lines in `chart.js` and `_codec.js`. `_html.script` leaves out the rest. The widget and the docs site, which draw any chart, take them all.
 4. In the browser, `chart.js`:
    - loads fonts, ECharts, and ECharts-GL only when used, each once per page;
    - decodes the payload;
@@ -428,7 +429,8 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - The bands hold a one-line title. How many lines a long one takes depends on the drawn width, so `fitter` adds theirs in the browser, to every top the options leave out or that equals the band (`config.bands`).
 - **Bands sized row by row:** a look's top band was one number, sized for a subtitle and a legend. A one-line title left 35–55 px empty above a top legend, a single series left the legend's row empty, and without a title a top legend sat on the plot. A look now gives each row's height (`head`, `title`, `subtitle`, `legend`, `axis`, `foot`), and `_fit_bands` stacks the rows a chart shows, moving a top legend too. Academic contains its axis names in the grid (`outerBoundsContain: 'all'`) instead of keeping 72 px and 84 px bands for names most charts don't have.
 - **Zoom slider band:** a horizontal `dataZoom` slider sat on the x axis' labels. `_fit_bands` adds 40 px to the bottom band for one, and in looks whose legend is below, lifts the slider above the legend.
-- **Fitted in the browser:** ECharts cuts a long title off at the edge and drops category names that don't fit, so 3 of 5 bars had one at 700 px. Wrapping needs the width a chart is drawn at, which Python doesn't know (`"100%"`, a phone), so `fitter` in `chart.js` does it, again on every resize. It writes into the merged options between a lazy `setOption` and the drawing one, because a second `setOption` after drawing would cut the entry animation. No option is added in Python: a formatter would need `JS`, which a strict CSP refuses. Names that all have digits (dates, years) keep ECharts' even gaps rather than slant. Numbers that would touch lose every 2nd, 4th, 5th or 10th tick in a layout step of its own, since ECharts knows the ticks only then. It filters `scale.getTicks`: a smaller `splitNumber` would lengthen the axis (0–30,000 to 0–40,000), and the extent is cached by then. Together they add 3.7 KB to a 12.3 KB chart, the price of a title and names that can be read.
+- **Fitted in the browser:** ECharts cuts a long title off at the edge and drops category names that don't fit, so 3 of 5 bars had one at 700 px. Wrapping needs the width a chart is drawn at, which Python doesn't know (`"100%"`, a phone), so `fitter` in `chart.js` does it, again on every resize. It writes into the merged options between a lazy `setOption` and the drawing one, because a second `setOption` after drawing would cut the entry animation. No option is added in Python: a formatter would need `JS`, which a strict CSP refuses. Names that all have digits (dates, years) keep ECharts' even gaps rather than slant. Numbers that would touch lose every 2nd, 4th, 5th or 10th tick in a layout step of its own, since ECharts knows the ticks only then. It filters `scale.getTicks`: a smaller `splitNumber` would lengthen the axis (0–30,000 to 0–40,000), and the extent is cached by then. 
+- **Only the parts a chart needs:** fitting, descriptions and label colours took a 3-bar chart from 12.3 to 21.2 KB, and most charts used little of it. A script of parts makes it 10.5 KB, with 5.8 KB the least: export code, decoders and each fitting step go only where the options call for them. `_parts` in `chart.py` decides, and takes a part when it can't tell, since one too few draws another chart. 122 charts (every example and recipe, each template in three looks and widths) came out byte for byte the same as with the whole script. A new step in `chart.js` goes between `// only` and `// end`, with its rule in `_parts`. Charts change ECharts itself for black-or-white labels and number spacing, so each does it once a page for itself: the first chart may lack a part that a later one has.
 - **Pies in the plot's band:** looks centred pies on the canvas, a little low, so a donut's outside labels ran into a legend below or off the bottom edge. A look's `pie` now holds the grid's `top`/`bottom` and `radius: 75%` of that box, and `_fit_pies` gives back a missing title's or legend's band. A pie that states `center` gets `top`/`bottom` 0: ECharts' examples centre a label on the canvas over it.
 - **Pies without a legend:** labels name the slices, so one that is cut ("Fo…" at 375 px) or hidden leaves its slice nameless. `fitPie` shrinks the pie, down to 30 % of the width, until each label fits on one line, or else its longest word does. Only then does it wrap them: ECharts breaks a line by the sum of its characters' widths, without kerning, so "Waste 1%" broke though it fitted, and the taller label pushed others out.
 - **Fixed default size:** charts default to 700 × 500 px, not `"100%"`. A `"100%"` chart exported at the headless page's width (738 px once), and switching between a template and `Chart` changed the width.

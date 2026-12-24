@@ -15,7 +15,7 @@ from typing import get_args
 import pandas as pd
 import pytest
 
-from notecharts import Chart, JS, _assets, _browser, _cdp, _export, _video, bar, heatmap, line, pie, scatter
+from notecharts import Chart, JS, _assets, _browser, _cdp, _export, _html, _video, bar, heatmap, line, pie, scatter
 from notecharts import chart as chart_module
 from notecharts._assets import LIBRARIES
 from notecharts._html import page as _page
@@ -785,6 +785,18 @@ def test_save_picks_a_video_by_its_suffix(tmp_path):
     assert (tmp_path / 'chart.mp4').read_bytes()[4:8] == b'ftyp'
     with pytest.raises(ValueError, match='Supported: html, png, jpeg, jpg, svg, pdf, gif, mp4, webp'):
         Chart(OPTIONS).save(tmp_path / 'chart.avi')
+
+
+@needs_browser
+@pytest.mark.parametrize('chart', [
+    bar(x=['Customer success', 'Engineering', 'Legal'], y=[40000, 20000, 10000], title='A title that wraps ' * 4, width=375),
+    bar(x=['a', 'b'], y=[40000, 20000], horizontal=True, width=300), heatmap([[1, 2, 3], [4, 5, 6]], theme='ink'),
+    pie({'Customer success': 3, 'Engineering': 1}, width=300)], ids=['bar', 'horizontal', 'heatmap', 'pie'])
+def test_a_chart_draws_the_same_with_only_the_parts_it_needs(chart):
+    config, payload, parts = chart._bundle('png')
+    trimmed, whole = (_export.render_image(_page(_html.fragment(config, payload, kept, chart.width, chart.height)))
+                      for kept in (parts, parts | _html.DRAWING))
+    assert trimmed == whole
 
 
 @needs_browser

@@ -85,7 +85,7 @@ def run(code: str) -> str:
         exec(compile(tree, FILE, 'exec'), namespace)
         value = eval(compile(ast.Expression(last.value), FILE, 'eval'), namespace) if last else None
         if isinstance(value, notecharts.Chart):
-            config, payload = value.with_options(width='100%', height='100%')._bundle()
+            config, payload, _ = value.with_options(width='100%', height='100%')._bundle()
             result['chart'] = {'config': config, 'payload': payload, 'theme': value.theme
                                if isinstance(value.theme, str) else 'custom'}
             result['options'], result['js'] = str(value.to_python()), str(value.to_js())
