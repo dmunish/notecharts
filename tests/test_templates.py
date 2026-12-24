@@ -211,17 +211,16 @@ def test_periods_and_intervals_are_categories_in_the_order_given(index, labels):
         for chart in (template(counts), template(frame, x='when', y='n')):
             assert chart.options['xAxis']['type'] == 'category'
             assert [list(row.values()) for row in chart.options['dataset']['source']] == [*map(list, zip(labels, [3, 1, 2]))]
-    assert [row['name'] for row in pie(counts).options['dataset']['source']] == labels
+    assert [row['name'] for row in pie(counts).options['series'][0]['data']] == labels
 
 
 def test_pies_name_their_slices_by_the_label_or_the_index():
     rows = [{'name': 'a', 'value': 2}, {'name': 'b', 'value': 1}]
     for chart in (pie({'a': 2, 'b': 1}), pie(values={'a': 2, 'b': 1}), pie(pd.Series(list('aab')).value_counts()),
                   pie(pd.DataFrame({'n': [2, 1]}, index=['a', 'b']), values='n')):
-        assert chart.options['dataset']['source'] == rows
-        assert chart.options['series'][0]['encode'] == {'value': 'value', 'itemName': 'name'}
+        assert chart.options['series'][0]['data'] == rows
     # ECharts leaves a slice named true or false blank.
-    assert [r['name'] for r in pie(pd.Series([True, True, False]).value_counts()).options['dataset']['source']] == ['True', 'False']
+    assert [r['name'] for r in pie(pd.Series([True, True, False]).value_counts()).options['series'][0]['data']] == ['True', 'False']
 
 
 @pytest.mark.parametrize('build', [
