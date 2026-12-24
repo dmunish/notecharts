@@ -75,6 +75,7 @@ If you already know ECharts, options from its docs work as written, and `from_js
 ## <img src="https://api.iconify.design/lucide/save.svg?color=%23ef6b39" width="20" height="20">&nbsp; Save it
 
 ```python
+chart = bar(temperature, x="year", y="temp")
 chart.save("temperature.png")    # or .jpeg, .svg, .html
 chart.save("temperature.gif")    # or .mp4, .webp; needs pip install "notecharts[video]"
 ```
