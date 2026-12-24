@@ -29,7 +29,8 @@ function Rows({ rows, path, doc, series }: { rows: Row[]; path: Step[]; doc: str
     const id = here.map((step) => step.k).join(".");
     const kids = row.c ?? [];
     return (
-      <details className="nc-opt" id={id} key={id}>
+      // A component's page is one row that holds all its keys, so it starts open.
+      <details className="nc-opt" id={id} key={id} open={!path.length && rows.length === 1}>
         <summary>
           <code className="nc-opt-key">{row.k}</code>
           <span className="nc-opt-types">{row.t.join(" | ")}{row.a ? " (list)" : ""}</span>
