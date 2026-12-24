@@ -15,7 +15,7 @@ from typing import get_args
 import pandas as pd
 import pytest
 
-from notecharts import Chart, JS, _assets, _browser, _cdp, _export, _video, bar, heatmap, line, scatter
+from notecharts import Chart, JS, _assets, _browser, _cdp, _export, _video, bar, heatmap, line, pie, scatter
 from notecharts import chart as chart_module
 from notecharts._assets import LIBRARIES
 from notecharts._html import page as _page
@@ -403,6 +403,24 @@ def test_a_chart_describes_itself_to_screen_readers():
     assert says(bar(stacked, 'q', 'v', facet='r')) == 'Bar chart. North, v: Q1 1. South, v: Q1 2.5'
     assert says(heatmap([[1, None]])) == 'Heat map. 0 0 1, 1 0 no value'
     assert says(bar(x=[], y=[])) == 'Bar chart. value: no values'
+
+
+@needs_browser
+def test_a_pie_s_tooltip_and_labels_read_its_amounts():
+    # {c} was "[object Object]": a whole row, when the slices came from a dataset.
+    chart = pie({'a': 2, 'b': 1}, options={'series': {'label': {'formatter': '{b} is {c}'}}})
+    assert {'a is 2', 'b is 1'} <= set(texts(chart))
+    with_tooltip = """(() => {
+        const element = document.querySelector('[id^=notecharts-]'), chart = echarts.getInstanceByDom(element);
+        chart.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: 0 });
+        __notechartsFrame(500);
+        return element.innerText;
+    })()"""
+
+    def tooltip(browser) -> str:
+        with browser.tab(_page(chart._html(export='video'))) as session:
+            return browser.evaluate(session, with_tooltip)
+    assert _export._with_browser(tooltip) == 'a: 2 (66.67%)'
 
 
 TEAMS = ['Customer success', 'Engineering', 'Marketing', 'Operations', 'Sales', 'Human resources', 'Finance', 'Legal']

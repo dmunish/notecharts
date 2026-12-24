@@ -202,7 +202,7 @@ A candidate counts only if it starts headless and renders a test page, checked o
 ### Templates
 
 - **Pipeline:** data → `Table` → plain options → `_chart`, which merges `options=`. In `options=`, a `"series"` dict applies to every series; that is the only rule beyond a deep merge.
-- **Output:** `dataset` + `encode` where ECharts supports it; plain `data` for scatter, grouped series, radar, boxplot and heatmap.
+- **Output:** `dataset` + `encode` where ECharts supports it; plain `data` for scatter, grouped series, pie (whose `{c}` would be the whole row), radar, boxplot and heatmap.
 - **Data references:**
   - a column name when `data` is given, else the values themselves;
   - any single value is a name, a tuple or list is several columns, a dict names the series;

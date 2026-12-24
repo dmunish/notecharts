@@ -111,11 +111,10 @@ def pie(
     _require_numbers('pie', {table.name(values) or 'values': columns['value']})
     if names is not None:  # ECharts names slices by strings and numbers only, and leaves True and False blank
         columns['name'] = [str(name) for name in columns['name']]
-    encode = {'value': 'value'} | ({'itemName': 'name'} if names is not None else {})
     return _chart({
-        'dataset': {'source': Table.rows(columns)},
         'tooltip': {'trigger': 'item', 'formatter': '{b}: {c} ({d}%)'},
         'legend': {},
         'toolbox': _TOOLBOX,
-        'series': [{'type': 'pie', 'encode': encode}],
+        # Not a dataset, whose whole row would be the tooltip's {c}
+        'series': [{'type': 'pie', 'data': Table.rows(columns)}],
     }, len(columns['value']), style)
