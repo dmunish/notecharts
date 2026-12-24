@@ -783,7 +783,7 @@ def test_video_errors_reach_python():
 def test_save_picks_a_video_by_its_suffix(tmp_path):
     Chart(OPTIONS, width=300, height=200).save(tmp_path / 'chart.mp4', duration=0.4)
     assert (tmp_path / 'chart.mp4').read_bytes()[4:8] == b'ftyp'
-    with pytest.raises(ValueError, match='Supported: html, png, jpeg, jpg, svg, gif, mp4, webp'):
+    with pytest.raises(ValueError, match='Supported: html, png, jpeg, jpg, svg, pdf, gif, mp4, webp'):
         Chart(OPTIONS).save(tmp_path / 'chart.avi')
 
 
