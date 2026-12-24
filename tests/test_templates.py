@@ -1,4 +1,5 @@
 import datetime
+import json
 import re
 from decimal import Decimal
 
@@ -460,8 +461,34 @@ def test_heatmap_rotates_column_labels_only_when_they_cannot_fit():
 def test_numeric_line_axes_start_at_the_data_without_thousands_separators():
     axis = line(x=list(range(2010, 2025)), y=list(range(15))).options['xAxis']
     assert axis['scale'] is True
-    assert axis['axisLabel']['formatter'].js == 'function (v) { return String(v); }'
+    # 2024 ends the axis between two ticks, three years apart, so it has no label
+    assert axis['axisLabel']['formatter'].js == "function (v) { return [2024].includes(v) ? '' : String(v); }"
     assert axis['axisPointer']['label']['formatter'].js == 'function (p) { return String(p.value); }'
+
+
+@pytest.mark.parametrize('years, ends', [
+    (range(1880, 2024), [1880, 2023]), (range(-37, 48), [-37, 47]), (range(0, 101), []), ([0.1, 0.4, 0.9], [0.1, 0.9])])
+def test_a_number_line_axis_ends_at_its_data(years, ends):
+    axis = line(x=list(years), y=[1] * len(years)).options['xAxis']
+    assert (axis['min'], axis['max']) == ('dataMin', 'dataMax')
+    label = axis['axisLabel']['formatter'].js
+    assert (json.loads(re.search(r'\[.*\]', label)[0]) if '[' in label else []) == ends
+
+
+def test_a_number_line_axis_leaves_one_value_room_and_yields_to_options():
+    assert 'min' not in line(x=[5], y=[1]).options['xAxis']
+    axis = line(x=[1880, 2023], y=[1, 2], options={'xAxis': {'min': 1850}}).options['xAxis']
+    assert (axis['min'], axis['max']) == (1850, 'dataMax')
+    # An end the options state is labelled, even where the data ends too
+    axis = line(x=[1880, 2023], y=[1, 2], options={'xAxis': {'min': 1880, 'interval': 30}}).options['xAxis']
+    assert '[2023]' in axis['axisLabel']['formatter'].js
+
+
+def test_number_line_panels_share_the_ends_of_all_the_data():
+    df = pd.DataFrame({'x': [1950, 1880, 2023], 'y': [1, 2, 3], 'g': ['one', 'two', 'two']})
+    for axis in line(df, 'x', 'y', facet='g').options['xAxis']:
+        assert (axis['min'], axis['max']) == (1880, 2023)
+        assert '[1880,2023]' in axis['axisLabel']['formatter'].js
 
 
 @pytest.mark.parametrize('name', BUILDERS)

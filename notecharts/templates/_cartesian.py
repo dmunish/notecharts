@@ -9,7 +9,7 @@ from ..js import JS
 from ..option import Option
 from ..palette import PaletteName
 from ._data import Table, _require, _require_numbers
-from ._layout import _TOOLBOX, _chart, _drawn, _facet, _require_table, _style
+from ._layout import _TOOLBOX, _chart, _drawn, _facet, _fitted, _require_table, _style
 from ._stats import _is_number
 
 
@@ -341,8 +341,9 @@ def _cartesian_base(kind: str, table: Table, x: Any, y: Any, group: Any, style: 
         asked = any(key in own for key in ('symbol', 'showSymbol', 'connectNulls'))  # the user decides the dots
         series = [s | _dots([] if asked else _isolated(*points[s['name']])) for s in series]
     if axis['type'] == 'value':  # x values such as years or epochs: no zero baseline, no thousands separator
-        axis |= {'scale': True, 'axisLabel': {'formatter': JS('function (v) { return String(v); }')},
-                 'axisPointer': {'label': {'formatter': JS('function (p) { return String(p.value); }')}}}
+        own = (style['options'] or {}).get('xAxis')
+        axis |= _fitted(columns['x' if group is not None else x_name], own=own) | {
+            'scale': True, 'axisPointer': {'label': {'formatter': JS('function (p) { return String(p.value); }')}}}
     return {
         **source,
         **({'xAxis': {}, 'yAxis': axis | {'inverse': True}} if horizontal else {'xAxis': axis, 'yAxis': {}}),

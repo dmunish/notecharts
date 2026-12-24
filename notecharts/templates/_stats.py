@@ -24,6 +24,13 @@ def _nice(low: float, high: float, scale: bool) -> tuple[float, float, float]:
     return tidy(math.floor(low / step) * step), tidy(math.ceil(high / step) * step), tidy(step)
 
 
+def _echarts_step(low: float, high: float, split: int) -> float:
+    """The step ECharts puts between an axis' ticks, given its splitNumber."""
+    raw = (high - low) / split
+    unit = 10 ** math.floor(math.log10(raw))
+    return unit * next((step for below, step in ((1.5, 1), (2.5, 2), (4, 3), (7, 5)) if raw / unit < below), 10)
+
+
 def _unique(values) -> list:
     return list(dict.fromkeys(values))
 

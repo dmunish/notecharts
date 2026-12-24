@@ -6,11 +6,11 @@ from typing import Any
 
 from .._merge import merge
 from ..chart import Chart, defaults
-from ..js import JS, to_plain
+from ..js import JS, to_json, to_plain
 from ..palette import palette as sample
 from ..themes import look_of
 from ._data import Table
-from ._stats import _is_number, _nice, _unique
+from ._stats import _echarts_step, _is_number, _nice, _unique
 
 STYLE_KEYWORDS = ('title', 'theme', 'palette', 'width', 'height', 'options')
 _TOOLBOX = {'feature': {'saveAsImage': {}}}
@@ -68,11 +68,11 @@ def _require_table(template: str, table: Table, x: Any, facet: Any, need_x: bool
         raise ValueError('facet= is the name of a column in data (or a pair of them): each value gets a panel.')
 
 
-def _shared(axis: dict, columns: list[list], narrow: bool = False) -> dict:
-    """The keys that make an axis the same in every panel, from all the *columns* it draws. Across *narrow*
+def _shared(axes: list[dict], columns: list[list], narrow: bool = False) -> dict:
+    """The keys that make the panels' *axes* the same, from all the *columns* they draw. Across *narrow*
     panels, a number axis takes every other tick while that keeps its bounds, so its labels don't touch."""
     values = [v for column in columns for v in column if v is not None]
-    kind = axis.get('type', 'value')
+    kind = axes[0].get('type', 'value')
     if kind == 'category':
         return {'data': _unique(values)}
     if kind == 'time':
@@ -80,10 +80,27 @@ def _shared(axis: dict, columns: list[list], narrow: bool = False) -> dict:
     numbers_ = [v for v in values if _is_number(v)]
     if not numbers_:
         return {}
-    low, high, step = _nice(min(numbers_), max(numbers_), bool(axis.get('scale')))
+    if any(axis.get('max') == 'dataMax' for axis in axes):  # a panel with one value has no ends to fit
+        split = 3 if narrow else 5
+        return _fitted(numbers_, split) | {'min': min(numbers_), 'max': max(numbers_), 'splitNumber': split}
+    low, high, step = _nice(min(numbers_), max(numbers_), bool(axes[0].get('scale')))
     while narrow and round((high - low) / step) % 2 == 0 and (high - low) / step > 2:
         step *= 2
     return {'min': low, 'max': high, 'interval': step}
+
+
+def _fitted(values: list, split: int = 5, own: Any = None) -> dict:
+    """The keys that end a number axis at the first and last of *values*, rather than at the round numbers past
+    them. ECharts puts about *split* ticks between them, on round numbers, and an end off those has no label,
+    unless the user's *own* axis options put it there."""
+    low, high = min(values), max(values)
+    if low == high:  # ECharts makes room around a single value
+        return {'axisLabel': {'formatter': JS('function (v) { return String(v); }')}}
+    step = _echarts_step(low, high, split)
+    own = own if isinstance(own, dict) else {}
+    ends = [v for v, key in ((low, 'min'), (high, 'max')) if key not in own and abs(v / step - round(v / step)) > 1e-9]
+    label = f"{to_json(ends)}.includes(v) ? '' : String(v)" if ends else 'String(v)'
+    return {'min': 'dataMin', 'max': 'dataMax', 'axisLabel': {'formatter': JS(f'function (v) {{ return {label}; }}')}}
 
 
 def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: Any, fallback: str = 'y',
@@ -114,7 +131,7 @@ def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: A
               for i, (r, c) in enumerate(cells)]
     first = panels[0]
     drawn = drawn(panels) if callable(drawn) else drawn
-    shared = {side: _shared(first[side], columns_, side == 'xAxis' and shape[0] >= 3) for side, columns_ in drawn.items()}
+    shared = {side: _shared([panel[side] for panel in panels], columns_, side == 'xAxis' and shape[0] >= 3) for side, columns_ in drawn.items()}
     series = [[{**s, 'name': s.get('name', fallback)} for s in panel['series']] for panel in panels]
     names = _unique(s['name'] for panel in series for s in panel)
     look = look_of(defaults().replace(theme=style['theme']).theme)
@@ -140,7 +157,7 @@ def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: A
         # A panel's width isn't known until it is drawn, so labels that would touch are dropped there.
         **{side: [{k: v for k, v in panel[side].items() if k not in ('name', 'nameLocation', 'nameGap')}
                   | shared.get(side, {}) | {'gridIndex': i}
-                  | {'axisLabel': panel[side].get('axisLabel', {}) | {'hideOverlap': True}}
+                  | {'axisLabel': (panel[side] | shared.get(side, {})).get('axisLabel', {}) | {'hideOverlap': True}}
                   for i, panel in enumerate(panels)]
            for side in ('xAxis', 'yAxis')},
         'tooltip': first['tooltip'],
