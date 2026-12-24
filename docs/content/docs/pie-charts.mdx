@@ -66,6 +66,7 @@ You should see three slices: fossil fuels at 52%, renewables at 39% and nuclear 
 
 - **The slices are all equal.** Each row has the same value, often a count of 1. Count or sum the rows per name first, with `value_counts()` or a `groupby`.
 - **A name appears twice.** The data has several rows per name. Sum them first.
+- **A warning says the colours repeat.** The pie has more than 10 slices, and more than its look has colours. The warning shows how to add the small ones up as "Other".
 - **A small slice has no label.** With dozens of slices there is no room for every name, and ECharts leaves out the ones that would overlap. Group the smallest parts into "Other", or use stacked bars.
 
 ## Show how the shares changed

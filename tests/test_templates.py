@@ -2,6 +2,8 @@ import datetime
 import json
 import pathlib
 import re
+import textwrap
+import warnings
 from decimal import Decimal
 
 import numpy as np
@@ -220,6 +222,24 @@ def test_pies_label_their_slices_instead_of_a_legend():
     own = pie({'a': 2}, options={'legend': {}, 'series': {'label': {'formatter': '{c}'}}}).options
     assert own['legend'] == {'type': 'scroll'} and own['series'][0]['label']['formatter'] == '{c}'
     assert pie({'a': 2}, options={'legend': {'type': 'plain'}}).options['legend']['type'] == 'plain'
+
+
+def test_pies_warn_when_more_than_ten_slices_repeat_their_colours():
+    sizes = pd.Series(range(1, 13), index=[f'Item {i}' for i in range(12)])
+    with pytest.warns(UserWarning, match='12 slices, and its colours repeat past 10') as caught:
+        chart = pie(sizes)
+    assert len(caught) == 1 and len(chart.options['series'][0]['data']) == 12  # drawn as given
+    example = str(caught[0].message).split(':\n')[1].split('Or give')[0]
+    exec(textwrap.dedent(example), {'sizes': sizes, 'pie': pie})  # runs, without a warning
+    with pytest.warns(UserWarning, match='past 6'):
+        pie(sizes, theme='ink')
+    with pytest.warns(UserWarning, match='past 3'):
+        pie(sizes, palette=['red', 'green', 'blue'])
+    for quiet in (dict(data=sizes[:10]), dict(data=sizes[:10], theme='ink'), dict(data=sizes, palette='Viridis'),
+                  dict(data=sizes, options={'color': palette('Teal', 12)})):
+        with warnings.catch_warnings():
+            warnings.simplefilter('error')
+            pie(**quiet)
 
 
 def test_pies_name_their_slices_by_the_label_or_the_index():

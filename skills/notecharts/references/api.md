@@ -458,6 +458,7 @@ Unknown keys are always allowed (newer options, extension series), so valid ECha
 | `ValueError: x has 'Mon' more than once` | `bar` draws one bar per row, and these would cover each other. Aggregate with `groupby`, as the message shows, or pass `group=`. |
 | `ValueError: line() draws numbers, but 'x' holds text` (or dates) | Convert the column with `pd.to_numeric`, or give the axis its type through `options=`, as the message shows. |
 | `TypeError: bar() has no color=` (or `hue=`) | `group=` splits a column's values into series; `palette=` picks the colours. The other templates name theirs: `names=` (pie, radar), `value=` (heatmap), `x=` or `facet=` (boxplot). |
+| `UserWarning: pie() has 14 slices` | Colours repeat past the look's own (10 in light). Fold the small slices into "Other", as the warning shows, or draw [sorted bars](patterns.md#rank-the-parts); a `palette=` that gives each slice a colour silences it. |
 | `UserWarning: The data has no rows` | A filter or join left nothing: the chart is drawn empty. |
 | A palette name fails | `ValueError` names the problem; `browse_palettes()` shows every name. |
 | A qualitative palette repeats | It has fewer colours than series: fewer series, or [highlight one](patterns.md#highlight-one-grey-the-rest). |
