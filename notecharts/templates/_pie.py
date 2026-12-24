@@ -5,9 +5,13 @@ from typing import Any, Literal
 from ..chart import Chart
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _colored_by, _require, _require_numbers
+from ..themes import look_of
+from ._data import Table, _colored_by, _require, _require_numbers, _warn
 from ._layout import _TOOLBOX, _chart, _style
 from ._stats import _NUMBERS
+
+
+_MAX_SLICES = 10  # the colours of the light and dark looks
 
 
 @_colored_by('Use names= for a colour per slice')
@@ -29,6 +33,10 @@ def pie(
     text with options={"series": {"label": {"formatter": "{b}: {c}"}}}, where
     {b} is the name, {c} the size and {d} the percentage. options={"legend":
     {}} adds a legend.
+
+    With more than 10 slices, colours repeat and names crowd, so pie() warns
+    and shows how to group the small ones into "Other". It never groups them
+    itself.
 
     Guide: https://dmunish.github.io/notecharts/docs/pie-charts
 
@@ -117,7 +125,7 @@ def pie(
     _require_numbers('pie', {table.name(values) or 'values': columns['value']})
     if names is not None:  # ECharts names slices by strings and numbers only, and leaves True and False blank
         columns['name'] = [str(name) for name in columns['name']]
-    return _chart({
+    chart = _chart({
         'tooltip': {'trigger': 'item', 'formatter': '{b}: {c} ({d}%)'},
         'toolbox': _TOOLBOX,
         # Not a dataset, whose whole row would be the tooltip's {c}
@@ -127,3 +135,12 @@ def pie(
             'labelLine': {'length': 10, 'length2': 10},
         }],
     }, len(columns['value']), style)
+    colors = chart.options.get('color') or look_of(chart.theme).colors
+    own = len({str(color) for color in colors}) if isinstance(colors, (list, tuple)) else 1
+    if (count := len(columns['value'])) > _MAX_SLICES and own < count:
+        _warn(f'pie() has {count} slices, and its colours repeat past {own}. Group the small ones into "Other":\n'
+              f'    top = sizes.nlargest({_MAX_SLICES - 1})  # sizes: a Series, a size per name\n'
+              '    top["Other"] = sizes.sum() - top.sum()\n'
+              '    pie(top)\n'
+              'Or give each slice its own colour with palette=.', UserWarning)
+    return chart
