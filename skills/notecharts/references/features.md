@@ -104,7 +104,7 @@ Small options that separate a finished chart from a default one. Each is cheap; 
 
 - **Labels at the edge:** `"label": {"alignTo": "edge", "edgeDistance": 10, "formatter": "{b}\n{d}%"}` lines labels up in two neat columns with their leader lines.
 - **Small slices:** group anything under about 3% into "Other" rather than letting labels collide; `"minShowLabelAngle": 5` hides the labels of slivers that remain.
-- **Gaps between slices:** `"padAngle": 2` (degrees) separates slices without a border colour, so it works on any surface. Being an angle, the gap widens towards the rim: barely on a donut, visibly on a full pie.
+- **Gaps between slices:** the looks part slices with an even border in their background colour. On another background, set `"itemStyle": {"borderColor": ...}` to it. `padAngle` (degrees) needs no colour, but its gaps widen towards the rim: barely on a donut, visibly on a full pie.
 - **Donut centre:** the total or the key share as a centred rich-text `title` ([looks.md](looks.md#studio)).
 
 ### Several panels

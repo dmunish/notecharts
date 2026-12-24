@@ -165,7 +165,7 @@ Chart({
 
 - Three colours per slice, one palette call each: a lightened top left, a darkened bottom right and a translucent glow. The shift is small (±0.15), so each slice keeps its own hue and the ring reads as lit from one side.
 - Each fact appears once: shares on the labels, amounts in the tooltip, the total in the centre. The centre text is a `graphic` at the ring's own centre point, so it is centred exactly.
-- The gaps and round corners come from the theme. `padAngle` is an angle, so in a full pie the gaps visibly widen towards the rim; on a ring they look even.
+- The look's border would outline the slices inside their glow, so `padAngle` parts them instead. Its gaps widen towards the rim, which a ring this thin hides.
 - Largest first from twelve o'clock, so the slices read clockwise as a ranking.
 
 ```python
@@ -180,7 +180,7 @@ Chart({
     "tooltip": {"formatter": "{b}: ${c}k"},
     "toolbox": {"feature": {"restore": {}, "saveAsImage": {"pixelRatio": 3}}},
     "series": [{
-        "type": "pie", "radius": [100, 162], "center": CENTER,
+        "type": "pie", "radius": [100, 162], "center": CENTER, "padAngle": 1.5, "itemStyle": {"borderWidth": 0},
         "label": {"formatter": JS("p => `{b|${p.name}}\\n{d|${Math.round(p.percent)}%}`"), "rich": {
             "b": {"color": "#9ca3af", "fontSize": 13, "lineHeight": 20},
             "d": {"color": "#d1d5db", "fontSize": 15, "fontWeight": 700}}},

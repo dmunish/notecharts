@@ -261,6 +261,13 @@ def test_every_chart_gives_back_the_bands_of_a_missing_title_or_legend():
     assert Chart(chart.options)._bundle()[1] == chart._bundle()[1]  # the same chart, wherever its options came from
 
 
+def test_the_gaps_between_a_pie_s_slices_are_even():
+    # padAngle, an angle, made wedges of them: closed at the centre, wide at the rim.
+    for name in ('light', 'dark', 'editorial', 'ink', 'ink-dark', 'studio'):
+        pie, surface = THEMES[name]['pie'], THEMES[name]['backgroundColor']
+        assert 'padAngle' not in pie and pie['itemStyle']['borderWidth'] and pie['itemStyle']['borderColor'] == surface
+
+
 def test_a_pie_and_its_labels_fill_the_plot_s_band():
     # Centred on the whole canvas, a pie's outside labels ran into a legend below and off the bottom edge.
     for name, look in LOOKS.items():
