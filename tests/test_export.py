@@ -388,10 +388,21 @@ def test_a_chart_describes_itself_to_screen_readers():
         dom = _export._with_browser(lambda browser: browser.load(_page(chart._html(export='png'))))
         return re.search(r'<div id="notecharts-[^>]*>', dom)[0]
 
-    chart = bar(x=['a', 'b'], y=[1, 3], title='Net revenue')
-    assert 'role="img"' in described(chart) and 'about &quot;Net revenue&quot; with type Bar chart' in described(chart)
-    assert 'aria-label="Mine"' in described(chart.with_options({'aria': {'label': {'description': 'Mine'}}}))
+    def says(chart) -> str:
+        return html.unescape(re.search('aria-label="([^"]*)"', described(chart))[1])
+
+    chart = bar({'day': ['Mon', 'Tue'], 'sales': [120, None]}, 'day', 'sales', title='Net {b|revenue}')
+    assert 'role="img"' in described(chart) and says(chart) == 'Net revenue. Bar chart. sales: Mon 120, Tue no value'
+    assert says(chart.with_options({'aria': {'label': {'description': 'Mine'}}})) == 'Mine'
     assert 'aria-label' not in described(chart.with_options({'aria': {'enabled': False}}))
+    days = pd.DataFrame({'date': pd.date_range('2024-01-01', periods=30), 'high': range(30)})
+    assert says(line(days, 'date', 'high')) == 'Line chart. high: 30 values, date 2024-01-01 to 2024-01-30, high 0 to 29'
+    assert says(line(days[:2], 'date', 'high')) == 'Line chart. high: 2024-01-01 0, 2024-01-02 1'
+    stacked = {'q': ['Q1', 'Q1'], 'v': [1, 2.5], 'r': ['North', 'South']}
+    assert says(bar(stacked, 'q', 'v', group='r', stack=True)) == 'Bar chart. North: Q1 1. South: Q1 2.5'
+    assert says(bar(stacked, 'q', 'v', facet='r')) == 'Bar chart. North, v: Q1 1. South, v: Q1 2.5'
+    assert says(heatmap([[1, None]])) == 'Heat map. 0 0 1, 1 0 no value'
+    assert says(bar(x=[], y=[])) == 'Bar chart. value: no values'
 
 
 TEAMS = ['Customer success', 'Engineering', 'Marketing', 'Operations', 'Sales', 'Human resources', 'Finance', 'Legal']
