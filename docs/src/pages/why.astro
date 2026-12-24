@@ -15,12 +15,20 @@ const code = "border-b border-(--nc-rule) text-sm [&_pre]:m-0! [&_pre]:bg-transp
 const attrs = (example: { chart: unknown; dark?: unknown }) => ({
   "data-chart": JSON.stringify(example.chart), "data-dark": example.dark ? JSON.stringify(example.dark) : undefined,
 });
-const tail = (text: string, lines: number) => text.split("\n").slice(-lines).join("\n");
+/** The call that draws an example's chart, whole: the last statement, which starts at the margin. */
+const call = (text: string) => text.slice(text.lastIndexOf(text.match(/^\w+\(/gm)!.at(-1)!));
+/** What from_js() printed, with its long run of data rows cut to three and the cut marked. */
+const shorten = (text: string) => {
+  const lines = text.split("\n"), row = /^\s+\["\d{4}-/;
+  const first = lines.findIndex((line) => row.test(line)), last = lines.findLastIndex((line) => row.test(line));
+  const cut = last - first - 2;
+  return [...lines.slice(0, first + 3), `${" ".repeat(12)}# ... ${cut} more rows`, ...lines.slice(last + 1)].join("\n");
+};
 const kb = (bytes: number) => bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.round(bytes / 1e3)} KB`;
 const date = new Date(why.date).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const keys = (Math.round(why.option_keys / 100) * 100).toLocaleString("en");
 const { payload, export: made, typos } = why;
-const table = points.table;
+const table = bars.table;  // of the first chart below it
 ---
 
 <HomeLayout title="Why notecharts" description="What notecharts does, each claim with a chart, the code that made it or a number this site's build measured.">
@@ -40,7 +48,7 @@ const table = points.table;
     </div>
     {[bars, lines, points].map((example) => (
       <figure class="nc-example not-prose">
-        <div class={`nc-example-code ${code}`}><Code code={tail(example.shown, 3)} lang="python" themes={themes} /></div>
+        <div class={`nc-example-code ${code}`}><Code code={call(example.shown)} lang="python" themes={themes} /></div>
         <div class="nc-example-chart"><nc-chart style="height:320px" {...attrs(example)}></nc-chart></div>
       </figure>
     ))}
@@ -120,9 +128,9 @@ const table = points.table;
     <p><a href={url("/docs/troubleshooting#optionwarning-isnt-an-echarts-option")}>Troubleshooting</a></p>
 
     <h2>Code both ways</h2>
-    <p><code>from_js()</code> turns an ECharts example into Python, and <code>to_js()</code> turns a chart into JavaScript for a web page. This is the end of the first call's output:</p>
+    <p><code>from_js()</code> turns an ECharts example into Python, and <code>to_js()</code> turns a chart into JavaScript for a web page. This is the first call's output for the gallery's calendar heatmap:</p>
     <figure class="nc-example not-prose">
-      <div class="max-h-80 overflow-auto text-sm [&_pre]:m-0! [&_pre]:bg-transparent! [&_pre]:p-4! dark:[&_pre]:text-(--shiki-dark)! dark:[&_span]:text-(--shiki-dark)!"><Code code={tail(fromJs.output, 18)} lang="python" themes={themes} /></div>
+      <div class="max-h-80 overflow-auto text-sm [&_pre]:m-0! [&_pre]:bg-transparent! [&_pre]:p-4! dark:[&_pre]:text-(--shiki-dark)! dark:[&_span]:text-(--shiki-dark)!"><Code code={shorten(fromJs.output)} lang="python" themes={themes} /></div>
     </figure>
     <p>Cost: <code>from_js()</code> runs the JavaScript in the export browser, so it needs one, and it can't convert a function that reads a variable from outside itself.</p>
     <p><a href={url("/docs/echarts-examples")}>Start from an ECharts example</a></p>
