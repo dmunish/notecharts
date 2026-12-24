@@ -86,6 +86,13 @@ def missing(code: str) -> list[str]:
     return sorted(roots - BROWSER)
 
 
+def page_code(body: str, setup: str) -> tuple[str, str]:
+    """A recipe's body and the whole code its page opens with. A recipe that records a video ends by showing its
+    chart: the page draws that and leaves saving out."""
+    body = re.sub(r'^\w+\.save\(.*\n', '', body, flags=re.M)
+    return body, setup + '\n' + body
+
+
 def thumbnail(chart) -> bytes:
     """The chart at twice its size, fitted on a canvas of the same size for every recipe and its own background colour."""
     from PIL import Image
@@ -105,9 +112,8 @@ def pages() -> list[dict]:
     THUMBS.mkdir(parents=True, exist_ok=True)
     listed = []
     for title, body in recipes.items():
-        # A recipe that records a video ends by showing its chart: the page draws that and leaves saving out.
-        body = re.sub(r'^\w+\.save\(.*\n', '', body, flags=re.M)
-        name, code = slug(title), setup + '\n' + body
+        body, code = page_code(body, setup)
+        name = slug(title)
         if (EXAMPLES / f'{name}.json').exists():
             raise SystemExit(f'recipes.md: "{title}" has the id of an example file, {name}')
         chart = run(body, setup)
@@ -137,7 +143,7 @@ def gallery() -> list[dict]:
         # Each chart fills its card's width, at its own height if it set one.
         result.append({'title': title, 'code': body, 'height': site_height(chart), 'chart': drawn(chart),
                        'kind': 'Chart(options)' if call == 'Chart' else f'{call}()',
-                       'lines': sum(1 for line in body.splitlines() if line.strip()),
+                       'lines': len(page_code(body, setup)[1].splitlines()),  # as the editor it opens in numbers them
                        'playground': f'/examples/{slug(title)}'})
     return result
 
