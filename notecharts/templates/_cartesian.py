@@ -8,11 +8,12 @@ from ..chart import Chart
 from ..js import JS
 from ..option import Option
 from ..palette import PaletteName
-from ._data import Table, _require, _require_numbers
+from ._data import Table, _groups, _require, _require_numbers
 from ._layout import _TOOLBOX, _chart, _drawn, _facet, _fitted, _require_table, _style
 from ._stats import _is_number
 
 
+@_groups
 def bar(
     data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, stack: bool = False,
     horizontal: bool = False, facet: Any = None,
@@ -156,6 +157,7 @@ def bar(
     return _cartesian('bar', data, x, y, group, _style(locals()), stack=stack, horizontal=horizontal, facet=facet)
 
 
+@_groups
 def line(
     data: Any = None, x: Any = None, y: Any = None, *, group: Any = None, facet: Any = None,
     title: str | None = None,

@@ -651,6 +651,12 @@ class Chart:
     def _repr_html_(self) -> str:
         return self.to_html()
 
+    def __getattr__(self, name: str) -> Any:  # reached only for a name that isn't there
+        if name == 'show':
+            raise AttributeError('A Chart has no show(). In a notebook, make it the last expression of a cell or call '
+                                 'display(chart); elsewhere, chart.save("chart.html") writes a page to open.')
+        raise AttributeError(f'{type(self).__name__!r} object has no attribute {name!r}', name=name, obj=self)
+
     def __repr__(self) -> str:
         series = self.options.get('series', self.options.get('baseOption', {}).get('series', []))
         kinds = Counter(s.get('type', '?') for s in (series if isinstance(series, list) else [series])

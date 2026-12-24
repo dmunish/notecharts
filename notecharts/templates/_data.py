@@ -5,12 +5,27 @@ files give integer columns; a tuple isn't, since ``y=("a", "b")`` means two colu
 themselves. Series and row keys are the names as strings."""
 
 import datetime
-from typing import Any
+import functools
+import os
+from typing import Any, Callable, TypeVar
 
 from .._typos import _warn
 from ..js import to_plain
 
 _MAX_LISTED = 20  # column names in an error
+_Template = TypeVar('_Template', bound=Callable)
+
+
+def _groups(template: _Template) -> _Template:
+    """Answer the names other libraries give group=, which Python alone calls unexpected. The template keeps
+    its own signature for editors and help()."""
+    @functools.wraps(template)
+    def call(*args: Any, **kwargs: Any) -> Any:
+        if other := next((name for name in ('color', 'hue') if name in kwargs), None):
+            raise TypeError(f'{template.__name__}() has no {other}=. Use group= for a series per value of a column, '
+                            'and palette= to choose the colours.')
+        return template(*args, **kwargs)
+    return call
 
 
 def _require(template: str, **arguments: Any) -> None:
@@ -59,6 +74,9 @@ class Table:
     to plain columns and names the series."""
 
     def __init__(self, data: Any = None) -> None:
+        if isinstance(data, (str, os.PathLike)):
+            raise TypeError(f'data is {os.fspath(data)!r}, not a table. Read a file into a DataFrame first, '
+                            'such as pd.read_csv("sales.csv").')
         self.data = data
 
     @classmethod

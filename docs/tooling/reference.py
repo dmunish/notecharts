@@ -383,7 +383,7 @@ def page(name: str) -> str:
     if split:
         lines += ['<Split>', '', '<Doc>', '']
     if name != 'Option' and (sig := signature(name, obj)):
-        source = inspect.getsourcefile(obj)
+        source = inspect.getsourcefile(inspect.unwrap(obj))
         line = inspect.getsourcelines(obj)[1]
         where = Path(source).resolve().relative_to(ROOT).as_posix()
         lines += [f'<Signature kind="{kind}" source="{SOURCE}{where}#L{line}">', '',

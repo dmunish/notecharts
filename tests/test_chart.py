@@ -655,3 +655,11 @@ def test_to_python_shortens_only_tables_not_other_lists_called_data():
     short = chart.to_python()
     assert short.count('"f"') == 3 and '{"coord": [5, 0], "value": "f"}' in short   # matrix headers, labels and legend whole
     assert short.count('# ...') == 3 and '"e"' not in short.split('"xAxis"')[1].split('"dataset"')[0]   # axis, source, series cut
+
+
+def test_show_says_how_a_chart_is_shown():
+    with pytest.raises(AttributeError, match=r'last expression of a cell or call display\(chart\).*chart\.save'):
+        Chart({}).show()
+    assert not hasattr(Chart({}), 'show')
+    with pytest.raises(AttributeError, match="'Chart' object has no attribute 'plot'"):
+        Chart({}).plot

@@ -106,6 +106,16 @@ warnings.filterwarnings("ignore", category=notecharts.OptionWarning)
 
 You should see no warning when the cell runs again.
 
+## TypeError: bar() has no color=
+
+In plotly and seaborn, `color=` or `hue=` names the column that splits the data. Here that is `group=`, and `palette=` picks the colours:
+
+```python
+bar(df, x="year", y="net_generation", group="source", palette="Set2")
+```
+
+You should see a series per value of the column, each with a legend entry.
+
 ## The line zigzags
 
 A line joins points in the order of the rows, so rows out of order draw back and forth. Sort by `x` first:
