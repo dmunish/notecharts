@@ -788,6 +788,28 @@ def test_save_picks_a_video_by_its_suffix(tmp_path):
 
 
 @needs_browser
+def test_wrapped_lines_never_overlap_where_no_font_has_chinese():
+    # ECharts takes a line's height from the width of a Chinese character, 3/4 of the font size without one.
+    no_chinese = """<script>{ const own = CanvasRenderingContext2D.prototype.measureText;
+        CanvasRenderingContext2D.prototype.measureText = function (text) {
+            const size = own.call(this, text);
+            return text === '\u56fd' ? { width: size.width * 0.75 } : size; }; }</script>"""
+    names = ['Customer success', 'Human resources', 'Legal']
+    for chart, first, second, size in [
+        (bar(x=names, y=[3, 2, 1], width=375, title='A title that wraps ' * 4), 'Customer', 'success', 12),
+        (bar(x=names, y=[3, 2, 1], width=375, title='Revenue per customer, by product line and region'), 'Revenue', 'region', 20),
+        (pie(dict(zip(names, [3, 2, 1])), width=300), 'Customer', 'success', 12),
+    ]:
+        config, payload, parts = chart._bundle('svg')
+        svg = _export.render_image(_page(no_chinese + _html.fragment(config, payload, parts, chart.width, chart.height))).decode()
+        # A line is as far down as its y and its translate together
+        lines = {text: sum(map(float, re.findall(r'(?<= y=")[-\d.]+|(?<= )[-\d.]+(?=\)")', tag)))
+                 for tag, text in re.findall(r'<text([^>]*)>([^<]*)</text>', svg)}
+        rows = [next(y for text, y in lines.items() if word in text) for word in (first, second)]
+        assert rows[1] - rows[0] >= size, lines
+
+
+@needs_browser
 @pytest.mark.parametrize('chart', [
     bar(x=['Customer success', 'Engineering', 'Legal'], y=[40000, 20000, 10000], title='A title that wraps ' * 4, width=375),
     bar(x=['a', 'b'], y=[40000, 20000], horizontal=True, width=300), heatmap([[1, 2, 3], [4, 5, 6]], theme='ink'),
