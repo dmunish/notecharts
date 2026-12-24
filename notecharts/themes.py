@@ -166,9 +166,10 @@ def _web(look: Look) -> dict:
         'visualMap': {'orient': 'horizontal', 'left': 'center', 'bottom': 16, 'itemWidth': 10, 'itemHeight': 160,
                       'calculable': True, 'textStyle': {'fontSize': 12, 'color': muted},
                       'handleStyle': {'borderColor': surface}},
-        # The slices and their labels fill the plot's band, which leaves room for the labels.
-        'pie': {**{k: look.bands()[k] for k in ('top', 'bottom')}, 'radius': '75%', 'padAngle': 1.5,
-                'itemStyle': {'borderRadius': 6, 'borderWidth': 0},
+        # The slices and their labels fill the plot's band, which leaves room for the labels. A border parts the
+        # slices evenly; padAngle's gaps widen towards the rim.
+        'pie': {**{k: look.bands()[k] for k in ('top', 'bottom')}, 'radius': '75%',
+                'itemStyle': {'borderRadius': 6, 'borderColor': surface, 'borderWidth': 2},
                 'label': {'color': text, 'fontSize': 12}, 'labelLine': {'lineStyle': {'color': rule}}},
         # Read by both the radar component and radar series; each uses the keys it knows.
         'radar': {'radius': '56%', 'center': ['50%', '54%'], 'shape': 'polygon', 'symbol': 'circle', 'symbolSize': 6,
@@ -370,7 +371,7 @@ _STUDIO = Look(
         'line': {'symbolSize': 7, 'lineStyle': {'width': 3}},
         'bar': {'barCategoryGap': '40%', 'itemStyle': {'borderRadius': 6}},
         'scatter': {'itemStyle': {'opacity': 0.85}},
-        'pie': {'padAngle': 2, 'itemStyle': {'borderRadius': 12, 'borderWidth': 0}},
+        'pie': {'itemStyle': {'borderRadius': 12, 'borderColor': _STUDIO_BG, 'borderWidth': 2}},
         'visualMap': {'top': 28, 'right': 28, 'left': 'auto', 'bottom': 'auto', 'itemHeight': 140},  # key beside the title
         'heatmap': {'itemStyle': {'borderWidth': 2, 'borderRadius': 4}},
     })
