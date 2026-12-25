@@ -15,9 +15,9 @@ out = root / "assets" / "readme"
 code = re.findall(r"^```python\n(.*?)^```", (root / "README.md").read_text(encoding="utf-8"), re.M | re.S)
 scope = {}
 for (name, height), block in zip(HEIGHTS.items(), code):
-    *body, last = ast.parse(block).body
+    *body, last = ast.parse(block).body  # last: the chart's .show()
     exec(compile(ast.Module(body, []), name, "exec"), scope)
-    chart = eval(compile(ast.Expression(last.value), name, "eval"), scope)
+    chart = eval(compile(ast.Expression(last.value.func.value), name, "eval"), scope)
     chart.options.update(backgroundColor=BACKGROUND, toolbox={"show": False})
     chart.width, chart.height, chart.renderer = 900, height, "svg"
     path = out / f"{name}.svg"
