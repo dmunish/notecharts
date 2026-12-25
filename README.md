@@ -85,7 +85,7 @@ data = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data"
 temperature = pd.read_csv(f"{data}/global-temp.csv")
 
 bar(temperature, x="year", y="temp", title="Global temperature against the 1951–1980 average, °C",
-    theme="dark", palette=["#3f4cff"])
+    theme="dark", palette=["#3f4cff"]).show()
 ```
 
 <p align="center">
@@ -137,7 +137,7 @@ Chart({
             "value": "temp_max"
         }
     }
-}, theme="dark", height=260)
+}, theme="dark", height=260).show()
 ```
 
 <p align="center">
@@ -148,7 +148,7 @@ The [ECharts gallery](https://echarts.apache.org/examples/en/index.html) is a go
 
 ### Show and save
 
-A notebook shows a chart under its cell. In a script, `show()` opens it in your browser. `save()` picks the format from the file's ending:
+`show()` draws the chart under the cell in a notebook, and opens it in your browser from a script. In a notebook you can leave it out when the chart is the cell's last line. `save()` picks the format from the file's ending:
 
 ```python
 chart = bar(temperature, x="year", y="temp")
