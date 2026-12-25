@@ -1,10 +1,10 @@
-"""Write assets/gallery/*.svg: the README's gallery, drawn from the example
-notebooks.
+"""Write assets/gallery/*.svg and assets/logo.svg: the README's gallery and
+banner, drawn from the example notebooks.
 
     python scripts/make_gallery.py
 
-Each notebook runs as it is. The chart its last line shows is then redrawn
-wide, with the edits below, so the gallery's rows line up.
+Each notebook runs as it is. The chart its last line shows is the picture. The
+gallery's are redrawn wide, with the edits below, so its rows line up.
 """
 
 import ast
@@ -76,15 +76,26 @@ out = root / "assets" / "gallery"
 out.mkdir(exist_ok=True)
 os.chdir(root / "examples")  # notebooks read their data relative to here
 
-for name, edit in EXAMPLES.items():
+
+def run(name):
+    """The chart the notebook's last line shows."""
     cells = json.loads(Path(f"{name}.ipynb").read_text(encoding="utf-8"))["cells"]
     *body, last = ast.parse("\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "code")).body
     scope = {}
     exec(compile(ast.Module(body, []), name, "exec"), scope)
-    chart = eval(compile(ast.Expression(last.value), name, "eval"), scope)
+    return eval(compile(ast.Expression(last.value), name, "eval"), scope)
+
+
+def save(chart, path):
+    chart.save(path)
+    print(f"{path.relative_to(root).as_posix()}: {path.stat().st_size / 1024:.0f} KB")
+
+
+save(run("ammonite-logo"), root / "assets" / "logo.svg")
+for name, edit in EXAMPLES.items():
+    chart = run(name)
     if edit:
         edit(chart.options)
     chart.theme = THEMES.get(name, chart.theme)
     chart.width, chart.height, chart.renderer = WIDTH, HEIGHT, "svg"
-    chart.save(out / f"{name}.svg")
-    print(f"assets/gallery/{name}.svg: {(out / f'{name}.svg').stat().st_size / 1024:.0f} KB")
+    save(chart, out / f"{name}.svg")

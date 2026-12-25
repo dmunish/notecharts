@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/logo.svg?raw=true" alt="notecharts" width="100%" />
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/ammonite-logo.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/logo.svg?raw=true" alt="notecharts" width="100%" /></a>
 </p>
 
 <p align="center">
