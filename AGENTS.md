@@ -451,7 +451,8 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Codec numbers:**
   - 100k timestamps: 4.6 MB as JSON, 170 KB encoded;
   - 20k-point scatter: 845 KB as JSON, 401 KB encoded, for the same decode time;
-  - GeoJSON, deflate alone: 648 → 351 KB.
+  - GeoJSON, deflate alone: 648 → 351 KB;
+  - real tables (`scripts/payload.py`), against JSON: 10–50× smaller where they are dates and numbers, 16× for 336,776 NYC flights (106 → 6.8 MB), 3× for airports, which are mostly text.
 - **Rejected compression:**
   - zstd came out no smaller and needed a C extension plus fzstd;
   - plain JSON with any compressor was 1.3–4× larger on tables;
