@@ -107,9 +107,9 @@ METHODS = {
 def payload_tree(df: pd.DataFrame):
     """The tree a Chart compresses: {options, maps}, after to_plain."""
     trees = []
-    compress, chart_module.compress = chart_module.compress, lambda tree: trees.append(tree) or '""'
+    compress, chart_module.compress = chart_module.compress, lambda tree: trees.append(tree) or ('""', set())
     try:
-        notecharts.Chart({'dataset': {'source': df}, 'xAxis': {}, 'yAxis': {}, 'series': [{'type': 'scatter'}]})._arguments()
+        notecharts.Chart({'dataset': {'source': df}, 'xAxis': {}, 'yAxis': {}, 'series': [{'type': 'scatter'}]})._bundle()
     finally:
         chart_module.compress = compress
     return trees[0]
