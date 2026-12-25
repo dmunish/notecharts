@@ -14,6 +14,7 @@ from ._stats import _echarts_step, _is_number, _nice, _unique
 
 STYLE_KEYWORDS = ('title', 'theme', 'palette', 'width', 'height', 'options')
 _TOOLBOX = {'feature': {'saveAsImage': {}}}
+_MANY = 5000  # points past which a chart shows their mass: smaller dots, and lines thinned to what a pixel can show
 
 # Rounds to 2 decimals; adding 0 turns the -0 that rounding leaves on tiny negatives into 0.
 _NUMBER = JS("function (v) { return v == null ? '' : (Math.round(v * 100) / 100 + 0).toLocaleString(); }")
@@ -168,7 +169,7 @@ def _facet(build: Any, table: Table, facet: Any, style: dict[str, Any], drawn: A
                   for i, panel in enumerate(panels)]
            for side in ('xAxis', 'yAxis')},
         'tooltip': first['tooltip'],
-        'legend': {'show': legend},
+        'legend': first.get('legend', {}) | {'show': legend},
         **({'dataZoom': first['dataZoom'] | {zoom: list(range(n))}} if 'dataZoom' in first else {}),
         'toolbox': first['toolbox'],
         'series': [s | {'xAxisIndex': i, 'yAxisIndex': i} | ({'datasetIndex': i} if 'dataset' in first else {})

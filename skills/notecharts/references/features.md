@@ -208,8 +208,9 @@ Chart({
 ```
 
 **Many points:**
-- **Scatter:** `"large": True` draws above `largeThreshold` (2000) points in one pass. Fade the points with `itemStyle.opacity` so density shows.
-- **Lines:** `"sampling": "lttb"` keeps a long line's shape while drawing a fraction of its points.
+- **`scatter()` and `line()` do this themselves** past 5,000 points, except for a scatter with a `visualMap` or `JS` styles and a line with gaps, uneven x or stacks. In a `Chart`:
+- **Scatter:** `"large": True` draws above `largeThreshold` (2000) points in one pass, one colour per series. Give it `"symbolSize": 3` and `"itemStyle": {"opacity": 0.2, "borderWidth": 0}`: density shows only under 4 px, and outlines hide it. It needs canvas; SVG and PDF files show an even cloud, so save a PNG.
+- **Lines:** `"sampling": "minmax"` keeps every peak while drawing two points per pixel. It bridges gaps, so leave it off for a line with missing values.
 - **Rendering:** `"progressive"` draws in chunks, so the page stays responsive.
 - **Payload:** notecharts compresses the data (see [api.md](api.md#size-and-speed)), but a million rows still makes a heavy notebook. Aggregate first when the reader needs the shape, not the points.
 

@@ -26,7 +26,7 @@ from ._html import page as _page
 from ._merge import merge
 from ._typos import _warn, check
 from ._video import encode
-from .js import DATA_KEYS, to_json, to_plain
+from .js import DATA_KEYS, is_flat, is_records, to_json, to_plain
 from .option import Option
 from .themes import LOOKS, THEMES, Look, ThemeName, look_of
 
@@ -48,6 +48,7 @@ _CSS_SIZE = re.compile(r'''(\d+\.?\d*|\.\d+)(px|%|in|cm|mm|q|pt|pc|r?em|r?ex|r?c
                        re.IGNORECASE | re.VERBOSE)
 # Series that write nothing inside their marks unless a label says so.
 _UNLABELLED = {'bar', 'line', 'scatter', 'effectScatter', 'boxplot', 'candlestick', 'heatmap', 'radar', 'lines', 'pie'}
+_LABELLING = ('label', 'markPoint', 'markArea')  # keys that put text on a mark
 _GL_COMPONENTS = {'globe', 'geo3D', 'mapbox3D', 'grid3D'}
 _GEOJSON_TYPES = {'FeatureCollection', 'Feature', 'GeometryCollection', 'Point', 'MultiPoint',
                   'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'}
@@ -879,6 +880,8 @@ def scan(options: Any, theme: Any = None) -> Scan:
     def walk(node: Any, inert: bool, within: str | None = None) -> Any:
         nonlocal uses_gl, labels
         if isinstance(node, list):
+            if is_flat(node) or inert and is_records(node, {'fontFamily', *_LABELLING}):  # shared, not copied
+                return node
             return [walk(item, inert, within) if isinstance(item, (dict, list)) else item for item in node]
         if not inert and isinstance(node.get('type'), str) and node['type'] in _GEOJSON_TYPES:
             name = 'geojson-' + hashlib.sha1(to_json(node).encode()).hexdigest()[:12]
@@ -894,7 +897,7 @@ def scan(options: Any, theme: Any = None) -> Scan:
                                 and (value.endswith(('3D', 'GL')) or value == 'surface')):
                 uses_gl = True
             # An axisPointer's label isn't on a mark
-            labels = labels or key in ('label', 'markPoint', 'markArea') and within != 'axisPointer'
+            labels = labels or key in _LABELLING and within != 'axisPointer'
             copy[key] = walk(value, inert or key in DATA_KEYS, key) if isinstance(value, (dict, list)) else value
         return copy
 
