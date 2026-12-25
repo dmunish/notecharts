@@ -24,7 +24,7 @@ from itertools import chain, repeat
 from operator import eq, floordiv, itemgetter, mul, sub, truediv
 from typing import Any
 
-from .js import DATA_KEYS, to_js, to_json
+from .js import DATA_KEYS, is_flat, to_js, to_json
 
 # Text kinds, table shapes, column kinds and timestamp units, mirrored in chart.js.
 _JSON, _JAVASCRIPT = 0, 1
@@ -70,11 +70,7 @@ def compress(tree: Any) -> tuple[str, set[str]]:
 def _extract_tables(node: Any, tables: list[bytes], kinds: set[int]) -> Any:
     """A copy of *node* with column-typed arrays moved into *tables*, and their columns' kinds into *kinds*."""
     if isinstance(node, list):
-        # Lists of plain values, or of lists of them (a GeoJSON ring), are shared, not copied, and
-        # checked in one pass rather than a call per item.
-        if not any(map(isinstance, node, repeat((dict, list)))) or all(map(isinstance, node, repeat(list))) and not any(
-            map(isinstance, chain.from_iterable(node), repeat((dict, list)))
-        ):
+        if is_flat(node):  # shared, not copied
             return node
         return [_extract_tables(item, tables, kinds) if isinstance(item, (dict, list)) else item for item in node]
     if not isinstance(node, dict):

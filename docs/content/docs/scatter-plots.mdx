@@ -69,6 +69,14 @@ You should see two clusters: Gentoo penguins at the top right, averaging about 5
 - **The points form a few vertical lines.** One of the columns holds few distinct values, such as whole numbers in a narrow range. Points that share a value draw on top of each other; set `"symbolSize"` smaller or the series' `itemStyle.opacity` lower in `options=` to see where they pile up.
 - **The chart draws in 3D.** You passed a third column as `z`. 3D is for three measures; for a group, use `group=`.
 
+## Draw thousands of points
+
+Pass them as they are. Past 5,000 points, `scatter()` draws small, see-through dots without an outline, so the places where points pile up look darker. The browser draws 100,000 points in about a second and a million in about five, after Python has taken about ten to prepare a million rows. Hovering still reads a point.
+
+- **Save a PNG.** An SVG or PDF file, or `renderer="svg"`, shows a pale, even cloud instead of density.
+- **Use `group=` for colours.** A `visualMap`, or a `JS()` function for size or colour, styles every point by itself, which is slow past 20,000 points.
+- **Set your own dots** in `options=`, such as `{"series": {"symbolSize": 2, "itemStyle": {"opacity": 0.05}}}` when a million points still fill in. Keep the size under 4: larger dots don't darken where they overlap.
+
 ## Add a trend line
 
 Fit a line with numpy and append it to the chart's series as a line from one end of the data to the other. The chart's `options` is a plain dict, so a series added to it draws like any other:

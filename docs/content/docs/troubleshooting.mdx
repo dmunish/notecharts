@@ -142,14 +142,14 @@ You should see one line running left to right.
 
 ## The chart is slow to draw
 
-ECharts draws every point, and hundreds of thousands take a while. Sample a long line, or draw a large scatter in batches:
+[`scatter()`](/docs/scatter-plots#draw-thousands-of-points) and [`line()`](/docs/line-charts#draw-a-long-line) prepare large data for drawing by themselves, except for points styled one by one and lines with gaps. In a chart you wrote as options, ask ECharts for it in the series:
 
 ```python
-line(df, "time", "value", options={"series": {"sampling": "lttb"}})
-scatter(df, "x", "y", options={"series": {"large": True}, "animation": False})
+{"type": "line", "data": points, "sampling": "minmax", "showSymbol": False}
+{"type": "scatter", "data": points, "large": True, "symbolSize": 3, "itemStyle": {"opacity": 0.2}}
 ```
 
-`"lttb"` keeps the line's shape while drawing about one point per pixel. Aggregating before you plot is faster still, and makes a smaller notebook.
+`"minmax"` draws the lowest and highest of the points that share a pixel; it would bridge a gap. `"large"` draws the dots in one pass, in one colour per series. Aggregating before you plot is faster still, and makes a smaller notebook.
 
 You should see the chart appear and hover without delay.
 

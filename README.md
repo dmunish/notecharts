@@ -47,6 +47,7 @@ You don't need to know ECharts to start. If you do know it, everything you know 
 - pandas and polars DataFrames, numpy arrays, dates and GeoJSON, used as they are
 - Grouping by a column, stacking, and a grid of small charts with one per value
 - A pandas backend, so `df.plot` can draw with notecharts
+- Large datasets: a million points in one scatter or line chart, with no extra settings
 
 **Design**
 - Nine looks, light and dark, from newspaper to journal figure ([see them all](https://dmunish.github.io/notecharts/docs/looks))

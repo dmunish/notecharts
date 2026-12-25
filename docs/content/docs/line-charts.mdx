@@ -87,6 +87,12 @@ Set `step` to draw the line as steps, for a value that holds until it changes. `
 
 <Example id="line-step" />
 
+## Draw a long line
+
+Pass every row. The browser draws a million points in about four seconds, after Python has taken about ten to prepare them. Past 5,000 points, `line()` draws the lowest and highest of the points that share a pixel, which looks the same as all of them. Zoom in, and the points in between appear.
+
+A line with gaps, or whose x values are spread unevenly, draws every point, so that no gap or detail is lost. It is slower to draw and to zoom. Fill the gaps, or resample to even steps with `df.resample("min", on="date").mean()`, if that suits your data.
+
 ## Reference
 
 - [`line()`](/docs/reference/line): every keyword, and its defaults.

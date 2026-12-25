@@ -743,3 +743,20 @@ def test_show_says_where_the_page_is_when_no_browser_opens(monkeypatch, opened, 
         bar([1, 2]).show()
     page, = tmp_path.glob('*.html')
     assert str(page) in str(warned[0].message) and warned[0].filename == __file__
+
+
+@pytest.mark.parametrize('rows, plain', [
+    ([[1, 'a'], [2.5, None]], [[1, 'a'], [2.5, None]]), ([[1.0], [float('nan')]], [[1.0], [None]]),
+    ([{'a': 1.0}, {'a': float('inf')}], [{'a': 1.0}, {'a': None}]), ([[np.float64(1)], [np.int64(2)]], [[1.0], [2]]),
+    ([[1], (2,)], [[1], [2]]), ([[1], [[2]]], [[1], [[2]]]), ([{'a': datetime.date(2024, 1, 2)}] * 2, [{'a': '2024-01-02'}] * 2)])
+def test_rows_are_copied_and_made_plain(rows, plain):
+    copy = to_plain(rows)
+    assert copy == plain and json.dumps(copy) == json.dumps(plain)
+    assert not any(a is b for a, b in zip(copy, rows))
+
+
+def test_fonts_and_labels_in_rows_of_data_still_count():
+    def found(row):
+        return scan(Chart({'series': [{'type': 'line', 'data': [{'value': 1}, {'value': 2} | row]}]}).options)
+    assert found({'fontFamily': 'Inter'}).fonts == ['Inter']
+    assert 'labels' in found({'label': None}).parts and 'labels' not in found({}).parts

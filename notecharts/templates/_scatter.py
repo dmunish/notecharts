@@ -1,12 +1,14 @@
 """scatter: points on two axes, or three for a 3D chart."""
 
+import math
 from typing import Any, Literal
 
 from ..chart import Chart
+from ..js import JS
 from ..option import Option
 from ..palette import PaletteName
 from ._data import Table, _groups, _require, _require_numbers
-from ._layout import _TOOLBOX, _chart, _drawn, _facet, _require_table, _style
+from ._layout import _MANY, _TOOLBOX, _chart, _drawn, _facet, _require_table, _style
 
 
 @_groups
@@ -26,6 +28,13 @@ def scatter(
     The axes fit the data instead of starting at zero, and are named after
     their columns. With z, the points are drawn in 3D by ECharts-GL, which
     loads by itself (640 KB): drag to rotate, scroll to zoom.
+
+    Past 5,000 points in 2D, the dots get small, see-through and without an
+    outline, so dense places look darker. Hovering still reads a point. The
+    "svg" renderer, and SVG and PDF files, can't show density: they draw a
+    pale, even cloud, so save a PNG. Options that style each point, a
+    visualMap or a JS function, keep the full dots, which are slow past
+    20,000 points.
 
     Guide: https://dmunish.github.io/notecharts/docs/scatter-plots
 
@@ -125,14 +134,15 @@ def scatter(
         if z is not None:
             raise ValueError('facet= draws 2D panels, so it can\'t take z.')
         _require_table('scatter', table, x, facet)
-        return _facet(lambda panel: _scatter_base(panel, x, y, z, group, style), table, facet, style,
+        rows = len(table.resolve(x))
+        return _facet(lambda panel: _scatter_base(panel, x, y, z, group, style, rows), table, facet, style,
                       _drawn(table, x, [y], False), table.name(y) or 'y')
     base = _scatter_base(table, x, y, z, group, style)
     return _chart(base, len(base['series']), style)
 
 
-def _scatter_base(table: Table, x: Any, y: Any, z: Any, group: Any, style: dict[str, Any]) -> dict:
-    """The options of a scatter chart, before the shared keywords."""
+def _scatter_base(table: Table, x: Any, y: Any, z: Any, group: Any, style: dict[str, Any], rows: int | None = None) -> dict:
+    """The options of a scatter chart of *rows* points, which facet= splits over panels, before the shared keywords."""
     columns = table.columns({'x': x, 'y': y, 'z': z, 'group': group})
     groups = columns.pop('group', None)
     for key, ref in {'x': x, 'y': y, 'z': z}.items():
@@ -144,9 +154,28 @@ def _scatter_base(table: Table, x: Any, y: Any, z: Any, group: Any, style: dict[
     kind = 'scatter' if z is None else 'scatter3D'
     series = [{'type': kind, 'data': p} | ({'name': name} if name is not None else {}) for name, p in points.items()]
     names = {key: {'name': name} if (name := table.name(ref)) else {} for key, ref in {'x': x, 'y': y, 'z': z}.items()}
+    if z is None and (rows := rows or len(columns['x'])) > _MANY and not _styled_by_point(style['options'] or {}):
+        series, key = [one | _cloud(rows) for one in series], {'itemStyle': {'opacity': 1}}
+    else:
+        key = {}
     if z is None:  # the axis names take their room from the plot
         base = {'grid': {'outerBoundsContain': 'all'},
                 **{f'{key}Axis': {'scale': True, **names[key], 'nameLocation': 'middle'} for key in 'xy'}}
     else:
         base = {'grid3D': {}, **{f'{key}Axis3D': names[key] for key in 'xyz'}}
-    return {**base, 'tooltip': {}, 'legend': {'show': len(series) > 1}, 'toolbox': _TOOLBOX, 'series': series}
+    return {**base, 'tooltip': {}, 'legend': {'show': len(series) > 1, **key}, 'toolbox': _TOOLBOX, 'series': series}
+
+
+def _cloud(rows: int) -> dict[str, Any]:
+    """The series options that draw *rows* points as a cloud, darker where they are dense: ECharts' large mode, which
+    lays see-through dots over each other only under 4 px. Outlines would cover the dots beneath them."""
+    return {'large': True, 'largeThreshold': 0, 'symbolSize': 3,  # 0: small groups get the same dots
+            'itemStyle': {'opacity': round(max(0.15, 0.4 * math.sqrt(_MANY / rows)), 2), 'borderWidth': 0}}
+
+
+def _styled_by_point(options: dict[str, Any]) -> bool:
+    """Whether a user's *options* style each point by its value, which large mode ignores."""
+    series = options.get('series')
+    series = series if isinstance(series, dict) else {}
+    return 'visualMap' in options or any(isinstance(value, JS) for value in (
+        series.get('symbol'), series.get('symbolSize'), (series.get('itemStyle') or {}).get('color')))

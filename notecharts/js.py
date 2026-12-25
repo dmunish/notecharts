@@ -7,6 +7,7 @@ import math
 import re
 import sys
 import uuid
+from itertools import chain, repeat
 from typing import Any
 
 # Keys whose values are data, not options: no component, map or typo is looked for in them.
@@ -73,6 +74,8 @@ def to_plain(obj: Any) -> Any:
     if isinstance(obj, dict):
         return {k: v if type(v) in _PLAIN or type(v) is float and v - v == 0 else to_plain(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple, range)):
+        if (rows := _plain_rows(obj)) is not None:
+            return rows
         return [v if type(v) in _PLAIN or type(v) is float and v - v == 0 else to_plain(v) for v in obj]
     if isinstance(obj, float):
         return obj if math.isfinite(obj) else None
@@ -101,6 +104,34 @@ def to_plain(obj: Any) -> Any:
         if isinstance(obj, (pd.Period, pd.Interval)):
             return str(obj)
     return obj
+
+
+def _plain_rows(rows: Any) -> list | None:
+    """A copy of a table's *rows*, lists or dicts of plain values, or None when they are anything else. Every step
+    runs in C, where a call for each of a million rows took seconds."""
+    kind = {list: iter, dict: dict.values}.get(type(rows[0])) if len(rows) > 1 else None
+    if kind is None or len(set(map(type, rows))) > 1:
+        return None
+    types = set(map(type, chain.from_iterable(map(kind, rows))))
+    if not types <= _PLAIN | {float} or float in types and not all(map(math.isfinite, filter(
+            float.__instancecheck__, chain.from_iterable(map(kind, rows))))):
+        return None
+    return [*map(type(rows[0]).copy, rows)]
+
+
+def is_flat(items: Any) -> bool:
+    """Whether *items* are plain values, or lists of them (a table's rows, a GeoJSON ring), checked in C."""
+    return _no_nested(items) or all(map(isinstance, items, repeat(list))) and _no_nested(chain.from_iterable(items))
+
+
+def is_records(items: list, without: set[str]) -> bool:
+    """Whether *items* are dicts of plain values, a table's rows, that have none of the keys *without*, checked in C."""
+    return all(map(isinstance, items, repeat(dict))) and without.isdisjoint(chain.from_iterable(items)) and _no_nested(
+        chain.from_iterable(map(dict.values, items)))
+
+
+def _no_nested(items: Any) -> bool:
+    return not any(map(isinstance, items, repeat((dict, list))))
 
 
 def _fine_dates(texts: Any) -> Any:

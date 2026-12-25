@@ -993,3 +993,67 @@ def test_table_resolves_references_to_columns_or_to_the_values_themselves():
         Table().resolve('units')
     with pytest.raises(ValueError, match='differ in length'):
         Table().columns({'a': [1, 2], 'b': [1]})
+
+
+def cloud(n):
+    return pd.DataFrame({'x': np.arange(n) % 97, 'y': np.arange(n) % 89, 'g': np.where(np.arange(n) < 10, 'few', 'many')})
+
+
+def test_a_large_scatter_shows_density_in_every_group():
+    # ECharts drew 100,000 outlined dots 400 a frame, in 48 s, and large mode alone hid the dense part under outlines.
+    assert 'large' not in scatter(cloud(5000), 'x', 'y').options['series'][0]
+    for facet in (None, 'g'):
+        options = scatter(cloud(20_000), 'x', 'y', group='g', facet=facet).options
+        assert [(s['large'], s['largeThreshold'], s['symbolSize'], s['itemStyle']) for s in options['series']] == [
+            (True, 0, 3, {'opacity': 0.2, 'borderWidth': 0})] * 2
+        assert options['legend']['itemStyle'] == {'opacity': 1}  # or its colours fade with the dots
+    assert scatter(cloud(10**6 // 4), 'x', 'y').options['series'][0]['itemStyle']['opacity'] == 0.15  # outliers stay visible
+
+
+@pytest.mark.parametrize('options', [
+    {'visualMap': {'min': 0, 'max': 9}}, {'series': {'symbolSize': JS('v => v[0]')}},
+    {'series': {'itemStyle': {'color': JS('p => "red"')}}}])
+def test_a_large_scatter_keeps_dots_that_are_styled_one_by_one(options):
+    assert 'large' not in scatter(cloud(6000), 'x', 'y', options=options).options['series'][0]
+
+
+def test_options_win_over_the_dots_of_a_large_scatter():
+    series, = scatter(cloud(6000), 'x', 'y', options={'series': {'large': False, 'itemStyle': {'opacity': 1}}}).options['series']
+    assert not series['large'] and series['itemStyle'] == {'opacity': 1, 'borderWidth': 0}
+
+
+N = 6000
+MINUTES = pd.date_range('2024-01-01', periods=N, freq='min')
+WAVE = np.sin(np.arange(N))
+
+
+def sampling(x, y=WAVE, **kwargs):
+    return [s.get('sampling') for s in line(x=x, y=y, **kwargs).options['series']]
+
+
+@pytest.mark.parametrize('x', [range(N), MINUTES, MINUTES.tz_localize('Asia/Karachi'), MINUTES + pd.Timedelta(1, 'ns'),
+                               [f'c{i}' for i in range(N)]], ids=['numbers', 'times', 'zone', 'nanoseconds', 'names'])
+def test_a_long_line_is_sampled(x):
+    assert sampling(x) == ['minmax']
+
+
+def test_a_long_line_is_sampled_by_the_points_of_the_whole_chart():
+    frame = pd.DataFrame({'x': np.tile(np.arange(N // 2), 2), 'y': WAVE, 'g': np.repeat(['a', 'b'], N // 2)})
+    for by in ({'group': 'g'}, {'facet': 'g'}):
+        assert [s.get('sampling') for s in line(frame, 'x', 'y', **by).options['series']] == ['minmax'] * 2
+    assert [s.get('sampling') for s in line(frame.head(N // 2), 'x', 'y').options['series']] == [None]
+
+
+@pytest.mark.parametrize('kwargs', [
+    {'y': np.where(np.arange(N) == 9, np.nan, WAVE)},  # sampling would bridge the gap
+    {'x': np.r_[np.linspace(0, 1, N - 100), np.linspace(2, 400, 100)]},  # and cut most of the sparse end
+    {'x': np.arange(N)[::-1]}, {'x': np.arange(N) % 100},
+    {'options': {'series': {'stack': 'a', 'areaStyle': {}}}}, {'options': {'series': {'showSymbol': True}}},
+    {'options': {'series': {'markLine': {'data': [{'type': 'average'}]}}}}, {'options': {'xAxis': {'type': 'log'}}},
+], ids=['gap', 'uneven', 'backwards', 'zigzag', 'stack', 'dots', 'average', 'log'])
+def test_a_long_line_that_sampling_would_change_draws_every_point(kwargs):
+    assert sampling(**{'x': np.arange(N)} | kwargs) == [None]
+
+
+def test_options_win_over_sampling():
+    assert sampling(range(N), options={'series': {'sampling': 'none'}}) == ['none']

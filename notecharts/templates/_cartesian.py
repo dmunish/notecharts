@@ -9,7 +9,7 @@ from ..js import JS
 from ..option import Option
 from ..palette import PaletteName
 from ._data import Table, _groups, _require, _require_numbers
-from ._layout import _TOOLBOX, _chart, _drawn, _facet, _fitted, _require_table, _style
+from ._layout import _MANY, _TOOLBOX, _chart, _drawn, _facet, _fitted, _require_table, _style
 from ._stats import _is_number
 
 
@@ -176,6 +176,12 @@ def line(
     given. On a time or value axis, lines drop their dots to keep dense
     data clear.
 
+    Past 5,000 points, only the lowest and highest of the points that share
+    a pixel are drawn, which looks the same and zooms fast; zoom in to see
+    the rest. Lines with gaps, or with x values spread unevenly, draw every
+    point. {"series": {"sampling": "none"}} in options draws every point of
+    any line.
+
     Guide: https://dmunish.github.io/notecharts/docs/line-charts
 
     Args:
@@ -298,15 +304,16 @@ def _cartesian(kind: str, data: Any, x: Any, y: Any, group: Any, style: dict[str
             raise ValueError('facet= can\'t stack: the panels share one scale, which stacked totals would set.')
         _require_table(kind, table, x, facet)
         ys = [y] if group is not None else list(table.series(y).values())
-        return _facet(lambda panel: _cartesian_base(kind, panel, x, y, group, style, stack, horizontal),
+        count = len(table.resolve(x)) * len(ys)
+        return _facet(lambda panel: _cartesian_base(kind, panel, x, y, group, style, stack, horizontal, count),
                       table, facet, style, _drawn(table, x, ys, horizontal), table.name(ys[0]) or 'y', horizontal)
     base = _cartesian_base(kind, table, x, y, group, style, stack, horizontal)
     return _chart(base, len(base['series']), style)
 
 
 def _cartesian_base(kind: str, table: Table, x: Any, y: Any, group: Any, style: dict[str, Any],
-                    stack: bool, horizontal: bool) -> dict:
-    """The options of a bar or line chart, before the shared keywords."""
+                    stack: bool, horizontal: bool, count: int | None = None) -> dict:
+    """The options of a bar or line chart of *count* points, which facet= splits over panels, before the shared keywords."""
     def flip(a, b):  # horizontal charts put categories on the y axis
         return (b, a) if horizontal else (a, b)
 
@@ -337,9 +344,15 @@ def _cartesian_base(kind: str, table: Table, x: Any, y: Any, group: Any, style: 
     if kind == 'bar':
         _reject_repeats(table, x, list(refs.values()), group, points)
     axis = {'type': _axis_type(xs) if kind == 'line' else 'category'}
+    own = (style['options'] or {}).get('series') or {}
+    # An average line reads the points left, stacked lines need the same ones in each, and dots show every point. On
+    # an axis of another type, x may not be spread as it is here.
+    whole = any(key in own for key in ('stack', 'markLine', 'markPoint', 'symbol', 'showSymbol', 'connectNulls'))
+    whole = whole or 'type' in ((style['options'] or {}).get('xAxis') or {})
+    if kind == 'line' and not whole and (count or sum(len(xs_) for xs_, _ in points.values())) > _MANY:
+        series = [s | ({'sampling': 'minmax'} if _even(*points[s['name']], axis['type']) else {}) for s in series]
     if axis['type'] != 'category':  # dense numeric or time lines read better without dots and vertical grid
         axis['splitLine'] = {'show': False}
-        own = (style['options'] or {}).get('series') or {}
         asked = any(key in own for key in ('symbol', 'showSymbol', 'connectNulls'))  # the user decides the dots
         series = [s | _dots([] if asked else _isolated(*points[s['name']])) for s in series]
     if axis['type'] == 'value':  # x values such as years or epochs: no zero baseline, no thousands separator
@@ -355,6 +368,22 @@ def _cartesian_base(kind: str, table: Table, x: Any, y: Any, group: Any, style: 
         'toolbox': merge(_TOOLBOX, {'feature': {'restore': {}}}),  # the way back from a zoom
         'series': [{'type': kind, **s} | ({'stack': 'total'} if stack else {}) for s in series],
     }
+
+
+def _even(xs: list, ys: list, kind: str) -> bool:
+    """Whether a line's points are spread evenly along its *kind* of x axis, from left to right without a gap. ECharts'
+    sampling keeps the lowest and highest of each run of rows, so it would bridge gaps, and cut corners
+    where a run is wider than a pixel."""
+    if None in xs or None in ys:
+        return False
+    if kind == 'category':
+        return True
+    marks = [*xs[::max(1, len(xs) // 1000)], xs[-1]]
+    if kind == 'time':
+        marks = [datetime.datetime.fromisoformat(mark[:19]) for mark in marks]
+    steps = [b - a for a, b in zip(marks, marks[1:])]
+    nothing, most = marks[0] - marks[0], (marks[-1] - marks[0]) / len(steps) * 3
+    return all(nothing <= step <= most for step in steps)
 
 
 def _isolated(xs: list, ys: list) -> list[int]:

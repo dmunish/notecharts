@@ -461,7 +461,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **One-line script:** with compact JSON it took a 3-bar chart's `.ipynb` from 26 to 16.5 KB; each newline costs ~13 bytes in a notebook. A renaming minifier was rejected: about 2.5 KB more per chart, a build step, and unreadable stack traces.
 - **Theme in the payload:** a 3-bar fragment went 15704 → 12223 bytes in light, with similar savings (2.5–3.5 KB) in every notecharts look.
 - **Fonts for exports:** woff2 is requested with a browser User-Agent; Google sends TTF, 9× larger, otherwise. Faces sharing a file are merged. A saved ink page went 4.9 → 1.9 MB. An SVG embeds only the faces and `unicode-range` subsets it uses: 45 KB against 1.5 MB.
-- **`to_plain`:** it converts column by column because per-value conversion of 100k rows took 2 s, and 1M strings went 1.7 → 0.19 s. Polars is supported natively: narwhals made pandas 1.2× slower and timestamps 3× slower.
+- **`to_plain`:** it converts column by column, and copies rows of plain values in C (`_plain_rows`), because per-value conversion of 100k rows took 2 s, and 1M strings went 1.7 → 0.19 s. Polars is supported natively: narwhals made pandas 1.2× slower and timestamps 3× slower.
 
 ### Exports
 
@@ -494,6 +494,20 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Isolated dots:** ECharts draws every dot of a line or none. A line with isolated points (`_isolated`) shows dots through a `symbol` function returning `'none'` for connected ones.
   - A custom `showSymbol` hook broke the schema rule.
   - Size-0 dots misplaced `markPoint`s once stacked.
+- **Large data:** past `_MANY` (5,000) points, `scatter()` and `line()` set ECharts' own keys. Times are until the last pixel, headless without a GPU, at 700 × 500; the scatter is random normal data, and "zoom" is one wheel step.
+
+  | | 100,000 before | after | 1,000,000 before | after |
+  |---|---|---|---|---|
+  | scatter, drawn | 48 s | 0.7 s | 14 % after 87 s | 4.4 s |
+  | smooth line, drawn / zoom | 0.6 / 0.5 s | 1.2 / 0.15 s | 3.0 / 4 s | 3.7 / 0.2 s |
+  | noisy line, drawn / zoom | 10 s / not measured | 1.25 / 0.15 s | not measured | 3.5 / 0.2 s |
+  | Python, scatter / line | 1.1 / 1.1 s | 0.8 / 1.0 s | 13 / 13.5 s | 8 / 10 s |
+
+  - **Scatter:** canvas isn't the limit. ECharts adds 400 symbols a frame past 3,000 points, and each frame costs more than the last: 20,000 took 3 s. `large` draws them as one shape. By itself it kept each look's outline, which covered the dense middle in white, and only under 4 px does it draw dots over each other, so see-through ones add up. Size 3 and an opacity from 0.4 down to 0.15 show density to about 100,000 points; lower lost the outliers, so a million fills in at the middle.
+  - **`largeThreshold: 0`:** a small group beside a large one would else get other dots. Legend colours are set opaque, or they fade with the dots.
+  - **What large mode ignores:** `visualMap` and functions for size or colour, so those keep the plain dots. SVG draws one see-through shape without density.
+  - **Lines:** plain canvas draws a smooth line as fast as sampling does. Sampling is for zooming and for noisy lines, whose long strokes are slow from 10,000 points. The 1 s entry animation, which ECharts gives to under 2,000 drawn points, is what makes 100,000 sampled points draw later.
+  - **`minmax`, not `lttb`:** `lttb` thinned the band of a noisy line. `minmax` takes rows, not pixels, and loses a gap inside a run of them, so `_even` allows it only where x is even and nothing is missing. Every 1,000th of the rows may cover up to three times its share, which lets weekends in minute data through at a million rows, not at 100,000.
 - **Number x axes of lines:** ECharts rounds an axis out to its ticks, so 1880–2023 drew on 1860–2040, a fifth of it empty. `min`/`max` of `dataMin`/`dataMax` end it at the data, but then ECharts labels the ends too (1880 beside 1890). `showMinLabel` can't tell a round end from an odd one, so the label's function leaves out the ends that miss the step `_echarts_step` works out as ECharts does. Zooming and a `min`/`max` in `options=` still label theirs.
 - **Histogram:** a `custom` series, since ECharts has none. `normalize=True` divides by bin width when widths differ.
 - **Toolbox:** `saveAsImage`, plus `restore` on bar and line. `magicType` went: it let readers stack rates. The wheel zoom stays, because any inside `dataZoom` blocks page scroll anyway.
