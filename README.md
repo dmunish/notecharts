@@ -12,72 +12,9 @@
 
 <br>
 
-notecharts draws interactive charts from pandas and polars DataFrames, in Jupyter, VS Code and Colab. One line gives you a chart with its title, legend and spacing already worked out. Every detail after that is a setting you can see and change.
+notecharts is a Python charting library. You give it a DataFrame and the columns to draw, and it gives you an interactive chart with the title, legend, labels and spacing already worked out. It works in notebooks, scripts and web pages, and you can save the same chart as an image, a video or an HTML page that opens offline.
 
-```python
-import pandas as pd
-from notecharts import bar
-
-data = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data"
-temperature = pd.read_csv(f"{data}/global-temp.csv")
-bar(temperature, x="year", y="temp", title="Global temperature against the 1951–1980 average, °C")
-```
-
-<p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/temperature.svg?raw=true" alt="Bars of global temperature for each year from 1880 to 2023, below the 1951–1980 average until about 1940 and rising above it since the late 1970s" width="100%" />
-</p>
-
-In the notebook, the chart shows values on hover and zooms with the mouse wheel.
-
-## <img src="https://api.iconify.design/lucide/download.svg?color=%233f4cff" width="20" height="20">&nbsp; Install
-
-```bash
-pip install notecharts
-```
-
-It needs Python 3.10 or later, and works in Jupyter, JupyterLab, VS Code and Colab.
-
-## <img src="https://api.iconify.design/lucide/table.svg?color=%233f4cff" width="20" height="20">&nbsp; Draw a DataFrame
-
-There are eight templates: `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar`. Each takes a DataFrame and column names. `group=` splits the data by a column, and `facet=` draws one small chart per value.
-
-Templates draw your data as it is and never aggregate it. If a year appears twice, `bar` raises an error and shows the `groupby` you need.
-
-If you already use `df.plot`, you can keep using it:
-
-```python
-pd.options.plotting.backend = "notecharts"
-temperature.plot.line(x="year", y="temp")
-```
-
-## <img src="https://api.iconify.design/lucide/palette.svg?color=%233f4cff" width="20" height="20">&nbsp; Choose a look
-
-A look sets the fonts, colours, spacing and axes. There are nine: `light` (the default), `dark`, `editorial`, `academic`, `ink`, `ink-dark`, `studio`, `echarts` and `echarts-dark`. The [looks guide](https://dmunish.github.io/notecharts/docs/looks) shows them all.
-
-```python
-from notecharts import line
-
-power = pd.read_csv(f"{data}/iowa-electricity.csv", parse_dates=["year"])
-line(power, x="year", y="net_generation", group="source", theme="editorial")
-```
-
-`set_defaults(theme="dark")` sets it for every chart in the notebook. `palette=` changes the colours, by name from 185 palettes or as a list of your own.
-
-If you already know ECharts, options from its docs work as written, and `from_js()` converts a JavaScript example into Python.
-
-## <img src="https://api.iconify.design/lucide/save.svg?color=%233f4cff" width="20" height="20">&nbsp; Save it
-
-```python
-chart = bar(temperature, x="year", y="temp")
-chart.save("temperature.png")    # or .jpeg, .svg, .pdf, .html
-chart.save("temperature.gif")    # or .mp4, .webp; needs pip install "notecharts[video]"
-```
-
-A saved HTML page works offline. A GIF or video records the chart's animation.
-
-## <img src="https://api.iconify.design/lucide/images.svg?color=%233f4cff" width="20" height="20">&nbsp; Examples
-
-These charts were written as ECharts options, with more care than a template takes. Each one is a notebook in [examples](https://github.com/dmunish/notecharts/tree/dev/examples); click one to see its code.
+Underneath is [Apache ECharts](https://echarts.apache.org), which draws everything from bars to maps, networks and 3D. notecharts adds what you need around it in Python: templates for the common charts, nine looks, pandas and polars support, and exports. When you want something a template doesn't draw, you describe it to ECharts yourself, as a Python dict.
 
 <p align="center">
   <a href="https://github.com/dmunish/notecharts/blob/dev/examples/route-to-chaos.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/route-to-chaos.png?raw=true" alt="A bifurcation diagram of nearly 80,000 points: one blue line that forks, and forks again, into a teal and white cloud" width="49%" /></a>
@@ -86,21 +23,163 @@ These charts were written as ECharts options, with more care than a template tak
   <a href="https://github.com/dmunish/notecharts/blob/dev/examples/scatter-3D.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/scatter-3D.png?raw=true" alt="A cube of 69,000 points in 3D, coloured by a smooth noise field from blue to teal" width="49%" /></a>
 </p>
 
+<p align="center">
+  <sub>Click a picture to open the notebook that draws it. There are more in <a href="https://github.com/dmunish/notecharts/tree/dev/examples">examples</a>.</sub>
+</p>
+
+## <img src="https://api.iconify.design/lucide/circle-help.svg?color=%233f4cff" width="20" height="20">&nbsp; Why notecharts?
+
+Python has good charting libraries already. notecharts is for when you want an interactive chart that looks good without much setup, and room to change anything later.
+
+| | Better at | What notecharts does differently |
+|---|---|---|
+| [matplotlib](https://matplotlib.org) | Static figures, with control over every mark | Hover, zoom and animation from the start, with the layout done for you |
+| [Plotly](https://plotly.com/python/) | Dashboards with Dash, and scientific charts | Nine looks that set the whole style, and charts that save as video |
+| [Altair](https://altair-viz.github.io) | Exploring statistics, with charts that filter each other | Networks, sankeys and 3D, and no 5,000-row limit to raise first |
+| [pyecharts](https://github.com/pyecharts/pyecharts) | Building ECharts from Python classes | DataFrames go straight in, and ECharts' own option names are kept |
+
+You don't need to know ECharts to start. If you do know it, everything you know still applies.
+
+## <img src="https://api.iconify.design/lucide/box.svg?color=%233f4cff" width="20" height="20">&nbsp; Features
+
+**Your data**
+- Eight templates: `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar`
+- pandas and polars DataFrames, numpy arrays, dates and GeoJSON, used as they are
+- Grouping by a column, stacking, and a grid of small charts with one per value
+- A pandas backend, so `df.plot` can draw with notecharts
+
+**Design**
+- Nine looks, light and dark, from newspaper to journal figure ([see them all](https://dmunish.github.io/notecharts/docs/looks))
+- 185 colour palettes, or a list of your own colours
+- Any font on Google Fonts, loaded by name
+- Long titles wrap, and labels make room for each other at any width
+
+**Interaction**
+- Values on hover, zoom with the mouse wheel, and series you can hide from the legend
+- Animation when a chart first appears
+- A live widget that animates to new data and sends clicks back to Python
+
+**Full control**
+- Every ECharts chart type, including maps, networks, sankeys, calendars and 3D
+- Conversion of ECharts' JavaScript examples into Python, and of your charts into JavaScript
+- A warning when you misspell an option, which ECharts itself ignores
+
+**Sharing**
+- PNG, JPEG, SVG and PDF images
+- GIF, MP4 and WebP videos of a chart's animation
+- HTML pages that keep hover and zoom, and open offline
+- Compressed data: most tables take 10 to 30 times less room in your notebook than they would as JSON
+
+<!-- The three headline cards go here. -->
+
+## <img src="https://api.iconify.design/lucide/rocket.svg?color=%233f4cff" width="20" height="20">&nbsp; Quickstart
+
+### Install
+
+```bash
+pip install notecharts
+```
+
+### Draw a DataFrame
+
+Give a template your data and the columns to draw:
+
+```python
+import pandas as pd
+from notecharts import bar
+
+data = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data"
+temperature = pd.read_csv(f"{data}/global-temp.csv")
+
+bar(temperature, x="year", y="temp", title="Global temperature against the 1951–1980 average, °C",
+    theme="dark", palette=["#3f4cff"])
+```
+
+<p align="center">
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/temperature.svg?raw=true" alt="Bars of global temperature for each year from 1880 to 2023, at or below the 1951–1980 average until 1939 and above it every year since 1977" width="100%" />
+</p>
+
+### Draw anything else
+
+For a chart no template draws, describe it with ECharts options in a Python dict. A DataFrame can go straight in:
+
+```python
+from notecharts import Chart
+
+weather = pd.read_csv(f"{data}/seattle-weather.csv")
+
+Chart({
+    "title": {
+        "text": "Daily highs in Seattle, 2015, °C"
+    },
+    "dataset": {
+        "source": weather
+    },
+    "calendar": {
+        "range": "2015",
+        "top": 90,
+        "bottom": 20,
+        "left": 60,
+        "right": 20,
+        "yearLabel": {
+            "show": False
+        }
+    },
+    "visualMap": {
+        "dimension": "temp_max",
+        "min": 0,
+        "max": 35,
+        "orient": "horizontal",
+        "top": 10,
+        "right": 20,
+        "inRange": {
+            "color": ["#1a1b63", "#3f4cff", "#5ef2c2", "#ffffff"]
+        }
+    },
+    "series": {
+        "type": "heatmap",
+        "coordinateSystem": "calendar",
+        "encode": {
+            "time": "date",
+            "value": "temp_max"
+        }
+    }
+}, theme="dark", height=260)
+```
+
+<p align="center">
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/calendar.svg?raw=true" alt="A calendar of 2015 with a square for each day, coloured by its highest temperature: dark blue in winter, through teal, to white in July and August" width="100%" />
+</p>
+
+The [ECharts gallery](https://echarts.apache.org/examples/en/index.html) is a good place to find a starting point. Its examples are in JavaScript, and `from_js()` turns them into Python.
+
+### Show and save
+
+A notebook shows a chart under its cell. In a script, `show()` opens it in your browser. `save()` picks the format from the file's ending:
+
+```python
+chart = bar(temperature, x="year", y="temp")
+chart.show()
+chart.save("temperature.png")    # or .jpeg, .svg, .pdf, .html
+chart.save("temperature.gif")    # or .mp4, .webp; needs pip install "notecharts[video]"
+```
+
 ## <img src="https://api.iconify.design/lucide/info.svg?color=%233f4cff" width="20" height="20">&nbsp; Good to know
 
-- **Pre-1.0:** the API may still change, so pin the version in code you keep.
-- **Internet:** notebook charts load ECharts and fonts from the web, so a chart's first render needs a connection.
-- **Images and videos** are rendered by a Chromium-based browser that notecharts finds on its own. Where there is none, as on Colab or a server, run `notecharts.install_browser()` once.
-- **Agents:** [`skills/notecharts`](skills/notecharts/SKILL.md) teaches coding agents to make charts with notecharts. Install it with `npx skills add dmunish/notecharts`.
-- **The name** is said *note-charts*, or *not-echarts*.
+- **Version:** notecharts needs Python 3.10 or newer. It is pre-1.0, so pin the version in code you keep.
+- **Internet:** charts load ECharts and fonts from the web when drawn. Saved HTML pages work offline.
+- **Exports:** images and videos are drawn by Chrome, Edge or a similar browser. On Colab or a server, run `notecharts.install_browser()` once.
+- **Name:** say *note-charts*, or *not-echarts*.
 
 ## <img src="https://api.iconify.design/lucide/book-open.svg?color=%233f4cff" width="20" height="20">&nbsp; Documentation
 
-The guides and the full reference are at [dmunish.github.io/notecharts](https://dmunish.github.io/notecharts/). In a notebook, `help(bar)` or Shift-Tab shows the same reference.
+The guides and reference are at [dmunish.github.io/notecharts](https://dmunish.github.io/notecharts/). In a notebook, `help(bar)` shows the same reference. For coding agents, `npx skills add dmunish/notecharts` installs a skill that teaches them the library.
 
-## <img src="https://api.iconify.design/lucide/scale.svg?color=%233f4cff" width="20" height="20">&nbsp; License
+To report a bug or ask for something, [open an issue](https://github.com/dmunish/notecharts/issues).
 
-notecharts is released under the [MIT License](https://github.com/dmunish/notecharts/blob/main/LICENSE). It renders with [Apache ECharts](https://echarts.apache.org), licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks of the Apache Software Foundation.
+## <img src="https://api.iconify.design/lucide/file-text.svg?color=%233f4cff" width="20" height="20">&nbsp; License
+
+notecharts is released under the [MIT License](https://github.com/dmunish/notecharts/blob/main/LICENSE). [Apache ECharts](https://echarts.apache.org) is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks of the Apache Software Foundation, which has no part in notecharts.
 
 <p align="center">
   <sub>Made with &nbsp;<sub><img src="https://api.iconify.design/lucide/heart.svg?color=%233f4cff" width="14" height="14"></sub>&nbsp; by dmunish</sub>

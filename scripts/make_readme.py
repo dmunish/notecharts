@@ -1,34 +1,25 @@
-"""Write assets/readme/*.svg: the charts the README's code draws.
+"""Write assets/readme/*.svg: the charts the README's code draws, on GitHub's dark page.
 
     python scripts/make_readme.py
-
-The code here is the README's, so the pictures show what it gives.
 """
 
+import ast
+import re
 from pathlib import Path
 
-import pandas as pd
+BACKGROUND = "#0d1117"  # as in make_gallery.py
+HEIGHTS = {"temperature": 340, "calendar": 260}  # in the order the README draws them
 
-from notecharts import bar
-
-out = Path(__file__).resolve().parent.parent / "assets" / "readme"
-out.mkdir(exist_ok=True)
-for old in out.glob("*.svg"):
-    old.unlink()
-
-data = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data"
-temperature = pd.read_csv(f"{data}/global-temp.csv")
-
-charts = {
-    "temperature": bar(temperature, x="year", y="temp", title="Global temperature against the 1951–1980 average, °C",
-                       width=900, height=340),
-    "temperature-split": bar(temperature, x="year", y="temp", width=900, height=340, options={
-        "yAxis": {"name": "°C"},
-        "visualMap": {"show": False, "dimension": "temp",
-                      "pieces": [{"lt": 0, "color": "#5b8ff9"}, {"gte": 0, "color": "#e4572e"}]},
-    }),
-}
-for name, chart in charts.items():
-    chart.renderer = "svg"
-    chart.save(out / f"{name}.svg")
-    print(f"assets/readme/{name}.svg: {(out / f'{name}.svg').stat().st_size / 1024:.0f} KB")
+root = Path(__file__).resolve().parent.parent
+out = root / "assets" / "readme"
+code = re.findall(r"^```python\n(.*?)^```", (root / "README.md").read_text(encoding="utf-8"), re.M | re.S)
+scope = {}
+for (name, height), block in zip(HEIGHTS.items(), code):
+    *body, last = ast.parse(block).body
+    exec(compile(ast.Module(body, []), name, "exec"), scope)
+    chart = eval(compile(ast.Expression(last.value), name, "eval"), scope)
+    chart.options.update(backgroundColor=BACKGROUND, toolbox={"show": False})
+    chart.width, chart.height, chart.renderer = 900, height, "svg"
+    path = out / f"{name}.svg"
+    chart.save(path)
+    print(f"assets/readme/{name}.svg: {path.stat().st_size / 1024:.0f} KB")

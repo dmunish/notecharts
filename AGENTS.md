@@ -576,7 +576,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 
 ### Brand
 
-- **Palette by role:** `scripts/brand.py` holds the brand's colours: paper, text, muted, quiet, blue and teal for light and dark, white, and one ramp. It replaces the sunset ramp, orange and sleet greens below, which stay in the README's temperature chart and the site until each is redrawn.
+- **Palette by role:** `scripts/brand.py` holds the brand's colours: paper, text, muted, quiet, blue and teal for light and dark, white, and one ramp. It replaces the sunset ramp, orange and sleet greens below, which stay on the site until it is redrawn.
   - Roles, not shades: a first version had 19 swatches in four families, and in-between shades are how a palette drifts. Lines are the text colour at 14 %.
   - The ramp is used whole, for decoration and scales of values. Its inner colours are never used alone.
   - Blue leads and teal is rare. Both are for fills and marks; the one that is also text is blue on light paper. On dark, a link is text underlined in blue. White on the light mode's blue, and dark text on the dark mode's teal, work in both modes.
@@ -590,6 +590,10 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - The notebook is the logo's one source, so it spells out its two colours to run alone; a test checks them against `brand.py`. Its positions are for the SVG renderer: canvas text sits 0.07 em higher.
   - Gaps and corners are the same for every slice. Scaled with the slice, the small ones looked pinched; the corners are as round as the slices' inner ends allow.
   - The ripple is CSS inside the SVG, added after the export: GitHub shows a README's SVG as an image, where scripts and hover don't run but inline styles do (`raw.githubusercontent.com` allows them). It scales each slice by ECharts' own hover growth, 5 px. It is off for readers who ask for less motion.
+- **README:** explains what notecharts is, why it exists and what it does before any code, in plain facts with no praise. A first version went from two lines to the pictures and code, and never said why to use it. Every long code sample has its picture under it, because the old README's longest ones had none.
+  - It leads with DataFrames and names ECharts second, as what draws the charts; its options are the way to full control.
+  - Notebooks are the first of three places it works, not what it is: it also runs in scripts and web pages.
+  - Its pictures sit on GitHub's dark page colour, as the gallery's do. PyPI shows the same file, so there is no Mermaid: it would print as code there.
 - **Gallery:** four pictures with no words, each a different kind: many points, a network, a map, 3D. A stacked bar was left out because the README's first chart is bars; the parliament, sankey and annotated line need their text.
   - One scale for all four, from the 3D notebook: navy, blue, teal, white. The network takes more than three of its colours, because nobody reads values off a showcase.
   - The background is GitHub's dark page (`#0d1117`, its `--bgColor-default`), so the pictures have no edges there. Transparent ones lost their pale half on white, which is PyPI's page and GitHub's light one.

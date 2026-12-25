@@ -122,10 +122,11 @@ def test_readme_code_runs_from_top_to_bottom(monkeypatch):
     # The Save example once used a chart no line above it had made.
     import pandas as pd
     tables = {'global-temp.csv': {'year': [1880, 1881], 'temp': [-0.2, 0.1]},
-              'iowa-electricity.csv': {'year': [2001, 2002], 'net_generation': [1, 2], 'source': ['a', 'a']}}
+              'seattle-weather.csv': {'date': ['2015-01-01', '2015-01-02'], 'temp_max': [5.6, 6.1]}}
     saved = []
     monkeypatch.setattr(pd, 'read_csv', lambda url, **_: pd.DataFrame(tables[url.rsplit('/')[-1]]))
     monkeypatch.setattr(Chart, 'save', lambda self, path: saved.append(path))
+    monkeypatch.setattr(Chart, 'show', lambda self: None)
     blocks = re.findall(r'^```python\n(.*?)^```', (DOCS.parent / 'README.md').read_text(encoding='utf-8'), re.M | re.S)
     backend = pd.options.plotting.backend
     try:
