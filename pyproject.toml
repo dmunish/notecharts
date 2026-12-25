@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "notecharts"
 version = "0.6.0"
-description = "Interactive Apache ECharts charts for Jupyter, VS Code and Colab notebooks"
+description = "Interactive charts from DataFrames, for notebooks, scripts and web pages. Built on Apache ECharts."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
