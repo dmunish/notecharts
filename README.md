@@ -42,34 +42,26 @@ You don't need to know ECharts to start. If you do know it, everything you know 
 
 ## <img src="https://api.iconify.design/lucide/box.svg?color=%233f4cff" width="20" height="20">&nbsp; Features
 
-**Your data**
-- Eight templates: `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar`
+**Charts**
+- Eight templates: bar, line, scatter, histogram, boxplot, heatmap, pie and radar, with groups and facets
+- Every other ECharts chart, including maps, networks, sankeys and 3D, written as a Python dict
+- Hover, zoom and animation, and a live widget that sends clicks back to Python
+
+**Data**
 - pandas and polars DataFrames, numpy arrays, dates and GeoJSON, used as they are
-- Grouping by a column, stacking, and a grid of small charts with one per value
-- A pandas backend, so `df.plot` can draw with notecharts
-- Large datasets: a million points in one scatter or line chart, with no extra settings
+- A pandas backend, so `df.plot` draws with notecharts
+- A million points in one scatter or line chart, with no extra settings
+- Compression: most tables take 10 to 30 times less room in your notebook than as JSON
 
 **Design**
 - Nine looks, light and dark, from newspaper to journal figure ([see them all](https://dmunish.github.io/notecharts/docs/looks))
-- 185 colour palettes, or a list of your own colours
-- Any font on Google Fonts, loaded by name
-- Long titles wrap, and labels make room for each other at any width
+- 185 colour palettes, and any font on Google Fonts
+- Titles that wrap and labels that make room for each other, at any width
 
-**Interaction**
-- Values on hover, zoom with the mouse wheel, and series you can hide from the legend
-- Animation when a chart first appears
-- A live widget that animates to new data and sends clicks back to Python
-
-**Full control**
-- Every ECharts chart type, including maps, networks, sankeys, calendars and 3D
-- Conversion of ECharts' JavaScript examples into Python, and of your charts into JavaScript
-- A warning when you misspell an option, which ECharts itself ignores
-
-**Sharing**
-- PNG, JPEG, SVG and PDF images
-- GIF, MP4 and WebP videos of a chart's animation
-- HTML pages that keep hover and zoom, and open offline
-- Compressed data: most tables take 10 to 30 times less room in your notebook than they would as JSON
+**Export**
+- Images as PNG, JPEG, SVG or PDF, and videos as GIF, MP4 or WebP
+- HTML pages that stay interactive and open offline
+- Any chart as Python or JavaScript code
 
 <!-- The three headline cards go here. -->
 
