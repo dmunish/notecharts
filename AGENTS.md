@@ -573,7 +573,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 
 ### Brand
 
-- **Palette by role:** `scripts/brand.py` holds the brand's colours: paper, text, muted, quiet, blue and teal for light and dark, white, and one ramp. It replaces the sunset ramp, orange and sleet greens below, which stay in the README's charts and badges and the site until each is redrawn.
+- **Palette by role:** `scripts/brand.py` holds the brand's colours: paper, text, muted, quiet, blue and teal for light and dark, white, and one ramp. It replaces the sunset ramp, orange and sleet greens below, which stay in the README's charts and the site until each is redrawn.
   - Roles, not shades: a first version had 19 swatches in four families, and in-between shades are how a palette drifts. Lines are the text colour at 14 %.
   - The ramp is used whole, for decoration and scales of values. Its inner colours are never used alone.
   - Blue leads and teal is rare. Both are for fills and marks; the one that is also text is blue on light paper. On dark, a link is text underlined in blue. White on the light mode's blue, and dark text on the dark mode's teal, work in both modes.
@@ -586,12 +586,13 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - The shell is 1.85 times the height of the h, near Polars' bear to its P; at 2.35 it takes over. The name lines up with the shell's centre of mass, since the tall first slice pulls the middle of its outline too high.
   - The notebook is the logo's one source, so it spells out its two colours to run alone; a test checks them against `brand.py`. Its positions are for the SVG renderer: canvas text sits 0.07 em higher.
   - Gaps and corners are the same for every slice. Scaled with the slice, the small ones looked pinched; the corners are as round as the slices' inner ends allow.
+- **Badges:** labels in the light mode's text colour, values white on blue. Paper values faded into GitHub's white page. The README's heading icons are the dark mode's blue, since one colour serves both of GitHub's modes and the light mode's is too dim on the dark one.
 - **Two sets:** a sunset ramp for decoration, and plain colours for everything that holds text.
   - Ramp, light to dark: cream `#faedbc`, amber `#edb25a`, tangerine `#e27949`, brick `#c95242`, wine `#72313b`. Muted from a sunset-stripes reference (chroma about 0.15 where it was 0.2), with cream added at the light end.
   - Plain: orange `#ef6b39` (OKLCH 0.70, 0.185, 40), sleet `#d4d9d3`, sleet 50 `#eef1ed`, grey 400 `#9ba09a`, grey 600 `#60655f`, grey 800 `#2c2f2b`, near black `#101210`. The greys lean slightly green (hue 140), like sleet.
 - **Roles:**
-  - Orange is the accent: icons, one highlighted badge, one card. It is 3.1:1 on white, so text never sits in orange on white; near black on orange is 6.1:1.
-  - Near black and sleet carry the rest: badge labels near black, values sleet (13.1:1 between them). A near-black card on GitHub dark gets a grey 800 edge.
+  - Orange is the accent: icons, one card. It is 3.1:1 on white, so text never sits in orange on white; near black on orange is 6.1:1.
+  - Near black and sleet carry the rest: a near-black card on GitHub dark gets a grey 800 edge.
 - **Why:** the ramp is loud, so it decorates; text and surfaces get the calmer orange, sleet, greys and near black of a sleet-and-orange reference.
   - Tried before: BluYl; jade and lime, which read as neon; four unrelated colours (Bauhaus, vintage, cyberpunk) were busy in thin stripes; single hues were flat at README size.
   - Bands follow the ramp's order so the marble reads as one sunset; random colours put wine against cream.
