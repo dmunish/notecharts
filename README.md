@@ -52,7 +52,7 @@ temperature.plot.line(x="year", y="temp")
 
 ## <img src="https://api.iconify.design/lucide/palette.svg?color=%233f4cff" width="20" height="20">&nbsp; Choose a look
 
-A look sets the fonts, colours, spacing and axes. There are nine: `light` (the default), `dark`, `editorial`, `academic`, `ink`, `ink-dark`, `studio`, `echarts` and `echarts-dark`.
+A look sets the fonts, colours, spacing and axes. There are nine: `light` (the default), `dark`, `editorial`, `academic`, `ink`, `ink-dark`, `studio`, `echarts` and `echarts-dark`. The [looks guide](https://dmunish.github.io/notecharts/docs/looks) shows them all.
 
 ```python
 from notecharts import line
@@ -60,13 +60,6 @@ from notecharts import line
 power = pd.read_csv(f"{data}/iowa-electricity.csv", parse_dates=["year"])
 line(power, x="year", y="net_generation", group="source", theme="editorial")
 ```
-
-<p align="center">
-  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/look-editorial.svg?raw=true" alt="Iowa's electricity by source from 2001 to 2017 in the editorial look, with a serif title on cream" width="49%" />
-  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/look-dark.svg?raw=true" alt="The same chart in the dark look" width="49%" />
-  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/look-ink-dark.svg?raw=true" alt="The same chart in the ink-dark look, in greys on near black" width="49%" />
-  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/readme/look-academic.svg?raw=true" alt="The same chart in the academic look, boxed axes with serif text" width="49%" />
-</p>
 
 `set_defaults(theme="dark")` sets it for every chart in the notebook. `palette=` changes the colours, by name from 185 palettes or as a list of your own.
 
@@ -87,12 +80,10 @@ A saved HTML page works offline. A GIF or video records the chart's animation.
 These charts were written as ECharts options, with more care than a template takes. Each one is a notebook in [examples](https://github.com/dmunish/notecharts/tree/dev/examples); click one to see its code.
 
 <p align="center">
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/seattle-day-by-day.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/seattle-day-by-day.svg?raw=true" alt="A year of Seattle weather as a ring of daily temperature bars" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/seats-in-parliament.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/seats-in-parliament.svg?raw=true" alt="A parliament chart, one dot per seat" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/fuel-economy-ridges.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/fuel-economy-ridges.svg?raw=true" alt="A ridgeline of fuel economy by model year" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/neon-donut.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/neon-donut.svg?raw=true" alt="A glowing donut of a conservation fund, split five ways" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/traffic-in-layers.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/traffic-in-layers.svg?raw=true" alt="Stacked areas of server traffic with annotated peaks" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/where-the-money-goes.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/where-the-money-goes.svg?raw=true" alt="A sankey of where $100 of revenue goes" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/route-to-chaos.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/route-to-chaos.png?raw=true" alt="A bifurcation diagram of nearly 80,000 points: one blue line that forks, and forks again, into a teal and white cloud" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/force-directed-graph.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/force-directed-graph.svg?raw=true" alt="The characters of Les Misérables as a network, coloured by group from blue through teal to white" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/geo.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/geo.png?raw=true" alt="Hong Kong's districts coloured by population density, darkest where fewest people live and white in Kowloon" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/scatter-3D.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/scatter-3D.png?raw=true" alt="A cube of 69,000 points in 3D, coloured by a smooth noise field from blue to teal" width="49%" /></a>
 </p>
 
 ## <img src="https://api.iconify.design/lucide/info.svg?color=%233f4cff" width="20" height="20">&nbsp; Good to know
