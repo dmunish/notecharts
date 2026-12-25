@@ -31,8 +31,8 @@ SITE = ''.join(re.search(pattern, (DOCS / 'astro.config.mjs').read_text(encoding
 GUIDES = DOCS / 'content' / 'docs'
 
 # The sidebar: (separator, [(name, object)]). Methods are named Class.method.
-NOT_RUN = {'install_browser'}  # downloads 120 MB, as in tests/test_docstrings.py
-CHART_METHODS = ['with_options', 'to_html', 'to_image', 'to_video', 'save', 'to_python', 'to_js', 'widget']
+NOT_RUN = {'install_browser', 'Chart.show'}  # one downloads 120 MB, the other opens a browser
+CHART_METHODS = ['show', 'with_options', 'to_html', 'to_image', 'to_video', 'save', 'to_python', 'to_js', 'widget']
 GROUPS = [
     ('Chart', ['Chart', *(f'Chart.{m}' for m in CHART_METHODS)]),
     ('Templates', ['bar', 'line', 'scatter', 'histogram', 'boxplot', 'heatmap', 'pie', 'radar']),

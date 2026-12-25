@@ -44,7 +44,7 @@ penguins["flipper"] = (150 + penguins["mass"] * 0.012 + rng.normal(0, 4, 120)).r
 
 A bad `theme`, `renderer` or image format raises `ValueError` listing the allowed values; options that aren't a dict raise `TypeError`. A key that is a near miss of an ECharts key (`"itemstyle"`, `"symbolsize"`, a series `"type": "lines"` for `"line"`) raises an `OptionWarning` that names the key ECharts knows, since ECharts ignores unknown keys silently; other unknown keys pass. Attributes: `chart.options` (the plain, JSON-ready copy), `width`, `height`, `theme`, `renderer`, `pixel_ratio`. Set a setting to change it (`chart.width = 600`, `chart.theme = "dark"`), checked as when given, and edit `chart.options` in place like any dict. Every chart with one grid and no title or legend gets back the space the look keeps for them when it is drawn, unless its `grid` sets `top` or `bottom`, so a title added in place gets its room. `repr(chart)` sums it up: `<Chart bar×2, line · 700×500 · theme 'light'>`.
 
-A chart displays as a cell's last expression; elsewhere, use `display(chart)`. It resizes with its container.
+A chart displays as a cell's last expression; elsewhere in a cell, such as in a loop, call `chart.show()`. In a script or at a Python prompt, `show()` opens the chart in the web browser, as a page in the temporary folder that loads ECharts from the internet; without a browser it warns with the page's path. To look at a chart yourself, save a PNG instead. A chart resizes with its container.
 
 **`chart.with_options(options=None, *, theme, width, height, renderer, pixel_ratio)`** returns a copy with more options merged in (the same deep merge as a template's `options=`) or other settings. The original is left as it was, which suits variants of one chart.
 
@@ -63,10 +63,8 @@ set_defaults()
 ```
 
 ```python
-from IPython.display import display
-
 for metric in ["loss", "val_loss"]:
-    display(line(history, x="epoch", y=metric, title=metric, height=260))
+    line(history, x="epoch", y=metric, title=metric, height=260).show()
 ```
 
 ## Python values in options

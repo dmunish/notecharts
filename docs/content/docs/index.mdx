@@ -69,9 +69,9 @@ If the cell shows `<notecharts.Chart …>` or nothing, make the chart the cell's
 
 ## Where charts show
 
-- **Jupyter, JupyterLab, VS Code and Colab** show a chart when it is a cell's last expression. Elsewhere in a notebook, call `display(chart)`.
-- **A script** has no cell to show a chart in. Save it instead, with `chart.save("chart.png")` or `chart.save("chart.html")`.
-- **Offline:** a notebook chart loads ECharts from jsDelivr and its fonts from Google Fonts the first time it draws. Set the environment variable `NOTECHARTS_OFFLINE=1` to build them into every chart instead, at 1.5–3.5 MB a chart.
+- **Jupyter, JupyterLab, VS Code and Colab** show a chart when it is a cell's last expression. Elsewhere in a cell, such as in a loop, call [`chart.show()`](/docs/reference/chart-show).
+- **A script, or a Python prompt,** has no cell to show a chart in. Call `chart.show()` there to open the chart in your web browser, or keep it as a file with `chart.save("chart.png")` or `chart.save("chart.html")`.
+- **Offline:** a chart in a notebook, or opened by `show()`, loads ECharts from jsDelivr and its fonts from Google Fonts the first time it draws. Set the environment variable `NOTECHARTS_OFFLINE=1` to build them into every chart instead, at 1.5–3.5 MB a chart.
 
 ## Exports need a browser
 

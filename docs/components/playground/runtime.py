@@ -10,11 +10,15 @@ from io import BytesIO, StringIO
 
 from pyodide.http import open_url
 
-# The package imports IPython.display for notebook display only; a stub saves downloading IPython.
+# The package imports IPython for notebook display only; a stub saves downloading it. The shell has a kernel,
+# as a notebook's does, so chart.show() displays the chart here instead of opening a browser.
+shown = []
 display = types.ModuleType('IPython.display')
 display.HTML = lambda html: html
-display.display = lambda *values: [print(v) for v in values]
-sys.modules.setdefault('IPython', types.ModuleType('IPython'))
+display.display = lambda *values: [shown.append(v) if isinstance(v, notecharts.Chart) else print(v) for v in values]
+ipython = types.ModuleType('IPython')
+ipython.get_ipython = lambda: types.SimpleNamespace(kernel=None)
+sys.modules.setdefault('IPython', ipython)
 sys.modules.setdefault('IPython.display', display)
 
 
@@ -48,6 +52,8 @@ def restyle(code: str, keyword: str, value: str) -> str:
     if not tree.body or not isinstance(tree.body[-1], ast.Expr):
         return code
     node, data = tree.body[-1].value, code.encode()
+    if isinstance(node, ast.Call) and getattr(node.func, 'attr', None) == 'show':
+        node = node.func.value  # the chart that chart.show() shows
     starts = [0]
     for line in data.split(b'\n'):
         starts.append(starts[-1] + len(line) + 1)
@@ -78,12 +84,15 @@ def restyle(code: str, keyword: str, value: str) -> str:
 def run(code: str) -> str:
     out, result = StringIO(), {}
     stdout, sys.stdout = sys.stdout, out
+    shown.clear()
     try:
         tree = ast.parse(code, FILE)
         last = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
         namespace = {'__name__': '__main__'}
         exec(compile(tree, FILE, 'exec'), namespace)
         value = eval(compile(ast.Expression(last.value), FILE, 'eval'), namespace) if last else None
+        if value is None and shown:
+            value = shown[-1]  # there is room for one chart
         if isinstance(value, notecharts.Chart):
             config, payload, _ = value.with_options(width='100%', height='100%')._bundle()
             result['chart'] = {'config': config, 'payload': payload, 'theme': value.theme

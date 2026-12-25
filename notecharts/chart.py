@@ -3,14 +3,19 @@ import hashlib
 import json
 import os
 import re
+import tempfile
 import uuid
+import webbrowser
 from collections import Counter
 import dataclasses
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
-from ._assets import FONT_WEIGHTS, LIBRARIES, Source, embed_fonts, font_stylesheet, library_urls
+from IPython import get_ipython
+from IPython.display import display
+
+from ._assets import FONT_WEIGHTS, LIBRARIES, TROUBLESHOOTING, Source, embed_fonts, font_stylesheet, library_urls
 from ._code import _ROWS, Code
 from ._code import source as _source
 from ._codec import compress
@@ -19,7 +24,7 @@ from ._html import DRAWING
 from ._html import fragment as _fragment
 from ._html import page as _page
 from ._merge import merge
-from ._typos import check
+from ._typos import _warn, check
 from ._video import encode
 from .js import DATA_KEYS, to_json, to_plain
 from .option import Option
@@ -165,7 +170,7 @@ class Chart:
 
     Write the options exactly as the ECharts docs and examples write them
     in JavaScript: https://echarts.apache.org/en/option.html. The chart
-    shows itself as a cell's last expression; elsewhere, call display(chart).
+    shows itself as a cell's last expression; elsewhere, call show().
 
     Python values work anywhere in the options:
 
@@ -373,6 +378,48 @@ class Chart:
                                                  pixel_ratio=pixel_ratio)
         check(chart.options, added)  # only what was merged in: the chart's own options were checked when made
         return chart
+
+    def show(self) -> None:
+        """Show the chart: under the cell in a notebook, in the web browser elsewhere.
+
+            chart.show()
+
+        A notebook shows a chart by itself when it is a cell's last expression.
+        Call show() for one in a loop or in the middle of a cell.
+
+        A script, or a Python or IPython prompt, opens each chart in a browser
+        tab of its own and carries on. The page is a small file in the system's
+        temporary folder, which loads ECharts and the fonts from the internet
+        unless NOTECHARTS_OFFLINE=1 is set. To keep a page or send it, save()
+        it instead.
+
+        Where no browser opens, as on a server, a warning says where the page
+        is.
+
+        Guide: https://dmunish.github.io/notecharts/docs/#where-charts-show
+
+        Examples:
+            >>> chart = bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150])
+            >>> chart.show()
+
+            One chart after another:
+
+            >>> for name, sales in {"North": [3, 1, 2], "South": [2, 4, 3]}.items():
+            ...     bar(x=["Mon", "Tue", "Wed"], y=sales, title=name).show()
+
+        See Also:
+            save: write a page, an image or a video to a file you keep.
+            widget: a chart Python can redraw and read clicks from.
+        """
+        if hasattr(get_ipython(), 'kernel'):  # the IPython terminal has a shell too, but can't draw HTML
+            display(self)
+            return
+        with tempfile.NamedTemporaryFile('w', prefix='notecharts-', suffix='.html', encoding='utf-8',
+                                         delete=False) as file:  # read by the browser after a script ends
+            file.write(self.to_html(page=True, inline=_offline()))
+        if not webbrowser.open(Path(file.name).as_uri()):
+            _warn(f'No web browser opened, so the chart is not shown. Its page is {file.name}. '
+                  f'See {TROUBLESHOOTING}no-web-browser-opened', UserWarning)
 
     def to_html(self, *, page: bool = False, inline: bool | None = None) -> str:
         """Return the chart as HTML: a fragment for a page of your own, or a page.
@@ -664,12 +711,6 @@ class Chart:
 
     def _repr_html_(self) -> str:
         return self.to_html()
-
-    def __getattr__(self, name: str) -> Any:  # reached only for a name that isn't there
-        if name == 'show':
-            raise AttributeError('A Chart has no show(). In a notebook, make it the last expression of a cell or call '
-                                 'display(chart); elsewhere, chart.save("chart.html") writes a page to open.')
-        raise AttributeError(f'{type(self).__name__!r} object has no attribute {name!r}', name=name, obj=self)
 
     def __repr__(self) -> str:
         series = self.options.get('series', self.options.get('baseOption', {}).get('series', []))

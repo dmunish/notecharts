@@ -3,6 +3,9 @@ import json
 import typing
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 import numpy as np
 import pandas as pd
@@ -704,9 +707,39 @@ def test_to_python_shortens_only_tables_not_other_lists_called_data():
     assert short.count('# ...') == 3 and '"e"' not in short.split('"xAxis"')[1].split('"dataset"')[0]   # axis, source, series cut
 
 
-def test_show_says_how_a_chart_is_shown():
-    with pytest.raises(AttributeError, match=r'last expression of a cell or call display\(chart\).*chart\.save'):
-        Chart({}).show()
-    assert not hasattr(Chart({}), 'show')
-    with pytest.raises(AttributeError, match="'Chart' object has no attribute 'plot'"):
-        Chart({}).plot
+@pytest.fixture
+def opened(monkeypatch, tmp_path):
+    """The pages show() opens in a web browser, none of which really opens."""
+    pages = []
+    monkeypatch.setattr(chart_module.webbrowser, 'open', lambda url: pages.append(Path(url2pathname(urlsplit(url).path))) or True)
+    monkeypatch.setattr(chart_module.tempfile, 'tempdir', str(tmp_path))
+    return pages
+
+
+def test_show_displays_the_chart_in_a_notebook(monkeypatch, opened):
+    shown = []
+    monkeypatch.setattr(chart_module, 'get_ipython', lambda: SimpleNamespace(kernel=object()))
+    monkeypatch.setattr(chart_module, 'display', shown.append)
+    chart = bar([1, 2])
+    assert chart.show() is None and shown == [chart] and not opened  # a value would show it a second time
+
+
+@pytest.mark.parametrize('shell', [None, SimpleNamespace()], ids=['python', 'ipython terminal'])
+def test_show_opens_each_chart_as_a_page_of_its_own_elsewhere(monkeypatch, opened, shell):
+    monkeypatch.setattr(chart_module, 'get_ipython', lambda: shell)
+    monkeypatch.setattr(chart_module.uuid, 'uuid4', lambda: SimpleNamespace(hex='0'))  # the same id in both pages
+    charts = [bar([1, 2], title='Été'), bar([3, 4])]
+    for chart in charts:
+        assert chart.show() is None
+    assert [page.read_text(encoding='utf-8') for page in opened] == [c.to_html(page=True, inline=False) for c in charts]
+    monkeypatch.setenv('NOTECHARTS_OFFLINE', '1')
+    charts[0].show()
+    assert 'cdn.jsdelivr' not in opened[2].read_text(encoding='utf-8')
+
+
+def test_show_says_where_the_page_is_when_no_browser_opens(monkeypatch, opened, tmp_path):
+    monkeypatch.setattr(chart_module.webbrowser, 'open', lambda url: False)
+    with pytest.warns(UserWarning, match='No web browser opened') as warned:
+        bar([1, 2]).show()
+    page, = tmp_path.glob('*.html')
+    assert str(page) in str(warned[0].message) and warned[0].filename == __file__

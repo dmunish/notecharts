@@ -10,15 +10,25 @@ Each heading is what you see. Errors from notecharts end with a link to their en
 A chart draws when it is the cell's last expression, and only in a notebook that may run scripts. Show a chart you assigned to a name, or made inside a loop:
 
 ```python
-from IPython.display import display
-
 chart = line(temps, "year", "temp")
-display(chart)
+chart.show()
 ```
 
 If the cell did that and the notebook came from someone else, trust it: in JupyterLab, run "Trust Notebook" from the command palette, or run the cell again. GitHub shows notebooks without running their scripts, so there [save an image](/docs/images) and show that.
 
 You should see the chart under the cell.
+
+## No web browser opened
+
+In a script, `chart.show()` opens the chart in your default web browser, and this machine has none to open, as on a server. Save the chart as a file, then copy it to a machine with a screen:
+
+```python
+chart.save("chart.html")
+```
+
+If the browser opens but says it can't find or read the file, it was probably installed with Snap or Flatpak, which hide the temporary folder `show()` writes to. Save the page in your home folder and open it from there.
+
+You should see the chart when you open the file.
 
 ## The chart shows "could not load"
 

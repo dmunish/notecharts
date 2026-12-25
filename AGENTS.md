@@ -74,6 +74,7 @@ Chart(options, *, theme=None, width=None, height=None, renderer=None, pixel_rati
   .options                                   # plain dict, edit in place
   .width .height .theme .renderer .pixel_ratio   # settable; checked like constructor arguments
   .with_options(options=None, /, *, theme, width, height, renderer, pixel_ratio) -> Chart   # a copy
+  .show()                                    # in the cell, or as a page in the web browser
   .to_html(*, page=False, inline=None) -> str
   .to_image(format='png') -> Image          # png, jpeg, jpg, svg, pdf
   .to_video(format='gif', *, fps=25, duration=None) -> Video   # gif, mp4, webp
@@ -139,7 +140,7 @@ look_of(theme) -> Look                  # bands, surface and colours of any them
 
 Libraries and fonts come from one of three sources (`_assets.Source`):
 
-- the CDN and Google, in notebooks;
+- the CDN and Google, in notebooks and the pages `show()` opens;
 - cached `file://` copies, for exports;
 - `data:` URLs, for pages (`to_html(page=True)`, `save("x.html")`) and `NOTECHARTS_OFFLINE`.
 
@@ -437,6 +438,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Fixed default size:** charts default to 700 × 500 px, not `"100%"`. A `"100%"` chart exported at the headless page's width (738 px once), and switching between a template and `Chart` changed the width.
 - **`set_defaults` scope:** it holds only drawing settings, never bins or axis types, so a cell means the same in any notebook. Signatures show `None` because a literal default would lie after `set_defaults`. `pixel_ratio="auto"` exists because `None` already means "default".
 - **`with_options` copies:** a chart already shown never changes under its output. It checks only the keys it merges in, so a typo doesn't warn twice.
+- **`show()` leaves its page behind:** outside a notebook it writes a page to the system's temporary folder and never deletes it, since a script can end before the browser has read it. The page loads ECharts from the CDN, as a notebook does, so the ones left are about 12 KB plus the data, not the 1.5–3.5 MB of a saved page. A shell with a `kernel` counts as a notebook: Jupyter's, VS Code's and Colab's have one, the IPython terminal's doesn't. No browser is a warning, not an error, so a script on a server still finishes. Chromium and Firefox from Snap can't read the folder; the troubleshooting guide says to save the page instead.
 - **Maps lifted at draw time:** maps are lifted in `scan` on each draw, not at construction. Lifted at construction, `Chart(chart.options)` held only the map's name and drew nothing.
   - Lifting skips `data`/`source`.
   - `scan` doesn't enter a lifted map, so a feature's own `type` or `fontFamily` doesn't count.

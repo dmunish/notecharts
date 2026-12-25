@@ -60,6 +60,7 @@ def test_examples_run_and_render(page, tmp_path, monkeypatch):
     line = 0
     monkeypatch.setattr(IPython.display, 'display', lambda *objs, **kw: shown.extend(
         (line, o) for o in objs if isinstance(o, Chart)) or IPython.display.DisplayHandle())
+    monkeypatch.setattr(Chart, 'show', lambda self: shown.append((line, self)))
     monkeypatch.chdir(tmp_path)
     namespace: dict = {}
     for line, code in blocks(page):
