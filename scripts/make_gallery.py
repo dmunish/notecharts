@@ -3,7 +3,7 @@ drawn from the example notebooks.
 
     python scripts/make_gallery.py
 
-Each notebook runs as it is. The chart its last line shows is the picture. The
+Each notebook runs as it is. What its last line shows is the picture. The
 gallery's are drawn at one size and on one background, with the edits below.
 """
 
@@ -42,7 +42,7 @@ root = Path(__file__).resolve().parent.parent
 
 
 def run(name):
-    """The chart the notebook's last line shows."""
+    """What the notebook's last line shows: a chart, or for the logo an SVG."""
     cells = json.loads((root / "examples" / f"{name}.ipynb").read_text(encoding="utf-8"))["cells"]
     code = ["".join(c["source"]) for c in cells if c["cell_type"] == "code"]
     *body, last = ast.parse("\n".join(c for c in code if not c.startswith("!"))).body
@@ -56,7 +56,7 @@ def save(chart, path):
     print(f"{path.relative_to(root).as_posix()}: {path.stat().st_size / 1024:.0f} KB")
 
 
-save(run("ammonite-logo"), root / "assets" / "logo.svg")
+(root / "assets" / "logo.svg").write_text(run("ammonite-logo").data, encoding="utf-8", newline="\n")
 for name, (edit, format) in EXAMPLES.items():
     chart = run(name)
     if edit:

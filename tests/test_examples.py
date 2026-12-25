@@ -14,7 +14,9 @@ def test_the_logo_is_in_the_brands_colours():
     """The notebook runs alone, so it can't import them."""
     cells = json.loads((root / 'examples' / 'ammonite-logo.ipynb').read_text(encoding='utf-8'))['cells']
     scope = {}
-    exec('\n'.join(''.join(c['source']) for c in cells if c['cell_type'] == 'code'), scope)
+    *cells, _ = [''.join(c['source']) for c in cells if c['cell_type'] == 'code']  # the last one exports
+    exec('\n'.join(cells), scope)
     assert (scope['BLUE'], scope['WHITE']) == (brand.LIGHT['blue'], brand.WHITE)
-    drawn = set(re.findall(r' fill="(#\w+)"', (root / 'assets' / 'logo.svg').read_text(encoding='utf-8')))
-    assert drawn == {brand.LIGHT['blue'], brand.WHITE}, 'run scripts/make_gallery.py'
+    svg = (root / 'assets' / 'logo.svg').read_text(encoding='utf-8')
+    assert set(re.findall(r' fill="(#\w+)"', svg)) == {brand.LIGHT['blue'], brand.WHITE}, 'run scripts/make_gallery.py'
+    assert svg.count('class="slice"') == scope['SLICES'], "ECharts' class for the slices has changed"
