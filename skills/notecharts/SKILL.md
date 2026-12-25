@@ -144,7 +144,7 @@ Chart({
 }, height=400)
 ```
 
-`Chart(options, *, theme=None, width=None, height=None, renderer=None, pixel_ratio=None)`: by default `"light"`, 700 × 500 px, `"canvas"` and `"auto"` (the screen's pixel ratio in the notebook, 2 for images and 1 for videos), unless `set_defaults(...)` at the top of the notebook changed them. Numbers are pixels. The chart displays as a cell's last expression or with `display(chart)`, and the options dict is never modified. Python values stand in for JSON, **recognised by type**:
+`Chart(options, *, theme=None, width=None, height=None, renderer=None, pixel_ratio=None)`: by default `"light"`, 700 × 500 px, `"canvas"` and `"auto"` (the screen's pixel ratio in the notebook, 2 for images and 1 for videos), unless `set_defaults(...)` at the top of the notebook changed them. Numbers are pixels. The chart displays as a cell's last expression or with `chart.show()`, which in a script opens it in the web browser, and the options dict is never modified. Python values stand in for JSON, **recognised by type**:
 
 - pandas and polars DataFrames become row objects (for `dataset.source`, with `encode` picking columns by name); `df.reset_index()` keeps a pandas index.
 - numpy arrays and Series become lists; dates become ISO strings; NaN, inf, NaT and `pd.NA` become `null` (a gap); pandas periods and intervals become their text (`"2025-01"`, `"(0, 10]"`).

@@ -107,6 +107,8 @@ def examples(text: str) -> list[tuple[str, str]]:
 def test_examples_run_render_and_show_their_output(name, run_js, tmp_path, monkeypatch):
     monkeypatch.setattr(chart_module, 'render_image', lambda page: b'')
     monkeypatch.setattr(chart_module, 'encode', lambda format, fps, frames: b'')
+    monkeypatch.setattr(chart_module.webbrowser, 'open', lambda url: True)
+    monkeypatch.setattr(chart_module.tempfile, 'tempdir', str(tmp_path))
     monkeypatch.chdir(tmp_path)
     namespace = {'pd': pd, 'np': np, 'nc': notecharts, 'Option': notecharts.Option, **PUBLIC}
     for code, output in examples(doc(name)):

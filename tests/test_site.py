@@ -55,7 +55,7 @@ def test_each_docstring_links_to_a_guide_that_exists(name):
 def test_errors_link_to_troubleshooting_entries_that_exist():
     anchors = [anchor for path in (DOCS.parent / 'notecharts').glob('*.py')
                for anchor in re.findall(r'\{TROUBLESHOOTING\}([\w-]+)', path.read_text(encoding='utf-8'))]
-    assert len(anchors) == 3, 'a missing browser, a missing ffmpeg and a failed download'
+    assert len(anchors) == 4, 'a missing browser, a missing ffmpeg, a failed download and show() without a browser'
     for anchor in anchors:
         assert reference.guide(f'{reference.SITE}/docs/troubleshooting#{anchor}'), anchor
 
