@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from notecharts import bar, line
+from notecharts import bar
 
 out = Path(__file__).resolve().parent.parent / "assets" / "readme"
 out.mkdir(exist_ok=True)
@@ -18,7 +18,6 @@ for old in out.glob("*.svg"):
 
 data = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data"
 temperature = pd.read_csv(f"{data}/global-temp.csv")
-power = pd.read_csv(f"{data}/iowa-electricity.csv", parse_dates=["year"])
 
 charts = {
     "temperature": bar(temperature, x="year", y="temp", title="Global temperature against the 1951–1980 average, °C",
@@ -28,10 +27,6 @@ charts = {
         "visualMap": {"show": False, "dimension": "temp",
                       "pieces": [{"lt": 0, "color": "#5b8ff9"}, {"gte": 0, "color": "#e4572e"}]},
     }),
-    # Light and dark alternate, so the grid reads as a checkerboard.
-    **{f"look-{look}": line(power, x="year", y="net_generation", group="source", theme=look,
-                            title=look.replace("-", " ").capitalize(), width=600, height=400)
-       for look in ["editorial", "dark", "ink-dark", "academic"]},
 }
 for name, chart in charts.items():
     chart.renderer = "svg"
