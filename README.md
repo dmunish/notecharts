@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/pypi/v/notecharts?style=for-the-badge&labelColor=101210&color=d4d9d3&label=pypi&logo=pypi&logoColor=ef6b39" alt="PyPI" /></a>
-  <a href="https://github.com/dmunish/notecharts/actions/workflows/tests.yaml"><img src="https://img.shields.io/github/actions/workflow/status/dmunish/notecharts/tests.yaml?branch=dev&style=for-the-badge&labelColor=101210&color=d4d9d3&label=tests&logo=githubactions&logoColor=ef6b39" alt="Tests" /></a>
-  <a href="https://dmunish.github.io/notecharts/"><img src="https://img.shields.io/badge/read%20the-docs-d4d9d3?style=for-the-badge&labelColor=101210&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWY2YjM5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDd2MTQiLz48cGF0aCBkPSJNMyAxOGExIDEgMCAwIDEtMS0xVjRhMSAxIDAgMCAxIDEtMWg1YTQgNCAwIDAgMSA0IDQgNCA0IDAgMCAxIDQtNGg1YTEgMSAwIDAgMSAxIDF2MTNhMSAxIDAgMCAxLTEgMWgtNmEzIDMgMCAwIDAtMyAzIDMgMyAwIDAgMC0zLTN6Ii8+PC9zdmc+" alt="Read the docs" /></a>
-  <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/badge/python-3.10%2B-d4d9d3?style=for-the-badge&labelColor=101210&logo=python&logoColor=ef6b39" alt="Python 3.10+" /></a>
-  <a href="https://colab.research.google.com/drive/16kv-MJ4yuTcnSDQelMJm8QyDiaHJuEFz"><img src="https://img.shields.io/badge/open%20in-colab-d4d9d3?style=for-the-badge&labelColor=101210&logo=googlecolab&logoColor=ef6b39" alt="Open in Colab" /></a>
+  <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/pypi/v/notecharts?style=for-the-badge&labelColor=101116&color=1f2bff&label=pypi&logo=pypi&logoColor=ffffff" alt="PyPI" /></a>
+  <a href="https://github.com/dmunish/notecharts/actions/workflows/tests.yaml"><img src="https://img.shields.io/github/actions/workflow/status/dmunish/notecharts/tests.yaml?branch=dev&style=for-the-badge&labelColor=101116&color=1f2bff&label=tests&logo=githubactions&logoColor=ffffff" alt="Tests" /></a>
+  <a href="https://dmunish.github.io/notecharts/"><img src="https://img.shields.io/badge/read%20the-docs-1f2bff?style=for-the-badge&labelColor=101116&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDd2MTQiLz48cGF0aCBkPSJNMyAxOGExIDEgMCAwIDEtMS0xVjRhMSAxIDAgMCAxIDEtMWg1YTQgNCAwIDAgMSA0IDQgNCA0IDAgMCAxIDQtNGg1YTEgMSAwIDAgMSAxIDF2MTNhMSAxIDAgMCAxLTEgMWgtNmEzIDMgMCAwIDAtMyAzIDMgMyAwIDAgMC0zLTN6Ii8+PC9zdmc+" alt="Read the docs" /></a>
+  <a href="https://pypi.org/project/notecharts"><img src="https://img.shields.io/badge/python-3.10%2B-1f2bff?style=for-the-badge&labelColor=101116&logo=python&logoColor=ffffff" alt="Python 3.10+" /></a>
+  <a href="https://colab.research.google.com/drive/16kv-MJ4yuTcnSDQelMJm8QyDiaHJuEFz"><img src="https://img.shields.io/badge/open%20in-colab-1f2bff?style=for-the-badge&labelColor=101116&logo=googlecolab&logoColor=ffffff" alt="Open in Colab" /></a>
 </p>
 
 <br>
@@ -29,7 +29,7 @@ bar(temperature, x="year", y="temp", title="Global temperature against the 1951â
 
 In the notebook, the chart shows values on hover and zooms with the mouse wheel.
 
-## <img src="https://api.iconify.design/lucide/download.svg?color=%23ef6b39" width="20" height="20">&nbsp; Install
+## <img src="https://api.iconify.design/lucide/download.svg?color=%233f4cff" width="20" height="20">&nbsp; Install
 
 ```bash
 pip install notecharts
@@ -37,7 +37,7 @@ pip install notecharts
 
 It needs Python 3.10 or later, and works in Jupyter, JupyterLab, VS Code and Colab.
 
-## <img src="https://api.iconify.design/lucide/table.svg?color=%23ef6b39" width="20" height="20">&nbsp; Draw a DataFrame
+## <img src="https://api.iconify.design/lucide/table.svg?color=%233f4cff" width="20" height="20">&nbsp; Draw a DataFrame
 
 There are eight templates: `bar`, `line`, `scatter`, `histogram`, `boxplot`, `heatmap`, `pie` and `radar`. Each takes a DataFrame and column names. `group=` splits the data by a column, and `facet=` draws one small chart per value.
 
@@ -50,7 +50,7 @@ pd.options.plotting.backend = "notecharts"
 temperature.plot.line(x="year", y="temp")
 ```
 
-## <img src="https://api.iconify.design/lucide/palette.svg?color=%23ef6b39" width="20" height="20">&nbsp; Choose a look
+## <img src="https://api.iconify.design/lucide/palette.svg?color=%233f4cff" width="20" height="20">&nbsp; Choose a look
 
 A look sets the fonts, colours, spacing and axes. There are nine: `light` (the default), `dark`, `editorial`, `academic`, `ink`, `ink-dark`, `studio`, `echarts` and `echarts-dark`.
 
@@ -72,7 +72,7 @@ line(power, x="year", y="net_generation", group="source", theme="editorial")
 
 If you already know ECharts, options from its docs work as written, and `from_js()` converts a JavaScript example into Python.
 
-## <img src="https://api.iconify.design/lucide/save.svg?color=%23ef6b39" width="20" height="20">&nbsp; Save it
+## <img src="https://api.iconify.design/lucide/save.svg?color=%233f4cff" width="20" height="20">&nbsp; Save it
 
 ```python
 chart = bar(temperature, x="year", y="temp")
@@ -82,7 +82,7 @@ chart.save("temperature.gif")    # or .mp4, .webp; needs pip install "notecharts
 
 A saved HTML page works offline. A GIF or video records the chart's animation.
 
-## <img src="https://api.iconify.design/lucide/images.svg?color=%23ef6b39" width="20" height="20">&nbsp; Examples
+## <img src="https://api.iconify.design/lucide/images.svg?color=%233f4cff" width="20" height="20">&nbsp; Examples
 
 These charts were written as ECharts options, with more care than a template takes. Each one is a notebook in [examples](https://github.com/dmunish/notecharts/tree/dev/examples); click one to see its code.
 
@@ -95,7 +95,7 @@ These charts were written as ECharts options, with more care than a template tak
   <a href="https://github.com/dmunish/notecharts/blob/dev/examples/where-the-money-goes.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/where-the-money-goes.svg?raw=true" alt="A sankey of where $100 of revenue goes" width="49%" /></a>
 </p>
 
-## <img src="https://api.iconify.design/lucide/info.svg?color=%23ef6b39" width="20" height="20">&nbsp; Good to know
+## <img src="https://api.iconify.design/lucide/info.svg?color=%233f4cff" width="20" height="20">&nbsp; Good to know
 
 - **Pre-1.0:** the API may still change, so pin the version in code you keep.
 - **Internet:** notebook charts load ECharts and fonts from the web, so a chart's first render needs a connection.
@@ -103,14 +103,14 @@ These charts were written as ECharts options, with more care than a template tak
 - **Agents:** [`skills/notecharts`](skills/notecharts/SKILL.md) teaches coding agents to make charts with notecharts. Install it with `npx skills add dmunish/notecharts`.
 - **The name** is said *note-charts*, or *not-echarts*.
 
-## <img src="https://api.iconify.design/lucide/book-open.svg?color=%23ef6b39" width="20" height="20">&nbsp; Documentation
+## <img src="https://api.iconify.design/lucide/book-open.svg?color=%233f4cff" width="20" height="20">&nbsp; Documentation
 
 The guides and the full reference are at [dmunish.github.io/notecharts](https://dmunish.github.io/notecharts/). In a notebook, `help(bar)` or Shift-Tab shows the same reference.
 
-## <img src="https://api.iconify.design/lucide/scale.svg?color=%23ef6b39" width="20" height="20">&nbsp; License
+## <img src="https://api.iconify.design/lucide/scale.svg?color=%233f4cff" width="20" height="20">&nbsp; License
 
 notecharts is released under the [MIT License](https://github.com/dmunish/notecharts/blob/main/LICENSE). It renders with [Apache ECharts](https://echarts.apache.org), licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks of the Apache Software Foundation.
 
 <p align="center">
-  <sub>Made with &nbsp;<sub><img src="https://api.iconify.design/lucide/heart.svg?color=%23ef6b39" width="14" height="14"></sub>&nbsp; by dmunish</sub>
+  <sub>Made with &nbsp;<sub><img src="https://api.iconify.design/lucide/heart.svg?color=%233f4cff" width="14" height="14"></sub>&nbsp; by dmunish</sub>
 </p>
