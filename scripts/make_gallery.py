@@ -9,7 +9,10 @@ gallery's are drawn at one size and on one background, with the edits below.
 
 import ast
 import json
+from io import BytesIO
 from pathlib import Path
+
+from PIL import Image
 
 WIDTH, HEIGHT = 640, 480
 BACKGROUND = "#0d1117"  # GitHub's dark page, so the pictures have no edges there
@@ -30,13 +33,7 @@ def cube(o):
     o["grid3D"]["viewControl"]["orthographicSize"] = 175
 
 
-# The edit and the format: tens of thousands of points, a coastline or WebGL make a smaller PNG than SVG.
-EXAMPLES = {
-    "route-to-chaos": (None, "png"),
-    "force-directed-graph": (network, "svg"),
-    "geo": (hong_kong, "png"),
-    "scatter-3D": (cube, "png"),
-}
+EXAMPLES = {"route-to-chaos": None, "force-directed-graph": network, "geo": hong_kong, "scatter-3D": cube}
 
 root = Path(__file__).resolve().parent.parent
 
@@ -51,20 +48,15 @@ def run(name):
     return eval(compile(ast.Expression(last.value), name, "eval"), scope)
 
 
-def save(chart, path):
-    chart.save(path)
-    print(f"{path.relative_to(root).as_posix()}: {path.stat().st_size / 1024:.0f} KB")
-
-
 (root / "assets" / "logo.svg").write_text(run("ammonite-logo").data, encoding="utf-8", newline="\n")
-for name, (edit, format) in EXAMPLES.items():
+for name, edit in EXAMPLES.items():
     chart = run(name)
     if edit:
         edit(chart.options)
     chart.options.update(backgroundColor=BACKGROUND, toolbox={"show": False})
-    chart.width, chart.height = WIDTH, HEIGHT
-    if format == "svg":
-        chart.renderer = "svg"
-    else:
-        chart.pixel_ratio = 1.5  # sharp at half the README's width on a 2x screen
-    save(chart, root / "assets" / "gallery" / f"{name}.{format}")
+    chart.width, chart.height, chart.pixel_ratio = WIDTH, HEIGHT, 4
+    path = root / "assets" / "gallery" / f"{name}.jpg"
+    # Halved from twice the size, for smooth edges. subsampling=0: a browser's own JPEG dulls thin coloured lines.
+    picture = Image.open(BytesIO(chart.to_image())).convert("RGB").resize((2 * WIDTH, 2 * HEIGHT), Image.LANCZOS)
+    picture.save(path, quality=88, subsampling=0, optimize=True, progressive=True)
+    print(f"assets/gallery/{path.name}: {path.stat().st_size / 1024:.0f} KB")
