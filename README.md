@@ -10,21 +10,22 @@
   <a href="https://colab.research.google.com/drive/16kv-MJ4yuTcnSDQelMJm8QyDiaHJuEFz"><img src="https://img.shields.io/badge/open%20in-colab-1f2bff?style=for-the-badge&labelColor=101116&logo=googlecolab&logoColor=ffffff" alt="Open in Colab" /></a>
 </p>
 
-<br>
+## notecharts: Interactive charts for Python
 
-notecharts is a Python charting library. You give it a DataFrame and the columns to draw, and it gives you an interactive chart with the title, legend, labels and spacing already worked out. It works in notebooks, scripts and web pages, and you can save the same chart as an image, a video or an HTML page that opens offline.
+notecharts is a Python charting library built on [Apache ECharts](https://echarts.apache.org). Draw a DataFrame with a template, or write any ECharts chart as a Python dict. It works in notebooks, scripts and web pages. Key features are:
 
-Underneath is [Apache ECharts](https://echarts.apache.org), which draws everything from bars to maps, networks and 3D. notecharts adds what you need around it in Python: templates for the common charts, nine looks, pandas and polars support, and exports. When you want something a template doesn't draw, you describe it to ECharts yourself, as a Python dict.
+- **DataFrames**: pass pandas or polars directly, or use `df.plot`
+- **Templates**: bar, line, scatter, histogram, boxplot, heatmap, pie and radar
+- **Full ECharts**: maps, networks, sankeys, 3D and every other chart type
+- **Interactive**: hover, zoom and animation built in
+- **Export**: PNG, JPEG, SVG, PDF, GIF, MP4, WebP and offline HTML
+
+To learn more, read the [docs](https://dmunish.github.io/notecharts/) or install the [skill](https://github.com/dmunish/notecharts/tree/dev/skills/notecharts) in your coding agent.
 
 <p align="center">
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/route-to-chaos.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/route-to-chaos.jpg?raw=true" alt="A bifurcation diagram of 420,000 points: one blue line that forks, and forks again, into a teal and white cloud" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/force-directed-graph.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/force-directed-graph.jpg?raw=true" alt="The characters of Les Misérables as a network, coloured by group from blue through teal to white" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/geo.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/geo.jpg?raw=true" alt="Hong Kong's districts coloured by population density, darkest where fewest people live and white in Kowloon" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/scatter-3D.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/scatter-3D.jpg?raw=true" alt="A cube of 69,000 points in 3D, coloured by a smooth noise field from blue to teal" width="49%" /></a>
-</p>
-
-<p align="center">
-  <sub>Click a picture to open the notebook that draws it. There are more in <a href="https://github.com/dmunish/notecharts/tree/dev/examples">examples</a>.</sub>
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/cards/rendering.svg?raw=true" alt="Fast rendering: draw a million points in one interactive chart" width="32%" />
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/cards/compression.svg?raw=true" alt="Automatic compression: data takes 2 to 50 times less space in your notebook" width="32%" />
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/cards/looks.svg?raw=true" alt="Designed looks: built-in templates, palettes and themes" width="32%" />
 </p>
 
 ## <img src="https://api.iconify.design/lucide/circle-help.svg?color=%233f4cff" width="20" height="20">&nbsp; Why notecharts?
@@ -40,30 +41,18 @@ Python has good charting libraries already. notecharts is for when you want an i
 
 You don't need to know ECharts to start. If you do know it, everything you know still applies.
 
-## <img src="https://api.iconify.design/lucide/box.svg?color=%233f4cff" width="20" height="20">&nbsp; Features
+## <img src="https://api.iconify.design/lucide/images.svg?color=%233f4cff" width="20" height="20">&nbsp; Examples
 
-**Charts**
-- Eight templates: bar, line, scatter, histogram, boxplot, heatmap, pie and radar, with groups and facets
-- Every other ECharts chart, including maps, networks, sankeys and 3D, written as a Python dict
-- Hover, zoom and animation, and a live widget that sends clicks back to Python
+<p align="center">
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/route-to-chaos.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/route-to-chaos.jpg?raw=true" alt="A bifurcation diagram of 420,000 points: one blue line that forks, and forks again, into a teal and white cloud" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/force-directed-graph.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/force-directed-graph.jpg?raw=true" alt="The characters of Les Misérables as a network, coloured by group from blue through teal to white" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/geo.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/geo.jpg?raw=true" alt="Hong Kong's districts coloured by population density, darkest where fewest people live and white in Kowloon" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/scatter-3D.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/scatter-3D.jpg?raw=true" alt="A cube of 69,000 points in 3D, coloured by a smooth noise field from blue to teal" width="49%" /></a>
+</p>
 
-**Data**
-- pandas and polars DataFrames, numpy arrays, dates and GeoJSON, used as they are
-- A pandas backend, so `df.plot` draws with notecharts
-- A million points in one scatter or line chart, with no extra settings
-- Compression: most tables take 10 to 30 times less room in your notebook than as JSON
-
-**Design**
-- Nine looks, light and dark, from newspaper to journal figure ([see them all](https://dmunish.github.io/notecharts/docs/looks))
-- 185 colour palettes, and any font on Google Fonts
-- Titles that wrap and labels that make room for each other, at any width
-
-**Export**
-- Images as PNG, JPEG, SVG or PDF, and videos as GIF, MP4 or WebP
-- HTML pages that stay interactive and open offline
-- Any chart as Python or JavaScript code
-
-<!-- The three headline cards go here. -->
+<p align="center">
+  <sub>Click a picture to open the notebook that draws it. There are more in <a href="https://github.com/dmunish/notecharts/tree/dev/examples">examples</a>.</sub>
+</p>
 
 ## <img src="https://api.iconify.design/lucide/rocket.svg?color=%233f4cff" width="20" height="20">&nbsp; Quickstart
 
@@ -164,13 +153,8 @@ chart.save("temperature.gif")    # or .mp4, .webp; needs pip install "notecharts
 - **Version:** notecharts needs Python 3.10 or newer. It is pre-1.0, so pin the version in code you keep.
 - **Internet:** charts load ECharts and fonts from the web when drawn. Saved HTML pages work offline.
 - **Exports:** images and videos are drawn by Chrome, Edge or a similar browser. On Colab or a server, run `notecharts.install_browser()` once.
+- **Help:** to report a bug or ask for something, [open an issue](https://github.com/dmunish/notecharts/issues).
 - **Name:** say *note-charts*, or *not-echarts*.
-
-## <img src="https://api.iconify.design/lucide/book-open.svg?color=%233f4cff" width="20" height="20">&nbsp; Documentation
-
-The guides and reference are at [dmunish.github.io/notecharts](https://dmunish.github.io/notecharts/). In a notebook, `help(bar)` shows the same reference. For coding agents, `npx skills add dmunish/notecharts` installs a skill that teaches them the library.
-
-To report a bug or ask for something, [open an issue](https://github.com/dmunish/notecharts/issues).
 
 ## <img src="https://api.iconify.design/lucide/file-text.svg?color=%233f4cff" width="20" height="20">&nbsp; License
 
