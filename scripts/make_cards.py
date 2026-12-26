@@ -85,45 +85,42 @@ def save(name, svg, css):
     print(f"assets/cards/{name}.svg: {path.stat().st_size / 1024:.0f} KB")
 
 
-def vignette(x, y):
+def vignette(x, y, stops):
     """The background's colour round a corner, behind the words, clearing towards the far side."""
-    return cover({"type": "radial", "x": x, "y": y, "r": 900, "global": True}, [(0, 1), (.5, 1), (.66, .55), (.82, 0)])
+    return cover({"type": "radial", "x": x, "y": y, "r": 900, "global": True}, stops)
 
 
 def rendering():
-    """Points streaming out from the corner behind the words."""
-    x0, y0, arms = -60, -70, 200
-    # Each ring is the last one, larger and turned by 2/5 of the space between its
-    # points. The fifth is straight behind the first, so growing the whole field by
-    # five rings puts every point on another: one movement, and a loop with no jump.
-    ring = 1 + .9 * 2 * math.pi / arms
-    grow = ring**5
+    """A sunflower's spirals turning about the corner behind the words."""
+    x0, y0, inner, outer = -60, -70, 310, 1050
+    # Every ring has the same few points, turned from the last by the golden ratio of
+    # the space between them: the spirals of a sunflower, but alike after one step.
+    arms, golden, grow = 40, (5**.5 - 1) / 2, 1.0057
+    step = 360 / arms
     points = []
-    for k in range(math.ceil(math.log(1050 / 380, ring))):
-        r = 380 * ring**k
-        for arm in range(arms // 4 + 1):
-            a = 2 * math.pi * (arm + k * .4 % 1) / arms
+    for k in range(math.ceil(math.log(outer / inner, grow))):
+        r = inner * grow**k
+        color = ramp(.94 - .5 * ((r - inner) / (outer - inner))**1.2)
+        for arm in range(-2, arms // 4 + 1):  # a step past the card, to turn into it
+            a = math.radians(step * (arm + k * golden % 1))
             x, y = x0 + r * math.cos(a), y0 + r * math.sin(a)
-            if -9 < x < WIDTH + 9 and -9 < y < HEIGHT + 9:
-                points.append({"value": [round(x, 1), round(y, 1)], "symbolSize": round(r / 58, 2),
-                               "itemStyle": {"color": ramp(.94 - .5 * a / (math.pi / 2)), "opacity": 1}})
+            if -170 < x < WIDTH + 170 and -170 < y < HEIGHT + 170:
+                points.append({"value": [round(x, 1), round(y, 1)], "symbolSize": round(r / 58, 2), "itemStyle": {"color": color}})
     axis = {"show": False, "type": "value", "min": 0}
     svg = draw(INK,
         title=[heading("Fast\nrendering", top=38), detail("Draw a million points in\none interactive chart", top=226)],
-        graphic=[vignette(x0, y0)],
+        graphic=[vignette(x0, y0, [(0, 1), (.36, 1), (.56, .72), (.72, 0)])],
         grid={"left": 0, "top": 0, "right": 0, "bottom": 0},
         xAxis={**axis, "max": WIDTH}, yAxis={**axis, "max": HEIGHT, "inverse": True},
-        series={"type": "scatter", "clip": False, "data": points})
+        series={"type": "scatter", "clip": False, "itemStyle": {"opacity": 1}, "data": points})
     svg, shapes = cut(svg, r"path .*matrix\(")
     dots = ""  # as circles, which browsers draw many times faster than paths
     for shape in shapes:
         r, _, _, _, x, y = re.search(r"matrix\((.*?)\)", shape)[1].split(",")
         dots += f'<circle cx="{x}" cy="{y}" r="{r}" fill="{re.search("fill=.(#[0-9a-f]+)", shape)[1]}"/>'
-    # Growth is faster the further out a point is, so a steady scale would slow down at each loop.
-    start, end = math.log(grow) / (grow - 1), grow * math.log(grow) / (grow - 1)
     save("rendering", svg.replace("@@", f'<g class="field">{dots}</g>'), f"""
-        .field {{ transform-origin: {x0}px {y0}px; animation: grow 1.6s cubic-bezier(.333,{start / 3:.3f},.667,{1 - end / 3:.3f}) infinite }}
-        @keyframes grow {{ to {{ transform: scale({grow:.4f}) }} }}""")
+        .field {{ transform-origin: {x0}px {y0}px; animation: turn 1.5s linear infinite }}
+        @keyframes turn {{ to {{ transform: rotate({step}deg) }} }}""")
 
 
 def compression():
@@ -140,7 +137,7 @@ def compression():
             bottom.append([x, round(y + 8.5 * scale, 1)])
         graphic.append(polygon(top + bottom[::-1], WHITE))
     svg = draw(BLUE, graphic=graphic,
-        title=[heading("Automatic\ncompression", top=38), detail("Data takes 2–50× less\nspace in your notebook", right=True, bottom=38)])
+        title=[heading("Automatic\ncompression", top=38), detail("Data takes 2–50× less\nspace in notebooks", right=True, bottom=38)])
 
     svg, shapes = cut(svg, "polygon")
     clips = body = ""
@@ -180,7 +177,7 @@ def looks():
     picture.resize((round(width * 1.25), round(height * 1.25)), Image.LANCZOS).save(file, "JPEG", quality=82, subsampling=0, optimize=True)
     image = f'<image class="beams" x="{-left}" y="0" width="{width}" height="{height}" href="data:image/jpeg;base64,{b64encode(file.getvalue()).decode()}"/>'
 
-    svg = draw(INK, graphic=[vignette(x0, y0)],
+    svg = draw(INK, graphic=[vignette(x0, y0, [(0, 1), (.5, 1), (.66, .55), (.82, 0)])],
         title=[heading("Designed\nlooks", right=True, bottom=126), detail("Built-in templates,\npalettes and themes", right=True, bottom=38)])
     save("looks", re.sub(r"(<rect .*\n)", rf"\1{image}\n", svg, count=1), f"""
         .beams {{ transform-origin: {x0}px {y0}px; animation: turn 2.5s linear infinite }}

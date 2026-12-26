@@ -24,7 +24,7 @@ To learn more, read the [docs](https://dmunish.github.io/notecharts/) or install
 
 <p align="center">
   <img src="https://github.com/dmunish/notecharts/blob/dev/assets/cards/rendering.svg?raw=true" alt="Fast rendering: draw a million points in one interactive chart" width="32%" />
-  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/cards/compression.svg?raw=true" alt="Automatic compression: data takes 2 to 50 times less space in your notebook" width="32%" />
+  <img src="https://github.com/dmunish/notecharts/blob/dev/assets/cards/compression.svg?raw=true" alt="Automatic compression: data takes 2 to 50 times less space in notebooks" width="32%" />
   <img src="https://github.com/dmunish/notecharts/blob/dev/assets/cards/looks.svg?raw=true" alt="Designed looks: built-in templates, palettes and themes" width="32%" />
 </p>
 
