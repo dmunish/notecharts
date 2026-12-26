@@ -17,10 +17,10 @@ notecharts is a Python charting library. You give it a DataFrame and the columns
 Underneath is [Apache ECharts](https://echarts.apache.org), which draws everything from bars to maps, networks and 3D. notecharts adds what you need around it in Python: templates for the common charts, nine looks, pandas and polars support, and exports. When you want something a template doesn't draw, you describe it to ECharts yourself, as a Python dict.
 
 <p align="center">
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/route-to-chaos.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/route-to-chaos.png?raw=true" alt="A bifurcation diagram of nearly 80,000 points: one blue line that forks, and forks again, into a teal and white cloud" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/force-directed-graph.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/force-directed-graph.svg?raw=true" alt="The characters of Les Misérables as a network, coloured by group from blue through teal to white" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/geo.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/geo.png?raw=true" alt="Hong Kong's districts coloured by population density, darkest where fewest people live and white in Kowloon" width="49%" /></a>
-  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/scatter-3D.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/scatter-3D.png?raw=true" alt="A cube of 69,000 points in 3D, coloured by a smooth noise field from blue to teal" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/route-to-chaos.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/route-to-chaos.jpg?raw=true" alt="A bifurcation diagram of 420,000 points: one blue line that forks, and forks again, into a teal and white cloud" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/force-directed-graph.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/force-directed-graph.jpg?raw=true" alt="The characters of Les Misérables as a network, coloured by group from blue through teal to white" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/geo.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/geo.jpg?raw=true" alt="Hong Kong's districts coloured by population density, darkest where fewest people live and white in Kowloon" width="49%" /></a>
+  <a href="https://github.com/dmunish/notecharts/blob/dev/examples/scatter-3D.ipynb"><img src="https://github.com/dmunish/notecharts/blob/dev/assets/gallery/scatter-3D.jpg?raw=true" alt="A cube of 69,000 points in 3D, coloured by a smooth noise field from blue to teal" width="49%" /></a>
 </p>
 
 <p align="center">
@@ -75,7 +75,7 @@ pip install notecharts
 
 ### Draw a DataFrame
 
-Give a template your data and the columns to draw:
+Give a template your data and the columns to draw. `options=` changes anything else, here the colour of the bars above and below zero:
 
 ```python
 import pandas as pd
@@ -85,7 +85,15 @@ data = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data"
 temperature = pd.read_csv(f"{data}/global-temp.csv")
 
 bar(temperature, x="year", y="temp", title="Global temperature against the 1951–1980 average, °C",
-    theme="dark", palette=["#3f4cff"]).show()
+    theme="dark", options={
+        "visualMap": {
+            "show": False,
+            "pieces": [
+                {"lt": 0, "color": "#3f4cff"},
+                {"gte": 0, "color": "#5ef2c2"}
+            ]
+        }
+    }).show()
 ```
 
 <p align="center">
@@ -99,11 +107,11 @@ For a chart no template draws, describe it with ECharts options in a Python dict
 ```python
 from notecharts import Chart
 
-weather = pd.read_csv(f"{data}/seattle-weather.csv")
+weather = pd.read_csv(f"{data}/seattle-weather.csv", usecols=["date", "temp_max"])
 
 Chart({
     "title": {
-        "text": "Daily highs in Seattle, 2015, °C"
+        "text": "Daily highs in Seattle, °C"
     },
     "dataset": {
         "source": weather
@@ -119,8 +127,6 @@ Chart({
         }
     },
     "visualMap": {
-        "dimension": "temp_max",
-        "min": 0,
         "max": 35,
         "orient": "horizontal",
         "top": 10,
@@ -131,11 +137,7 @@ Chart({
     },
     "series": {
         "type": "heatmap",
-        "coordinateSystem": "calendar",
-        "encode": {
-            "time": "date",
-            "value": "temp_max"
-        }
+        "coordinateSystem": "calendar"
     }
 }, theme="dark", height=260).show()
 ```

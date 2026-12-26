@@ -612,6 +612,8 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - One scale for all four, from the 3D notebook: navy, blue, teal, white. The network takes more than three of its colours, because nobody reads values off a showcase.
   - The background is GitHub's dark page (`#0d1117`, its `--bgColor-default`), so the pictures have no edges there. Transparent ones lost their pale half on white, which is PyPI's page and GitHub's light one.
   - Points by colour are a series per colour in large mode: a `visualMap` over 200,000 took minutes.
+  - The chaos has 420,000 points of 0.8 px. With 79,000 of 1.2 px it looked pixelated beside the others at the same resolution: every dot was a hard square of one or two pixels, with bare pixels between. Smoothing alone barely helped.
+  - JPEGs, drawn at 4 pixels to one and halved by Pillow with full colour detail: 0.7 MB for the four, against 1.3 MB as PNG and SVG at a lower resolution. The browser's own JPEG halves the colour detail, which dulled the network's thin blue lines.
 - **Badges:** labels in the light mode's text colour, values white on blue. Pale values faded into GitHub's white page. The README's heading icons are the dark mode's blue, since one colour serves both of GitHub's modes and the light mode's is too dim on the dark one.
 - **Two sets:** a sunset ramp for decoration, and plain colours for everything that holds text.
   - Ramp, light to dark: cream `#faedbc`, amber `#edb25a`, tangerine `#e27949`, brick `#c95242`, wine `#72313b`. Muted from a sunset-stripes reference (chroma about 0.15 where it was 0.2), with cream added at the light end.
