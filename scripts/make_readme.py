@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 BACKGROUND = "#0d1117"  # as in make_gallery.py
-HEIGHTS = {"temperature": 340, "calendar": 260}  # in the order the README draws them
+HEIGHTS = {"temperature": 420, "calendar": 260}  # in the order the README draws them
 
 root = Path(__file__).resolve().parent.parent
 out = root / "assets" / "readme"
