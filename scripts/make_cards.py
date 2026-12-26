@@ -78,6 +78,11 @@ def cut(svg, kind):
     return svg.replace(shapes, "@@\n"), shapes.splitlines()
 
 
+def behind(svg, shapes):
+    """The shapes just above the background, under everything else."""
+    return re.sub(r"(<rect .*\n)", lambda background: f"{background[0]}{shapes}\n", svg, count=1)
+
+
 def save(name, svg, css):
     css = f"@media (prefers-reduced-motion: no-preference) {{{css}}}"
     path = out / f"{name}.svg"
@@ -90,37 +95,61 @@ def vignette(x, y, stops):
     return cover({"type": "radial", "x": x, "y": y, "r": 900, "global": True}, stops)
 
 
+def picture(options, width, height, scale):
+    """A chart as one picture, drawn finer than needed and shrunk to scale pixels to one."""
+    chart = Chart({"animation": False, **options}, theme="echarts", width=width, height=height, renderer="canvas", pixel_ratio=4)
+    image = Image.open(BytesIO(chart.to_image("png"))).convert("RGB")
+    return image.resize((round(width * scale), round(height * scale)), Image.LANCZOS)
+
+
+def moving(image, x, y, width, height, **save_as):
+    """An SVG image of class "moving", with the picture inside."""
+    file = BytesIO()
+    image.save(file, **save_as)
+    data = b64encode(file.getvalue()).decode()
+    return f'<image class="moving" x="{x}" y="{y}" width="{width}" height="{height}" href="data:image/{save_as["format"].lower()};base64,{data}"/>'
+
+
 def rendering():
-    """A sunflower's spirals turning about the corner behind the words."""
-    x0, y0, inner, outer = -60, -70, 310, 1050
+    """A sunflower's spirals turning and growing out of the corner behind the words."""
+    x0, y0, inner, outer = -60, -70, 290, 1050
     # Every ring has the same few points, turned from the last by the golden ratio of
     # the space between them: the spirals of a sunflower, but alike after one step.
     arms, golden, grow = 40, (5**.5 - 1) / 2, 1.0057
     step = 360 / arms
+    # Nine rings larger and turned by as much as nine rings are, every point is on another.
+    rings = 9
+    # The points are holes in one picture that moves over colours that don't: points that
+    # took their colours along would all change them as the loop starts again. The
+    # picture reaches past the card, to cover it all the way.
+    left, above, width, height = 10, 70, 690, 800
     points = []
     for k in range(math.ceil(math.log(outer / inner, grow))):
         r = inner * grow**k
-        color = ramp(.94 - .5 * ((r - inner) / (outer - inner))**1.2)
-        for arm in range(-2, arms // 4 + 1):  # a step past the card, to turn into it
+        for arm in range(-1, arms // 4 + 2):
             a = math.radians(step * (arm + k * golden % 1))
-            x, y = x0 + r * math.cos(a), y0 + r * math.sin(a)
-            if -170 < x < WIDTH + 170 and -170 < y < HEIGHT + 170:
-                points.append({"value": [round(x, 1), round(y, 1)], "symbolSize": round(r / 58, 2), "itemStyle": {"color": color}})
-    axis = {"show": False, "type": "value", "min": 0}
-    svg = draw(INK,
-        title=[heading("Fast\nrendering", top=38), detail("Draw a million points in\none interactive chart", top=226)],
-        graphic=[vignette(x0, y0, [(0, 1), (.36, 1), (.56, .72), (.72, 0)])],
-        grid={"left": 0, "top": 0, "right": 0, "bottom": 0},
-        xAxis={**axis, "max": WIDTH}, yAxis={**axis, "max": HEIGHT, "inverse": True},
-        series={"type": "scatter", "clip": False, "itemStyle": {"opacity": 1}, "data": points})
-    svg, shapes = cut(svg, r"path .*matrix\(")
-    dots = ""  # as circles, which browsers draw many times faster than paths
-    for shape in shapes:
-        r, _, _, _, x, y = re.search(r"matrix\((.*?)\)", shape)[1].split(",")
-        dots += f'<circle cx="{x}" cy="{y}" r="{r}" fill="{re.search("fill=.(#[0-9a-f]+)", shape)[1]}"/>'
-    save("rendering", svg.replace("@@", f'<g class="field">{dots}</g>'), f"""
-        .field {{ transform-origin: {x0}px {y0}px; animation: turn 1.5s linear infinite }}
-        @keyframes turn {{ to {{ transform: rotate({step}deg) }} }}""")
+            points.append({"value": [round(x0 + r * math.cos(a), 1), round(y0 + r * math.sin(a), 1)], "symbolSize": round(r / 58, 2)})
+    axis = {"show": False, "type": "value"}
+    holes = picture({
+        "backgroundColor": WHITE,
+        "grid": {"left": 0, "top": 0, "right": 0, "bottom": 0},
+        "xAxis": {**axis, "min": -left, "max": width - left},
+        "yAxis": {**axis, "min": -above, "max": height - above, "inverse": True},
+        "series": {"type": "scatter", "clip": False, "itemStyle": {"color": "#000", "opacity": 1}, "data": points},
+    }, width, height, 1.6)
+    sheet = Image.new("RGB", holes.size, INK)
+    sheet.putalpha(holes.convert("L").point(lambda level: round(level / 17) * 17))  # 16 levels halve the file
+    sheet = moving(sheet, -left, -above, width, height, format="WEBP", lossless=True, exact=True, method=6)
+
+    colors = [((inner + (outer - inner) * k / 12) / outer, ramp(.94 - .5 * (k / 12)**1.2)) for k in range(13)]
+    stops = "".join(f'<stop offset="{at:.3f}" stop-color="{color}"/>' for at, color in colors)
+    svg = draw(INK, graphic=[vignette(x0, y0, [(0, 1), (.36, 1), (.56, .72), (.72, 0)])],
+        title=[heading("Fast\nrendering", top=38), detail("Draw a million points in\none interactive chart", top=226)])
+    save("rendering", behind(svg, f"""<radialGradient id="ramp" gradientUnits="userSpaceOnUse" cx="{x0}" cy="{y0}" r="{outer}">{stops}</radialGradient>
+<rect width="{WIDTH}" height="{HEIGHT}" fill="url(#ramp)"/>
+{sheet}"""), f"""
+        .moving {{ transform-origin: {x0}px {y0}px; animation: grow 1s linear infinite }}
+        @keyframes grow {{ to {{ transform: rotate({rings * golden % 1 * step:.3f}deg) scale({grow**rings:.4f}) }} }}""")
 
 
 def compression():
@@ -170,17 +199,12 @@ def looks():
             graphic.append(polygon([[left + x0, y0], edge(start), edge(min(start + 3 * beam / steps, end))],
                                    ramp((1 - k / (steps - 1))**1.5)))
     width, height = left + WIDTH, HEIGHT + below
-    beams = Chart({"animation": False, "backgroundColor": INK, "graphic": graphic},
-                  theme="echarts", width=width, height=height, renderer="canvas", pixel_ratio=4)
-    file = BytesIO()
-    picture = Image.open(BytesIO(beams.to_image("png"))).convert("RGB")
-    picture.resize((round(width * 1.25), round(height * 1.25)), Image.LANCZOS).save(file, "JPEG", quality=82, subsampling=0, optimize=True)
-    image = f'<image class="beams" x="{-left}" y="0" width="{width}" height="{height}" href="data:image/jpeg;base64,{b64encode(file.getvalue()).decode()}"/>'
-
+    beams = moving(picture({"backgroundColor": INK, "graphic": graphic}, width, height, 1.25),
+                   -left, 0, width, height, format="JPEG", quality=82, subsampling=0, optimize=True)
     svg = draw(INK, graphic=[vignette(x0, y0, [(0, 1), (.5, 1), (.66, .55), (.82, 0)])],
         title=[heading("Designed\nlooks", right=True, bottom=126), detail("Built-in templates,\npalettes and themes", right=True, bottom=38)])
-    save("looks", re.sub(r"(<rect .*\n)", rf"\1{image}\n", svg, count=1), f"""
-        .beams {{ transform-origin: {x0}px {y0}px; animation: turn 2.5s linear infinite }}
+    save("looks", behind(svg, beams), f"""
+        .moving {{ transform-origin: {x0}px {y0}px; animation: turn 2.5s linear infinite }}
         @keyframes turn {{ to {{ transform: rotate({beam}deg) }} }}""")
 
 
