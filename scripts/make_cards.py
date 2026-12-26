@@ -6,9 +6,12 @@ moved with CSS.
 
 import math
 import re
+from base64 import b64encode
+from io import BytesIO
 from pathlib import Path
 
 from brand import LIGHT, RAMP, WHITE
+from PIL import Image
 
 from notecharts import Chart
 
@@ -82,54 +85,45 @@ def save(name, svg, css):
     print(f"assets/cards/{name}.svg: {path.stat().st_size / 1024:.0f} KB")
 
 
+def vignette(x, y):
+    """The background's colour round a corner, behind the words, clearing towards the far side."""
+    return cover({"type": "radial", "x": x, "y": y, "r": 900, "global": True}, [(0, 1), (.5, 1), (.66, .55), (.82, 0)])
+
+
 def rendering():
-    """A sunflower's seeds, streaming out from its middle."""
-    x0, y0, gap, reach = 392, 490, 8.8, 430
-    golden = math.pi * (3 - math.sqrt(5))
-    # Each seed moves to the place of the one 34 later, which is almost straight
-    # outwards. All of them are then where others began, so the loop has no jump.
-    step = 34
-    turn = math.degrees(math.remainder(step * golden, 2 * math.pi))
-
-    def seed(i):
-        r = gap * math.sqrt(max(i, 0))
-        size = 1 + 5.2 * min(r / reach, 1)**.75 if i > 0 else 0
-        return x0 + r * math.cos(i * golden), y0 + r * math.sin(i * golden), size
-
-    moves = [(i, seed(i), seed(i + step)) for i in range(1 - step, 6000)]
-    moves = [m for m in moves if any(-9 < x < WIDTH + 9 and 270 < y < HEIGHT + 9 for x, y, _ in m[1:])]
+    """Points streaming out from the corner behind the words."""
+    x0, y0, arms = -60, -70, 200
+    # Each ring is the last one, larger and turned by 2/5 of the space between its
+    # points. The fifth is straight behind the first, so growing the whole field by
+    # five rings puts every point on another: one movement, and a loop with no jump.
+    ring = 1 + .9 * 2 * math.pi / arms
+    grow = ring**5
+    points = []
+    for k in range(math.ceil(math.log(1050 / 380, ring))):
+        r = 380 * ring**k
+        for arm in range(arms // 4 + 1):
+            a = 2 * math.pi * (arm + k * .4 % 1) / arms
+            x, y = x0 + r * math.cos(a), y0 + r * math.sin(a)
+            if -9 < x < WIDTH + 9 and -9 < y < HEIGHT + 9:
+                points.append({"value": [round(x, 1), round(y, 1)], "symbolSize": round(r / 58, 2),
+                               "itemStyle": {"color": ramp(.94 - .5 * a / (math.pi / 2)), "opacity": 1}})
     axis = {"show": False, "type": "value", "min": 0}
     svg = draw(INK,
         title=[heading("Fast\nrendering", top=38), detail("Draw a million points in\none interactive chart", top=226)],
-        graphic=[cover({"type": "linear", "x": 0, "y": 0, "x2": 0, "y2": 1}, [(0, 1), (.43, 1), (.6, 0)])],
+        graphic=[vignette(x0, y0)],
         grid={"left": 0, "top": 0, "right": 0, "bottom": 0},
         xAxis={**axis, "max": WIDTH}, yAxis={**axis, "max": HEIGHT, "inverse": True},
-        series={"type": "scatter", "clip": False, "itemStyle": {"opacity": 1},
-                "data": [{"value": [round(x, 1), round(y, 1)], "symbolSize": round(2 * r, 2)} for _, _, (x, y, r) in moves]})
-
+        series={"type": "scatter", "clip": False, "data": points})
     svg, shapes = cut(svg, r"path .*matrix\(")
-    dots, ring = "", 0
-    for shape, (i, start, end) in zip(shapes, moves, strict=True):
+    dots = ""  # as circles, which browsers draw many times faster than paths
+    for shape in shapes:
         r, _, _, _, x, y = re.search(r"matrix\((.*?)\)", shape)[1].split(",")
-        color = ramp(.93 - .43 * min(math.dist(end[:2], (x0, y0)) / reach, 1)**.8)
-        dot = f'<circle fill="{color}" cx="{x}" cy="{y}" r="{r}"'
-        if i < 40:  # near the middle each seed goes its own way
-            move = f"translate({start[0] - end[0]:.1f}px,{start[1] - end[1]:.1f}px) scale({start[2] / end[2]:.2f})"
-            late = "" if start[2] else ";animation-timing-function:cubic-bezier(.8,0,1,.7)"
-            dots += f'{dot} class="seed" style="--from:{move}{late}"/>'
-            continue
-        # Further out a ring moves as one, no wider than keeps its seeds within half a pixel:
-        # 1,200 movements ran at 20 frames a second, and these 125 at 60.
-        if i > ring:
-            dots += "</g>" if ring else ""
-            middle, ring = i + i**1.5 / 380, i + i**1.5 / 190
-            dots += f'<g class="ring" style="--from:rotate({-turn:.2f}deg) scale({math.sqrt(middle / (middle + step)):.4f})">'
-        dots += f"{dot}/>"
-    save("rendering", svg.replace("@@", f"{dots}</g>"), f"""
-        .seed {{ transform-box: fill-box; transform-origin: center }}
-        .ring {{ transform-origin: {x0}px {y0}px }}
-        .seed, .ring {{ animation: out 5s linear infinite }}
-        @keyframes out {{ from {{ transform: var(--from) }} }}""")
+        dots += f'<circle cx="{x}" cy="{y}" r="{r}" fill="{re.search("fill=.(#[0-9a-f]+)", shape)[1]}"/>'
+    # Growth is faster the further out a point is, so a steady scale would slow down at each loop.
+    start, end = math.log(grow) / (grow - 1), grow * math.log(grow) / (grow - 1)
+    save("rendering", svg.replace("@@", f'<g class="field">{dots}</g>'), f"""
+        .field {{ transform-origin: {x0}px {y0}px; animation: grow 1.6s cubic-bezier(.333,{start / 3:.3f},.667,{1 - end / 3:.3f}) infinite }}
+        @keyframes grow {{ to {{ transform: scale({grow:.4f}) }} }}""")
 
 
 def compression():
@@ -163,24 +157,33 @@ def compression():
 
 def looks():
     """The brand's ramp as beams of light, turning about the corner behind the words."""
-    x0, y0, reach, beam, steps = WIDTH + 60, 790, 1300, 11.25, 60
+    x0, y0, reach, beam, steps = WIDTH + 60, HEIGHT + 70, 1300, 11.25, 60
+    # One picture of the beams turns: as 600 shapes they ran at 8 frames a second
+    # where it runs at 60. It reaches past the card, to cover it at every angle.
+    left, below = 150, 140
 
     def edge(degrees):
         a = math.radians(degrees)
-        return [round(x0 - reach * math.cos(a), 1), round(y0 - reach * math.sin(a), 1)]
+        return [left + x0 - reach * math.cos(a), y0 - reach * math.sin(a)]
 
     graphic = []
     for first in range(-1, 9):
         for k in range(steps):  # from the bright edge up, each a little under the next so no seams show
             start, end = first * beam + beam * k / steps, (first + 1) * beam
-            graphic.append(polygon([[x0, y0], edge(start), edge(min(start + 3 * beam / steps, end))],
+            graphic.append(polygon([[left + x0, y0], edge(start), edge(min(start + 3 * beam / steps, end))],
                                    ramp((1 - k / (steps - 1))**1.5)))
-    svg = draw(INK,
-        title=[heading("Designed\nlooks", right=True, bottom=126), detail("Built-in templates,\npalettes and themes", right=True, bottom=38)],
-        graphic=[*graphic, cover({"type": "radial", "x": x0, "y": y0, "r": 900, "global": True}, [(0, 1), (.5, 1), (.66, .55), (.82, 0)])])
-    svg, shapes = cut(svg, "polygon")
-    save("looks", svg.replace("@@", f'<g class="beams">{"".join(shapes)}</g>'), f"""
-        .beams {{ transform-origin: {x0}px {y0}px; animation: turn 9s linear infinite }}
+    width, height = left + WIDTH, HEIGHT + below
+    beams = Chart({"animation": False, "backgroundColor": INK, "graphic": graphic},
+                  theme="echarts", width=width, height=height, renderer="canvas", pixel_ratio=4)
+    file = BytesIO()
+    picture = Image.open(BytesIO(beams.to_image("png"))).convert("RGB")
+    picture.resize((round(width * 1.25), round(height * 1.25)), Image.LANCZOS).save(file, "JPEG", quality=82, subsampling=0, optimize=True)
+    image = f'<image class="beams" x="{-left}" y="0" width="{width}" height="{height}" href="data:image/jpeg;base64,{b64encode(file.getvalue()).decode()}"/>'
+
+    svg = draw(INK, graphic=[vignette(x0, y0)],
+        title=[heading("Designed\nlooks", right=True, bottom=126), detail("Built-in templates,\npalettes and themes", right=True, bottom=38)])
+    save("looks", re.sub(r"(<rect .*\n)", rf"\1{image}\n", svg, count=1), f"""
+        .beams {{ transform-origin: {x0}px {y0}px; animation: turn 2.5s linear infinite }}
         @keyframes turn {{ to {{ transform: rotate({beam}deg) }} }}""")
 
 
