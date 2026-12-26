@@ -612,6 +612,8 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - Headings name the feature and the small text says what you get. Versions built on one big number read as selling.
   - "A million points" is the most that was timed (Large data, above). 2–50× is the range measured for data alone, GeoJSON to dates and numbers.
   - The text sits left, then across, then right, so the three read as one row.
+  - Each picture on an outer card is one movement about the corner behind its words. Points that each crept outwards looked jittery: 125 movements, slower than a pixel a frame. The points are now a lattice that lands on itself when it grows by five rings.
+  - What moves must be cheap to redraw. Six copies at double density ran at 8 frames a second with the beams as 600 polygons, and at 60 with them as one JPEG that turns; at 5 with the points as paths, and at 48 as circles. A conic gradient in a `foreignObject` was as fast and smaller, but wasn't tried in Safari.
 - **Gallery:** four pictures with no words, each a different kind: many points, a network, a map, 3D. A stacked bar was left out because the README's first chart is bars; the parliament, sankey and annotated line need their text.
   - One scale for all four, from the 3D notebook: navy, blue, teal, white. The network takes more than three of its colours, because nobody reads values off a showcase.
   - The background is GitHub's dark page (`#0d1117`, its `--bgColor-default`), so the pictures have no edges there. Transparent ones lost their pale half on white, which is PyPI's page and GitHub's light one.
