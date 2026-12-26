@@ -45,8 +45,8 @@ def text(words, right=False, **place):
     return {"text": words, "padding": 0, **side, **place}
 
 
-def heading(words, **place):
-    style = {"color": WHITE, "fontFamily": "'Google Sans'", "fontWeight": 700, "fontSize": 84, "lineHeight": 84}
+def heading(words, size=84, **place):
+    style = {"color": WHITE, "fontFamily": "'Google Sans'", "fontWeight": 700, "fontSize": size, "lineHeight": size}
     return {**text(words, **place), "textStyle": style}
 
 
@@ -166,7 +166,7 @@ def compression():
             bottom.append([x, round(y + 8.5 * scale, 1)])
         graphic.append(polygon(top + bottom[::-1], WHITE))
     svg = draw(BLUE, graphic=graphic,
-        title=[heading("Automatic\ncompression", top=38), detail("Data takes 2–50× less\nspace in notebooks", right=True, bottom=38)])
+        title=[heading("Automatic\ncompression", size=65, left=WIDTH / 2, textAlign="center", top=56), detail("Data takes 2–50× less\nspace in notebooks", right=True, bottom=38)])
 
     svg, shapes = cut(svg, "polygon")
     clips = body = ""
