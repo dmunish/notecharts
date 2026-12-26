@@ -51,7 +51,7 @@ notecharts/
   _typos.py          OptionWarning
   palette/           palette/gradient (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md, references/ (patterns, looks, features, recipes, api), evals/
-scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_gallery.py (assets/gallery/ and assets/logo.svg, from the example notebooks); make_readme.py (assets/readme/); brand.py (the brand's colours);
+scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_gallery.py (assets/gallery/ and assets/logo.svg, from the example notebooks); make_readme.py (assets/readme/); make_cards.py (assets/cards/); brand.py (the brand's colours);
                      payload.py (benchmark: codec vs JSON, deflate, zstd) with decode.js
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
 examples/            notebooks for the README gallery; ammonite-logo.ipynb draws its banner
@@ -604,10 +604,14 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - The notebook is the logo's one source, so it spells out its two colours to run alone; a test checks them against `brand.py`. Its positions are for the SVG renderer: canvas text sits 0.07 em higher.
   - Gaps and corners are the same for every slice. Scaled with the slice, the small ones looked pinched; the corners are as round as the slices' inner ends allow.
   - The ripple is CSS inside the SVG, added after the export: GitHub shows a README's SVG as an image, where scripts and hover don't run but inline styles do (`raw.githubusercontent.com` allows them). It scales each slice by ECharts' own hover growth, 5 px. It is off for readers who ask for less motion.
-- **README:** explains what notecharts is, why it exists and what it does before any code, in plain facts with no praise. A first version went from two lines to the pictures and code, and never said why to use it. Every long code sample has its picture under it, because the old README's longest ones had none.
-  - It leads with DataFrames and names ECharts second, as what draws the charts; its options are the way to full control.
+- **README:** opens as Polars' does: one paragraph, five plain bullets, a link to the docs and the skill. The cards, the comparison, the example charts and the quickstart follow. Palettes, fonts and charts as code are left to the docs. Every long code sample has its picture under it, because the old README's longest ones had none.
+  - It says at once that ECharts draws the charts, and gives templates and ECharts options as the two ways in, DataFrames first.
   - Notebooks are the first of three places it works, not what it is: it also runs in scripts and web pages.
   - Its pictures sit on GitHub's dark page colour, as the gallery's do. PyPI shows the same file, so there is no Mermaid: it would print as code there.
+- **Cards:** three features in plain words, each with a pattern that acts it out. `make_cards.py` draws them with notecharts and moves them with CSS, as the logo is.
+  - Headings name the feature and the small text says what you get. Versions built on one big number read as selling.
+  - "A million points" is the most that was timed (Large data, above). 2–50× is the range measured for data alone, GeoJSON to dates and numbers.
+  - The text sits left, then across, then right, so the three read as one row.
 - **Gallery:** four pictures with no words, each a different kind: many points, a network, a map, 3D. A stacked bar was left out because the README's first chart is bars; the parliament, sankey and annotated line need their text.
   - One scale for all four, from the 3D notebook: navy, blue, teal, white. The network takes more than three of its colours, because nobody reads values off a showcase.
   - The background is GitHub's dark page (`#0d1117`, its `--bgColor-default`), so the pictures have no edges there. Transparent ones lost their pale half on white, which is PyPI's page and GitHub's light one.
