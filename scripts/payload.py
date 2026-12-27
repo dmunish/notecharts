@@ -1,11 +1,14 @@
-"""Payload size and speed on real datasets: plain JSON, the columnar codec, deflate, zstd and their pairs.
+"""Payload size and speed on varied charts: plain JSON, the columnar codec, deflate, zstd and their pairs.
 
-    uv run --with zstandard python scripts/payload.py
+    uv run --with zstandard python scripts/payload.py [part of a case's name ...]
 
-Each dataset is loaded as a pandas user would and drawn from a ``dataset``. Sizes are what the page
+Without a name it runs every case, which takes a few minutes, most of them for the flights tables.
+
+Tables are loaded as a pandas user would and drawn from a ``dataset``; the other cases are charts whose
+data takes another shape. All data is real but the three bars and the noise, the codec's worst case. Sizes are what the page
 holds: the JSON itself, or base64 for the binary methods. Encoding is timed in Python, decoding in
 Node with the decoder in _codec.js (Node ≥ 22.15 for zstd); every method must give back the same tree
-as plain JSON. The NYC tables (35 MB) are downloaded once into the notecharts cache folder.
+as plain JSON. Downloads (49 MB, 44 of them the flights tables) are kept in the notecharts cache folder.
 """
 
 import base64
@@ -19,6 +22,7 @@ import urllib.request
 import zlib
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from vega_datasets import data as vega
 
@@ -38,6 +42,8 @@ except ImportError:
     zstd_compress = zstandard.ZstdCompressor(level=3).compress
 
 RDATASETS = 'https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/'
+VEGA = 'https://cdn.jsdelivr.net/npm/vega-datasets@2/data/'
+HONG_KONG = 'https://cdn.jsdelivr.net/gh/apache/echarts-examples@gh-pages/public/data/asset/geo/HK.json'
 
 
 def cached(url: str) -> Path:
@@ -54,14 +60,67 @@ def nyc(name: str) -> pd.DataFrame:
     return pd.read_csv(cached(RDATASETS + name), index_col=0, parse_dates=['time_hour'])
 
 
-DATASETS = {
-    'nyc flights': lambda: nyc('flights.csv'),
-    'nyc weather': lambda: nyc('weather.csv'),
-    'vega flights-200k': lambda: pd.read_json(cached(vega.flights_200k.url)),
-    'vega sf-temps': vega.sf_temps,
-    'vega seattle-weather': vega.seattle_weather,
-    'vega airports': vega.airports,
-    'vega stocks': vega.stocks,
+def vega_json(name: str):
+    return json.loads(cached(VEGA + name).read_text(encoding='utf-8'))
+
+
+def table(df: pd.DataFrame) -> notecharts.Chart:
+    return notecharts.Chart({'dataset': {'source': df}, 'xAxis': {}, 'yAxis': {}, 'series': [{'type': 'scatter'}]})
+
+
+def earthquakes() -> pd.DataFrame:
+    quakes = vega_json('earthquakes.json')['features']
+    df = pd.DataFrame([{key: quake['properties'][key] for key in ('time', 'mag', 'place')} for quake in quakes])
+    df[['lon', 'lat', 'depth']] = [quake['geometry']['coordinates'] for quake in quakes]
+    return df.assign(time=pd.to_datetime(df['time'], unit='ms'))
+
+
+def commits() -> notecharts.Chart:
+    df = pd.read_csv(cached(VEGA + 'github.csv'), parse_dates=['time'])
+    return notecharts.Chart({'xAxis': {'type': 'category', 'data': df['time'].dt.tz_localize('UTC')}, 'yAxis': {},
+                             'series': [{'type': 'bar', 'data': df['count']}]})
+
+
+def volcano() -> notecharts.Chart:
+    grid = vega_json('volcano.json')
+    cells = [[i % grid['width'], i // grid['width'], height] for i, height in enumerate(grid['values'])]
+    return notecharts.Chart({'xAxis3D': {}, 'yAxis3D': {}, 'zAxis3D': {}, 'grid3D': {},
+                             'series': [{'type': 'surface', 'data': cells}]})
+
+
+def hong_kong() -> notecharts.Chart:
+    districts = json.loads(cached(HONG_KONG).read_text(encoding='utf-8'))
+    return notecharts.Chart({'series': [{'type': 'map', 'map': districts}]})
+
+
+def penguins() -> notecharts.Chart:
+    return notecharts.scatter(pd.DataFrame(vega_json('penguins.json')), 'Beak Length (mm)', 'Beak Depth (mm)',
+                              group='Species', facet='Island')
+
+
+CASES = {
+    # Tables of dates, numbers and repeated text
+    'nyc flights': lambda: table(nyc('flights.csv')),
+    'nyc weather': lambda: table(nyc('weather.csv')),
+    'vega flights-200k': lambda: table(pd.read_json(cached(vega.flights_200k.url))),
+    'vega sf-temps': lambda: table(vega.sf_temps()),
+    'vega seattle-weather': lambda: table(vega.seattle_weather()),
+    'vega airports': lambda: table(vega.airports()),
+    'vega stocks': lambda: table(vega.stocks()),
+    # Columns that are harder to pack
+    'earthquakes (milliseconds, places)': lambda: table(earthquakes()),
+    'noise (full-precision floats)': lambda: table(
+        pd.DataFrame(np.random.default_rng(0).normal(size=(20_000, 2)), columns=['x', 'y'])),
+    # A table the codec leaves as JSON, for its one column of booleans
+    'seattle-weather with a boolean': lambda: table(
+        vega.seattle_weather().assign(wet=lambda df: df['precipitation'] > 0)),
+    # Data outside a dataset
+    'commits (flat arrays, UTC)': commits,
+    'volcano (rows of a 3D surface)': volcano,
+    'penguins (facets, many small series)': penguins,
+    'hong kong (GeoJSON)': hong_kong,
+    # A payload that is mostly options
+    'three bars': lambda: notecharts.bar({'x': ['a', 'b', 'c'], 'y': [3, 5, 4]}, 'x', 'y'),
 }
 
 
@@ -104,39 +163,44 @@ METHODS = {
 }
 
 
-def payload_tree(df: pd.DataFrame):
-    """The tree a Chart compresses: {options, maps}, after to_plain."""
+def payload_tree(chart: notecharts.Chart):
+    """The tree *chart* compresses: {options, maps, theme}, after to_plain."""
     trees = []
     compress, chart_module.compress = chart_module.compress, lambda tree: trees.append(tree) or ('""', set())
     try:
-        notecharts.Chart({'dataset': {'source': df}, 'xAxis': {}, 'yAxis': {}, 'series': [{'type': 'scatter'}]})._bundle()
+        chart._bundle()
     finally:
         chart_module.compress = compress
     return trees[0]
 
 
-def best_ms(fn, arg, budget: float = 1.0, most: int = 10) -> float:
+def timed(fn, arg, budget: float = 0.3, most: int = 10) -> tuple[float, str]:
+    """The best time of *fn* in ms, and its result."""
     times: list[float] = []
+    result = ''
     while len(times) < 3 or sum(times) < budget and len(times) < most:
         start = time.perf_counter()
-        fn(arg)
+        result = fn(arg)
         times.append(time.perf_counter() - start)
-    return min(times) * 1000
+    return min(times) * 1000, result
 
 
-def main() -> None:
+def main(parts: list[str]) -> None:
+    cases = {name: load for name, load in CASES.items() if not parts or any(part in name for part in parts)}
+    if not cases:
+        sys.exit(f'No case matches. The cases are: {", ".join(CASES)}')
     results, jobs = {}, []
     with tempfile.TemporaryDirectory() as folder:
-        for name, load in DATASETS.items():
-            df = load()
-            label = f'{name}, {len(df):,}×{df.shape[1]}'
-            tree = payload_tree(df)
+        for label, load in cases.items():
+            tree = payload_tree(load())
+            javascript = text(tree)[0] == _codec._JAVASCRIPT
             for method, fn in METHODS.items():
                 path = Path(folder) / f'{len(jobs)}.txt'
-                path.write_text(fn(tree), encoding='utf-8')
-                results[label, method] = {'bytes': path.stat().st_size, 'encode': best_ms(fn, tree)}
+                encode, payload = timed(fn, tree)
+                path.write_text(payload, encoding='utf-8')
+                results[label, method] = {'bytes': path.stat().st_size, 'encode': encode}
                 jobs.append({'label': label, 'method': method, 'file': str(path),
-                             'javascript': text(tree)[0] == _codec._JAVASCRIPT})
+                             'javascript': javascript})
             print(f'encoded {label}', file=sys.stderr, flush=True)
         manifest = Path(folder) / 'manifest.json'
         manifest.write_text(json.dumps(jobs), encoding='utf-8')
@@ -151,8 +215,8 @@ def main() -> None:
 def report(results: dict) -> str:
     labels, methods = list(dict.fromkeys(label for label, _ in results)), list(METHODS)
 
-    def table(title, value):
-        rows = [f'### {title}', '', '| dataset | ' + ' | '.join(methods) + ' |', '|---|' + '---:|' * len(methods)]
+    def section(title, value):
+        rows = [f'### {title}', '', '| case | ' + ' | '.join(methods) + ' |', '|---|' + '---:|' * len(methods)]
         rows += [f'| {label} | ' + ' | '.join(value(label, m) for m in methods) + ' |' for label in labels]
         return '\n'.join(rows)
 
@@ -163,12 +227,12 @@ def report(results: dict) -> str:
         return f'{v:.2f}' if v < 10 else f'{v:.0f}'
 
     return '\n\n'.join([
-        table('Size in the page', lambda label, m: size(results[label, m]['bytes'])),
-        table('Ratio (JSON size ÷ size)', lambda label, m: f"{results[label, 'json']['bytes'] / results[label, m]['bytes']:.1f}×"),
-        table('Encode, Python (ms)', lambda label, m: ms(results[label, m]['encode'])),
-        table('Decode, Node (ms)', lambda label, m: ms(results[label, m]['decode'])),
+        section('Size in the page', lambda label, m: size(results[label, m]['bytes'])),
+        section('Ratio (JSON size ÷ size)', lambda label, m: f"{results[label, 'json']['bytes'] / results[label, m]['bytes']:.1f}×"),
+        section('Encode, Python (ms)', lambda label, m: ms(results[label, m]['encode'])),
+        section('Decode, Node (ms)', lambda label, m: ms(results[label, m]['decode'])),
     ])
 
 
 if __name__ == '__main__':
-    main()
+    main(sys.argv[1:])

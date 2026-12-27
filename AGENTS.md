@@ -52,7 +52,7 @@ notecharts/
   palette/           palette/gradient (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md, references/ (patterns, looks, features, recipes, api), evals/
 scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_gallery.py (assets/gallery/ and assets/logo.svg, from the example notebooks); make_readme.py (assets/readme/); make_cards.py (assets/cards/); brand.py (the brand's colours);
-                     payload.py (benchmark: codec vs JSON, deflate, zstd) with decode.js
+                     payload.py (benchmark: codec vs JSON, deflate, zstd, on tables and other charts) with decode.js
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
 examples/            notebooks for the README gallery; ammonite-logo.ipynb draws its banner
 docs/                the docs site (Fumapress on Astro); PLAN.md is its design
@@ -452,7 +452,9 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - 100k timestamps: 4.6 MB as JSON, 170 KB encoded;
   - 20k-point scatter: 845 KB as JSON, 401 KB encoded, for the same decode time;
   - GeoJSON, deflate alone: 648 → 351 KB;
-  - real tables (`scripts/payload.py`), against JSON: 10–50× smaller where they are dates and numbers, 16× for 336,776 NYC flights (106 → 6.8 MB), 3× for airports, which are mostly text.
+  - real tables (`scripts/payload.py`), against JSON: 10–50× smaller where they are dates and numbers, 16× for 336,776 NYC flights (106 → 6.8 MB), 3× for airports, which are mostly text;
+  - other shapes, against JSON: 13× for a 3D surface's rows, 9× for flat arrays, 3–4× for facets and GeoJSON, 2.4× for full-precision noise;
+  - one boolean or mixed-type column keeps a whole table as JSON: Seattle weather goes 9.4 → 25.2 KB with one.
 - **Rejected compression:**
   - zstd came out no smaller and needed a C extension plus fzstd;
   - plain JSON with any compressor was 1.3–4× larger on tables;

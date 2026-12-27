@@ -32,7 +32,7 @@ const DECODERS = {
     'codec+zstd': text => unpack(unzstd(text)),
 };
 
-function bestMs(fn, arg, budget = 1000, most = 10) {
+function bestMs(fn, arg, budget = 300, most = 10) {
     const times = [];
     while (times.length < 3 || (times.reduce((a, b) => a + b) < budget && times.length < most)) {
         const t0 = performance.now();
@@ -46,10 +46,9 @@ const reference = {}, out = [];
 for (const job of JSON.parse(fs.readFileSync(manifestPath, 'utf8'))) {
     javascript = job.javascript;
     const text = fs.readFileSync(job.file, 'utf8'), decode = DECODERS[job.method];
-    const tree = JSON.stringify(decode(text));
+    const tree = JSON.stringify(decode(text));  // also lets the JIT warm up
     if (job.method === 'json') reference[job.label] = tree;
     else if (tree !== reference[job.label]) throw new Error(`${job.method} changed ${job.label}`);
-    decode(text);  // let the JIT warm up
     out.push(bestMs(decode, text));
 }
 process.stdout.write(JSON.stringify(out));
