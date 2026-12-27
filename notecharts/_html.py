@@ -37,7 +37,7 @@ def script(parts: frozenset[str]) -> str:
 
 
 # What a chart may need beyond the script's core (chart.py's _parts), and what only an export needs.
-DRAWING = frozenset({'title', 'names', 'numbers', 'pie', 'labels', 'tables', 'times'})
+DRAWING = frozenset({'title', 'names', 'numbers', 'pie', 'labels', 'tables', 'times', 'mixed', 'maps'})
 EXPORT = frozenset({'export', 'video'})
 _PAGE = '''<!DOCTYPE html>
 <html>

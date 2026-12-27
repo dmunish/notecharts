@@ -813,7 +813,10 @@ def test_wrapped_lines_never_overlap_where_no_font_has_chinese():
 @pytest.mark.parametrize('chart', [
     bar(x=['Customer success', 'Engineering', 'Legal'], y=[40000, 20000, 10000], title='A title that wraps ' * 4, width=375),
     bar(x=['a', 'b'], y=[40000, 20000], horizontal=True, width=300), heatmap([[1, 2, 3], [4, 5, 6]], theme='ink'),
-    pie({'Customer success': 3, 'Engineering': 1}, width=300)], ids=['bar', 'horizontal', 'heatmap', 'pie'])
+    pie({'Customer success': 3, 'Engineering': 1}, width=300),
+    Chart({'geo': {'map': {'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {'name': 'A'},
+        'geometry': {'type': 'Polygon', 'coordinates': [[[0, 0], [2, 0], [1, 2], [0, 0]]]}}]}}}, width=300)],
+    ids=['bar', 'horizontal', 'heatmap', 'pie', 'map'])
 def test_a_chart_draws_the_same_with_only_the_parts_it_needs(chart):
     config, payload, parts = chart._bundle('png')
     trimmed, whole = (_export.render_image(_page(_html.fragment(config, payload, kept, chart.width, chart.height)))

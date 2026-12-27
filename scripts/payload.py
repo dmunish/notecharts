@@ -13,7 +13,6 @@ as plain JSON. Downloads (49 MB, 44 of them the flights tables) are kept in the 
 
 import base64
 import json
-import struct
 import subprocess
 import sys
 import tempfile
@@ -42,6 +41,7 @@ except ImportError:
     zstd_compress = zstandard.ZstdCompressor(level=3).compress
 
 RDATASETS = 'https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/'
+FACEBOOK = 'https://snap.stanford.edu/data/facebook_combined.txt.gz'
 VEGA = 'https://cdn.jsdelivr.net/npm/vega-datasets@2/data/'
 HONG_KONG = 'https://cdn.jsdelivr.net/gh/apache/echarts-examples@gh-pages/public/data/asset/geo/HK.json'
 
@@ -88,6 +88,13 @@ def volcano() -> notecharts.Chart:
                              'series': [{'type': 'surface', 'data': cells}]})
 
 
+def friendships() -> notecharts.Chart:
+    links = pd.read_csv(cached(FACEBOOK), sep=' ', names=['source', 'target'])
+    friends = pd.concat([links['source'], links['target']]).value_counts().sort_index()
+    return notecharts.Chart({'series': [{'type': 'graph', 'layout': 'force', 'links': links, 'data': pd.DataFrame(
+        {'name': friends.index.astype(str), 'value': friends.to_numpy()})}]})
+
+
 def hong_kong() -> notecharts.Chart:
     districts = json.loads(cached(HONG_KONG).read_text(encoding='utf-8'))
     return notecharts.Chart({'series': [{'type': 'map', 'map': districts}]})
@@ -111,13 +118,14 @@ CASES = {
     'earthquakes (milliseconds, places)': lambda: table(earthquakes()),
     'noise (full-precision floats)': lambda: table(
         pd.DataFrame(np.random.default_rng(0).normal(size=(20_000, 2)), columns=['x', 'y'])),
-    # A table the codec leaves as JSON, for its one column of booleans
+    # One column the codec leaves as JSON
     'seattle-weather with a boolean': lambda: table(
         vega.seattle_weather().assign(wet=lambda df: df['precipitation'] > 0)),
     # Data outside a dataset
     'commits (flat arrays, UTC)': commits,
     'volcano (rows of a 3D surface)': volcano,
     'penguins (facets, many small series)': penguins,
+    'facebook (graph, 88,234 links)': friendships,
     'hong kong (GeoJSON)': hong_kong,
     # A payload that is mostly options
     'three bars': lambda: notecharts.bar({'x': ['a', 'b', 'c'], 'y': [3, 5, 4]}, 'x', 'y'),
@@ -132,18 +140,6 @@ def text(tree) -> tuple[int, str]:
         return _codec._JAVASCRIPT, to_js(tree)
 
 
-def pack(tree) -> bytes:
-    """_codec.compress without its deflate and base64."""
-    tables: list[bytes] = []
-    kind, source = text(_codec._extract_tables(tree, tables, set()))
-    encoded = source.encode()
-    packed = bytearray(struct.pack('<BI', kind, len(encoded)) + encoded)
-    _codec._write_uvarint(packed, len(tables))
-    for table in tables:
-        packed += table
-    return bytes(packed)
-
-
 def deflate(raw: bytes) -> bytes:
     compressor = zlib.compressobj(_codec._DEFLATE_LEVEL, zlib.DEFLATED, -15)
     return compressor.compress(raw) + compressor.flush()
@@ -155,11 +151,11 @@ def b64(raw: bytes) -> str:
 
 METHODS = {
     'json': lambda tree: text(tree)[1],
-    'codec': lambda tree: b64(pack(tree)),
+    'codec': lambda tree: b64(_codec.pack(tree)[0]),
     'deflate': lambda tree: b64(deflate(text(tree)[1].encode())),
     'zstd': lambda tree: b64(zstd_compress(text(tree)[1].encode())),
-    'codec+deflate': lambda tree: b64(deflate(pack(tree))),
-    'codec+zstd': lambda tree: b64(zstd_compress(pack(tree))),
+    'codec+deflate': lambda tree: b64(deflate(_codec.pack(tree)[0])),
+    'codec+zstd': lambda tree: b64(zstd_compress(_codec.pack(tree)[0])),
 }
 
 

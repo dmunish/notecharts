@@ -110,7 +110,7 @@ Chart._bundle(export=None, source=None) -> (config, payload, parts)   # every ou
 _fit_bands(options, look) -> options    # chart.py: title/legend bands, applied on every draw
 scan(options, theme) -> Scan            # chart.py: one pass that lifts maps, finds fonts, GL and the script's parts
 Settings.replace(**given)               # frozen; None is ignored
-_codec.compress(tree) -> (str, parts of the decoder)
+_codec.compress(tree) -> (str, parts of the decoder);  _codec.pack(tree) -> (bytes, parts), before deflate
 _html.script(parts) -> str;  _html.fragment(config, payload, parts, width, height) -> str;  _html.page(fragment) -> str
 _export.render_image(page) -> bytes;  render_pdf(image, width, height) -> bytes;  _export.render_video(page, fps, duration) -> list[bytes]
 _cdp.with_browser(find, task);  _video.encode(format, fps, record) -> bytes
@@ -148,7 +148,8 @@ Libraries and fonts come from one of three sources (`_assets.Source`):
 
 The two sides must agree on shape and constants; `tests/test_chart.py::test_options_reach_echarts_unchanged` guards it.
 
-- **Tables:** a table is packed into columns only with ≥ 4 rows and each column all finite numbers or all strings. Everything else stays JSON.
+- **Tables:** `data`, `source`, `links`, `edges` and `nodes` are packed into columns when they have ≥ 4 rows, all alike, and a column that is all numbers or all strings. Any other column is JSON text beside the packed ones. Everything else stays JSON.
+- **Maps:** the points of all lines in the maps are one table, the last. Each geometry's `coordinates` keep only their first point's position in it and the number of points in each line. Lone points, points with a height and ECharts' encoded maps stay as they are.
 - **Nulls** are stored as a list of positions.
 - **Timestamps:** ISO timestamps of one shape are delta-coded as days, seconds or microseconds. The decoder must rebuild the identical text, because ECharts reads a zone-less timestamp as local time. A zero fraction, hour 24 or an impossible date keeps the column as strings.
 - **Limits:** integers stay below 2**51, so zigzagged deltas stay JS-safe.
@@ -451,14 +452,17 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Codec numbers:**
   - 100k timestamps: 4.6 MB as JSON, 170 KB encoded;
   - 20k-point scatter: 845 KB as JSON, 401 KB encoded, for the same decode time;
-  - GeoJSON, deflate alone: 648 → 351 KB;
-  - real tables (`scripts/payload.py`), against JSON: 10–50× smaller where they are dates and numbers, 16× for 336,776 NYC flights (106 → 6.8 MB), 3× for airports, which are mostly text;
-  - other shapes, against JSON: 13× for a 3D surface's rows, 9× for flat arrays, 3–4× for facets and GeoJSON, 2.4× for full-precision noise;
-  - one boolean or mixed-type column keeps a whole table as JSON: Seattle weather goes 9.4 → 25.2 KB with one.
+  - GeoJSON: Hong Kong 590 KB as JSON, 137 KB deflated, 49 KB with its points packed; US states 94, 43 and 22 KB;
+  - real tables (`scripts/payload.py`), against JSON: 10–50× smaller where they are dates and numbers, 16× for 336,776 NYC flights (106 → 6.8 MB), 3× for airports, which have much text;
+  - other shapes, against JSON: 13× for a 3D surface's rows, 9× for flat arrays, 23× for a network of 88,234 links, 3× for facets, 2.4× for full-precision noise;
+  - one boolean or mixed column once kept its whole table as JSON: Seattle weather with one went 25.2 → 10.2 KB, NYC weather 815 → 210 KB;
+  - up to 15 decimals are packed as integers. At 6, coordinates with 8 went out as float64: airports were larger (163 KB) than deflate alone (153), and are now 139 KB. Trying more decimals took their encoding from 67 to 117 ms.
 - **Rejected compression:**
   - zstd came out no smaller and needed a C extension plus fzstd;
   - plain JSON with any compressor was 1.3–4× larger on tables;
-  - Z85 needed escaping and ran in Python.
+  - Z85 needed escaping and ran in Python;
+  - a column kind for booleans saved 1–4% over JSON text;
+  - float64 with its bytes regrouped took 7% off noise but made NYC weather 206 → 313 KB, since repeated values no longer matched.
 - **Timestamp speed:** a regex over a column took 150 ms per 100k values, and formatting each value 0.4 s. After the C-path rewrite, encoding 100k timestamps went 1.1 → 0.45 s and decoding 345 → 55 ms. `chart.js` formats dates with civil-from-days integer maths (4× faster than `toISOString`).
 - **One-line script:** with compact JSON it took a 3-bar chart's `.ipynb` from 26 to 16.5 KB; each newline costs ~13 bytes in a notebook. A renaming minifier was rejected: about 2.5 KB more per chart, a build step, and unreadable stack traces.
 - **Theme in the payload:** a 3-bar fragment went 15704 → 12223 bytes in light, with similar savings (2.5–3.5 KB) in every notecharts look.

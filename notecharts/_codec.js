@@ -80,6 +80,9 @@ function readValues(r, kind, n) {
         const strings = Array.from({ length: r.uvarint() }, r.string);
         return Array.from({ length: n }, () => strings[r.uvarint()]);
     }
+    // only mixed
+    if (kind === 4) return JSON.parse(r.string());
+    // end
     // only times
     // ISO timestamps
     const unit = r.byte(), suffix = r.string();
@@ -116,10 +119,26 @@ function readTable(r) {
     return table;
 }
 
+// only maps
+// A geometry's coordinates, from the points of all of them and "<start> <points in each line>"
+function readLines(text, points) {
+    const space = text.indexOf(' ');
+    let at = +text.slice(0, space);
+    const take = count => Array.isArray(count) ? count.map(take) : points.slice(at, at += count);
+    return take(JSON.parse(text.slice(space)));
+}
+// end
+
 function restoreTables(node, tables) {
     for (const key of Object.keys(node)) {
         const value = node[key];
         const marker = typeof value === 'string' && /^@@C(\d+)@@$/.exec(value);
+        // only maps
+        if (key === 'coordinates' && /^@@L\d+ /.test(value)) {
+            node[key] = readLines(value.slice(3), tables[tables.length - 1]);
+            continue;
+        }
+        // end
         if (marker) node[key] = tables[+marker[1]];
         else if (value && typeof value === 'object') restoreTables(value, tables);
     }

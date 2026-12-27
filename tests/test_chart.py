@@ -30,6 +30,7 @@ def line(data):
 ROUND_TRIPS = {
     'ints': list(range(-50, 50)),
     'decimals': [0.1, 0.25, -3.5, 1e-7, 31.520412, 74.358749],
+    'fine_decimals': [31.95376472, 0.123456789012345, -88.1234567, 2],
     'float64': [1 / 3, 2 ** 0.5, 1e300, -1e-300],
     'big_ints': [2 ** 52, -(2 ** 52), 2 ** 53, 7],
     'mixed_rows': [[i, i * 1.5, f'cat{i % 3}'] for i in range(10)],
@@ -56,6 +57,8 @@ ROUND_TRIPS = {
     'numpy_floats': [np.float64(i / 4) for i in range(6)],
     'not_quite_iso': ['2024-01-01 10:00', '2024-01-01 11:00', '2024-01-01 12:00', '2024-01-01 13:00'],
     'not_columnar': [[1, '-'], [2, None], [True, 3], [{'a': 1}, 4]],
+    'booleans': [{'x': i, 'wet': None if i == 3 else i % 2 == 0} for i in range(6)],
+    'mixed_column': [[i, v] for i, v in enumerate([True, 1, 1.5, '1', None, '</script> é', [1, 2], {'a': {'b': 1}}])],
     'many_strings': [f's{i}' for i in range(70_000)],
 }
 
@@ -70,6 +73,27 @@ def test_columns_of_one_type_plus_nulls_are_columnarized():
     tables = []
     skeleton = _extract_tables({'a': {'data': [1, 2, None, 4]}, 'b': {'data': [1, 2, 3, '-']}}, tables, set())
     assert skeleton == {'a': {'data': '@@C0@@'}, 'b': {'data': [1, 2, 3, '-']}}
+
+
+def test_one_column_of_booleans_leaves_the_others_packed():
+    frame = pd.DataFrame({'t': pd.date_range('2024-01-01', periods=5000, freq='h'), 'v': range(5000)})
+    plain, flagged = (len(Chart({'dataset': {'source': df}})._bundle()[1]) for df in (frame, frame.assign(odd=frame['v'] % 2 == 1)))
+    assert flagged < plain + 1000  # as JSON, the whole table is over 20,000 longer
+
+
+def test_a_js_value_in_a_table_still_runs(run_js):
+    rows = [{'value': i, 'label': {'formatter': JS('p => p.name')}} for i in range(5)]
+    received = run_js(Chart(line(rows)))
+    assert received['error'] is None
+    assert received['options']['series'][0]['data'] == [{'value': i, 'label': {'formatter': '[function]'}} for i in range(5)]
+
+
+@pytest.mark.parametrize('nodes, links', [('data', 'links'), ('nodes', 'edges')])
+def test_a_network_s_links_are_packed_and_unchanged(run_js, nodes, links):
+    chart = Chart({'series': [{'type': 'graph', nodes: [{'name': f'n{i}', 'value': i} for i in range(50)],
+                               links: [{'source': i, 'target': i * 7 % 50, 'lineStyle': {'width': i % 3}} for i in range(50)]}]})
+    assert _extract_tables(chart.options, [], set())['series'][0] == {'type': 'graph', nodes: '@@C0@@', links: '@@C1@@'}
+    assert run_js(chart, eval=False)['options'] == chart.options
 
 
 def test_large_time_series_stay_small():
@@ -94,6 +118,32 @@ def test_geojson_goes_where_the_map_name_goes(run_js):
     name = received['options']['geo']['map']
     assert received['options']['series'][0]['map'] == name  # the same map is embedded once
     assert received['maps'] == {name: GEO}
+
+
+RING = [[114.1, 22.35], [114.25, 22.4], [114.123456, 22.5], [114.1, 22.35]]
+GEOMETRIES = {
+    'every_type': [('Polygon', [RING, RING[::-1]]), ('MultiPolygon', [[RING], [RING, RING]]), ('LineString', RING),
+                   ('MultiLineString', [RING[:2], RING]), ('MultiPoint', RING), ('Point', [1.5, 2])],
+    'full_precision': [('LineString', [[x / 3, y * 1e5 / 7] for x, y in RING])],
+    'heights': [('LineString', [[1, 2, 3], [4, 5, 6]]), ('Polygon', [RING, [[1, 2], [3, 4, 5]]]), ('Polygon', [RING])],
+    'empty': [('Polygon', []), ('Polygon', [[]]), ('Polygon', [RING])],
+    'encoded': [('Polygon', ['@@AB']), ('Polygon', [RING])],  # as ECharts' own map files are
+    'gaps': [('Polygon', [[*RING, [None, 1]]])],
+}
+
+
+@pytest.mark.parametrize('case', GEOMETRIES)
+def test_maps_reach_echarts_unchanged(run_js, case):
+    features = [{'type': 'Feature', 'properties': {'name': f'f{i}', 'coordinates': 'x', '7': i},
+                 'geometry': {'type': kind, 'coordinates': lines}} for i, (kind, lines) in enumerate(GEOMETRIES[case])]
+    features += [{'type': 'Feature', 'properties': None, 'geometry': None},
+                 {'type': 'Feature', 'properties': {}, 'geometry': {'type': 'GeometryCollection', 'geometries': [
+                     {'type': 'LineString', 'coordinates': RING}]}}]
+    geo = {'type': 'FeatureCollection', 'features': features}
+    chart = Chart({'geo': {'map': geo}, 'series': [{'type': 'map', 'map': GEO}]})
+    assert 'maps' in chart._bundle()[2]
+    received = run_js(chart, eval=False)
+    assert received['error'] is None and list(received['maps'].values()) == [geo, GEO]
 
 
 def test_a_charts_options_keep_its_maps(run_js):
@@ -224,6 +274,9 @@ BARS = {'x': ['a', 'b'], 'y': [1, 2]}
     (Chart({'baseOption': {'xAxis': {}}, 'options': [{'title': {'text': 'T'}}, {'series': {'type': 'pie'}}]}),
      {'numbers', 'title', 'pie'}),
     (Chart({'media': [{'option': {'title': {'text': 'T'}}}]}), {'title'}),
+    (Chart({'geo': {'map': GEO}}), {'tables', 'maps'}),
+    (Chart({'dataset': {'source': [[i, i > 2] for i in range(5)]}}), {'tables', 'mixed'}),
+    (Chart({'dataset': {'source': [[i > 2, 'a' if i else 1] for i in range(5)]}}), set()),
     (Chart({'series': JS('[]')}), DRAWING),
 ])
 def test_a_chart_carries_only_the_parts_of_the_script_it_needs(chart, parts):

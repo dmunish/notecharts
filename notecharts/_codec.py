@@ -1,15 +1,22 @@
 """Compact payload encoding; ``decode`` in chart.js is the inverse.
 
-Payload: base64(deflate([kind][u32 length][text][tables])). The text is the tree with each large,
-column-typed ``data``/``source`` array replaced by an ``@@C<i>@@`` marker; ``tables`` is a
-uvarint count followed by those arrays, column by column. The text is JSON, or JavaScript when
-the tree holds ``JS`` values (kind ``_JAVASCRIPT``), which is the only case that needs ``eval``.
+Payload: base64(deflate([kind][u32 length][text][tables])). The text is the tree with each large
+array of data or links replaced by an ``@@C<i>@@`` marker; ``tables`` is a uvarint count followed
+by those arrays, column by column. The text is JSON, or JavaScript when the tree holds ``JS``
+values (kind ``_JAVASCRIPT``), which is the only case that needs ``eval``.
+
+The points of every line in the maps are one table, the last. Each geometry's ``coordinates``
+become ``@@L<start> <counts>``: its first point in that table, and the number of points in each
+line, nested as the lines were.
 
 A column is: kind byte, the positions of its nulls, then its other values. Numbers are
 delta-coded integers at the smallest exact decimal scale (else float64), strings are
 dictionary-coded, and ISO timestamps (as ``to_plain`` writes them) are delta-coded counts of
-days, seconds or microseconds, re-formatted to the identical text in the browser. Base64 is
-safe in a ``<script>`` as it is, unlike Z85, whose ``<``, ``>`` and ``&`` would each need escaping.
+days, seconds or microseconds, re-formatted to the identical text in the browser. A column of
+anything else is JSON.
+
+Base64 is safe in a ``<script>`` as it is, unlike Z85, whose ``<``, ``>`` and ``&`` would each
+need escaping.
 """
 
 from __future__ import annotations
@@ -26,17 +33,19 @@ from typing import Any
 
 from .js import DATA_KEYS, is_flat, to_js, to_json
 
+_TABLE_KEYS = (*DATA_KEYS, 'links', 'edges', 'nodes')
+
 # Text kinds, table shapes, column kinds and timestamp units, mirrored in chart.js.
 _JSON, _JAVASCRIPT = 0, 1
 _FLAT, _ROWS, _OBJECTS = 0, 1, 2
-_SCALED, _FLOAT64, _STRING, _TIME = 0, 1, 2, 3
+_SCALED, _FLOAT64, _STRING, _TIME, _MIXED = 0, 1, 2, 3, 4
 _DAYS, _SECONDS, _MICROSECONDS = 0, 1, 2
 
 # Raw deflate, which browsers decompress natively. At level 4 payloads come within 5% of zstd's size
 # and take as long to compress; higher levels are much slower on large payloads.
 _DEFLATE_LEVEL = 4
 _MIN_ROWS = 4
-_MAX_DECIMALS = 6
+_MAX_DECIMALS = 15
 _SAFE_INT = 2 ** 51  # deltas < 2**52, so zigzagged values stay JS-safe (< 2**53)
 # Timestamp shapes as to_plain writes them (isoformat()), digits as 0, by unit; an offset may follow.
 _DIGITS = str.maketrans('123456789', '000000000')
@@ -50,9 +59,22 @@ _SAMPLE = 64
 
 def compress(tree: Any) -> tuple[str, set[str]]:
     """*tree* as a JS string literal holding the compressed payload, and the parts of the decoder it takes."""
+    packed, parts = pack(tree)
+    deflate = zlib.compressobj(_DEFLATE_LEVEL, zlib.DEFLATED, -15)
+    return to_json(base64.b64encode(deflate.compress(packed) + deflate.flush()).decode('ascii')), parts
+
+
+def pack(tree: Any) -> tuple[bytes, set[str]]:
+    """The payload of *tree* before deflate, and the parts of the decoder it takes."""
     tables: list[bytes] = []
     kinds: set[int] = set()
     tree = _extract_tables(tree, tables, kinds)
+    points: list[list] = []
+    maps = _extract_lines(tree.get('maps') or {}, points)
+    lines = _encode_table(points, kinds)
+    if lines:
+        tree['maps'] = maps
+        tables.append(lines)
     try:
         kind, text = _JSON, to_json(tree)
     except TypeError:  # a JS value
@@ -62,13 +84,12 @@ def compress(tree: Any) -> tuple[str, set[str]]:
     _write_uvarint(packed, len(tables))
     for table in tables:
         packed += table
-    deflate = zlib.compressobj(_DEFLATE_LEVEL, zlib.DEFLATED, -15)
-    literal = to_json(base64.b64encode(deflate.compress(packed) + deflate.flush()).decode('ascii'))
-    return literal, ({'tables'} if tables else set()) | ({'times'} if _TIME in kinds else set())
+    needs = {'tables': tables, 'times': _TIME in kinds, 'mixed': _MIXED in kinds, 'maps': lines}
+    return bytes(packed), {part for part, needed in needs.items() if needed}
 
 
 def _extract_tables(node: Any, tables: list[bytes], kinds: set[int]) -> Any:
-    """A copy of *node* with column-typed arrays moved into *tables*, and their columns' kinds into *kinds*."""
+    """A copy of *node* with arrays of data moved into *tables*, and their columns' kinds into *kinds*."""
     if isinstance(node, list):
         if is_flat(node):  # shared, not copied
             return node
@@ -77,7 +98,7 @@ def _extract_tables(node: Any, tables: list[bytes], kinds: set[int]) -> Any:
         return node
     out = {}
     for key, value in node.items():
-        table = _encode_table(value, kinds) if key in DATA_KEYS else None
+        table = _encode_table(value, kinds) if key in _TABLE_KEYS else None
         if table is None:
             out[key] = _extract_tables(value, tables, kinds) if isinstance(value, (dict, list)) else value
         else:
@@ -86,9 +107,41 @@ def _extract_tables(node: Any, tables: list[bytes], kinds: set[int]) -> Any:
     return out
 
 
+def _extract_lines(node: Any, points: list[list]) -> Any:
+    """A copy of *node*, GeoJSON, with the points of its lines moved into *points*."""
+    if isinstance(node, list):
+        return [_extract_lines(item, points) for item in node]
+    if not isinstance(node, dict):
+        return node
+    out = {}
+    for key, value in node.items():
+        start = len(points)
+        counts = _count_points(value, points) if key == 'coordinates' else None
+        if counts is None:
+            del points[start:]  # those of the lines before one that can't be packed
+            out[key] = _extract_lines(value, points)
+        else:
+            out[key] = f'@@L{start} {to_json(counts)}'
+    return out
+
+
+def _count_points(lines: Any, points: list[list]) -> Any:
+    """The number of points in each of *lines*, nested as they are, with the points added to *points*. None when
+    they aren't lines of [x, y]: a lone point, points with a height, or ECharts' own encoded text."""
+    if not isinstance(lines, list) or not lines or not all(map(isinstance, lines, repeat(list))):
+        return None
+    if is_flat(lines):
+        if set(map(len, lines)) != {2}:
+            return None
+        points += lines
+        return len(lines)
+    counts = [_count_points(line, points) for line in lines]
+    return None if None in counts else counts
+
+
 def _encode_table(data: Any, kinds: set[int]) -> bytes | None:
-    """Columnar bytes for *data*, or None unless every column holds only numbers or only
-    strings (plus nulls)."""
+    """Columnar bytes for *data*, with its columns' kinds added to *kinds*. None unless its rows are alike and
+    a column holds only numbers or only strings (plus nulls)."""
     if not isinstance(data, list) or len(data) < _MIN_ROWS:
         return None
     first, keys = data[0], []
@@ -116,27 +169,28 @@ def _encode_table(data: Any, kinds: set[int]) -> bytes | None:
     for key in keys:
         _write_string(buf, key)
     _write_uvarint(buf, len(data))
-    for column in columns:
-        if not _write_column(buf, column, kinds):
-            return None
+    try:
+        found = {_write_column(buf, column) for column in columns}
+    except TypeError:  # a JS value
+        return None
+    if found == {_MIXED}:
+        return None
+    kinds |= found
     return bytes(buf)
 
 
-def _write_column(buf: bytearray, column: list, kinds: set[int]) -> bool:
+def _write_column(buf: bytearray, column: list) -> int:
+    """Adds *column* to *buf*; returns its kind."""
     nulls = [i for i, v in enumerate(column) if v is None] if None in column else []
-    encoded = _encode_values([v for v in column if v is not None] if nulls else column)
-    if encoded is None:
-        return False
-    kind, body = encoded
-    kinds.add(kind)
+    kind, body = _encode_values([v for v in column if v is not None] if nulls else column)
     buf.append(kind)
     _write_deltas(buf, nulls)
     buf += body
-    return True
+    return kind
 
 
-def _encode_values(values: list) -> tuple[int, bytearray] | None:
-    """(kind, bytes) for a column's non-null values, or None if they mix types."""
+def _encode_values(values: list) -> tuple[int, bytearray]:
+    """(kind, bytes) for a column's non-null values."""
     body = bytearray()
     types = set(map(type, values))
     if types and all(issubclass(t, str) for t in types):
@@ -155,7 +209,8 @@ def _encode_values(values: list) -> tuple[int, bytearray] | None:
     if not all(issubclass(t, (int, float)) and not issubclass(t, bool) for t in types) or not (
         math.isfinite(sum(values)) or all(map(math.isfinite, values))  # a sum can overflow
     ):
-        return None
+        _write_string(body, to_json(values))
+        return _MIXED, body
     # The smallest decimal scale that reproduces every value exactly, else raw float64. A scale
     # that fits the column fits any sample of it, so a sample rules out the others cheaply.
     sample = values[::max(1, len(values) // _SAMPLE)]
