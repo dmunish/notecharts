@@ -33,7 +33,7 @@ def cube(o):
     o["grid3D"]["viewControl"]["orthographicSize"] = 175
 
 
-EXAMPLES = {"route-to-chaos": None, "force-directed-graph": network, "geo": hong_kong, "scatter-3D": cube}
+EXAMPLES = {"line-bar": None, "force-directed-graph": network, "geo": hong_kong, "scatter-3D": cube}
 
 root = Path(__file__).resolve().parent.parent
 
