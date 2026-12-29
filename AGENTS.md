@@ -548,6 +548,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Axis types:** `timeAxis`/`logAxis` copy the category and value axis styles; dates were 2.5:1 contrast on studio.
 - **Calendar:** ECharts draws a calendar's days white with a `#ccc` frame, and its year in sans-serif whatever `textStyle` says; on dark looks the frame showed as white dots between heatmap cells. `_furniture` gives it the look's surface, rules, greys and font.
 - **Marked areas:** ECharts fills a `markArea` with its series' colour, which in ink and academic was a solid grey block behind the line. `_furniture` gives it a 14 % tint of the look's muted grey.
+- **Lines turned into bars:** ECharts keeps a series' style when the toolbox's `magicType` changes its type, so the ring that light and dark draw round a line's dots became a border on the bars, and at 123 months it covered them. A theme can't undo it under `bar`, since it only fills in what a series lacks, so those looks set the width in `magicType.option`, and set it back for lines.
 - **Look-specific fixes:**
   - academic's legend sets `borderWidth: 0`, because chips inherited a black outline;
   - top-legend looks set `nameGap` 8, because axis names read as a second legend row;

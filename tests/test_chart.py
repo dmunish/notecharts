@@ -529,6 +529,17 @@ def test_every_look_saves_toolbox_images_at_twice_the_pixels(look):
     assert THEMES[look]['toolbox']['feature']['saveAsImage'] == {'pixelRatio': 2}
 
 
+@pytest.mark.parametrize('look', [name for name, theme in THEMES.items() if isinstance(theme, dict)])
+def test_a_line_turned_into_bars_drops_the_ring_of_its_dots(look):
+    # ECharts keeps a series' style when the toolbox changes its type, and a ring covers bars 3 px wide.
+    theme = THEMES[look]
+    ring = theme.get('line', {}).get('itemStyle', {}).get('borderWidth', 0)
+    if ring:
+        turned = theme['toolbox']['feature']['magicType']['option']
+        assert turned['bar']['itemStyle']['borderWidth'] == theme['bar']['itemStyle'].get('borderWidth', 0)
+        assert turned['line']['itemStyle']['borderWidth'] == ring
+
+
 @pytest.mark.parametrize('look', [name for name in THEMES if name not in ('echarts', 'echarts-dark')])
 def test_every_look_draws_a_calendar_on_its_own_surface_and_font(look):
     # ECharts' calendar has white days, a #ccc frame and a sans-serif year whatever the theme's textStyle says.

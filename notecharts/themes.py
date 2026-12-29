@@ -142,7 +142,10 @@ def _web(look: Look) -> dict:
                    'textStyle': {'fontSize': 12, 'fontWeight': 500, 'color': text}, 'pageTextStyle': {'color': muted},
                    'pageIconColor': muted, 'pageIconInactiveColor': rule, 'inactiveColor': rule},
         # ECharts' default left: 'right' would stay beside right and squeeze the icons into a column.
-        'toolbox': {'top': 16, 'right': 16, 'left': 'auto', 'itemSize': 14, 'itemGap': 10},
+        # A line turned into bars keeps the ring round its dots, wide enough to cover thin bars.
+        'toolbox': {'top': 16, 'right': 16, 'left': 'auto', 'itemSize': 14, 'itemGap': 10,
+                    'feature': {'magicType': {'option': {'bar': {'itemStyle': {'borderWidth': 0}},
+                                                         'line': {'itemStyle': {'borderWidth': 1.5}}}}}},
         # Inverted, so it reads as a layer above the chart without a shadow.
         'tooltip': {'backgroundColor': text, 'borderWidth': 0, 'padding': [8, 12], 'shadowBlur': 0,
                     'textStyle': {'fontSize': 13, 'color': surface}, 'extraCssText': 'border-radius: 8px;',
