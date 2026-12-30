@@ -297,7 +297,7 @@ Each guide page follows one template:
 | Live chart next to every code block | `<Example>`: code left, chart right on ≥1100 px; stacked on mobile; tabs `Chart · Python · JS (to_js) · Options` |
 | Run / Edit in place | `<Example>` toolbar: Run (Pyodide), Edit (turns into `<Playground>`), Copy, Open in Colab (pre-built notebook link), Open in Playground (state in URL) |
 | Synced tabs | `Tabs group="pkg"` (pip / uv / conda / poetry), `group="df"` (pandas / polars), remembered |
-| Two-column reference | Left: summary, args, returns; right: sticky examples with live charts, scrolled in step with the arg in view |
+| One-column reference | Examples behind tabs, then the signature, then the parameters as a ruled table; the contents list every parameter |
 | Parameter anchors | `#facet` links to a param; hover shows a copy-link icon; `Literal` values shown as chips |
 | Look switcher on any chart | A small `light · dark · editorial …` chip row re-renders the payload in another look (theme payloads pre-generated per look for gallery items) |
 | Feedback | "Was this helpful?" with a text box → GitHub issue link prefilled (no server); later the Fumapress Feedback plugin |

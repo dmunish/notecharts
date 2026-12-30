@@ -96,26 +96,24 @@ code, pre, kbd { font-variant-ligatures: none; }
 }
 .nc-signature-bar a { color: inherit; }
 
-/* ── Parameters: name, type and default, the description beneath ── */
-.nc-params { margin: 1rem 0 2rem; }
+/* A long list of choices wraps under its parameter instead of scrolling. */
+.nc-signature pre { width: auto; white-space: pre-wrap; }
+.nc-signature .line { display: inline-block; width: 100%; padding-left: calc(1rem + 8ch) !important; text-indent: -8ch; }
+
+/* ── Parameters: a ruled table, the name, type and default beside what they mean ── */
+.nc-params { margin: 1rem 0 3rem; border-bottom: 1px solid var(--nc-line); }
 .nc-param {
-  padding: 0.9rem 0 0.4rem;
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 0.5rem 2rem;
+  padding: 1rem 0;
   border-top: 1px solid var(--nc-line);
-  scroll-margin-top: 6rem;
 }
-.nc-param dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem; }
-.prose .nc-param-name {
-  font-family: var(--nc-mono);
-  font-weight: 700;
-  font-size: 0.875rem;
-  color: var(--nc-ink);
-  text-decoration: none;
-}
-.nc-param:target { background: var(--nc-tint); }
-.prose .nc-param-type { font-size: 0.875rem; color: var(--nc-muted); }
-.nc-param-default { font-family: var(--nc-mono); font-size: 0.875rem; color: var(--nc-muted); }
-.nc-param dd { margin: 0.35rem 0 0; }
-.nc-param dd > :first-child { margin-top: 0; }
+.nc-param-head { display: flex; flex-direction: column; gap: 0.25rem; font: 0.875rem/1.5 var(--nc-mono); color: var(--nc-muted); overflow-wrap: anywhere; }
+.prose .nc-param-head :is(h3, strong) { margin: 0; font: 700 1rem/1.75 var(--nc-mono); letter-spacing: 0; color: var(--nc-ink); }
+.nc-param-body > :first-child { margin-top: 0; }
+.nc-param-body > :last-child { margin-bottom: 0; }
+@media (max-width: 640px) { .nc-param { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── Cards ── */
 .nc-cards {
@@ -174,7 +172,7 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
 .nc-pg-bar .nc-pg-tab { padding-inline: 0; margin-right: 0.75rem; border-color: transparent; }
 .nc-pg-bar .nc-pg-tab:not(:disabled):hover { color: var(--nc-ink); background: none; }
 .nc-pg-bar .nc-pg-tab[aria-pressed="true"] { font-weight: 700; text-decoration: underline 3px var(--nc-teal); text-underline-offset: 0.375rem; }
-.nc-pg-bar button[aria-pressed="true"]:not(.nc-pg-tab), .nc-chips .nc-chips-bar button[aria-pressed="true"] {
+.nc-pg-bar button[aria-pressed="true"]:not(.nc-pg-tab) {
   font-weight: 700;
   border-bottom: 3px solid var(--nc-teal);
   padding-bottom: calc(0.25rem - 2px);
@@ -217,31 +215,23 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
   color: var(--nc-muted);
 }
 
-/* ── Reference pages: the text, and beside it the examples ── */
-.nc-chips-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+/* ── A reference page's examples, one at a time ── */
+.nc-chips { margin-bottom: 3rem; }
+.nc-chips-bar { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--nc-line); }
 .nc-chips-bar button {
   font: inherit;
   font-size: 0.875rem;
-  color: var(--nc-ink);
-  background: transparent;
-  border: 1px solid var(--nc-line);
-  padding: 0.25rem 0.75rem;
+  color: var(--nc-muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.5rem 0 0.375rem;
   cursor: pointer;
-  transition: border-color 150ms;
+  transition: color 150ms;
 }
-.nc-chips-bar button:hover { border-color: var(--nc-ink); }
-.nc-chips > .nc-example:first-of-type, .nc-chips > :nth-child(2) { margin-top: 0; }
-.nc-style-keywords { margin: 0 0 2rem; border-block: 1px solid var(--nc-line); padding: 0.75rem 0; }
-.nc-style-keywords summary { cursor: pointer; font-size: 0.875rem; color: var(--nc-muted); }
-.nc-style-keywords[open] summary { margin-bottom: 0.5rem; }
-.nc-style-keywords .nc-params { margin: 0; }
-@media (min-width: 1280px) {
-  .nc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
-  .nc-chips { position: sticky; top: 5rem; }
-  /* The examples take the table of contents' column: a reference page's headings are its parameters. */
-  body:has(.nc-split) #nd-toc { display: none; }
-  body:has(.nc-split) article { max-width: min(100%, 1280px); }
-}
+.nc-chips-bar button:hover { color: var(--nc-ink); }
+.nc-chips-bar button[aria-pressed="true"] { font-weight: 700; color: var(--nc-ink); border-color: var(--nc-teal); }
+.nc-chips > .nc-example { margin-block: 0 1.5rem; }
 
 /* ── Options reference: one nested, collapsible row per ECharts key ── */
 .nc-options { margin: 1rem 0 2rem; }

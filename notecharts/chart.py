@@ -253,11 +253,13 @@ class Chart:
         ...     "series": [{"type": "bar", "encode": {"x": "day", "y": "sales"}},
         ...                {"type": "line", "encode": {"x": "day", "y": "costs"}}],
         ... }, theme="editorial", width=600, height=360)
+        >>> chart
 
-        The same chart, changed in place:
+        Changed in place, by its options and attributes:
 
         >>> chart.options["title"] = {"text": "Sales and costs"}
         >>> chart.width = 800
+        >>> chart
 
     See Also:
         bar, line, scatter, histogram, boxplot, heatmap, pie, radar: a chart

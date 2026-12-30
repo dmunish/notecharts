@@ -58,7 +58,7 @@ def resolve(name: str):
 
 
 def slug(name: str) -> str:
-    return re.sub(r'(?<=[a-z])(?=[A-Z])', '-', name).lower().replace('.', '-').replace('_', '-')
+    return name.lower().replace('.', '-').replace('_', '-')  # capitals add no hyphen: Chart.widget isn't ChartWidget
 
 
 NAMES = [name for _, names in GROUPS for name in names]
@@ -327,26 +327,36 @@ STYLE = ('title', 'theme', 'palette', 'width', 'height', 'options')  # the keywo
 
 
 def chips(text: str) -> str:
-    """The Examples section as <Chip>s, one per example: its caption (the prose before it) becomes the chip's
-    label, and the first example, which has none, is the basic one."""
-    chips_, caption, current = [], [], None
+    """The Examples section as <Chip>s, one per caption (the prose before an example), which names it. Results
+    under one caption share a chip; the first examples have none and are the basic ones."""
+    found: list[tuple[list[str], list[str]]] = []
     for part in text.split('\n\n'):
-        if part.startswith('```python'):
-            current = [part]
-            chips_.append((caption, current))
-            caption = []
-        elif part.startswith('```text') and current is not None:
-            current.append(part)
+        if part.startswith('```text') and '```python run' in text:
+            continue  # the page shows what the run printed
+        if not part.startswith('```'):
+            if not found or found[-1][1]:
+                found.append(([], []))
+            found[-1][0].append(part)
         else:
-            caption.append(part)
-            current = None
+            if not found:
+                found.append(([], []))
+            found[-1][1].append(part)
     out = []
-    for i, (caption, parts) in enumerate(chips_):
-        label = re.sub(r'[`:]', '', ' '.join(caption)).strip() or ('Basic' if i == 0 else f'Example {i + 1}')
-        words = label.split(',')[0].split()
-        short = ' '.join(words[:5]) + ('…' if len(words) > 5 else '')
-        out += [f'<Chip label={{{json.dumps(short, ensure_ascii=False)}}}>', '', *caption, *parts, '', '</Chip>', '']
+    for caption, parts in (f for f in found if f[1]):
+        text = re.sub(r'[`:]', '', ' '.join(caption)).strip()
+        label = text.split(',')[0] or 'Basic'
+        # A caption its label already says in full isn't said twice.
+        out += [f'<Chip label={{{json.dumps(label, ensure_ascii=False)}}}>', '',
+                *(p + '\n' for p in (caption if text != label else []) + parts), '</Chip>', '']
     return '\n'.join(['<Chips>', '', *out, '</Chips>'])
+
+
+def param(name: str, desc: list[str], tp: str = '', default: str = '', anchor: bool = True) -> list[str]:
+    """One row. Its name is a heading, for the table of contents, unless the page has that anchor already."""
+    attrs = '' if anchor else f' name={json.dumps(name)}'
+    attrs += (f' type={{{json.dumps(tp)}}}' if tp else '') + (f' default={{{json.dumps(default)}}}' if default else '')
+    return [f'<Param{attrs}>', '', *([f'### {inline(name)}', ''] if anchor else []),
+            body(desc), '', '</Param>', '']
 
 
 def doc_of(name: str, obj) -> str:
@@ -379,9 +389,9 @@ def page(name: str) -> str:
         '{/* Generated from the docstring by docs/tooling/reference.py. Edit the docstring, not this file. */}',
         '',
     ]
-    split = 'Examples' in parts
-    if split:
-        lines += ['<Split>', '', '<Doc>', '']
+    if 'Examples' in parts:
+        shown = examples(parts['Examples'])
+        lines += [chips(shown.replace('```python run', '```python') if name in NOT_RUN else shown), '']
     if name != 'Option' and (sig := signature(name, obj)):
         source = inspect.getsourcefile(inspect.unwrap(obj))
         line = inspect.getsourcelines(obj)[1]
@@ -393,34 +403,25 @@ def page(name: str) -> str:
     if 'Args' in parts:
         types = defaults(obj)
         args = entries(parts['Args'])
-        # The six keywords every template ends with fold into one row; the docstrings keep their full text.
-        folded = [a for a in args if a in STYLE] if sum(a in STYLE for a in args) >= 5 else []
-        written = {}
-        for param, entry in args.items():
-            _, desc = dedent_entry(entry)
-            tp, default = types.get(param, ('', ''))
-            attrs = f'name="{param}"' + (f' type={{{json.dumps(tp)}}}' if tp else '') + \
-                (f' default={{{json.dumps(default)}}}' if default else '')
-            written[param] = [f'<Param {attrs}>', '', body(desc), '', '</Param>', '']
-        lines += ['## Parameters', '', '<Params>', '']
-        for param in (a for a in args if a not in folded):
-            lines += written[param]
-        lines += ['</Params>', '']
-        if folded:
-            lines += ['<details className="nc-style-keywords">', '',
-                      f'<summary>Style keywords: {", ".join(folded)}</summary>', '', '<Params>', '']
-            for param in folded:
-                lines += written[param]
-            lines += ['</Params>', '', '</details>', '']
+        shared = [a for a in args if a in STYLE] if sum(a in STYLE for a in args) >= 5 else []
+        for heading, names in (('Parameters', [a for a in args if a not in shared]), ('Style keywords', shared)):
+            if names:
+                lines += [f'## {heading}', '', *(['Every template takes these six.', ''] if names is shared else []),
+                          '<Params>', '']
+                for arg in names:
+                    lines += param(arg, dedent_entry(args[arg])[1], *types.get(arg, ('', '')))
+                lines += ['</Params>', '']
     for section, heading in (('Attributes', 'Attributes'), ('Returns', 'Returns'), ('Raises', 'Raises')):
         if section not in parts:
             continue
         lines += [f'## {heading}', '']
         content = parts[section]
         if section in ('Raises', 'Attributes'):
+            lines += ['<Params>', '']
             for entry in entries(content).values():
                 key, desc = dedent_entry(entry)
-                lines += [f'<Param name={json.dumps(key)}>', '', body(desc), '', '</Param>', '']
+                lines += param(key, desc, anchor=section == 'Attributes' and 'Args' not in parts)
+            lines += ['</Params>', '']
         else:
             lines += [body([line[4:] if line.startswith('    ') else line.strip() for line in content]), '']
     if inspect.isclass(obj) and name not in ('Chart', 'Option'):
@@ -430,10 +431,6 @@ def page(name: str) -> str:
             mdoc = inspect.getdoc(f)
             lines += [f'## {method}()', '', f'```python\n{signature(f"{name.lower()}.{method}", f)}\n```', '',
                       body(mdoc.split('\n')), '']
-    if split:
-        shown = examples(parts['Examples'])
-        lines += ['</Doc>', '', chips(shown.replace('```python run', '```python') if name in NOT_RUN else shown),
-                  '', '</Split>', '']
     if 'See Also' in parts:
         lines += ['## See also', '', '<Cards>', '']
         for entry in entries(parts['See Also']).values():

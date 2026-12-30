@@ -25,6 +25,7 @@ def test_every_public_name_and_method_has_a_page():
     assert set(notecharts.__all__) <= set(reference.NAMES)
     methods = {m for m, f in vars(Chart).items() if not m.startswith('_') and inspect.isfunction(f)}
     assert methods <= set(reference.CHART_METHODS)
+    assert len({reference.slug(name) for name in reference.NAMES}) == len(reference.NAMES), 'two pages at one address'
 
 
 @pytest.mark.parametrize('name', reference.NAMES)
@@ -33,7 +34,15 @@ def test_each_page_carries_every_parameter_its_docstring_documents(name):
     args = sync_docstrings.sections(reference.doc_of(name, obj)).get('Args', [])
     page = reference.page(name)
     for param in sync_docstrings.entries(args):
-        assert f'<Param name="{param}"' in page, param
+        assert f'\n### {param}\n' in page.replace('\\_', '_'), param  # a heading, so the contents list it
+
+
+@pytest.mark.parametrize('name', reference.NAMES)
+def test_each_example_tab_has_a_name_and_code(name):
+    tabs = re.findall(r'<Chip label=\{(.*?)\}>\n(.*?)</Chip>', reference.page(name), re.S)
+    assert len({label for label, _ in tabs}) == len(tabs)
+    for label, content in tabs:
+        assert '```python' in content and not re.search(r'http|Example \d', label), label
 
 
 def test_docstring_text_becomes_mdx():
