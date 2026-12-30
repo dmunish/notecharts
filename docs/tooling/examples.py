@@ -114,7 +114,7 @@ def build(path: Path) -> dict:
         return shown | ({'output_table': table(value)} if hasattr(value, 'columns') else {'output': str(value)})
     shown |= {'chart': drawn(value), 'options': str(value.to_python()),
               'theme': value.theme if isinstance(value.theme, str) else None,
-              'js': str(value.to_js()), 'renderer': value.renderer, 'looks': list(THEMES)}
+              'js': str(value.to_js())}
     if isinstance(value.theme, str) and value.theme in DARK:
         shown['dark'] = drawn(value.with_options(theme=DARK[value.theme]))
     looks = {look: drawn(value.with_options(theme=look)) for look in THEMES}

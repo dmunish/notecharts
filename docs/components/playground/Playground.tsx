@@ -8,20 +8,17 @@ import { tags } from "@lezer/highlight";
 import { fromHash, toHash } from "./share";
 import { url } from "../url";
 import { stage as started, worker } from "./boot";
-import { displayed, download, frame, script, type Drawn } from "./frame";
+import { displayed, frame, script, type Drawn } from "./frame";
 
 interface Result {
-  chart?: Drawn & { theme?: string };
+  chart?: Drawn;
   options?: string;
   js?: string;
-  renderer?: string | null;
-  looks?: string[];
   value?: string;
   html?: string;
   stdout?: string;
   error?: string;
   line?: number;
-  ms?: number;
 }
 
 const highlight = HighlightStyle.define([
@@ -46,12 +43,6 @@ export interface Opened { code: string; result: Result; missing?: string[] }
 /** Whether the address carries its own code, which then replaces the example's. */
 const LINKED = location.hash.startsWith("#code=");
 
-/** The dark or light twin of *look*, where it has one. */
-const twin = (look: string, looks: string[]) => {
-  const other = look === "light" ? "dark" : look === "dark" ? "light" : look.endsWith("-dark") ? look.slice(0, -5) : `${look}-dark`;
-  return looks.includes(other) ? other : undefined;
-};
-
 export function Playground({ opened }: { opened: Opened }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
@@ -60,16 +51,15 @@ export function Playground({ opened }: { opened: Opened }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>(LINKED ? {} : opened.result);
   const [tab, setTab] = useState<Tab>("python");
-  const output = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const [js, setJs] = useState("");
   const [lost, setLost] = useState(false); // the script that draws charts didn't load
 
   const code = () => view.current?.state.doc.toString() ?? "";
 
-  function run(restyle?: [string, string]) {
+  function run() {
     setBusy(true);
-    worker.postMessage({ id: ++runs.current, code: code(), restyle });
+    worker.postMessage({ id: ++runs.current, code: code() });
   }
 
   function load(text: string) {
@@ -93,7 +83,6 @@ export function Playground({ opened }: { opened: Opened }) {
     const listen = ({ data }: MessageEvent) => {
       if (data.stage) setStage(label(data));
       if (data.result && data.id === runs.current) {
-        if (data.code) load(data.code);
         setResult(data.result);
         setBusy(false);
       }
@@ -138,14 +127,9 @@ export function Playground({ opened }: { opened: Opened }) {
     : failed ? "Reload the page to try again, or run the code in your notebook."
     : ready || result.error ? "The last line's chart shows here."
     : "Starting Python in your browser: about 15 s the first time, then cached.";
-  const looks = result.looks ?? [];
-  const look = chart?.theme ?? "light";
-  const other = twin(look, looks);
-  const idle = !ready || busy || !chart;
-  const save = (type: "png" | "svg") => {
-    const box = output.current!.querySelector("iframe")!;
-    download(chart!, js, type, box.clientWidth, box.clientHeight);
-  };
+  // What the reader should know besides the output: one line, under it.
+  const note = lacks ? `This example needs ${lacks}, which the browser's Python lacks. Run it in your notebook.`
+    : failed ? "Python didn't start. Reload the page to try again." : "";
   return (
     <div className="nc-playground">
       <section className="nc-pg-pane">
@@ -155,8 +139,8 @@ export function Playground({ opened }: { opened: Opened }) {
           ))}
           <span className="nc-pg-spacer" />
           <button type="button" onClick={share}>{copied ? "Link copied" : "Share"}</button>
-          <button type="button" className="nc-pg-run" onClick={() => run()} disabled={!ready || busy}>
-            {busy && ready ? "Running…" : "Run"}
+          <button type="button" className="nc-pg-run" onClick={run} disabled={!ready || busy}>
+            {lacks || failed || ready && !busy ? "Run" : ready ? "Running…" : "Starting…"}
           </button>
         </header>
         <div ref={host} className="nc-pg-editor" hidden={tab !== "python"} />
@@ -165,39 +149,18 @@ export function Playground({ opened }: { opened: Opened }) {
         )}
       </section>
       <section className="nc-pg-pane">
-        <header className="nc-pg-bar">
-          <select aria-label="Look" value={look} disabled={idle} onChange={(e) => run(["theme", e.target.value])}>
-            {(looks.includes(look) ? looks : [look, ...looks]).map((name) => <option key={name}>{name}</option>)}
-          </select>
-          <button type="button" aria-pressed={look === "dark" || look.endsWith("-dark")} disabled={idle || !other}
-            onClick={() => run(["theme", other!])}>Dark</button>
-          <select aria-label="Renderer" value={result.renderer ?? "canvas"} disabled={idle} onChange={(e) => run(["renderer", e.target.value])}>
-            <option>canvas</option>
-            <option>svg</option>
-          </select>
-          <span className="nc-pg-spacer" />
-          <span className="nc-pg-status">
-            {lacks ? `Needs ${lacks}: run it in your notebook` : ready ? (result.ms != null ? `ran in ${result.ms} ms` : "ready") : failed ? "Python didn't start" : "Python is loading; you can edit meanwhile"}
-          </span>
-        </header>
-        <div ref={output} className="nc-pg-output">
+        <div className="nc-pg-output">
           {chart && js ? (
-            <iframe title="Chart" sandbox="allow-scripts" srcDoc={frame(chart, js)} />
+            <iframe title="Chart" sandbox="allow-scripts allow-downloads" srcDoc={frame(chart, js)} />
           ) : result.html ? (
             <iframe title="Output" sandbox="allow-scripts" allow="clipboard-write *" srcDoc={displayed(result.html)} />
           ) : (
             <div className="nc-pg-empty">{empty}</div>
           )}
         </div>
-        {chart && js && (
-          <footer className="nc-pg-bar nc-pg-foot">
-            <button type="button" onClick={() => save("png")}>Download PNG</button>
-            <button type="button" onClick={() => save("svg")}>Download SVG</button>
-          </footer>
-        )}
-        {(result.stdout || result.value || result.error) && (
+        {(note || result.stdout || result.value || result.error) && (
           <pre className={`nc-pg-console${result.error ? " nc-error" : ""}`}>
-            {result.stdout}{result.value}{result.error && `${result.line ? `Line ${result.line}: ` : ""}${result.error}`}
+            {note && `${note}\n`}{result.stdout}{result.value}{result.error && `${result.line ? `Line ${result.line}: ` : ""}${result.error}`}
           </pre>
         )}
       </section>

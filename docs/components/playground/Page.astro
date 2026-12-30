@@ -8,7 +8,7 @@ const opened = {
   code: example.code,
   missing: example.missing,
   result: example.chart
-    ? { chart: { ...example.chart, theme: example.theme ?? "light" }, options: example.options, js: example.js, renderer: example.renderer, looks: example.looks }
+    ? { chart: example.chart, options: example.options, js: example.js }
     : {},
 };
 ---
@@ -20,7 +20,6 @@ const opened = {
       <pre id="nc-pg-first" class="nc-pg-code">{example.code}</pre>
     </section>
     <section class="nc-pg-pane">
-      <header class="nc-pg-bar">Chart</header>
       <div class="nc-pg-output"><div class="nc-pg-empty">Loading the editor…</div></div>
     </section>
     <script is:inline>

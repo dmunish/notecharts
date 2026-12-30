@@ -15,7 +15,6 @@ import re
 import sys
 from pathlib import Path
 
-from notecharts.themes import THEMES
 from snippets import DARK, DOCS, drawn, share, site_height
 
 RECIPES = DOCS.parent / 'skills' / 'notecharts' / 'references' / 'recipes.md'
@@ -124,8 +123,7 @@ def pages() -> list[dict]:
             print(f'  warning: {name}: no thumbnail: {error}', file=sys.stderr)
         texts = {'options': str(chart.to_python()), 'js': str(chart.to_js())}
         shown = {'id': name, 'title': title, 'code': code, 'guide': '/showcase', 'chart': drawn(chart),
-                 'theme': chart.theme if isinstance(chart.theme, str) else None, 'renderer': chart.renderer,
-                 'looks': list(THEMES), 'missing': missing(code),
+                 'missing': missing(code),
                  **{key: text for key, text in texts.items() if len(text) <= LONGEST}}
         (EXAMPLES / f'{name}.json').write_text(json.dumps(shown), encoding='utf-8')
         listed.append({'id': name, 'title': title, 'thumb': (THUMBS / f'{name}.avif').exists()})

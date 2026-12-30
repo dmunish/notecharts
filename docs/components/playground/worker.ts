@@ -1,5 +1,5 @@
 // Python in a Web Worker: Pyodide, pandas and the notecharts wheel built from the same commit as the site.
-// Messages in: { id, code, restyle? }. Out: { stage } while loading, { id, result } per run.
+// Messages in: { id, code }. Out: { stage } while loading, { id, result } per run.
 import runtime from "./runtime.py?raw";
 import { url } from "../url";
 
@@ -25,10 +25,7 @@ async function start() {
   pyodide.runPython(runtime);
   post({ stage: "ready" });
   // In an object: a Pyodide proxy returned from an async function is probed for then(), as a thenable.
-  return {
-    run: pyodide.globals.get("run") as (code: string) => string,
-    restyle: pyodide.globals.get("restyle") as (code: string, keyword: string, value: string) => string,
-  };
+  return { run: pyodide.globals.get("run") as (code: string) => string };
 }
 
 const ready = start().catch((error) => {
@@ -36,15 +33,12 @@ const ready = start().catch((error) => {
   throw error;
 });
 
-interface Run { id: number; code: string; restyle?: [string, string] }
+interface Run { id: number; code: string }
 
 self.onmessage = async ({ data }: MessageEvent<Run>) => {
   try {
-    const { run, restyle } = await ready;
-    const started = performance.now();
-    const code = data.restyle ? restyle(data.code, ...data.restyle) : data.code;
-    const result = JSON.parse(run(code));
-    post({ id: data.id, code: data.restyle && code, result: { ...result, ms: Math.round(performance.now() - started) } });
+    const { run } = await ready;
+    post({ id: data.id, result: JSON.parse(run(data.code)) });
   } catch (error) {
     post({ id: data.id, result: { error: String(error) } });
   }
