@@ -1,14 +1,16 @@
-/* Design tokens. The colours are the brand's (scripts/brand.py; a test compares them). Blue means "you are here" or
-   "press this". On near black it is 3.3:1, so there a link is text underlined in it, and literals in code are teal. */
+/* Design tokens. The colours are the brand's (scripts/brand.py; a test compares them). Blue is the site
+   speaking: "you are here", "press this". Teal is the reader's mark: what they chose or selected. */
 
 :root {
   --nc-paper: #ffffff;
   --nc-ink: #101116;         /* text, leads and navigation */
-  --nc-muted: #616166;       /* captions, comments and types only */
+  --nc-muted: #616166;       /* captions and types only */
   --nc-blue: #1f2bff;
   --nc-on-blue: #ffffff;
+  --nc-teal: #00cf9b;
+  --nc-on-teal: #101116;
   --nc-link: var(--nc-blue);
-  --nc-literal: var(--nc-blue);  /* strings, numbers and constants in code */
+  --nc-link-line: var(--nc-blue);
   --nc-line: color-mix(in srgb, var(--nc-ink) 14%, transparent);
   --nc-tint: color-mix(in srgb, var(--nc-ink) 5%, var(--nc-paper));  /* code blocks and hovered rows */
   --nc-font: "Google Sans", ui-sans-serif, system-ui, sans-serif;
@@ -20,7 +22,30 @@
   --nc-ink: #ffffff;
   --nc-muted: #97979b;
   --nc-blue: #3f4cff;
-  --nc-link: var(--nc-ink);
-  --nc-literal: #5ef2c2;     /* teal */
+  --nc-teal: #5ef2c2;
+  --nc-link: var(--nc-ink);  /* blue is 3.3:1 here */
+  --nc-link-line: var(--nc-teal);
   --nc-tint: color-mix(in srgb, var(--nc-ink) 7%, var(--nc-paper));
+}
+
+/* VS Code's Light+ and Dark+, for the playground's editor. Every other code block gets the themes themselves. */
+:root {
+  --nc-code-control: #af00db;
+  --nc-code-keyword: #0000ff;
+  --nc-code-string: #a31515;
+  --nc-code-number: #098658;
+  --nc-code-function: #795e26;
+  --nc-code-type: #267f99;
+  --nc-code-variable: #001080;
+  --nc-code-comment: #008000;
+}
+.dark {
+  --nc-code-control: #c586c0;
+  --nc-code-keyword: #569cd6;
+  --nc-code-string: #ce9178;
+  --nc-code-number: #b5cea8;
+  --nc-code-function: #dcdcaa;
+  --nc-code-type: #4ec9b0;
+  --nc-code-variable: #9cdcfe;
+  --nc-code-comment: #6a9955;
 }

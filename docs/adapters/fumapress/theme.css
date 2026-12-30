@@ -49,7 +49,7 @@ html.dark {
 
 .rounded-full { border-radius: 0; }
 
-::selection { background: var(--nc-blue); color: var(--nc-on-blue); }
+::selection { background: var(--nc-teal); color: var(--nc-on-teal); }
 :focus-visible { outline: 2px solid var(--nc-blue); outline-offset: 2px; }
 [role="dialog"] input:focus-visible { outline: none; }  /* its caret shows it */
 
@@ -93,7 +93,7 @@ html.dark {
 .prose a:not([data-card], .not-prose *, :is(h1, h2, h3, h4, h5, h6) a) {
   color: var(--nc-link);
   font-weight: 400;
-  text-decoration: underline 2px var(--nc-blue);
+  text-decoration: underline 2px var(--nc-link-line);
   text-underline-offset: 3px;
 }
 .prose code:not(.not-prose) { border: 0; background: var(--nc-tint); }
@@ -101,10 +101,12 @@ html.dark {
 /* Code: a tint, no outline. */
 figure.shiki { border: 0; background: var(--nc-tint); }
 figure.shiki > div { font-size: 0.875rem; }
+.astro-code { background: var(--nc-tint) !important; }
+.dark .astro-code, .dark .astro-code span { color: var(--shiki-dark) !important; }
 /* Tabs: a line under their names, no box around them. */
 .bg-fd-secondary:has(> [role="tablist"]) { border: 0; background: none; }
 [role="tablist"].not-prose { padding-inline: 0; border-bottom: 1px solid var(--nc-line); }
-[role="tablist"] > [data-active] { border-color: var(--nc-ink); border-bottom-width: 2px; font-weight: 700; }
+[role="tablist"] > [data-active] { border-color: var(--nc-teal); border-bottom-width: 3px; font-weight: 700; }
 [role="tabpanel"] { padding-inline: 0; }
 [role="tabpanel"] > figure:only-child { margin-inline: 0; }
 

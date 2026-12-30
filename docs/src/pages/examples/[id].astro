@@ -17,7 +17,7 @@ const [page] = (example.guide ?? "/docs").split("#");
   <main class="nc-pg-page nc-pg-example">
     <header class="flex flex-wrap items-baseline justify-between gap-2">
       <h1 class="text-2xl font-semibold tracking-tight">{example.title}</h1>
-      <a class="text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url(page)}>{page === "/showcase" ? "All of the Showcase" : "Read the guide"}</a>
+      <a class="text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href={url(page)}>{page === "/showcase" ? "All of the Showcase" : "Read the guide"}</a>
     </header>
     <PlaygroundPage example={example} />
   </main>

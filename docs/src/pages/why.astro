@@ -8,7 +8,6 @@ import bars from "../../generated/examples/bar-finished.json";
 import lines from "../../generated/examples/line-finished.json";
 import points from "../../generated/examples/scatter-finished.json";
 import fromJs from "../../generated/examples/echarts-from-js.json";
-import { shiki as theme } from "../../styles/code";
 import { url } from "../../components/url";
 
 const code = "text-sm [&_pre]:m-0! [&_pre]:p-4!";
@@ -30,6 +29,7 @@ const date = new Date(why.date).toLocaleDateString("en", { day: "numeric", month
 const keys = (Math.round(why.option_keys / 100) * 100).toLocaleString("en");
 const { payload, export: made, typos } = why;
 const table = bars.table;  // of the first chart below it
+const themes = { light: "light-plus", dark: "dark-plus" } as const;
 ---
 
 <HomeLayout title="Why notecharts" description="What notecharts does, each claim with a chart, the code that made it or a number this site's build measured.">
@@ -49,7 +49,7 @@ const table = bars.table;  // of the first chart below it
     </div>
     {[bars, lines, points].map((example) => (
       <figure class="nc-example not-prose">
-        <div class={`nc-example-code ${code}`}><Code code={call(example.shown)} lang="python" theme={theme} /></div>
+        <div class={`nc-example-code ${code}`}><Code code={call(example.shown)} lang="python" themes={themes} /></div>
         <div class="nc-example-chart"><nc-chart style="height:320px" {...attrs(example)}></nc-chart></div>
       </figure>
     ))}
@@ -61,8 +61,8 @@ const table = bars.table;  // of the first chart below it
       A template writes plain ECharts options, and <code>to_python()</code> prints them. ECharts has about {keys} option keys, and every one is a key in that dict, with the name ECharts gives it.
     </p>
     <figure class="nc-example not-prose">
-      <div class={`nc-example-code ${code}`}><Code code={lines.shown} lang="python" theme={theme} /></div>
-      <div class={`max-h-80 overflow-auto text-sm [&_pre]:m-0! [&_pre]:p-4!`}><Code code={lines.options} lang="python" theme={theme} /></div>
+      <div class={`nc-example-code ${code}`}><Code code={lines.shown} lang="python" themes={themes} /></div>
+      <div class={`max-h-80 overflow-auto text-sm [&_pre]:m-0! [&_pre]:p-4!`}><Code code={lines.options} lang="python" themes={themes} /></div>
     </figure>
     <p>Cost: a key outside the templates' reach comes from the ECharts docs, which describe it in JavaScript. <a href={url("/docs/echarts-examples")}>Start from an ECharts example</a> shows the differences.</p>
     <p><a href={url("/docs/options")}>Change any part of a chart</a></p>
@@ -123,7 +123,7 @@ const table = bars.table;  // of the first chart below it
     <h2>Mistakes caught early</h2>
     <p>ECharts ignores a key it doesn't know. notecharts warns when one is a near miss of a real key, and the check takes {typos.ms} ms a chart:</p>
     <figure class="nc-example not-prose">
-      <div class={`${code}`}><Code code={`OptionWarning: ${typos.message}`} lang="text" theme={theme} /></div>
+      <div class={`${code}`}><Code code={`OptionWarning: ${typos.message}`} lang="text" themes={themes} /></div>
     </figure>
     <p>Cost: only near misses warn. An unknown key that isn't close to a real one passes, because options newer than notecharts must work.</p>
     <p><a href={url("/docs/troubleshooting#optionwarning-isnt-an-echarts-option")}>Troubleshooting</a></p>
@@ -131,7 +131,7 @@ const table = bars.table;  // of the first chart below it
     <h2>Code both ways</h2>
     <p><code>from_js()</code> turns an ECharts example into Python, and <code>to_js()</code> turns a chart into JavaScript for a web page. This is the first call's output for the gallery's calendar heatmap:</p>
     <figure class="nc-example not-prose">
-      <div class="max-h-80 overflow-auto text-sm [&_pre]:m-0! [&_pre]:p-4!"><Code code={shorten(fromJs.output)} lang="python" theme={theme} /></div>
+      <div class="max-h-80 overflow-auto text-sm [&_pre]:m-0! [&_pre]:p-4!"><Code code={shorten(fromJs.output)} lang="python" themes={themes} /></div>
     </figure>
     <p>Cost: <code>from_js()</code> runs the JavaScript in the export browser, so it needs one, and it can't convert a function that reads a variable from outside itself.</p>
     <p><a href={url("/docs/echarts-examples")}>Start from an ECharts example</a></p>

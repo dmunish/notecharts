@@ -2,7 +2,6 @@
 import { Code } from "astro:components";
 import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
 import showcase from "../../generated/showcase.json";
-import { shiki as theme } from "../../styles/code";
 import { url } from "../../components/url";
 
 // Every chart on this page shows the code that made it (AGENTS.md, "The docs site").
@@ -32,6 +31,7 @@ const primary = "inline-flex items-center border border-(--nc-blue) px-4 py-2 fo
 const code = "text-sm [&_pre]:m-0! [&_pre]:p-4!";
 const h2 = "text-2xl font-semibold";
 const muted = "text-fd-muted-foreground";
+const themes = { light: "light-plus", dark: "dark-plus" } as const;
 ---
 
 <HomeLayout title="notecharts" description="Interactive Apache ECharts charts from pandas and polars DataFrames, in Jupyter, VS Code and Colab.">
@@ -48,7 +48,7 @@ const muted = "text-fd-muted-foreground";
           <div class="flex border-b" role="tablist">
             {install.map((t, i) => (
               <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-tab={i}
-                class="px-3 py-1.5 text-fd-muted-foreground aria-selected:text-fd-foreground aria-selected:font-semibold">{t.label}</button>
+                class="border-b-[3px] border-transparent px-3 pt-1.5 pb-1 text-fd-muted-foreground aria-selected:border-(--nc-teal) aria-selected:text-fd-foreground aria-selected:font-semibold">{t.label}</button>
             ))}
           </div>
           {install.map((t, i) => (
@@ -68,7 +68,7 @@ const muted = "text-fd-muted-foreground";
       <figure class={`m-0`} data-looks>
         {looks.map((look) => (
           <div class={`${code}`} data-code={look} hidden={look !== first}>
-            <Code code={codeFor(look)} lang="python" theme={theme} />
+            <Code code={codeFor(look)} lang="python" themes={themes} />
           </div>
         ))}
         <div class="py-4">
@@ -78,7 +78,7 @@ const muted = "text-fd-muted-foreground";
           <span class={`mr-1 ${muted}`}>theme=</span>
           {looks.map((look) => (
             <button type="button" data-look={look} aria-pressed={look === first ? "true" : "false"} {...attrs(look)}
-              class="border px-2 py-0.5 font-mono text-sm hover:border-fd-foreground aria-pressed:border-fd-foreground aria-pressed:bg-fd-foreground aria-pressed:text-fd-background">"{look}"</button>
+              class="border px-2 py-0.5 font-mono text-sm hover:border-fd-foreground aria-pressed:border-b-[3px] aria-pressed:border-b-(--nc-teal) aria-pressed:pb-0 aria-pressed:font-semibold">"{look}"</button>
           ))}
         </figcaption>
       </figure>
@@ -88,17 +88,17 @@ const muted = "text-fd-muted-foreground";
       <div>
         <h2 class={h2}>Every chart is plain ECharts</h2>
         <p class="mt-3">
-          <code>line()</code> writes ECharts options, the same ones the <a class="text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href="https://echarts.apache.org/en/option.html">ECharts docs</a> describe.
+          <code>line()</code> writes ECharts options, the same ones the <a class="text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href="https://echarts.apache.org/en/option.html">ECharts docs</a> describe.
           Print them with <code>to_python()</code>. Change one key with <code>options=</code>, or start from the printed
           code with <code>Chart()</code> and keep going.
         </p>
         <div class={`mt-5 ${code}`}>
-          <Code code={call} lang="python" theme={theme} />
+          <Code code={call} lang="python" themes={themes} />
         </div>
-        <a class="mt-4 inline-block text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url("/docs/echarts-examples")}>Write ECharts options in Python</a>
+        <a class="mt-4 inline-block text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href={url("/docs/echarts-examples")}>Write ECharts options in Python</a>
       </div>
       <div class={`max-h-[26rem] overflow-auto ${code}`}>
-        <Code code={hero.options} lang="python" theme={theme} />
+        <Code code={hero.options} lang="python" themes={themes} />
       </div>
     </section>
 
@@ -111,7 +111,7 @@ const muted = "text-fd-muted-foreground";
           <li>Hover reads values, the mouse wheel zooms, and <code>chart.widget()</code> sends clicks back to Python.</li>
           <li>About 12 KB of notebook output for a simple chart.</li>
         </ul>
-        <a class="mt-4 inline-block text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url("/docs")}>Install it</a>
+        <a class="mt-4 inline-block text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href={url("/docs")}>Install it</a>
       </div>
       <div class={`${block}`}>
         <div class="pt-4 pb-4">
@@ -119,7 +119,7 @@ const muted = "text-fd-muted-foreground";
           <p class="mt-3">The suffix picks the format. Images and videos are drawn by the same script as the notebook, so the file matches what you saw.</p>
         </div>
         <div class={`${code}`}>
-          <Code code={saves} lang="python" theme={theme} />
+          <Code code={saves} lang="python" themes={themes} />
         </div>
       </div>
     </section>
@@ -130,7 +130,7 @@ const muted = "text-fd-muted-foreground";
           <h2 class={h2}>Built from ECharts options</h2>
           <p class="mt-2 max-w-2xl">Each of these is <code>Chart()</code> with options written by hand, from the recipes the agent skill uses. Open one to read and run its code.</p>
         </div>
-        <a class="text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url("/showcase")}>See the Showcase</a>
+        <a class="text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href={url("/showcase")}>See the Showcase</a>
       </div>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         {gallery.map((g) => (
@@ -138,7 +138,7 @@ const muted = "text-fd-muted-foreground";
             <nc-chart style="display:block;width:100%;height:480px" role="img" aria-label={g.title} data-chart={JSON.stringify(g.chart)}></nc-chart>
             <figcaption class="flex items-center justify-between gap-3 border-t py-2">
               <span class="font-semibold">{g.title}</span>
-              <a class="text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url(g.playground)}>Open the code</a>
+              <a class="text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href={url(g.playground)}>Open the code</a>
             </figcaption>
           </figure>
         ))}

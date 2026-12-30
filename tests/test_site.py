@@ -114,11 +114,11 @@ def test_the_sites_colours_are_the_brands():
     import brand
     css = (DOCS / 'styles' / 'tokens.css').read_text(encoding='utf-8')
     light, dark = ({name: value for name, value in re.findall(r'--nc-([\w-]+): (#\w+);', block)}
-                   for block in css.split('.dark {'))
+                   for block in css.split('.dark {')[:2])  # then code's
     for tokens, colours in ((light, brand.LIGHT), (dark, brand.DARK)):
-        assert [tokens[name] for name in ('paper', 'ink', 'muted', 'blue')] == [
-            colours[name] for name in ('paper', 'text', 'muted', 'blue')]
-    assert dark['literal'] == brand.DARK['teal'] and f'--nc-ink) {brand.LINE:.0%}' in css
+        assert [tokens[name] for name in ('paper', 'ink', 'muted', 'blue', 'teal')] == [
+            colours[name] for name in ('paper', 'text', 'muted', 'blue', 'teal')]
+    assert f'--nc-ink) {brand.LINE:.0%}' in css
     for path in SITE_STYLES:  # and no other file makes a colour of its own
         if path.name != 'tokens.css':
             found = re.search(r'#(?:[0-9a-f]{6}|[0-9a-f]{3})\b', path.read_text(encoding='utf-8'))

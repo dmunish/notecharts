@@ -58,7 +58,7 @@ examples/            notebooks for the README gallery; ammonite-logo.ipynb draws
 docs/                the docs site (Fumapress on Astro); PLAN.md is its design
   content/docs/      guides as MDX; reference/ is GENERATED from the docstrings, options-reference/ from ECharts' option docs, releases.mdx from GitHub
   components/        React components, engine-neutral (Example, Param, Cards, playground/)
-  styles/            tokens.css (brand.py's colours), components.css (our components), code.ts (code's three tones), mark.svg (GENERATED)
+  styles/            tokens.css (brand.py's colours), components.css (our components), mark.svg (GENERATED)
   examples/          one example per file, <id>.py, each runnable alone; pages include them with <Example id="..." />
   tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs ```python run blocks), examples.py (runs the example files), showcase.py, options.py (options reference), releases.py, why.py (measured numbers), playground.py (bytecode and file list for the playground)
   adapters/fumapress/  the only engine-specific code: MDX component map, Sätteri plugin, colour mapping
@@ -380,12 +380,12 @@ Black on white, one blue, square and flush left, after the Swiss International S
   - flush left, sentence case; no eyebrows, all-caps or spaced-out labels, no italics for emphasis;
   - prose at 60–75 characters a line.
 - **Colour:** only `scripts/brand.py`'s, through `tokens.css`.
-  - Blue answers "where am I?", "what do I press?" or "what have I selected?": the current page, links, the main button, focus, selected text. Apart from literals in code, nothing else on a docs page is blue.
-  - Spend it once per question: one solid blue control in a group of controls. A choice that is only a setting (a tab, a toggle, a chip) is marked in the text colour, by weight, an underline or a solid fill. Before adding blue, try weight, size or space.
-  - Selected text is white on blue; on a blue ground, blue on white.
-  - Text is the text colour, leads and navigation too; muted grey is for comments, types and the labels of small controls, not for making a sentence quieter.
-  - Links are blue with a 2 px blue underline; on dark, white with that underline, because the blue there is 3.3:1.
-  - Code is in three tones: text, muted comments, and one colour for literals, blue on light and teal on dark. That is teal's only text.
+  - Blue is the site speaking: "you are here" and "press this". The current page, section and heading, the main button, focus, and links on light.
+  - Teal is the reader's mark: a chosen tab, chip or toggle is bold with a 3 px teal line under it, and selected text is near black on solid teal, the only solid teal on a docs page. It is never the colour of text. On covers it is large, on blue or near black.
+  - One meaning, one colour. One solid blue control in a group, and nothing chosen may be louder than it: on near black teal is 13.4:1 and blue 3.3:1. Before adding either, try weight, size or space.
+  - Text is the text colour, leads and navigation too; muted grey is for types and the labels of small controls, not for making a sentence quieter.
+  - Links are blue with a 2 px blue underline. On dark they are white with a teal one, because the blue there is 3.3:1.
+  - Code has VS Code's default colours, Light+ and Dark+, on our grey: readers know them. They stay inside code.
   - No red: an error is told by its words and a 2 px rule.
 - **Space, then a line, then a fill:**
   - spacing from 4, 8, 16, 24, 48, 80, 112 px;
@@ -602,7 +602,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Two versions, one deploy:** a repository has one Pages site and each deploy replaces all of it, so every run builds both branches. The `github-pages` environment must allow both to deploy.
 - **Served under `/notecharts`:** GitHub Pages serves a project site under its name, set once as `base` in `astro.config.mjs`. Fumapress prefixes the sidebar, navigation and Markdown links itself; our own components put a site path through `components/url.ts`. Content keeps writing `/docs/...`.
 - **Fumadocs' layout, our surface:** the first version drew a drafting look (chamfered cards, `◇` rules, `001` numbers, halftone fields), and the second was Fumadocs as it comes. Now its layout stays and `adapters/fumapress/theme.css` sets its look, by resetting Tailwind's own steps in `@theme` (radii and shadows to nothing, semibold to 700, `text-xs` to 14 px), so a Fumadocs update stays square without a list of selectors. `primary` is the text colour, not blue, because Fumadocs writes text in it.
-- **Two code themes:** the guides are coloured by Fumadocs' highlighter, which takes a Zed theme and refuses CSS variables except through `cssVariables`; the pages in `src/` by Astro's Shiki, which takes TextMate scopes. `styles/code.ts` holds both, side by side. Colours are tokens, so one theme serves both modes.
+- **Code colours:** `light-plus` and `dark-plus` come with both highlighters, Fumadocs' for the guides and Astro's Shiki for the pages in `src/`. The playground's CodeMirror takes no such theme, so `tokens.css` holds the same colours for it. A scheme of three tones in the brand's colours came first; it looked bare, and readers had to learn it. Light+'s numbers and types are 4.1:1 on the grey, a little under the 4.5 the rest of the text keeps.
 - **Bun:** the site installs with Bun and `bunfig.toml` runs its tools (Astro, tsc) on Bun's runtime, not Node.
 - **Site charts fill their box:** every chart on the site draws at the width of its container; a height it set is kept as its box's least height, and one it left at the default gets the site's (`snippets.site_height`). A size equal to the default counts as unset, because settings read back as CSS (`"700px"`): comparing with `700` never matched, and every example drew at 700 × 500. The landing gallery was a sideways scroller of recipes at their own pixel sizes, with cards stretched past shorter charts.
 
@@ -611,7 +611,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Palette by role:** `scripts/brand.py` holds the brand's colours: paper, text, muted, quiet, blue and teal for light and dark, white, and one ramp. It replaced a sunset ramp with orange and sleet greens; tried before those were BluYl, jade and lime (neon), four unrelated colours (busy) and single hues (flat at README size).
   - Roles, not shades: a first version had 19 swatches in four families, and in-between shades are how a palette drifts. Lines are the text colour at 14 %.
   - The ramp is used whole, for decoration and scales of values. Its inner colours are never used alone.
-  - Blue leads and teal is rare. Both are for fills and marks; the one that is also text is blue on light paper. On dark, a link is text underlined in blue. White on the light mode's blue, and dark text on the dark mode's teal, work in both modes.
+  - Blue leads and teal marks. Both are for fills and marks; the one that is also text is blue on light paper. On dark, a link is text underlined in teal. White on the light mode's blue, and dark text on the dark mode's teal, work in both modes.
   - At most three series: blue, teal, quiet. Teal is 2.0:1 on light paper, so it draws bars, areas and thick lines there, not thin ones.
   - Why these values: dark mode's teal vanished on paper (1.3:1), and a teal dark enough for text looked dull. The light mode's blue sank into the dark paper as a line (2.6:1; `#3f4cff` is 3.3:1), and a blue light enough for text turned lavender. The paper is pure white: a warm one (`#f6f4ee`, then two fainter tints) showed as a box on GitHub's white page and dulled the blue. The greys are neutral because warm ones looked brown beside it.
 - **Banner:** white on blue, one image for GitHub's light and dark, drawn by `examples/ammonite-logo.ipynb` as one chart and linked to it: an ammonite shell, which is a single rose of 11 slices, and the name as the chart's title.
@@ -642,6 +642,6 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Badges:** labels in the light mode's text colour, values white on blue. Pale values faded into GitHub's white page. The README's heading icons are the dark mode's blue, since one colour serves both of GitHub's modes and the light mode's is too dim on the dark one.
 - **Site:** the first palette (a sunset ramp, orange and sleet greens) read as beige and brown on pages, and orange failed as text on white. The site now has the README's colours.
   - Pure white looked dull with nothing beside it. A slight grey behind code gives it something to be white against; near-black code blocks were the other idea, and too heavy on pages that are half code.
-  - Blue is kept off everything that isn't the current page, an action or a selection, so a page's one blue block always says where you are. Pressed tabs, chips and hovered cards were blue at first, and competed with it.
+  - Blue is kept off everything that isn't the current page or an action, so a page's one blue block always says where you are. Pressed tabs, chips and hovered cards were blue at first, and competed with it; in the text colour they left the pages without a second colour. Solid teal was louder than the main button on dark, so they have a teal line. Teal on the current section and under light links came and went: it gave "you are here" two colours, and marked too much to be a highlight.
   - The landing page's install box had a small grey line under it explaining the agent skill. The tab's name says enough; lines like that are what the rule against subtitles is for.
 - **Charts keep their looks:** docs examples render in notecharts' own looks; the brand colours dress the page around them.

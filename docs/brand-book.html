@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400..700&display=swap">
 <style>
 /* The brand's colours, as scripts/brand.py has them. .L and .D fix a mode for a preview; the page follows the viewer. */
-:root,.L{color-scheme:light;--paper:#fff;--text:#101116;--muted:#616166;--blue:#1f2bff;--teal:#00cf9b;--link:#1f2bff;--literal:#1f2bff;--line:rgb(16 17 22/.14);--tint:rgb(16 17 22/.05)}
-:root[data-theme=dark],.D{color-scheme:dark;--paper:#101116;--text:#fff;--muted:#97979b;--blue:#3f4cff;--teal:#5ef2c2;--link:#fff;--literal:#5ef2c2;--line:rgb(255 255 255/.14);--tint:rgb(255 255 255/.07)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#101116;--text:#fff;--muted:#97979b;--blue:#3f4cff;--teal:#5ef2c2;--link:#fff;--literal:#5ef2c2;--line:rgb(255 255 255/.14);--tint:rgb(255 255 255/.07)}}
+:root,.L{color-scheme:light;--paper:#fff;--text:#101116;--muted:#616166;--blue:#1f2bff;--teal:#00cf9b;--link:#1f2bff;--under:#1f2bff;--str:#a31515;--kw:#0000ff;--fn:#795e26;--var:#001080;--com:#008000;--line:rgb(16 17 22/.14);--tint:rgb(16 17 22/.05)}
+:root[data-theme=dark],.D{color-scheme:dark;--paper:#101116;--text:#fff;--muted:#97979b;--blue:#3f4cff;--teal:#5ef2c2;--link:#fff;--under:#5ef2c2;--str:#ce9178;--kw:#569cd6;--fn:#dcdcaa;--var:#9cdcfe;--com:#6a9955;--line:rgb(255 255 255/.14);--tint:rgb(255 255 255/.07)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#101116;--text:#fff;--muted:#97979b;--blue:#3f4cff;--teal:#5ef2c2;--link:#fff;--under:#5ef2c2;--str:#ce9178;--kw:#569cd6;--fn:#dcdcaa;--var:#9cdcfe;--com:#6a9955;--line:rgb(255 255 255/.14);--tint:rgb(255 255 255/.07)}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper);color:var(--text);font:16px/1.5 "Google Sans",ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul,figure,dl,dd{margin:0;padding:0}
@@ -19,8 +19,8 @@ small,.s{font-size:14px;line-height:1.45}
 code,pre{font-family:"Google Sans Code",ui-monospace,monospace;font-size:14px}
 code{overflow-wrap:anywhere}
 canvas{display:block;width:100%}
-a{color:var(--link);text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
-::selection{background:var(--blue);color:#fff}.field ::selection{background:#fff;color:#1f2bff}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--under);text-decoration-thickness:2px;text-underline-offset:3px}
+::selection{background:var(--teal);color:#101116}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .m{color:var(--muted)}
 .wrap{max-width:1288px;margin:auto;padding-inline:24px}
@@ -43,7 +43,7 @@ section{padding-block:clamp(56px,8vw,112px);border-top:1px solid var(--line)}
 #mark path{fill:currentColor;stroke:var(--g,var(--paper));stroke-width:1.68;stroke-linejoin:round}
 
 .idea{font-size:clamp(34px,6vw,80px);line-height:1;letter-spacing:-.035em;font-weight:700;max-width:14em;text-wrap:balance}
-.try{padding:32px}.try>b{display:block;margin-bottom:24px}.try .box{border:1px solid var(--text);max-width:420px}.try .tabs,.try .cmd{display:flex;gap:20px;padding:8px 12px}.try .cmd{border-top:1px solid var(--line);justify-content:space-between}.try .cmd code{font-size:16px}.try .btns button{font-size:16px}
+.try{padding:32px}.try>b{display:block;margin-bottom:24px}.try .box{border:1px solid var(--text);max-width:420px}.try .yes b{border-bottom:3px solid var(--teal);margin-bottom:-9px;padding-bottom:6px}.try .tabs,.try .cmd{display:flex;gap:20px;padding:8px 12px}.try .cmd{border-top:1px solid var(--line);justify-content:space-between}.try .cmd code{font-size:16px}.try .btns button{font-size:16px}
 .rules{margin-top:56px}.rules h3{margin-bottom:8px;padding-top:16px;border-top:2px solid var(--text)}
 
 .lockup{aspect-ratio:16/10;display:grid;place-items:center;font-size:clamp(26px,3.2vw,42px)}
@@ -81,14 +81,14 @@ input[type=range]::-moz-range-thumb{width:8px;height:24px;background:#3f4cff;bor
 .ex{margin-block:24px}.ex pre{margin:0;padding:16px 20px;overflow-x:auto;line-height:1.6;background:var(--tint)}
 pre::-webkit-scrollbar{height:6px}pre::-webkit-scrollbar-thumb{background:var(--muted)}
 .ex .foot{display:flex;flex-wrap:wrap;gap:4px 20px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}.ex .foot a{margin-left:auto}
-pre i{font-style:normal;color:var(--literal)}pre u{text-decoration:none;color:var(--muted)}
+pre i{font-style:normal;color:var(--str)}pre u{text-decoration:none;color:var(--com)}pre s{text-decoration:none;color:var(--fn)}pre em{font-style:normal;color:var(--var)}pre b{font-weight:400;color:var(--kw)}
 .chart{padding:24px 0}.chart div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;font-size:14px;margin-top:8px}
 .chart p{display:flex;align-items:center;gap:8px}.chart p::before{content:"";height:36px;width:var(--w);background:var(--c)}
 .note{border-top:2px solid var(--text);padding-top:12px;margin-top:32px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 button{font:inherit;font-size:14px;min-height:44px;padding:0 18px;border:1px solid var(--text);border-radius:0;background:none;color:var(--text);cursor:pointer;transition:background 150ms,color 150ms}
 button:hover{background:var(--text);color:var(--paper)}
-button.p{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}button.on{background:var(--text);color:var(--paper)}button.p:hover{background:var(--text);border-color:var(--text);color:var(--paper)}
+button.p{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}button.on{font-weight:700;border-bottom:3px solid var(--teal)}button.p:hover{background:var(--text);border-color:var(--text);color:var(--paper)}
 .par{padding:16px 0;border-top:1px solid var(--line)}.par p{margin-top:4px}.par code:first-child{font-weight:700;margin-right:12px}
 
 .app{position:relative;overflow:hidden;aspect-ratio:1200/630}
@@ -149,18 +149,18 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:t
   <div class="g">
     <div class="c6"><div class="bar edge L" id="barL"></div></div>
     <div class="c6"><div class="bar edge D" id="barD"></div></div>
-    <p class="c3"><b>Blue</b> <span>answers “where am I?”, “what do I press?” or “what have I selected?”: the current page, links, the main button, focus, selected text. If it is none of these, it is a cover or a chart.</span></p>
-    <p class="c3"><b>Teal</b> <span>is the second voice: one part of a pattern or a chart, on blue or near black. Literals in dark code are its only text.</span></p>
+    <p class="c3"><b>Blue</b> <span>is the site speaking: “you are here” and “press this”. The current page, section and heading, the main button, focus, and links on white.</span></p>
+    <p class="c3"><b>Teal</b> <span>is the reader’s mark: a thick line under what they chose, and the text they selected. On white links stay blue; on near black their line is teal. Never the colour of text. On covers it goes large.</span></p>
     <p class="c3"><b>Quiet grey</b> <span>(#97979b) is secondary text on near black, and a third series in charts. On white it is for marks only.</span></p>
     <p class="c3"><b>Lines</b> <span>are the text colour at 14%. Code blocks and hovered rows are filled with it at 5%, or 7% on dark. No other greys.</span></p>
   </div>
-  <h3 style="margin:56px 0 16px">Spend blue once</h3>
-  <p style="max-width:44em">One solid blue control in a group. A tab, toggle or chip is a setting, so it is marked in the text colour, by weight, an underline or a solid fill. Before adding blue, try weight, size or space.</p>
+  <h3 style="margin:56px 0 16px">Blue is the site speaking, teal is the reader’s mark</h3>
+  <p style="max-width:44em">One solid blue control in a group: the next thing to press. What is already chosen is bold with a thick teal line, never a solid fill, which on near black would be louder than the button. Before adding either, try weight, size or space.</p>
   <div class="g" style="margin-top:24px">
     <div class="c6 try edge"><b>Not this: three things ask for the click</b><div class="btns"><button class="p">light</button><button>ink</button><button class="p">Dark</button><button class="p">Run</button></div></div>
-    <div class="c6 try edge"><b>This: blue is what to press next</b><div class="btns"><button class="on">light</button><button>ink</button><button class="on">Dark</button><button class="p">Run</button></div></div>
+    <div class="c6 try edge"><b>This: teal is chosen, blue is next</b><div class="btns"><button class="on">light</button><button>ink</button><button class="on">Dark</button><button class="p">Run</button></div></div>
   </div>
-  <p style="margin-top:24px;max-width:44em">Text you select turns white on blue. Select this sentence to see it. On a blue ground it is the other way round.</p>
+  <p style="margin-top:24px;max-width:44em">Text you select turns near black on teal. Select this sentence to see it.</p>
   <h3 style="margin:56px 0 16px">Text that passes, and text that doesn’t</h3>
   <div class="g" id="pairs"></div>
   <h3 style="margin:56px 0 16px">The ramp is used whole</h3>
@@ -169,14 +169,14 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:t
 </div></section>
 
 <section><div class="wrap">
-  <div class="head"><h2>One typeface, two weights, big jumps</h2><p>Google Sans at 400 and 700, the weight of the logo. Set flush left, ragged right. Google Sans Code is for code and nothing else.</p></div>
+  <div class="head"><h2>One typeface, two weights, big jumps</h2><p>Google Sans at 400 and 700, the weight of the logo. Set flush left, ragged right. Google Sans Code is for code and nothing else, in VS Code’s own colours.</p></div>
   <div id="type"></div>
   <p style="margin-top:20px;max-width:48em">Sizes from 48 px up are set tight: line height 1 or less, letter spacing −3 to −4%. Body text stays at 60 to 75 characters a line. Labels are in sentence case, never in small spaced-out capitals.</p>
   <h3 style="margin:56px 0 16px">No tiny text, no subtitles</h3>
   <p style="max-width:44em">Anything read as a sentence is 16 px or more, in the text colour. 14 px is for code, table cells, navigation and the labels of small controls. A heading, button, field or picture has no smaller line explaining it: say it in the heading or label, in the paragraph after, or not at all. Only a page’s lead sits under its title, at 20 px.</p>
   <div class="g" style="margin-top:24px">
     <div class="c6 try edge"><b>Not this: a small line explains the box</b><div class="box"><div class="tabs s"><b>pip</b><span class="m">uv</span><span class="m">Agent skill</span></div><div class="cmd s"><code style="font-size:14px">pip install notecharts</code><span class="m">Copy</span></div></div><p class="m s" style="margin-top:8px">The agent skill teaches a coding agent to make charts with notecharts.</p></div>
-    <div class="c6 try edge"><b>This: the labels say enough</b><div class="box"><div class="tabs"><b>pip</b><span>uv</span><span>Agent skill</span></div><div class="cmd"><code>pip install notecharts</code><span>Copy</span></div></div></div>
+    <div class="c6 try edge"><b>This: the labels say enough</b><div class="box"><div class="tabs yes"><b>pip</b><span>uv</span><span>Agent skill</span></div><div class="cmd"><code>pip install notecharts</code><span>Copy</span></div></div></div>
   </div>
 </div></section>
 
@@ -209,9 +209,9 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:t
     <aside><b>Get started</b><span>Install</span><span>Quickstart</span><span>How a chart is built</span><b>Draw your data</b><span>Choose a chart</span><span class="on">Bar charts</span><span>Line charts</span><span>Scatter plots</span><span>Heatmaps</span><b>Refine it</b><span>Change the look</span><span>Choose colours</span></aside>
     <main><h1>Bar charts</h1><p class="lead">Compare a value across categories, sort the bars, turn them sideways and label each one.</p>
       <p>Comparing groups of bars? See <a href="#repaint">Break a chart down by group</a>.</p>
-      <div class="ex"><pre>bar(latest.sort_values(<i>"net_generation"</i>), x=<i>"source"</i>, y=<i>"net_generation"</i>,
-    horizontal=<i>True</i>,  <u># the largest bar at the top</u>
-    title=<i>"Net generation in Iowa in 2017, by source (GWh)"</i>)</pre>
+      <div class="ex"><pre><s>bar</s>(latest.<s>sort_values</s>(<i>"net_generation"</i>), <em>x</em>=<i>"source"</i>, <em>y</em>=<i>"net_generation"</i>,
+    <em>horizontal</em>=<b>True</b>,  <u># the largest bar at the top</u>
+    <em>title</em>=<i>"Net generation in Iowa in 2017, by source (GWh)"</i>)</pre>
         <div class="chart"><b>Net generation in Iowa in 2017, by source (GWh)</b><div>Fossil fuels<p style="--w:85%;--c:var(--blue)">29,329</p></div><div>Renewables<p style="--w:64%;--c:var(--blue)">21,933</p></div><div>Nuclear<p style="--w:15%;--c:var(--blue)">5,214</p></div></div>
         <div class="foot"><span>Data</span><span>Options</span><span>Looks</span><a href="#repaint">Open in playground</a></div></div>
       <h2>Before you start</h2><p>You need one row per bar: a column of category names and a column of values.</p>
@@ -222,7 +222,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:t
     <aside><b>Chart</b><span>Chart()</span><span>Chart.show()</span><span>Chart.save()</span><b>Templates</b><span class="on">bar()</span><span>line()</span><span>scatter()</span><span>histogram()</span></aside>
     <main><h1>bar()</h1><p class="lead">Draw bars that compare a value across categories.</p>
       <div class="ex"><pre><u># one bar per row</u>
-bar(df, x=<i>"day"</i>, y=<i>"sales"</i>)</pre></div>
+<s>bar</s>(df, <em>x</em>=<i>"day"</i>, <em>y</em>=<i>"sales"</i>)</pre></div>
       <h2>Parameters</h2>
       <div class="par"><code>group</code><code class="m">str | None = None</code><p>A column whose values split the bars into series, one colour each.</p></div>
       <div class="par"><code>stack</code><code class="m">bool = False</code><p>Pile the series on top of each other instead of side by side.</p></div>
@@ -254,8 +254,8 @@ bar('#barL',[['Paper',W,5,K],['Text',K,2.4,W],['Muted','#616166',1.7,W],['Blue',
 bar('#barD',[['Paper',K,5,W],['Text',W,2.4,K],['Muted','#97979b',1.7,K],['Blue','#3f4cff',1.7,W],['Teal',T2,1.5,K]]);
 const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
 const ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
-$('#pairs').innerHTML=[[K,W,'Body text'],[B,W,'Links'],['#616166',W,'Secondary text'],[W,B,'Covers, buttons'],['#97979b',K,'Secondary text, dark'],[T2,K,'Literals in dark code'],
- ['#3f4cff',K,'Not for text: underline a link instead'],[T,W,'Not for text: thick marks only']].map(([f,g,u])=>{const r=ratio(f,g);
+$('#pairs').innerHTML=[[K,W,'Body text'],[B,W,'Links'],['#616166',W,'Secondary text'],[W,B,'Covers, buttons'],['#97979b',K,'Secondary text, dark'],[T2,K,'Highlights: near black sits on it'],
+ ['#3f4cff',K,'Not for text: a link there is white'],[T,W,'Not for text: thick marks only']].map(([f,g,u])=>{const r=ratio(f,g);
   return`<div class="c3 pair edge" style="background:${g};color:${f}"><b>${r.toFixed(1)} : 1</b><span class="s" style="color:${r<4.5?(g===W?K:W):f}">${u}</span></div>`}).join('');
 
 /* Type */

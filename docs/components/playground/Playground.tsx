@@ -24,9 +24,15 @@ interface Result {
 }
 
 const highlight = HighlightStyle.define([
-  // As styles/code.ts has it.
-  { tag: [tags.string, tags.special(tags.string), tags.number, tags.bool, tags.null], color: "var(--nc-literal)" },
-  { tag: tags.comment, color: "var(--nc-muted)" },
+  // VS Code's colours, from styles/tokens.css, as the site's other code has them.
+  { tag: tags.keyword, color: "var(--nc-code-control)" },
+  { tag: [tags.operatorKeyword, tags.bool, tags.null], color: "var(--nc-code-keyword)" },
+  { tag: [tags.string, tags.special(tags.string)], color: "var(--nc-code-string)" },
+  { tag: tags.number, color: "var(--nc-code-number)" },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: "var(--nc-code-function)" },
+  { tag: tags.className, color: "var(--nc-code-type)" },
+  { tag: [tags.variableName, tags.propertyName], color: "var(--nc-code-variable)" },
+  { tag: tags.comment, color: "var(--nc-code-comment)" },
 ]);
 
 const label = ({ stage, error }: typeof started) => (stage === "failed" ? `failed: ${error}` : stage);
