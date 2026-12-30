@@ -225,3 +225,9 @@ def test_a_block_keeps_the_html_it_displays_once(tmp_path):
         swatches, number = snippets.run_page(page).values()
     assert swatches['html'].count('class="nc-palettes"') == 1  # the check that a block runs alone runs it too
     assert 'html' not in number and number['output'] == '2'
+
+
+def test_every_code_block_has_the_wrap_and_copy_buttons():
+    # Astro's own <Code> has neither; adapters/fumapress/Code.astro puts it in our block.
+    for path in (DOCS / 'src').rglob('*.astro'):
+        assert 'astro:components' not in path.read_text(encoding='utf-8'), path.name

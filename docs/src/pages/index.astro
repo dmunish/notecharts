@@ -1,7 +1,7 @@
 ---
-import { Code } from "astro:components";
 import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
 import showcase from "../../generated/showcase.json";
+import Code from "../../adapters/fumapress/Code.astro";
 import { url } from "../../components/url";
 
 // Every chart on this page shows the code that made it (AGENTS.md, "The docs site").
@@ -28,10 +28,8 @@ chart.save("seattle.html")   # a page that opens offline`;
 const block = "border-t-2 border-fd-foreground";  // a new block starts with a line, not a box
 const button = "inline-flex items-center border border-fd-foreground px-4 py-2 transition-colors hover:bg-fd-foreground hover:text-fd-background";
 const primary = "inline-flex items-center border border-(--nc-blue) px-4 py-2 font-semibold transition-colors bg-(--nc-blue) text-(--nc-on-blue) hover:border-fd-foreground hover:bg-fd-foreground hover:text-fd-background";
-const code = "text-sm [&_pre]:m-0! [&_pre]:p-4!";
 const h2 = "text-2xl font-semibold";
 const muted = "text-fd-muted-foreground";
-const themes = { light: "light-plus", dark: "dark-plus" } as const;
 ---
 
 <HomeLayout title="notecharts" description="Interactive Apache ECharts charts from pandas and polars DataFrames, in Jupyter, VS Code and Colab.">
@@ -67,8 +65,8 @@ const themes = { light: "light-plus", dark: "dark-plus" } as const;
 
       <figure class={`m-0`} data-looks>
         {looks.map((look) => (
-          <div class={`${code}`} data-code={look} hidden={look !== first}>
-            <Code code={codeFor(look)} lang="python" themes={themes} />
+          <div data-code={look} hidden={look !== first}>
+            <Code code={codeFor(look)} />
           </div>
         ))}
         <div class="py-4">
@@ -92,14 +90,12 @@ const themes = { light: "light-plus", dark: "dark-plus" } as const;
           Print them with <code>to_python()</code>. Change one key with <code>options=</code>, or start from the printed
           code with <code>Chart()</code> and keep going.
         </p>
-        <div class={`mt-5 ${code}`}>
-          <Code code={call} lang="python" themes={themes} />
+        <div class="mt-5">
+          <Code code={call} />
         </div>
         <a class="mt-4 inline-block text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href={url("/docs/echarts-examples")}>Write ECharts options in Python</a>
       </div>
-      <div class={`max-h-[26rem] overflow-auto ${code}`}>
-        <Code code={hero.options} lang="python" themes={themes} />
-      </div>
+      <Code code={hero.options} height="26rem" />
     </section>
 
     <section class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -118,8 +114,8 @@ const themes = { light: "light-plus", dark: "dark-plus" } as const;
           <h2 class={h2}>What it saves</h2>
           <p class="mt-3">The suffix picks the format. Images and videos are drawn by the same script as the notebook, so the file matches what you saw.</p>
         </div>
-        <div class={`${code}`}>
-          <Code code={saves} lang="python" themes={themes} />
+        <div>
+          <Code code={saves} />
         </div>
       </div>
     </section>

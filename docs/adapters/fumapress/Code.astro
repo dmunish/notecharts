@@ -1,0 +1,12 @@
+---
+// A code block for pages written in Astro, the same as the guides' ones.
+import { Code } from "astro:components";
+import { CodeBlock } from "./CodeBlock";
+
+interface Props { code: string; lang?: "python" | "text"; height?: string }
+const { code, lang = "python", height } = Astro.props;
+---
+
+<CodeBlock client:visible className="my-0" viewportProps={height ? { style: { maxHeight: height } } : {}}>
+  <Code code={code} lang={lang} themes={{ light: "light-plus", dark: "dark-plus" }} defaultColor={false} class="min-w-full w-max *:flex *:flex-col" />
+</CodeBlock>

@@ -101,8 +101,14 @@ html.dark {
 /* Code: a tint, no outline. */
 figure.shiki { border: 0; background: var(--nc-tint); }
 figure.shiki > div { font-size: 0.875rem; }
-.astro-code { background: var(--nc-tint) !important; }
-.dark .astro-code, .dark .astro-code span { color: var(--shiki-dark) !important; }
+figure.shiki:not(:has(figcaption)) .line { --padding-right: 4rem; }  /* clear of the two buttons */
+.nc-wrap { position: relative; }
+.nc-wrap[aria-pressed="true"] { color: var(--nc-ink); }
+.nc-wrap[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 -3px; height: 3px; background: var(--nc-teal); }
+/* A wrapped line hangs, so its rest isn't taken for a line of its own. */
+figure.shiki[data-wrap] pre { width: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+figure.shiki[data-wrap] .line { padding-left: calc(var(--padding-left) + var(--nc-hang, 2ch)); text-indent: calc(-1 * var(--nc-hang, 2ch)); }
+figure.shiki[data-wrap] .line:not(:first-child) { --padding-right: 1rem; }
 /* Tabs: a line under their names, no box around them. */
 .bg-fd-secondary:has(> [role="tablist"]) { border: 0; background: none; }
 [role="tablist"].not-prose { padding-inline: 0; border-bottom: 1px solid var(--nc-line); }

@@ -52,7 +52,7 @@ code, pre, kbd { font-variant-ligatures: none; }
   text-underline-offset: 0.375rem;
 }
 .nc-example-panel, .nc-example-looks, .nc-example-table { border-top: 1px solid var(--nc-line); }
-.nc-example-panel figure.shiki { max-height: 24rem; overflow: auto; }
+.nc-example-panel figure.shiki > div:last-child { max-height: 24rem; }
 .nc-example-looks {
   display: flex;
   flex-wrap: wrap;
@@ -74,7 +74,7 @@ code, pre, kbd { font-variant-ligatures: none; }
   margin: 1.25rem 0 1.75rem;
   background: var(--nc-tint);
 }
-.nc-signature figure.shiki { margin: 0; }
+.nc-signature figure.shiki { margin: 0; --nc-hang: 8ch; }
 .nc-signature-bar {
   display: flex;
   justify-content: space-between;
@@ -83,10 +83,6 @@ code, pre, kbd { font-variant-ligatures: none; }
   color: var(--nc-muted);
 }
 .nc-signature-bar a { color: inherit; }
-
-/* A long list of choices wraps under its parameter instead of scrolling. */
-.nc-signature pre { width: auto; white-space: pre-wrap; }
-.nc-signature .line { display: inline-block; width: 100%; padding-left: calc(1rem + 8ch) !important; text-indent: -8ch; }
 
 /* ── Parameters: a ruled table, the name, type and default beside what they mean ── */
 .nc-params { margin: 1rem 0 3rem; border-bottom: 1px solid var(--nc-line); }
