@@ -21,3 +21,10 @@ swatches = json.loads(run('from notecharts import browse_palettes\\nbrowse_palet
 assert 'nc-swatches' in swatches['html'] and not swatches['stdout']
 """
     subprocess.run([sys.executable, '-c', script, str(SOURCE)], check=True, cwd=SOURCE.parents[3])
+
+
+def test_an_archive_is_named_by_what_goes_into_it():
+    # A browser keeps an archive by its name, so new contents need a new one and the same contents the same one.
+    sys.path.insert(0, str(SOURCE.parents[2] / 'tooling'))
+    from playground import named
+    assert named('a', b'one', b'two') == named('a', b'one', b'two') != named('a', b'one', b'three')

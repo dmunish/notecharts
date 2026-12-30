@@ -20,6 +20,10 @@ export default defineConfig({
     "/docs/echarts-options": `${base}/docs/echarts-examples`,
   },
   integrations: [
+    {
+      name: "playground-ahead",
+      hooks: { "astro:config:setup": ({ injectScript }) => injectScript("page", 'import "/components/playground/ahead.ts";') },
+    },
     press({
       collections: { docs: { dir: "content/docs" } },
       components: "./adapters/fumapress/mdx.tsx",

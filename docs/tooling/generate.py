@@ -2,7 +2,7 @@
 
     bun run gen
 
-Builds the wheel and the bytecode the playground loads, writes the reference from the docstrings, runs every example and example file, and draws
+Builds the wheel and the archives the playground loads, writes the reference from the docstrings, runs every example and example file, and draws
 the landing page's charts. Everything it writes is git-ignored.
 """
 
@@ -24,7 +24,7 @@ DOCS = Path(__file__).parents[1]
 
 def wheel() -> str:
     """Build the wheel from the working tree, so the playground runs the code the reference describes."""
-    out = DOCS / 'public' / 'wheels'
+    out = playground.WHEELS
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob('*.whl'):
         old.unlink()
@@ -35,7 +35,7 @@ def wheel() -> str:
 if __name__ == '__main__':
     start = time.perf_counter()
     name = wheel()
-    print(f'wheel: {name}; playground: {len(playground.write(name)["prefetch"])} files')
+    print(f'wheel: {name}; playground: {len(playground.write(name)["archives"])} archives')
     print(f'reference: {len(reference.write())} pages')
     print(f'options reference: {options.write()} pages')
     print(f'releases: {releases.write()} found')

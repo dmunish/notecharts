@@ -21,7 +21,6 @@ export default app.config({
     { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" } },
     { tag: "link", attrs: { rel: "stylesheet", href: fonts } },
     { tag: "script", attrs: { src: url("/nc/charts.js"), type: "module" } },
-    { tag: "script", attrs: { src: url("/nc/prefetch.js"), type: "module" } },
   ],
   ui: {
     renderPage: ({ renderDefault }) => renderDefault({ layout: "notebook", layoutProps: { tabs: false } }),
