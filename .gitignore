@@ -9,3 +9,5 @@ __pycache__/
 uv.lock
 research/
 .claude/
+.agents/
+skills-lock.json
