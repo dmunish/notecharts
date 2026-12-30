@@ -231,3 +231,26 @@ def test_every_code_block_has_the_wrap_and_copy_buttons():
     # Astro's own <Code> has neither; adapters/fumapress/Code.astro puts it in our block.
     for path in (DOCS / 'src').rglob('*.astro'):
         assert 'astro:components' not in path.read_text(encoding='utf-8'), path.name
+
+
+def test_a_page_can_show_one_chart_twice():
+    # Two copies had one element id, so the second drew over the first and left its own place empty.
+    text = (DOCS / 'public' / 'nc' / 'charts.js').read_text(encoding='utf-8')
+    assert '`${config.id}-${++drawings}`' in text
+
+
+def test_the_features_page_shows_what_was_measured():
+    # Its code runs by hand (scripts/compare_libraries.py), so a missing picture or size would only show on the page.
+    import json
+    compare = DOCS / 'compare'
+    measured = json.loads((compare / 'measured.json').read_text(encoding='utf-8'))
+    others = {p.stem for p in compare.glob('*.py')}
+    for found in (measured['versions'], measured['small'], measured['large']):
+        assert set(found) == others | {'notecharts'}
+    assert {p.stem for p in (DOCS / 'public' / 'compare').iterdir()} == others
+
+
+def test_the_landing_page_has_a_picture_of_every_look():
+    # scripts/make_landing.py draws them by hand, so a new look would only show as a broken picture.
+    from notecharts.themes import THEMES
+    assert {path.stem for path in (DOCS / 'public' / 'landing').glob('*.avif')} == set(THEMES)

@@ -51,16 +51,18 @@ notecharts/
   _typos.py          OptionWarning
   palette/           palette/gradient (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md, references/ (patterns, looks, features, recipes, api), evals/
-scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_gallery.py (assets/gallery/ and assets/logo.svg, from the example notebooks); make_readme.py (assets/readme/); make_cards.py (assets/cards/); make_icons.py (the docs site's logo mark and favicon, from assets/logo.svg); brand.py (the brand's colours);
+scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_gallery.py (assets/gallery/ and assets/logo.svg, from the example notebooks); make_readme.py (assets/readme/); make_cards.py (assets/cards/); make_landing.py (docs/public/landing/: one chart in every look, for the landing page); make_icons.py (the docs site's logo mark and favicon, from assets/logo.svg); brand.py (the brand's colours); compare_libraries.py (docs/compare/: the same chart in other libraries, for the Features page);
                      payload.py (benchmark: codec vs JSON, deflate, zstd, on tables and other charts) with decode.js
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
 examples/            notebooks for the README gallery; ammonite-logo.ipynb draws its banner
 docs/                the docs site (Fumapress on Astro); PLAN.md is its design
   content/docs/      guides as MDX; reference/ is GENERATED from the docstrings, options-reference/ from ECharts' option docs, releases.mdx from GitHub
-  components/        React components, engine-neutral (Example, Param, Cards, playground/)
-  styles/            tokens.css (brand.py's colours), components.css (our components), mark.svg (GENERATED)
+  components/        React components, engine-neutral (Example, Param, Cards, playground/); landing/ moves the landing page: scenes.ts (scroll and pointer), surfaces.ts (shaders), tiles.ts (patterns)
+  styles/            tokens.css (brand.py's colours), components.css (our components), landing.css, mark.svg (GENERATED)
+  storyboard/        the landing page's scenes as still frames
+  compare/           the same chart in matplotlib, Plotly, Altair and pyecharts, and the measured sizes
   examples/          one example per file, <id>.py, each runnable alone; pages include them with <Example id="..." />
-  tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs ```python run blocks), examples.py (runs the example files), showcase.py, options.py (options reference), releases.py, why.py (measured numbers), playground.py (bytecode and file list for the playground)
+  tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs ```python run blocks), examples.py (runs the example files), showcase.py, options.py (options reference), releases.py, playground.py (bytecode and file list for the playground)
   adapters/fumapress/  the only engine-specific code: MDX component map, Sätteri plugin, colour mapping
   public/nc/charts.js  <nc-chart>: draws a pre-built payload with notecharts' own chart.js
 ```
@@ -339,7 +341,7 @@ Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show t
 
 ### The docs site
 
-- **Teach, don't sell.** Every page tells the reader how to do something. Only the landing page may sell, and there every chart shows the code that made it.
+- **Teach, don't sell.** Every page tells the reader how to do something. Only the landing page may sell, and what it claims has its number or its code beside it.
 - **Four kinds of page,** each with one job:
   - **Quickstart:** one dataset, from `read_csv` to a saved file. The finished chart comes first; every step changes that same chart; it ends with what the reader should now have.
   - **Guide:** a job, such as comparing groups or saving an image. Its title is a verb phrase and its description the outcome. It runs in this order:
@@ -399,7 +401,9 @@ Black on white, one blue, square and flush left, after the Swiss International S
   - icons only where they act (copy, search, theme, menu, external link);
   - no badges except "New in", no emoji, no icon-title-blurb grids;
   - labels are verbs or destinations, never "Learn more".
-- **Covers** (the landing page, section openers, link previews) may use the brand's patterns: points, lines, bars, rings, cells, beams. One slow, seamless loop a view, still under reduced motion.
+- **Covers** (the landing page, section openers, link previews) may use the brand's patterns: points, lines, bars, rings, cells, beams.
+  - They may be lit by gradients, in the brand's ramp only (near black, blue, teal, white) and with a fine still grain.
+  - Motion comes from scrolling and the pointer; without either, one slow drift a view. Under reduced motion everything is still and nothing is pinned.
 - **Charts and motion elsewhere:**
   - charts are the only pictures, each with its code;
   - one chart height per context, and thumbnails hide axis labels rather than shrink them;
@@ -442,6 +446,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Bands sized row by row:** a look's top band was one number, sized for a subtitle and a legend. A one-line title left 35–55 px empty above a top legend, a single series left the legend's row empty, and without a title a top legend sat on the plot. A look now gives each row's height (`head`, `title`, `subtitle`, `legend`, `axis`, `foot`), and `_fit_bands` stacks the rows a chart shows, moving a top legend too. Academic contains its axis names in the grid (`outerBoundsContain: 'all'`) instead of keeping 72 px and 84 px bands for names most charts don't have.
 - **Zoom slider band:** a horizontal `dataZoom` slider sat on the x axis' labels. `_fit_bands` adds 40 px to the bottom band for one, and in looks whose legend is below, lifts the slider above the legend.
 - **Fitted in the browser:** ECharts cuts a long title off at the edge and drops category names that don't fit, so 3 of 5 bars had one at 700 px. Wrapping needs the width a chart is drawn at, which Python doesn't know (`"100%"`, a phone), so `fitter` in `chart.js` does it, again on every resize. It writes into the merged options between a lazy `setOption` and the drawing one, because a second `setOption` after drawing would cut the entry animation. No option is added in Python: a formatter would need `JS`, which a strict CSP refuses. Names that all have digits (dates, years) keep ECharts' even gaps rather than slant. Numbers that would touch lose every 2nd, 4th, 5th or 10th tick in a layout step of its own, since ECharts knows the ticks only then. It filters `scale.getTicks`: a smaller `splitNumber` would lengthen the axis (0–30,000 to 0–40,000), and the extent is cached by then. 
+- **Fitted after zrender resizes:** `fit()` reads the width off zrender, which `chart.resize()` updates only as it draws, so every resize fitted the title to the width before it. A chart hidden by a tab came back with a title of 17 lines.
 - **Line height of wrapped text:** ECharts takes it from the width of a Chinese character, so on a machine whose fonts have none (GitHub's Linux runners) a wrapped title, category name or pie label overlapped itself. `space` in `chart.js` sets it to the font size, which is what the character measures where a font has it.
 - **Only the parts a chart needs:** fitting, descriptions and label colours took a 3-bar chart from 12.3 to 21.2 KB, and most charts used little of it. A script of parts makes it 10.7 KB, with 5.8 KB the least: export code, decoders and each fitting step go only where the options call for them. `_parts` in `chart.py` decides, and takes a part when it can't tell, since one too few draws another chart. 122 charts (every example and recipe, each template in three looks and widths) came out byte for byte the same as with the whole script. A new step in `chart.js` goes between `// only` and `// end`, with its rule in `_parts`. Charts change ECharts itself for black-or-white labels and number spacing, so each does it once a page for itself: the first chart may lack a part that a later one has.
 - **Pies in the plot's band:** looks centred pies on the canvas, a little low, so a donut's outside labels ran into a legend below or off the bottom edge. A look's `pie` now holds the grid's `top`/`bottom` and `radius: 75%` of that box, and `_fit_pies` gives back a missing title's or legend's band. A pie that states `center` gets `top`/`bottom` 0: ECharts' examples centre a label on the canvas over it.
@@ -607,7 +612,15 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - Until then the examples sat in a sticky second column, as Stripe's do. Stripe's code belongs to the paragraph beside it; ours didn't, and stayed on "Basic" while the text moved on. At 1536 px each column was 434 px, against 653 for `bar()`'s first example and 1,199 for its signature, and `Chart()` had 448 px of examples beside 4,229 of text.
   - A tab is named by the caption before its examples, and results under one caption share a tab: one tab a result gave names like "Example 3". So a caption's words up to its first comma must name the example, and one that ends by assigning a chart needs a last line that shows it.
   - The six style keywords have their own section. They were folded away when the column was narrow.
-- **Why page:** `/why` shows each claim with a chart, code or a number that `tooling/why.py` measures in the build (payload and cell sizes, the typo check, one export), with the date and machine in its footer. Canvas draw times for 20k to 1M points are not on it: no measurement, no claim.
+- **Landing page:** one page of eleven sections in place of a landing page and a Features page that repeated each other; `/features` stays, linked from it, for the comparison.
+  - One device runs through it: upright stripes, which are bars. They are the glass over the shell, the wipe from one scene to the next, and the squares of the file sizes.
+  - Seven scenes are pinned while the next wipes over them, with CSS `sticky` and three numbers from `scenes.ts` (`--in`, `--go`, `--pts`). The scrollbar stays the reader's own. Windows under 1,000 × 620 px and reduced motion get the same sections in normal flow.
+  - Shaders are drawn at no more than 1.5 pixels to one, and only while in view: 60 frames a second at 1440 × 900 on an Intel UHD 620. A browser pane in the background runs at one frame a second, whatever the page does.
+  - A made-up theme for the page (20,000 flights) was dropped: the subject is the marks, not a dataset.
+- **Features page:** `/features` tells more than the README's opening does, at the length the README can't afford: the cards, then each feature at work, a short comparison and the limits. It replaced `/why`, nine claims each with its proof and its cost, which said less to a reader deciding than the README did. A page that was only a comparison came between and left out what notecharts is.
+  - The comparison is one chart in five libraries, each written as its docs do and shown at one size in one place. Settings that would misrepresent a library are set for it: pyecharts' zoom crops the data by default, and Altair's axes start at 0.
+  - `scripts/compare_libraries.py` draws the pictures and measures the notebook sizes, by hand: the site's build would need all four libraries.
+  - No element there may have the id `echarts`: browsers make it `window.echarts`, and chart.js takes the library for loaded.
 - **Options reference:** `options.py` writes a page per component and series type (70) from the `option.json` that `generate_option.py` reads, as a small MDX page and a JSON tree that `OptionTree` draws server-side (7,000 keys as MDX would compile slowly). Each key shows its path as Python and ECharts' first paragraph, nested in collapsible rows; keys with nothing under them share one page. The text is Apache-2.0, said on every page, and the site's word checks skip it. Search doesn't scope to it yet.
 - **Two versions, one deploy:** a repository has one Pages site and each deploy replaces all of it, so every run builds both branches. The `github-pages` environment must allow both to deploy.
 - **Served under `/notecharts`:** GitHub Pages serves a project site under its name, set once as `base` in `astro.config.mjs`. Fumapress prefixes the sidebar, navigation and Markdown links itself; our own components put a site path through `components/url.ts`. Content keeps writing `/docs/...`.

@@ -32,5 +32,6 @@ export default defineConfig({
       rehypeCodeOptions: { themes: { light: "light-plus", dark: "dark-plus" } },
     }),
   ],
-  vite: { plugins: [tailwindcss()] },
+  // the README's cards, in assets/
+  vite: { plugins: [tailwindcss()], server: { fs: { allow: [".."] } } },
 });

@@ -1050,6 +1050,8 @@ and 600 mixed for one role, and radii of 6, 8 and 12 px (now 8, the
 
 ## 13. A "Why notecharts" page
 
+Replaced by `/features` (AGENTS.md, "Features page").
+
 Planned before, after ECharts' feature page and Chart.js's "Why Chart.js".
 The study sharpens it: the persuasive part of Chart.js's page is where it
 admits a cost, and the weak part of ECharts' page is that nothing on it can

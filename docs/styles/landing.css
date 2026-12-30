@@ -1,0 +1,129 @@
+/* The landing page. Without .pinned (phones, short windows, less motion, no script) the scenes are plain sections, one
+   under the other. With it, each scene's stage stays in place while --in wipes it over the last, --go moves its
+   picture and --pts opens its row of points; scenes.ts sets the three. */
+
+.nc-land { --bar: 3.5rem; --pad: clamp(1rem, 3.4vw, 3rem); --in: 1; --go: 1; --pts: 1; font-size: 1.25rem; line-height: 1.4; }
+.nc-land .paper { background: var(--nc-paper); color: var(--nc-ink); }
+.nc-land .night { background: var(--nc-on-teal); color: var(--nc-on-blue); }
+.nc-land .blue { background: var(--nc-blue); color: var(--nc-on-blue); }
+.nc-land :is(h1, h2) { font-weight: 400; letter-spacing: -0.045em; line-height: 0.95; text-wrap: balance; font-size: clamp(2.75rem, min(7vw, 11.5vh), 6.5rem); }
+.nc-land h1 { font-size: clamp(4rem, min(12.2vw, 21vh), 11rem); line-height: 0.9; }
+.nc-land h3 { font-weight: 700; }
+.nc-land code { font-family: var(--nc-mono); font-size: 0.94em; }
+.nc-land canvas { display: block; }
+.nc-land .stage, .nc-land .plain { position: relative; padding: 4rem var(--pad); overflow: clip; }
+.nc-land .back { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nc-land .stage > :not(.back), .nc-land .close > :not(.back) { position: relative; }
+.nc-land a:focus-visible, .nc-land button:focus-visible { outline: 3px solid var(--nc-teal); outline-offset: 2px; }
+
+.nc-land header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.nc-land .code { margin-top: 1rem; font-size: clamp(1rem, 2.6vw, 2.25rem); line-height: 1.2; letter-spacing: -0.03em; }
+.nc-land .points { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 2.5rem; font-size: 1rem; line-height: 1.5; }
+.nc-land .points > a, .nc-land .questions a { text-decoration: underline 2px; text-underline-offset: 4px; }
+.nc-land .points > a { font-weight: 700; justify-self: start; }
+
+.nc-land .actions { display: flex; flex-wrap: wrap; margin-top: 2rem; font-size: 1.125rem; }
+.nc-land :is(.actions > *, .agent button) { display: flex; gap: 1.5rem; align-items: center; min-height: 3.5rem; padding: 0 1.5rem; border: 2px solid currentColor; cursor: pointer; transition: background-color 150ms, color 150ms; }
+.nc-land .actions > * + * { margin-left: -2px; }
+.nc-land .actions .press { background: var(--nc-on-blue); color: var(--nc-blue); border-color: var(--nc-on-blue); font-weight: 700; }
+.nc-land .actions > :not(.press):hover { background: var(--nc-on-blue); color: var(--nc-blue); }
+.nc-land .actions .press:hover { background: var(--nc-on-teal); color: var(--nc-on-blue); border-color: var(--nc-on-teal); }
+.nc-land .agent button:hover { background: var(--nc-ink); color: var(--nc-paper); }
+.nc-land button[data-copy] span { font-weight: 700; font-size: 1rem; min-width: 3.5rem; text-align: left; }
+
+.nc-land .opening { display: flex; flex-direction: column; min-height: 40rem; align-items: flex-start; }
+.nc-land .opening p { max-width: 27rem; margin-top: 2rem; }
+.nc-land .close { min-height: calc(100vh - var(--bar)); }
+.nc-land .close h2 { font-size: clamp(3.5rem, 10vw, 9rem); }
+
+/* Scenes pass under the site's header, so it can't be see-through here. */
+body:has(.nc-land) #nd-nav, body:has(.nc-land) #nd-nav > * { background: var(--nc-paper); backdrop-filter: none; }
+
+/* Bars: as tall as their value, risen one after another. */
+.nc-land .bars { display: flex; align-items: flex-end; height: 20rem; margin: 2.5rem calc(-1 * var(--pad)) 0; }
+.nc-land .bars i { flex: 1; height: calc(var(--h) * 100%); transform-origin: bottom; transform: scaleY(clamp(0, calc(var(--go) * 3 - var(--i) * 0.04), 1)); background: linear-gradient(90deg, currentColor 62%, transparent 0); }
+.nc-land .bars:not(:hover) .top, .nc-land .bars i:hover { color: var(--nc-blue); }
+.dark .nc-land .bars:not(:hover) .top, .dark .nc-land .bars i:hover { color: var(--nc-teal); }
+.nc-land .bars output { position: absolute; right: calc(100% - var(--x, 87%) + 0.75rem); top: 0; padding: 0 0.5rem; background: var(--nc-paper); font-weight: 700; white-space: nowrap; pointer-events: none; opacity: clamp(0, calc(var(--go) * 4 - 3), 1); }
+.nc-land .bars output.flip { right: auto; left: calc(var(--x) + 0.75rem); }
+
+.nc-land .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 2.5rem calc(-1 * var(--pad)) 0; }
+.nc-land .tiles canvas { width: 100%; height: 100%; min-height: 0; aspect-ratio: 1; object-fit: cover; }
+.nc-land [data-scene="million"] .art { height: 18rem; }
+
+/* Looks: strips of one chart; the chosen one opens to all of it. */
+.nc-land .looks { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2.5rem; }
+.nc-land .looks button { display: contents; text-align: left; font-size: 1rem; cursor: pointer; }
+.nc-land .looks button > span { order: 1; padding: 0.25rem 0.5rem; border-bottom: 3px solid transparent; font-family: var(--nc-mono); }
+.nc-land .looks button[aria-pressed="true"] > span { border-color: var(--nc-teal); font-weight: 700; }
+.nc-land .looks b { display: none; order: 2; width: 100%; }
+.nc-land .looks button[aria-pressed="true"] b { display: block; }
+.nc-land .looks img { width: 100%; height: auto; }
+
+.nc-land .sizes { display: grid; gap: 2rem; margin-top: 2.5rem; }
+.nc-land .sizes dl > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 1.5rem; }
+.nc-land .sizes dd { width: 13rem; font-size: clamp(2.25rem, 6vh, 3.5rem); line-height: 1.25; letter-spacing: -0.03em; }
+.nc-land .sizes .ours { color: var(--nc-link); font-weight: 700; }
+.nc-land .squares { position: relative; aspect-ratio: 1; margin-right: calc(-1 * var(--pad)); }
+.nc-land .squares i { position: absolute; right: 0; bottom: 0; height: calc(var(--s) * 100%); aspect-ratio: 1; border: solid var(--nc-paper); border-width: 6px 0 0 6px; transform-origin: right bottom; transform: scale(clamp(0, calc(var(--go) * 2.4 - var(--i) * 0.4), 1));
+  background: repeating-linear-gradient(90deg, var(--nc-ink) 0 calc(12px / (var(--i) + 1)), var(--nc-paper) 0 calc(24px / (var(--i) + 1))); }
+.nc-land .squares .ours { background: var(--nc-blue); }
+
+.nc-land .formats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 2.5rem calc(-1 * var(--pad)) 0; border-top: 2px solid; }
+.nc-land .formats span { display: flex; align-items: center; padding: 0.5rem var(--pad); border-bottom: 2px solid var(--nc-on-blue); font-size: clamp(2.5rem, min(9vw, 13vh), 8rem); line-height: 1; letter-spacing: -0.05em; transition: background-color 150ms, color 150ms; }
+.nc-land .formats .on { background: var(--nc-on-blue); color: var(--nc-blue); }
+
+.nc-land .agent, .nc-land .questions, .nc-land .made header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+.nc-land .agent button { margin-top: 2rem; font-size: 1rem; max-width: 100%; }
+.nc-land .questions > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.nc-land .questions > div > div { border-top: 2px solid; padding-top: 1rem; font-size: 1rem; line-height: 1.5; }
+.nc-land .questions h3 { font-size: 1.25rem; line-height: 1.3; margin-bottom: 0.5rem; }
+.nc-land .made > div { display: grid; grid-template-columns: minmax(0, 1fr); margin: 2.5rem calc(-1 * var(--pad)) 0; }
+.nc-land .made img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.nc-land .made a { overflow: clip; }
+.nc-land .made a:hover img { transform: scale(1.04); }
+.nc-land footer { padding: 3rem var(--pad); font-size: 1rem; }
+.nc-land footer nav { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-bottom: 1.5rem; font-weight: 700; }
+.nc-land footer p { max-width: 42rem; }
+
+@media (min-width: 1000px) {
+  .nc-land header, .nc-land .made header { grid-template-columns: minmax(0, 1fr) 25rem; gap: 3rem; }
+  .nc-land .points { grid-template-columns: repeat(3, minmax(0, 1fr)) 12rem; gap: 2.5rem; }
+  .nc-land .plain { padding-block: 8rem; }
+  .nc-land .agent { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; }
+  .nc-land .questions > div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3.5rem 2.5rem; }
+  .nc-land .made > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nc-land .made a:first-child { grid-column: 1 / -1; aspect-ratio: 2.1; }
+  .nc-land .sizes { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .nc-land .formats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nc-land .looks { flex-wrap: nowrap; gap: 0; height: 24rem; margin-inline: calc(-1 * var(--pad)); container-type: size; }
+  .nc-land .looks button { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; transition: flex 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .nc-land .looks button[aria-pressed="true"] { flex: 0 0 calc((100cqh - 2.25rem) * 880 / 560); }
+  .nc-land .looks button > span { white-space: nowrap; }
+  .nc-land .looks :is(b, button[aria-pressed="true"] b) { display: block; flex: 1; min-height: 0; width: 100%; overflow: clip; }
+  .nc-land .looks img { height: calc(100cqh - 2.25rem); width: auto; max-width: none; transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .nc-land .looks button:not([aria-pressed="true"]) img { transform: translateX(-34%); }
+}
+
+.nc-land.pinned .scene { height: 295vh; margin-top: -160vh; pointer-events: none; background: none; }
+.nc-land.pinned .scene.last { height: 235vh; }
+.nc-land.pinned .scene:first-child { height: 210vh; margin-top: 0; }
+.nc-land.pinned .stage { position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); display: flex; flex-direction: column; padding: 2.5rem var(--pad) 0; pointer-events: auto; }
+.nc-land.pinned .scene.paper .stage { background: var(--nc-paper); }
+.nc-land.pinned .scene.night .stage { background: var(--nc-on-teal); }
+.nc-land.pinned .scene.blue .stage { background: var(--nc-blue); }
+/* The wipe: 24 stripes of the next scene widen over this one. */
+.nc-land.pinned .wiping .stage { pointer-events: none; mask-image: repeating-linear-gradient(90deg, black 0 calc(var(--in) * 100% / 24), transparent 0 calc(100% / 24)); }
+.nc-land.pinned .waiting .stage { visibility: hidden; }
+.nc-land.pinned .art { flex: 1; min-height: 0; height: auto; margin-top: 2rem; }
+.nc-land.pinned .points { margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); overflow: hidden; height: calc(var(--pts) * 9.75rem); flex: none; align-content: center; }
+.nc-land.pinned .opening { flex: 1; min-height: 0; justify-content: flex-end; padding-bottom: 3rem; }
+.nc-land.pinned .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.nc-land.pinned .split header { grid-template-columns: minmax(0, 1fr); align-content: space-between; padding: 0 3rem 2.5rem 0; }
+.nc-land.pinned .split header p { max-width: 28rem; }
+.nc-land.pinned .split .art { margin: -2.5rem calc(-1 * var(--pad)) 0 0; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.nc-land.pinned .split canvas { aspect-ratio: auto; }
+.nc-land.pinned .split .points { grid-column: 1 / -1; }
+.nc-land.pinned .sizes { align-items: stretch; margin-top: -4.5rem; }
+.nc-land.pinned .sizes dl { align-self: end; padding-bottom: 1.5rem; }
+.nc-land.pinned .squares { height: 100%; }

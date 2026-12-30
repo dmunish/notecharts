@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>notecharts landing page: storyboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400..700&family=Inter+Tight:wght@400..700&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+/* Still frames for judging the design: each is 1440 x 900, scaled to the window. */
+:root { --paper:#fff; --ink:#101116; --blue:#1f2bff; --teal:#00cf9b; --mint:#5ef2c2; --head:"Google Sans" }
+* { box-sizing:border-box; margin:0 }
+body { background:var(--ink); font:400 20px/1.4 "Google Sans",sans-serif; overflow-x:hidden }
+section { position:relative; width:1440px; height:900px; overflow:hidden; color:var(--ink); background:var(--paper) }
+section > canvas, section > img.full { position:absolute; inset:0; width:1440px; height:900px }
+.blue { background:var(--blue); color:#fff } .black { background:var(--ink); color:#fff }
+h1,h2 { position:absolute; font-family:var(--head),"Google Sans",sans-serif; font-weight:400; letter-spacing:-.045em; line-height:.9 }
+p { position:absolute; width:420px }
+code { font-family:"Google Sans Code",monospace }
+nav { position:absolute; z-index:2; inset:32px 48px auto; display:flex; gap:32px; font-size:16px; align-items:center }
+nav b { font-size:22px; letter-spacing:-.03em; margin-right:40px; display:flex; gap:10px; align-items:center }
+.go { position:absolute; display:flex; font-size:18px; font-weight:700 }
+.go span { padding:16px 24px; border:2px solid currentColor } .go span + span { border-left:0; font-weight:400 }
+.go .on { background:#fff; color:var(--blue); border-color:#fff }
+.tick { position:absolute; font-size:16px; line-height:1 }
+#type { position:fixed; z-index:9; right:16px; bottom:16px; background:#fff; border:2px solid var(--ink); display:flex }
+#type button { border:0; background:none; padding:8px 14px 5px; font-size:14px; border-bottom:3px solid transparent; cursor:pointer }
+#type button[aria-pressed=true] { font-weight:700; border-color:var(--teal) }
+#type button:focus-visible { outline:2px solid var(--blue) }
+</style></head><body><main>
+
+<section class="blue" id="s1"><canvas></canvas>
+  <nav><b><svg width="26" height="30" viewBox="185 94 98 116" fill="currentColor" class="shell"></svg>notecharts</b><span>Docs</span><span>Showcase</span><span>Playground</span><span>GitHub</span></nav>
+  <h1 style="left:41px;top:236px;font-size:176px">Draw<br>your data.</h1>
+  <p style="left:48px;top:600px;width:440px">notecharts turns a DataFrame into a chart people can explore, in Jupyter, VS Code and Colab.</p>
+  <div class="go" style="left:48px;bottom:56px"><span class="on">Get started</span><span><code>pip install notecharts</code></span></div>
+</section>
+
+<section id="s2"><canvas></canvas>
+  <h2 style="left:42px;top:56px;font-size:144px">One line.</h2>
+  <p style="left:48px;top:218px;width:1340px;font-size:42px;line-height:1.2"><code style="letter-spacing:-.03em">bar(weather, x="month", y="high")</code></p>
+  <p style="left:972px;top:72px;width:420px">Name the columns. notecharts picks the axes, formats the dates and places the labels.</p>
+</section>
+
+<section class="black" id="s3"><canvas></canvas>
+  <h2 style="left:42px;top:56px;font-size:144px">Any<br>chart.</h2>
+  <p style="left:48px;top:470px;width:470px">Eight templates cover the everyday ones. For the rest, write any Apache ECharts option as a Python dict.</p>
+</section>
+
+<section class="black" id="s4"><canvas></canvas>
+  <h2 style="left:42px;top:56px;font-size:144px">Every point.</h2>
+  <p style="left:972px;top:72px">Plot the whole table, not a sample. A million points draw in about four seconds, and you can still zoom.</p>
+</section>
+
+<section id="s5" class="looks"><img class="full" src="looks.jpg" alt="" style="top:48px"><canvas></canvas>
+  <h2 style="left:42px;top:56px;font-size:136px">One word,<br>new look.</h2>
+  <p style="left:972px;top:72px">Nine looks come with it, each with its own type, colour and spacing. Switch with <code>theme="ink"</code>, or make your own.</p>
+</section>
+
+<section id="s6"><canvas></canvas>
+  <h2 style="left:42px;top:56px;font-size:144px">Small files.</h2>
+  <p style="left:48px;top:218px;width:400px">The same 100,000 points, saved in a notebook as an interactive chart.</p>
+</section>
+
+<section class="black" id="s7" style="background:#0d1117">
+  <img src="../../assets/gallery/hourglass.jpg" alt="" style="position:absolute;left:480px;top:0;width:960px;height:600px;object-fit:cover">
+  <img src="../../assets/gallery/geo.jpg" alt="" style="position:absolute;left:0;top:600px;width:480px;height:300px;object-fit:contain">
+  <img src="../../assets/gallery/force-directed-graph.jpg" alt="" style="position:absolute;left:480px;top:600px;width:480px;height:300px;object-fit:contain">
+  <img src="../../assets/gallery/scatter-3D.jpg" alt="" style="position:absolute;left:960px;top:600px;width:480px;height:300px;object-fit:contain">
+  <h2 style="left:42px;top:56px;font-size:144px">Made in<br>Python.</h2>
+  <p style="left:48px;top:470px;width:380px">Read the code behind each one, then change it. <br><br><u>See the showcase</u></p>
+</section>
+
+<section class="blue" id="s8"><canvas></canvas>
+  <h2 style="left:42px;top:56px;font-size:144px">Your turn.</h2>
+  <p style="left:48px;top:218px;width:700px;font-size:42px;line-height:1.2"><code style="letter-spacing:-.03em">pip install notecharts</code></p>
+  <div class="go" style="left:48px;top:312px"><span class="on">Follow the quickstart</span><span>Try it in your browser</span></div>
+</section>
+</main>
+<div id="type"></div>
+<script src="data.js"></script>
+<script>
+const W = 1440, H = 900, WHITE = "#fff", INK = "#101116", BLUE = "#1f2bff", TEAL = "#00cf9b", MINT = "#5ef2c2";
+const paths = SLICES.map(d => new Path2D(d));
+document.querySelectorAll(".shell").forEach(s => s.innerHTML = SLICES.map(d => `<path d="${d}"/>`).join(""));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+const ease = t => (t = clamp(t), t * t * (3 - 2 * t));
+function board(id) {
+  const c = document.querySelector(`#${id} canvas`), k = 2; c.width = W * k; c.height = H * k;
+  const g = c.getContext("2d"); g.scale(k, k); return g;
+}
+// The one device: upright stripes whose width at each height says what is there.
+function stripes(g, { x0 = 0, x1 = W, y0 = 0, y1 = H, pitch, colour, width, step = 1, align = .5 }) {
+  g.fillStyle = colour;
+  for (let x = x0, i = 0; x < x1 - .01; x += pitch, i++) for (let y = y0; y < y1; y += step) {
+    const w = clamp(width(x + pitch / 2, y, i)) * pitch;
+    if (w > .15) g.fillRect(x + (pitch - w) * align, y, w, step + .3);
+  }
+}
+// A drawing's grey levels, read as stripe widths.
+function mask(draw) {
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d", { willReadFrequently: true }); draw(g);
+  const d = g.getImageData(0, 0, W, H).data;
+  return (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 0 : d[(Math.floor(y) * W + Math.floor(x)) * 4] / 255;
+}
+function shell(g, cx, cy, scale, turn, shade) {
+  g.save(); g.translate(cx, cy); g.rotate(turn); g.scale(scale, scale); g.translate(-220.9, -165);
+  paths.forEach((p, i) => { g.fillStyle = shade(g, i); g.fill(p); }); g.restore();
+}
+const fade = (inner, outer) => (g, i) => {
+  const r = 72 * Math.pow(.916, i), f = g.createRadialGradient(220.9, 165, 10, 220.9, 165, r);
+  const grey = v => `rgb(${v * 255},${v * 255},${v * 255})`;
+  f.addColorStop(0, grey(inner)); f.addColorStop(1, grey(outer)); return f;
+};
+
+// The shell in stripes: every other slice moves them half a step, so its edges show without a line.
+function stripedShell(g, cx, cy, scale, pitch) {
+  const grey = mask(c => shell(c, cx, cy, scale, 0, fade(.2, .74)));
+  const odd = mask(c => shell(c, cx, cy, scale, 0, (_, i) => i % 2 ? "#fff" : "#000"));
+  stripes(g, { pitch, colour: WHITE, width: (x, y) => odd(x, y) > .5 ? 0 : grey(x, y) });
+  stripes(g, { x0: -pitch / 2, pitch, colour: WHITE, width: (x, y) => odd(x, y) > .5 ? grey(x, y) : 0 });
+}
+function s1() { stripedShell(board("s1"), 1155, 520, 9, 15); }
+function s2() {
+  const g = board("s2"), n = MONTHS.length, pitch = W / n, base = H, top = 330, y = v => base - (v / 28.1) * (base - top);
+  MONTHS.forEach((v, i) => {
+    g.fillStyle = v === 28.1 ? BLUE : INK; g.fillRect(i * pitch, y(v), pitch * .62, base - y(v));
+  });
+  g.fillStyle = INK; g.font = '400 16px "Google Sans"';
+  g.fillStyle = BLUE; g.textAlign = "right"; g.font = '700 20px "Google Sans"'; g.fillText("28 °C, July 2015", MONTHS.indexOf(28.1) * pitch - 12, 346);
+  g.fillStyle = WHITE; g.font = '700 16px "Google Sans"'; g.textAlign = "left";
+  [2012, 2013, 2014, 2015].forEach((t, i) => { g.fillStyle = WHITE; g.fillRect(i * 12 * pitch - 6, 858, 58, 28); g.fillStyle = INK; g.fillText(t, i * 12 * pitch + (i ? 4 : 8), 878); });
+}
+function s3() {
+  const g = board("s3"), w = 360, h = 300;
+  const tile = (col, row, back, draw) => { g.save(); g.translate(col * w, row * h); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.fillStyle = back; g.fillRect(0, 0, w, h); draw(g); g.restore(); };
+  const lines = (n, f, colour, lw) => { g.strokeStyle = colour; for (let i = 0; i < n; i++) { g.lineWidth = typeof lw === "function" ? lw(i) : lw; g.beginPath(); f(i); g.stroke(); } };
+  // Pie: each slice is the same stripes at its own angle.
+  tile(2, 0, WHITE, () => {
+    let a = -Math.PI / 2; [.38, .27, .2, .15].forEach((part, k) => {
+      const b = a + part * 2 * Math.PI; g.save(); g.beginPath(); g.moveTo(180, 150); g.arc(180, 150, 132, a, b); g.clip();
+      g.translate(180, 150); g.rotate([0, 90, 45, -45][k] * Math.PI / 180); g.fillStyle = INK;
+      for (let x = -140; x < 140; x += 14) g.fillRect(x, -140, 8, 280); g.restore(); a = b;
+    });
+  });
+  // Heat map: a stripe a cell, as wide as its value.
+  tile(3, 0, BLUE, () => { g.fillStyle = WHITE; for (let i = 0; i < 18; i++) for (let j = 0; j < 10; j++) {
+    const v = .5 + .5 * Math.sin(i * .42 + 1) * Math.cos(j * .55 - i * .12); g.fillRect(i * 20, j * 30, 20 * mix(.06, .96, v), 28); } });
+  // Sankey: bands that split.
+  tile(2, 1, BLUE, () => lines(15, i => {
+    const y = 20 + i * 18.5, to = [0, 1, 2, 3, 4, 10, 11, 12, 5, 6, 7, 13, 14, 8, 9][i] * 13.5 + (([0, 1, 2, 3, 4, 10, 11, 12, 5, 6, 7, 13, 14, 8, 9][i]) > 7 ? 88 : 14);
+    g.moveTo(-5, y); g.bezierCurveTo(180, y, 180, to, 365, to);
+  }, i => i, 11) || lines(15, i => { const o = [0, 1, 2, 3, 4, 10, 11, 12, 5, 6, 7, 13, 14, 8, 9][i], y = 20 + i * 18.5, to = o * 13.5 + (o > 7 ? 88 : 14); g.moveTo(-5, y); g.bezierCurveTo(180, y, 180, to, 365, to); }, WHITE, 10));
+  // Ridges: a surface seen from the side.
+  tile(3, 1, INK, () => { for (let j = 0; j < 15; j++) { const y0 = 62 + j * 16.5; g.beginPath(); g.moveTo(-5, 320);
+    for (let x = -5; x <= 365; x += 3) { const a = Math.exp(-(((x - 130 - j * 5) / 48) ** 2)) * 62 * Math.sin(j / 14 * Math.PI) + Math.exp(-(((x - 262 + j * 3) / 34) ** 2)) * 42 * Math.sin(j / 14 * Math.PI + .5); g.lineTo(x, y0 - Math.max(a, 0)); }
+    g.lineTo(380, 340); g.lineTo(-20, 340); g.closePath(); g.fillStyle = INK; g.fill(); g.strokeStyle = WHITE; g.lineWidth = 6; g.stroke(); } });
+  // Radar, scatter, area, rose.
+  tile(0, 2, WHITE, () => lines(8, i => { const r = 24 + i * 17, k = [1, .72, .95, .62, 1, .8]; for (let a = 0; a <= 6; a++) { const q = a % 6, t = -Math.PI / 2 + q * Math.PI / 3, s = r * mix(1, k[q], i / 7 * .9); g[a ? "lineTo" : "moveTo"](180 + Math.cos(t) * s, 162 + Math.sin(t) * s); } g.closePath(); }, INK, 8));
+  tile(1, 2, TEAL, () => { g.fillStyle = INK; for (let i = 0; i < 13; i++) for (let j = 0; j < 11; j++) { const r = 13 * clamp(1.15 - Math.hypot(i - 3 - j * .1, (j - 7) * 1.1) / 9.5, .1, 1); g.beginPath(); g.arc(14 + i * 28, 10 + j * 28, r, 0, 7); g.fill(); } });
+  tile(2, 2, INK, () => { for (let i = 0; i < 24; i++) { const x = i * 15, y = 150 - 70 * Math.sin(i * .32) - i * 1.6; g.fillStyle = WHITE; g.fillRect(x, y, 10, 300); g.fillRect(x + 10, 0, 5, y); } });
+  tile(3, 2, WHITE, () => { g.translate(180, 150); g.scale(2.3, 2.3); g.translate(-234, -152); g.fillStyle = BLUE; paths.forEach(p => g.fill(p)); });
+}
+function s4() {
+  const g = board("s4"), m = mask(c => { c.fillStyle = "#fff"; c.font = '700 780px "Google Sans"'; c.letterSpacing = "-40px"; c.fillText("1M", 18, 862); });
+  const p = 9; g.fillStyle = WHITE;
+  for (let j = 0, y = 300; y < H + p; y += p * .866, j++) for (let x = (j % 2) * p / 2; x < W + p; x += p) {
+    const on = m(x, y) > .5, wave = .5 + .5 * Math.sin(x * .006 + y * .011), r = on ? mix(2.7, 4.3, wave) : mix(.45, 1.1, 1 - wave);
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+}
+function s5() {
+  const g = board("s5"); g.fillStyle = WHITE; g.fillRect(0, 0, W, 378); g.fillStyle = INK; g.font = '400 16px "Google Sans"';
+  ["light", "editorial", "academic", "studio", "echarts", "ink", "ink-dark", "dark", "echarts-dark"].forEach((name, i) => g.fillText(name, i * 160 + 6, 364));
+}
+function s6() {
+  const g = board("s6"), sizes = [["pyecharts", 11.921], ["Altair", 3.081], ["Plotly", 2.141], ["notecharts", .494]], side = v => 740 * Math.sqrt(v / 11.921);
+  sizes.forEach(([name, v], k) => {
+    const s = side(v), x = W - s, y = H - s, last = k === 3;
+    g.fillStyle = WHITE; g.fillRect(x - 6, y - 6, s + 6, s + 6);
+    if (last) { g.fillStyle = BLUE; g.fillRect(x, y, s, s); }
+    else { g.fillStyle = INK; const pitch = [24, 12, 6][k]; for (let q = x; q < W; q += pitch) g.fillRect(q, y, pitch * .5, s); }
+  });
+  g.textAlign = "right"; g.fillStyle = INK;
+  sizes.forEach(([name, v], k) => { const y = 520 + k * 88; g.textAlign = "left"; g.fillStyle = k === 3 ? BLUE : INK;
+    g.font = `${k === 3 ? 700 : 400} 56px "Google Sans"`; g.fillText(k === 3 ? "494 KB" : v.toFixed(1) + " MB", 46, y); g.font = '400 20px "Google Sans"'; g.fillText(name, 290, y); });
+}
+function s8() { stripedShell(board("s8"), 1005, 790, 14, 15); }
+function draw() { s1(); s2(); s3(); s4(); s5(); s6(); s8(); }
+const fit = () => document.querySelector("main").style.zoom = document.documentElement.clientWidth / W;
+addEventListener("resize", fit); fit();
+const faces = ["Google Sans", "Inter Tight", "Instrument Sans"], picker = document.getElementById("type");
+faces.forEach((f, i) => { const b = document.createElement("button"); b.textContent = f; b.style.fontFamily = f; b.setAttribute("aria-pressed", !i);
+  b.onclick = () => { document.documentElement.style.setProperty("--head", `"${f}"`); picker.querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", o === b)); }; picker.append(b); });
+Promise.all(['400 20px "Google Sans"', '700 20px "Google Sans"'].map(f => document.fonts.load(f))).then(draw);
+</script></body></html>

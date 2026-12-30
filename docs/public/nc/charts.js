@@ -6,7 +6,7 @@
 // only once hydrated; Astro's ssr attribute went sooner. Its aria-label names the chart from the start: an image until
 // it is drawn, then a group around the drawing, whose own label (ECharts') reads out the data.
 
-let script;
+let script, drawings = 0;
 const load = () => (script ??= new Promise((resolve, reject) => {
   const tag = Object.assign(document.createElement('script'), { src: new URL('chart.js', import.meta.url).href, onload: resolve, onerror: reject });
   document.head.append(tag);
@@ -42,7 +42,7 @@ class NcChart extends HTMLElement {
     await load();
     this.dispose();
     const { config, payload } = JSON.parse(this.dataset[which]);
-    const id = `${config.id}-${which}`;
+    const id = `${config.id}-${++drawings}`; // a page may show one chart twice
     const div = Object.assign(document.createElement('div'), { id });
     div.style.cssText = 'width:100%;height:100%';
     this.append(div);

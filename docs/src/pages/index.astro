@@ -1,193 +1,208 @@
 ---
+// The landing page. One device runs through it: upright stripes, which are also bars. styles/landing.css lays the
+// scenes out, components/landing/scenes.ts pins them, wipes one into the next and draws the moving ones.
 import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
-import showcase from "../../generated/showcase.json";
-import Code from "../../adapters/fumapress/Code.astro";
 import { url } from "../../components/url";
+import measured from "../../compare/measured.json";
+import hourglass from "../../../assets/gallery/hourglass.jpg?url";
+import network from "../../../assets/gallery/force-directed-graph.jpg?url";
+import map from "../../../assets/gallery/geo.jpg?url";
+import cube from "../../../assets/gallery/scatter-3D.jpg?url";
+import "../../styles/landing.css";
 
-// Every chart on this page shows the code that made it (AGENTS.md, "The docs site").
-const { hero, gallery } = showcase;
-const looks = Object.keys(hero.looks) as (keyof typeof hero.looks)[];
-const first = looks[0];
-const codeFor = (look: string) => hero.code.replace(/theme="\w+"/, `theme="${look}"`);
-const attrs = (look: keyof typeof hero.looks) => {
-  const shown: { chart: unknown; dark?: unknown } = hero.looks[look];
-  return { "data-chart": JSON.stringify(shown.chart), "data-dark": shown.dark ? JSON.stringify(shown.dark) : undefined };
-};
-const call = hero.code.slice(hero.code.indexOf("line("));
-
-const install = [
-  { label: "pip", text: "pip install notecharts" },
-  { label: "uv", text: "uv add notecharts" },
-  { label: "Agent skill", text: "npx skills add dmunish/notecharts" },
+// Seattle's mean daily high in each month of 2012 to 2015, in °C, from vega-datasets' seattle-weather.csv.
+const highs = [7.1, 9.3, 9.6, 14.9, 17.7, 18.7, 22.9, 25.9, 22.9, 15.8, 11.3, 7.2, 6.1, 9.5, 12.7, 14.2, 19.6, 23.3, 26.1, 26.1, 21.4,
+  14.2, 12.1, 7, 9.6, 8.2, 12.9, 15.5, 19.9, 21.6, 26.9, 26.4, 23.2, 18, 11, 10.1, 10.2, 12.5, 14.4, 15.5, 20, 26.1, 28.1, 26.1, 20.3, 17.5, 9.7, 8.4];
+const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const looks = ["light", "dark", "editorial", "academic", "ink", "ink-dark", "studio", "echarts", "echarts-dark"];
+const tiles = ["pie", "cones", "sankey", "ridges", "radar", "scatter", "area", "heat", "rose"];
+const formats = ["png", "svg", "pdf", "gif", "mp4", "webp", "jpeg", "html"];
+const { large } = measured;
+const sizes = [["pyecharts", large.pyecharts], ["Altair", large.altair], ["Plotly", large.plotly], ["notecharts", large.notecharts]] as [string, number][];
+const size = (bytes: number) => (bytes < 1e6 ? `${Math.round(bytes / 1e3)} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
+const notebook = (name: string) => `https://github.com/dmunish/notecharts/blob/dev/examples/${name}.ipynb`;
+const gallery = [
+  { src: hourglass, to: notebook("hourglass"), alt: "About a thousand fine lines drawn through one glowing knot" },
+  { src: map, to: notebook("geo"), alt: "Hong Kong's districts coloured by population density" },
+  { src: network, to: notebook("force-directed-graph"), alt: "The characters of Les Misérables as a network" },
+  { src: cube, to: notebook("scatter-3D"), alt: "A cube of 69,000 points in 3D" },
 ];
-const saves = `chart.save("seattle.png")    # PNG or JPEG, at twice the size
-chart.save("seattle.svg")    # SVG, with its fonts inside
-chart.save("seattle.gif")    # GIF, MP4 or WebP of the animation
-chart.save("seattle.html")   # a page that opens offline`;
-
-const block = "border-t-2 border-fd-foreground";  // a new block starts with a line, not a box
-const button = "inline-flex items-center border border-fd-foreground px-4 py-2 transition-colors hover:bg-fd-foreground hover:text-fd-background";
-const primary = "inline-flex items-center border border-(--nc-blue) px-4 py-2 font-semibold transition-colors bg-(--nc-blue) text-(--nc-on-blue) hover:border-fd-foreground hover:bg-fd-foreground hover:text-fd-background";
-const h2 = "text-2xl font-semibold";
-const muted = "text-fd-muted-foreground";
 ---
 
-<HomeLayout title="notecharts" description="Interactive Apache ECharts charts from pandas and polars DataFrames, in Jupyter, VS Code and Colab.">
-  <main class="mx-auto flex w-full max-w-(--fd-layout-width) flex-col gap-20 px-4 py-12 md:px-6 md:py-16">
+<HomeLayout title="notecharts" description="Interactive charts for Python: draw a pandas or polars DataFrame with one line, in Jupyter, VS Code and Colab.">
+  <main class="nc-land">
 
-    <section class="grid grid-cols-1 items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-      <div class="lg:pt-6">
-        <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">Interactive charts from a DataFrame, in your notebook.</h1>
-        <p class={`mt-4 max-w-xl text-xl`}>
-          Draw a DataFrame with one call. Change any detail as ECharts options. Save it as an image, a video or a web page.
-        </p>
-
-        <div class={`mt-6 max-w-md border border-fd-foreground`} data-tabs>
-          <div class="flex border-b" role="tablist">
-            {install.map((t, i) => (
-              <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-tab={i}
-                class="border-b-[3px] border-transparent px-3 pt-1.5 pb-1 text-fd-muted-foreground aria-selected:border-(--nc-teal) aria-selected:text-fd-foreground aria-selected:font-semibold">{t.label}</button>
-            ))}
+    <section class="scene blue" data-scene="shell">
+      <div class="stage">
+        <canvas class="back" data-surface="shell"></canvas>
+        <div class="opening">
+          <h1>Draw<br />your data.</h1>
+          <p>notecharts turns a DataFrame into a chart people can hover over, zoom and explore. It runs in Jupyter, VS Code, Colab and plain Python scripts.</p>
+          <div class="actions">
+            <a class="press" href={url("/docs/quickstart")}>Get started</a>
+            <button type="button" data-copy="pip install notecharts"><code>pip install notecharts</code><span>Copy</span></button>
           </div>
-          {install.map((t, i) => (
-            <div class="flex items-center" data-panel={i} hidden={i !== 0}>
-              <code class="flex-1 px-3 py-2">{t.text}</code>
-              <button type="button" data-copy={t.text} class={`self-stretch border-l px-3 transition-colors hover:bg-fd-foreground hover:text-fd-background`}>Copy</button>
-            </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene paper wipe" data-scene="bars">
+      <div class="stage">
+        <header>
+          <div><h2>Start with one line.</h2><p class="code"><code>bar(weather, x="month", y="high")</code></p></div>
+          <p>Name the columns. The template picks the axes, formats the dates and places the legend. Hover, zoom and animation are there from the start.</p>
+        </header>
+        <div class="art bars" role="img" aria-label="Seattle's mean daily high by month, 2012 to 2015: about 7 °C in winter and 26 °C in summer">
+          {highs.map((v, i) => <i style={`--h:${v / 28.1};--i:${i}`} data-value={`${Math.round(v)} °C, ${months[i % 12]} ${2012 + Math.floor(i / 12)}`} class={v === 28.1 ? "top" : undefined} />)}
+          <output>28 °C, July 2015</output>
+        </div>
+        <div class="points">
+          <div><h3>Bring any table</h3><p>pandas and polars DataFrames, numpy arrays, dicts and lists all go straight in.</p></div>
+          <div><h3>Split it by a column</h3><p><code>group=</code> colours each category, <code>stack=</code> piles them up, and <code>facet=</code> gives each its own small chart.</p></div>
+          <div><h3>Keep using df.plot</h3><p>Set notecharts as the pandas backend, and the plots you already write become interactive.</p></div>
+          <a href={url("/docs/quickstart")}>Follow the quickstart</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene night wipe" data-scene="tiles">
+      <div class="stage split">
+        <header>
+          <h2>Draw any chart ECharts can.</h2>
+          <p>Eight templates cover the everyday charts. For everything else, write Apache ECharts options as a Python dict: maps, networks, sankeys, 3D and the rest.</p>
+        </header>
+        <div class="art tiles" aria-hidden="true">{tiles.map((name) => <canvas data-tile={name}></canvas>)}</div>
+        <div class="points">
+          <div><h3>Change one detail</h3><p>A template writes plain ECharts options. <code>options=</code> changes any of them, and <code>to_python()</code> prints them all.</p></div>
+          <div><h3>Start from an example</h3><p><code>from_js()</code> turns a JavaScript example from the ECharts gallery into Python you can edit.</p></div>
+          <div><h3>Catch typos early</h3><p>ECharts ignores a key it doesn't know. notecharts names the one you probably meant.</p></div>
+          <a href={url("/showcase")}>See the showcase</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene night wipe" data-scene="million">
+      <div class="stage">
+        <canvas class="back" data-surface="million"></canvas>
+        <header>
+          <h2>Plot every row.</h2>
+          <p>There is no need to sample first. A scatter plot of a million points draws in 4.4 seconds, and you can still zoom into it.</p>
+        </header>
+        <div class="art"></div>
+        <div class="points">
+          <div><h3>0.7 seconds, not 48</h3><p>That is 100,000 points with and without the faster drawing, on a computer without a graphics card.</p></div>
+          <div><h3>Nothing to switch on</h3><p>From 5,000 points, <code>scatter()</code> and <code>line()</code> change how they draw by themselves.</p></div>
+          <div><h3>Crowds stay readable</h3><p>Dots get smaller and see-through, so you can tell where the data is dense.</p></div>
+          <a href={url("/docs/scatter-plots")}>Draw a scatter plot</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene paper wipe" data-scene="looks">
+      <div class="stage">
+        <header>
+          <div><h2>Change the look with one word.</h2><p class="code"><code>theme="<span data-look-name>light</span>"</code></p></div>
+          <p>A look sets the type, colours, spacing and axes together, so they fit each other. There are nine, from newspaper to neon.</p>
+        </header>
+        <div class="art looks">
+          {looks.map((look, i) => (
+            <button type="button" data-look={look} aria-pressed={i === 0 ? "true" : "false"}>
+              <span>{look}</span>
+              <b><img src={url(`/landing/${look}.avif`)} alt={`The same stacked bar chart in the ${look} look`} width="880" height="560" loading="lazy" decoding="async" /></b>
+            </button>
           ))}
         </div>
-
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a class={primary} href={url("/docs/quickstart")}>Follow the quickstart</a>
-          <a class={button} href={url(hero.playground)}>Run this in your browser</a>
+        <div class="points">
+          <div><h3>Make it yours</h3><p><code>theme()</code> starts from any look and takes your own fonts and colours.</p></div>
+          <div><h3>Pick from 185 palettes</h3><p>Browse them in your notebook, and lighten, reverse or resample the one you choose.</p></div>
+          <div><h3>Colours people can tell apart</h3><p>The default look's first six stay distinct with the common kinds of colour blindness.</p></div>
+          <a href={url("/docs/looks")}>Choose a look</a>
         </div>
       </div>
-
-      <figure class={`m-0`} data-looks>
-        {looks.map((look) => (
-          <div data-code={look} hidden={look !== first}>
-            <Code code={codeFor(look)} />
-          </div>
-        ))}
-        <div class="py-4">
-          <nc-chart style={`display:block;height:${hero.looks[first].chart.height}`} role="img" aria-label="Seattle, monthly mean temperature" {...attrs(first)}></nc-chart>
-        </div>
-        <figcaption class="flex flex-wrap items-center gap-1.5 border-t py-3 text-sm">
-          <span class={`mr-1 ${muted}`}>theme=</span>
-          {looks.map((look) => (
-            <button type="button" data-look={look} aria-pressed={look === first ? "true" : "false"} {...attrs(look)}
-              class="border px-2 py-0.5 font-mono text-sm hover:border-fd-foreground aria-pressed:border-b-[3px] aria-pressed:border-b-(--nc-teal) aria-pressed:pb-0 aria-pressed:font-semibold">"{look}"</button>
-          ))}
-        </figcaption>
-      </figure>
     </section>
 
-    <section class="grid grid-cols-1 gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+    <section class="scene paper wipe" data-scene="sizes">
+      <div class="stage">
+        <header>
+          <h2>Keep notebooks small.</h2>
+          <p>An interactive chart carries its data with it. This is what one scatter plot of 100,000 points adds to a notebook, drawn to scale.</p>
+        </header>
+        <div class="art sizes">
+          <dl>{sizes.map(([name, bytes]) => <div class={name === "notecharts" ? "ours" : undefined}><dt>{name}</dt><dd>{size(bytes)}</dd></div>)}</dl>
+          <div class="squares" aria-hidden="true">{sizes.map(([name, bytes], i) => <i class={name === "notecharts" ? "ours" : undefined} style={`--s:${Math.sqrt(bytes / large.pyecharts)};--i:${i}`} />)}</div>
+        </div>
+        <div class="points">
+          <div><h3>Nothing is lost</h3><p>The data is packed into compressed columns, and every digit comes back in the browser.</p></div>
+          <div><h3>Easier to share</h3><p>Smaller notebooks open faster, make smaller commits and stay under upload limits.</p></div>
+          <div><h3>Only the script it needs</h3><p>A small bar chart adds about 11 KB, because it leaves out the code it doesn't use.</p></div>
+          <a href={url("/features#how-it-compares")}>Compare the libraries</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene blue wipe last" data-scene="formats">
+      <div class="stage">
+        <header>
+          <div><h2>Take it anywhere.</h2><p class="code"><code>chart.save("weather.<span data-format-name>png</span>")</code></p></div>
+          <p>The ending of the file name picks the format. Files are drawn by the same code as the chart in your notebook, so they match it.</p>
+        </header>
+        <div class="art formats">{formats.map((f, i) => <span data-format={f} class={i === 0 ? "on" : undefined}>{f === "webp" ? "WebP" : f.toUpperCase()}</span>)}</div>
+        <div class="points">
+          <div><h3>For a paper</h3><p>SVG and PDF stay sharp at any size, with their fonts inside.</p></div>
+          <div><h3>For a slide or a post</h3><p>GIF, MP4 and WebP record the chart drawing itself or playing through time.</p></div>
+          <div><h3>For the web</h3><p>An HTML page stays interactive and opens offline. In a notebook, a widget sends clicks back to Python.</p></div>
+          <a href={url("/docs/images")}>Save a chart</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="plain paper agent">
+      <h2>Let your agent draw it.</h2>
       <div>
-        <h2 class={h2}>Every chart is plain ECharts</h2>
-        <p class="mt-3">
-          <code>line()</code> writes ECharts options, the same ones the <a class="text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href="https://echarts.apache.org/en/option.html">ECharts docs</a> describe.
-          Print them with <code>to_python()</code>. Change one key with <code>options=</code>, or start from the printed
-          code with <code>Chart()</code> and keep going.
-        </p>
-        <div class="mt-5">
-          <Code code={call} />
-        </div>
-        <a class="mt-4 inline-block text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href={url("/docs/echarts-examples")}>Write ECharts options in Python</a>
-      </div>
-      <Code code={hero.options} height="26rem" />
-    </section>
-
-    <section class="grid grid-cols-1 gap-6 md:grid-cols-2">
-      <div class={`pt-4 ${block}`}>
-        <h2 class={h2}>Where it runs</h2>
-        <ul class="mt-4 space-y-2">
-          <li>Jupyter, JupyterLab, VS Code and Colab show a chart as a cell's last line.</li>
-          <li>pandas and polars DataFrames, numpy arrays, dates and GeoJSON go straight into a chart.</li>
-          <li>Hover reads values, the mouse wheel zooms, and <code>chart.widget()</code> sends clicks back to Python.</li>
-          <li>About 12 KB of notebook output for a simple chart.</li>
-        </ul>
-        <a class="mt-4 inline-block text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href={url("/docs")}>Install it</a>
-      </div>
-      <div class={`${block}`}>
-        <div class="pt-4 pb-4">
-          <h2 class={h2}>What it saves</h2>
-          <p class="mt-3">The suffix picks the format. Images and videos are drawn by the same script as the notebook, so the file matches what you saw.</p>
-        </div>
-        <div>
-          <Code code={saves} />
-        </div>
+        <p>Add the notecharts skill to Claude Code, Cursor or another coding agent. It teaches the agent the API, how to choose a chart for a question, and what to check before it shows you the result.</p>
+        <button type="button" data-copy="npx skills add dmunish/notecharts"><code>npx skills add dmunish/notecharts</code><span>Copy</span></button>
       </div>
     </section>
 
-    <section aria-label="Recipes">
-      <div class="mb-5 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 class={h2}>Built from ECharts options</h2>
-          <p class="mt-2 max-w-2xl">Each of these is <code>Chart()</code> with options written by hand, from the recipes the agent skill uses. Open one to read and run its code.</p>
-        </div>
-        <a class="text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href={url("/showcase")}>See the Showcase</a>
-      </div>
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {gallery.map((g) => (
-          <figure class={`m-0 flex flex-col`}>
-            <nc-chart style="display:block;width:100%;height:480px" role="img" aria-label={g.title} data-chart={JSON.stringify(g.chart)}></nc-chart>
-            <figcaption class="flex items-center justify-between gap-3 border-t py-2">
-              <span class="font-semibold">{g.title}</span>
-              <a class="text-(--nc-link) underline decoration-(--nc-link-line) decoration-2 underline-offset-4" href={url(g.playground)}>Open the code</a>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+    <section class="plain night made">
+      <header>
+        <h2>Made in Python.</h2>
+        <p>These four are notecharts too. Open one to read the notebook that draws it.</p>
+      </header>
+      <div>{gallery.map((g) => <a href={g.to}><img src={g.src} alt={g.alt} width="1280" height="960" loading="lazy" decoding="async" /></a>)}</div>
     </section>
 
-    <section class={`grid grid-cols-1 gap-6 pt-6 md:grid-cols-[1fr_auto] md:items-center ${block}`}>
+    <section class="plain paper questions">
+      <h2>Before you install it.</h2>
       <div>
-        <h2 class={h2}>Start with the quickstart</h2>
-        <p class="mt-2">It builds the chart at the top of this page, step by step, and saves it as a PNG.</p>
+        <div><h3>Do I need to know ECharts?</h3><p>No. The templates take column names, and you can stop there. If you do know ECharts, its option names all work unchanged.</p></div>
+        <div><h3>How does it compare with Plotly or matplotlib?</h3><p>Choose matplotlib for print figures, and Plotly for dashboards with Dash. Choose notecharts for interactive charts in small notebooks. <a href={url("/features#how-it-compares")}>See one chart in five libraries</a>.</p></div>
+        <div><h3>Does it work offline?</h3><p>Saved pages do. Charts in a notebook load ECharts from the internet, unless you ask for it to be included.</p></div>
+        <div><h3>What can't it do?</h3><p>Charts don't filter each other, and templates never add up rows for you. You write the <code>groupby</code>, so every number is one you computed.</p></div>
+        <div><h3>Is it stable?</h3><p>It isn't at version 1.0 yet, so a release can still change the API. Pin the version in code you keep.</p></div>
+        <div><h3>What does it cost?</h3><p>Nothing. It is open source under the MIT licence, and so is the agent skill.</p></div>
       </div>
-      <div class="flex flex-wrap gap-3">
-        <a class={primary} href={url("/docs/quickstart")}>Quickstart</a>
-        <a class={button} href={url("/why")}>Why notecharts</a>
-        <a class={button} href={url("/docs/reference")}>Reference</a>
-        <a class={button} href={url("/playground")}>Playground</a>
-      </div>
-      <p class="md:col-span-2">
-        MIT licensed. Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks
-        of the Apache Software Foundation.
-      </p>
     </section>
+
+    <section class="plain blue close" data-scene="shell">
+      <canvas class="back" data-surface="shell"></canvas>
+      <div class="opening">
+        <h2>Your turn.</h2>
+        <p>Make a chart in the browser first, or install it and follow the quickstart with your own data.</p>
+        <div class="actions">
+          <a class="press" href={url("/docs/quickstart")}>Follow the quickstart</a>
+          <a href={url("/playground")}>Open the playground</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="night">
+      <nav aria-label="More">
+        <a href={url("/docs")}>Docs</a><a href={url("/docs/reference")}>Reference</a><a href={url("/showcase")}>Showcase</a>
+        <a href={url("/docs/releases")}>Releases</a><a href="https://github.com/dmunish/notecharts">GitHub</a><a href="https://pypi.org/project/notecharts">PyPI</a>
+      </nav>
+      <p>Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks of the Apache Software Foundation.</p>
+    </footer>
   </main>
-  <script>
-    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-      button.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(button.dataset.copy!);
-        button.textContent = "Copied";
-        setTimeout(() => (button.textContent = "Copy"), 1500);
-      });
-    }
-    for (const tabs of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
-      tabs.addEventListener("click", (event) => {
-        const tab = (event.target as HTMLElement).closest<HTMLElement>("[data-tab]");
-        if (!tab) return;
-        for (const t of tabs.querySelectorAll("[data-tab]")) t.setAttribute("aria-selected", String(t === tab));
-        for (const p of tabs.querySelectorAll<HTMLElement>("[data-panel]")) p.hidden = p.dataset.panel !== tab.dataset.tab;
-      });
-    }
-    // A look button swaps the chart for the same chart in that look, and the code for the code that draws it.
-    for (const figure of document.querySelectorAll<HTMLElement>("[data-looks]")) {
-      figure.addEventListener("click", (event) => {
-        const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-look]");
-        if (!button) return;
-        for (const b of figure.querySelectorAll("[data-look]")) b.setAttribute("aria-pressed", String(b === button));
-        for (const c of figure.querySelectorAll<HTMLElement>("[data-code]")) c.hidden = c.dataset.code !== button.dataset.look;
-        const old = figure.querySelector("nc-chart")!;
-        const chart = old.cloneNode() as HTMLElement;
-        delete chart.dataset.dark;
-        chart.dataset.chart = button.dataset.chart;
-        if (button.dataset.dark) chart.dataset.dark = button.dataset.dark;
-        old.replaceWith(chart);
-      });
-    }
-  </script>
+  <script>import "../../components/landing/scenes";</script>
 </HomeLayout>

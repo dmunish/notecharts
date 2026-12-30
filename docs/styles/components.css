@@ -226,3 +226,12 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
 .nc-opt-children > .nc-opt:first-child { border-top: 0; }
 .nc-opt .nc-opt-python { font-size: 0.875rem; overflow-wrap: anywhere; }
 
+
+/* ── Features ── */
+.nc-features > :is(p, ul:not(.not-prose)), .nc-features section > p { max-width: 42rem; }
+.nc-features :is(h2, section) { scroll-margin-top: 5rem; }
+.nc-features table :is(th, td) { vertical-align: top; }
+/* Every library's chart in one place at one size, so that switching shows only what differs. */
+.nc-features-picture { display: block; width: 100%; max-width: 700px; height: auto; aspect-ratio: 700 / 440; margin-bottom: 1.5rem; }
+nc-chart.nc-features-picture { min-height: 20rem; }
+.nc-example-looks.nc-features-looks { border-top: 0; border-bottom: 1px solid var(--nc-line); }

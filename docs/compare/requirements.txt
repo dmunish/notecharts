@@ -1,0 +1,7 @@
+altair
+matplotlib
+pandas
+pillow
+plotly
+pyecharts
+vl-convert-python

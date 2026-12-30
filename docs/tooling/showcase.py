@@ -1,10 +1,6 @@
-"""Draw the landing page's charts, and every recipe as an example of the Showcase.
+"""Draw every recipe of the skill as an example of the Showcase; tests/test_skill.py keeps them running.
 
-The hero is the quickstart's chart, drawn in every look; the gallery comes from the skill's recipes, which
-tests/test_skill.py keeps running.
-
-Writes generated/showcase.json: {hero: {code, looks: {look: {chart, dark?}}, options}, gallery: [{title, code,
-height, chart, playground}]}, generated/showcase-index.json: [{id, title, kind}], and for each recipe
+Writes generated/showcase-index.json: [{id, title, thumb}], and for each recipe
 generated/examples/<id>.json (its /examples page) and public/nc/thumbs/<id>.avif.
 """
 
@@ -15,31 +11,15 @@ import re
 import sys
 from pathlib import Path
 
-from snippets import DARK, DOCS, drawn, share, site_height
+from snippets import DOCS, drawn
 
 RECIPES = DOCS.parent / 'skills' / 'notecharts' / 'references' / 'recipes.md'
-SHOWN = ['Traffic in layers', 'Neon donut', 'Seats in parliament', 'Hours of daylight', 'Fuel economy ridges',
-         'Where the money goes']
-LOOKS = ['editorial', 'light', 'academic', 'ink', 'studio', 'echarts']
-OUT = DOCS / 'generated' / 'showcase.json'
 INDEX = DOCS / 'generated' / 'showcase-index.json'
 EXAMPLES = DOCS / 'generated' / 'examples'
 THUMB_SIZE = (1600, 1200)
 THUMBS = DOCS / 'public' / 'nc' / 'thumbs'
 BROWSER = {'numpy', 'pandas', 'notecharts', *sys.stdlib_module_names}  # what the playground's Python can import
 LONGEST = 200_000  # characters of to_python() or to_js() a page carries; longer is shown after a run
-
-# The quickstart's finished chart (content/docs/quickstart.mdx), minus the axis name, so the call stays short.
-HERO = '''import pandas as pd
-from notecharts import line
-
-url = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data/seattle-weather.csv"
-weather = pd.read_csv(url, parse_dates=["date"])
-monthly = (weather.resample("MS", on="date")[["temp_max", "temp_min"]]
-           .mean().round(1).reset_index())
-
-line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
-     title="Seattle, monthly mean temperature", theme="editorial")'''
 
 
 def blocks() -> dict[str, str]:
@@ -61,16 +41,6 @@ def run(code: str, setup: str = ''):
     last = tree.body.pop()
     exec(compile(tree, '<recipe>', 'exec'), namespace)
     return eval(compile(ast.Expression(last.value), '<recipe>', 'eval'), namespace)
-
-
-def hero() -> dict:
-    chart = run(HERO)
-    looks = {}
-    for look in LOOKS:
-        shown = chart.with_options(theme=look)
-        looks[look] = {'chart': drawn(shown)} | ({'dark': drawn(shown.with_options(theme=DARK[look]))}
-                                                 if look in DARK else {})
-    return {'code': HERO, 'looks': looks, 'options': str(chart.to_python()), 'playground': share(HERO)}
 
 
 def slug(title: str) -> str:
@@ -130,27 +100,12 @@ def pages() -> list[dict]:
     return listed
 
 
-def gallery() -> list[dict]:
-    recipes = blocks()
-    setup = recipes['Setup']
-    result = []
-    for title in SHOWN:
-        body = recipes[title]
-        chart = run(body, setup)
-        # Each chart fills its card's width, at its own height if it set one.
-        result.append({'title': title, 'code': body, 'height': site_height(chart), 'chart': drawn(chart),
-                       'playground': f'/examples/{slug(title)}'})
-    return result
-
-
 def write() -> int:
     for old in THUMBS.glob('*.*'):
         old.unlink()
     listed = pages()
-    shown = {'hero': hero(), 'gallery': gallery()}
-    OUT.write_text(json.dumps(shown), encoding='utf-8')
     INDEX.write_text(json.dumps(listed), encoding='utf-8')
-    return len(shown['hero']['looks']) + len(listed)
+    return len(listed)
 
 
 if __name__ == '__main__':
