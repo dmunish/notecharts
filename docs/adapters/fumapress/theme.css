@@ -49,6 +49,7 @@ html.dark {
 
 .rounded-full { border-radius: 0; }
 
+::selection { background: var(--nc-blue); color: var(--nc-on-blue); }
 :focus-visible { outline: 2px solid var(--nc-blue); outline-offset: 2px; }
 [role="dialog"] input:focus-visible { outline: none; }  /* its caret shows it */
 
@@ -103,8 +104,11 @@ figure.shiki > div { font-size: 0.875rem; }
 /* Tabs: a line under their names, no box around them. */
 .bg-fd-secondary:has(> [role="tablist"]) { border: 0; background: none; }
 [role="tablist"].not-prose { padding-inline: 0; border-bottom: 1px solid var(--nc-line); }
-[role="tablist"] > [data-active] { border-color: var(--nc-blue); border-bottom-width: 2px; font-weight: 700; }
+[role="tablist"] > [data-active] { border-color: var(--nc-ink); border-bottom-width: 2px; font-weight: 700; }
 [role="tabpanel"] { padding-inline: 0; }
 [role="tabpanel"] > figure:only-child { margin-inline: 0; }
+
+/* The previous and next links: their titles, without a cut-off description under each. */
+#nd-page a > p.truncate { display: none; }
 
 .fd-step::before { border-radius: 0; background: var(--nc-ink); color: var(--nc-paper); font-weight: 700; }

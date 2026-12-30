@@ -20,6 +20,7 @@ code,pre{font-family:"Google Sans Code",ui-monospace,monospace;font-size:14px}
 code{overflow-wrap:anywhere}
 canvas{display:block;width:100%}
 a{color:var(--link);text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
+::selection{background:var(--blue);color:#fff}.field ::selection{background:#fff;color:#1f2bff}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .m{color:var(--muted)}
 .wrap{max-width:1288px;margin:auto;padding-inline:24px}
@@ -42,6 +43,7 @@ section{padding-block:clamp(56px,8vw,112px);border-top:1px solid var(--line)}
 #mark path{fill:currentColor;stroke:var(--g,var(--paper));stroke-width:1.68;stroke-linejoin:round}
 
 .idea{font-size:clamp(34px,6vw,80px);line-height:1;letter-spacing:-.035em;font-weight:700;max-width:14em;text-wrap:balance}
+.try{padding:32px}.try>b{display:block;margin-bottom:24px}.try .box{border:1px solid var(--text);max-width:420px}.try .tabs,.try .cmd{display:flex;gap:20px;padding:8px 12px}.try .cmd{border-top:1px solid var(--line);justify-content:space-between}.try .cmd code{font-size:16px}.try .btns button{font-size:16px}
 .rules{margin-top:56px}.rules h3{margin-bottom:8px;padding-top:16px;border-top:2px solid var(--text)}
 
 .lockup{aspect-ratio:16/10;display:grid;place-items:center;font-size:clamp(26px,3.2vw,42px)}
@@ -86,7 +88,7 @@ pre i{font-style:normal;color:var(--literal)}pre u{text-decoration:none;color:va
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 button{font:inherit;font-size:14px;min-height:44px;padding:0 18px;border:1px solid var(--text);border-radius:0;background:none;color:var(--text);cursor:pointer;transition:background 150ms,color 150ms}
 button:hover{background:var(--text);color:var(--paper)}
-button.p{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}button.p:hover{background:var(--text);border-color:var(--text);color:var(--paper)}
+button.p{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}button.on{background:var(--text);color:var(--paper)}button.p:hover{background:var(--text);border-color:var(--text);color:var(--paper)}
 .par{padding:16px 0;border-top:1px solid var(--line)}.par p{margin-top:4px}.par code:first-child{font-weight:700;margin-right:12px}
 
 .app{position:relative;overflow:hidden;aspect-ratio:1200/630}
@@ -117,78 +119,91 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:t
   <canvas id="shell" role="img" aria-label="The notecharts shell, its slices continued outwards past the edges of the page"></canvas>
   <div class="wrap">
     <div class="logo" style="font-size:26px"><svg><use href="#mark"/></svg>notecharts</div>
-    <div><h1>Brand<br>book</h1><p>One system for the docs, the landing page and the README. A proposal, to settle before the repaint.</p></div>
+    <div><h1>Brand<br>book</h1><p>One system for the docs, the landing page and the README.</p></div>
   </div>
 </section>
 
 <section><div class="wrap">
   <p class="idea">A pattern is a chart with its axes taken off.</p>
   <div class="g rules">
-    <div class="c4"><h3>Draw it, don’t decorate it</h3><p class="m">Every graphic comes from a formula or a table, drawn with the same marks as our charts: points, lines, bars, slices, cells. No stock shapes, icons or illustrations.</p></div>
-    <div class="c4"><h3>Repeat one thing, change one thing</h3><p class="m">One shape, on a strict rhythm, with one property that varies. That is how op art works, and how a chart works.</p></div>
-    <div class="c4"><h3>Loud covers, quiet pages</h3><p class="m">The landing page, section covers and social images fill the frame with colour and pattern. Pages people read are white or near black, with charts as the only pictures.</p></div>
+    <div class="c4"><h3>Draw it, don’t decorate it</h3><p>Every graphic comes from a formula or a table, drawn with the same marks as our charts: points, lines, bars, slices, cells. No stock shapes, icons or illustrations.</p></div>
+    <div class="c4"><h3>Repeat one thing, change one thing</h3><p>One shape, on a strict rhythm, with one property that varies. That is how op art works, and how a chart works.</p></div>
+    <div class="c4"><h3>Loud covers, quiet pages</h3><p>The landing page, section covers and social images fill the frame with colour and pattern. Pages people read are white or near black, with charts as the only pictures.</p></div>
   </div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="head"><h2>The logo is one colour on a flat ground</h2><p class="m">Eleven slices, each smaller than the last by the golden ratio every half turn. Use it on these three grounds and no others.</p></div>
+  <div class="head"><h2>The logo is one colour on a flat ground</h2><p>Eleven slices, each smaller than the last by the golden ratio every half turn. Use it on these three grounds and no others.</p></div>
   <div class="g">
     <div class="c4 lock lockup field"><div class="logo"><svg><use href="#mark"/></svg>notecharts</div></div>
     <div class="c4 lock lockup white edge" style="color:#1f2bff"><div class="logo"><svg><use href="#mark"/></svg>notecharts</div></div>
     <div class="c4 lock lockup ink edge"><div class="logo"><svg><use href="#mark"/></svg>notecharts</div></div>
-    <p class="c4 lock"><b>Space.</b> <span class="m">Keep half the shell’s height clear on every side.</span></p>
-    <p class="c4 lock"><b>Size.</b> <span class="m">The shell alone from 16 px, for a favicon. With the name, from 24 px high.</span></p>
-    <p class="c4 lock"><b>Never.</b> <span class="m">No teal, ramp or outline, and never on top of a busy part of a pattern.</span></p>
+    <p class="c4 lock"><b>Space.</b> <span>Keep half the shell’s height clear on every side.</span></p>
+    <p class="c4 lock"><b>Size.</b> <span>The shell alone from 16 px, for a favicon. With the name, from 24 px high.</span></p>
+    <p class="c4 lock"><b>Never.</b> <span>No teal, ramp or outline, and never on top of a busy part of a pattern.</span></p>
   </div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="head"><h2>White, near black, and one electric blue</h2><p class="m">The README’s colours, unchanged, for light and for dark. Pages people read are almost all paper and text; covers may fill the frame with blue or near black.</p></div>
+  <div class="head"><h2>White, near black, and one electric blue</h2><p>The README’s colours, unchanged, for light and for dark. Pages people read are almost all paper and text; covers may fill the frame with blue or near black.</p></div>
   <div class="g">
     <div class="c6"><div class="bar edge L" id="barL"></div></div>
     <div class="c6"><div class="bar edge D" id="barD"></div></div>
-    <p class="c3"><b>Blue</b> <span class="m">means “you are here” or “press this”: the current page, links, the main button, focus. If it is neither, it is a cover or a chart.</span></p>
-    <p class="c3"><b>Teal</b> <span class="m">is the second voice: one part of a pattern or a chart, on blue or near black. Literals in dark code are its only text.</span></p>
-    <p class="c3"><b>Quiet grey</b> <span class="m">(#97979b) is secondary text on near black, and a third series in charts. On white it is for marks only.</span></p>
-    <p class="c3"><b>Lines</b> <span class="m">are the text colour at 14%. Code blocks and hovered rows are filled with it at 5%, or 7% on dark. No other greys.</span></p>
+    <p class="c3"><b>Blue</b> <span>answers “where am I?”, “what do I press?” or “what have I selected?”: the current page, links, the main button, focus, selected text. If it is none of these, it is a cover or a chart.</span></p>
+    <p class="c3"><b>Teal</b> <span>is the second voice: one part of a pattern or a chart, on blue or near black. Literals in dark code are its only text.</span></p>
+    <p class="c3"><b>Quiet grey</b> <span>(#97979b) is secondary text on near black, and a third series in charts. On white it is for marks only.</span></p>
+    <p class="c3"><b>Lines</b> <span>are the text colour at 14%. Code blocks and hovered rows are filled with it at 5%, or 7% on dark. No other greys.</span></p>
   </div>
+  <h3 style="margin:56px 0 16px">Spend blue once</h3>
+  <p style="max-width:44em">One solid blue control in a group. A tab, toggle or chip is a setting, so it is marked in the text colour, by weight, an underline or a solid fill. Before adding blue, try weight, size or space.</p>
+  <div class="g" style="margin-top:24px">
+    <div class="c6 try edge"><b>Not this: three things ask for the click</b><div class="btns"><button class="p">light</button><button>ink</button><button class="p">Dark</button><button class="p">Run</button></div></div>
+    <div class="c6 try edge"><b>This: blue is what to press next</b><div class="btns"><button class="on">light</button><button>ink</button><button class="on">Dark</button><button class="p">Run</button></div></div>
+  </div>
+  <p style="margin-top:24px;max-width:44em">Text you select turns white on blue. Select this sentence to see it. On a blue ground it is the other way round.</p>
   <h3 style="margin:56px 0 16px">Text that passes, and text that doesn’t</h3>
   <div class="g" id="pairs"></div>
   <h3 style="margin:56px 0 16px">The ramp is used whole</h3>
   <div class="ramp edge" role="img" aria-label="Ramp from near black through navy, blue, sky and teal to white"></div>
-  <p class="m" style="margin-top:16px;max-width:44em">For patterns that fade and for scales of values. Its inner colours are never used alone, and it never sits behind text.</p>
+  <p style="margin-top:16px;max-width:44em">For patterns that fade and for scales of values. Its inner colours are never used alone, and it never sits behind text.</p>
 </div></section>
 
 <section><div class="wrap">
-  <div class="head"><h2>One typeface, two weights, big jumps</h2><p class="m">Google Sans at 400 and 700, the weight of the logo. Set flush left, ragged right. Google Sans Code is for code and nothing else.</p></div>
+  <div class="head"><h2>One typeface, two weights, big jumps</h2><p>Google Sans at 400 and 700, the weight of the logo. Set flush left, ragged right. Google Sans Code is for code and nothing else.</p></div>
   <div id="type"></div>
-  <p class="m s" style="margin-top:20px;max-width:48em">Sizes from 48 px up are set tight: line height 1 or less, letter spacing −3 to −4%. Body text stays at 60 to 75 characters a line. Labels are in sentence case at 14 px: the small tracked capitals in some of the references are left out, because they are hard to read at that size.</p>
+  <p style="margin-top:20px;max-width:48em">Sizes from 48 px up are set tight: line height 1 or less, letter spacing −3 to −4%. Body text stays at 60 to 75 characters a line. Labels are in sentence case, never in small spaced-out capitals.</p>
+  <h3 style="margin:56px 0 16px">No tiny text, no subtitles</h3>
+  <p style="max-width:44em">Anything read as a sentence is 16 px or more, in the text colour. 14 px is for code, table cells, navigation and the labels of small controls. A heading, button, field or picture has no smaller line explaining it: say it in the heading or label, in the paragraph after, or not at all. Only a page’s lead sits under its title, at 20 px.</p>
+  <div class="g" style="margin-top:24px">
+    <div class="c6 try edge"><b>Not this: a small line explains the box</b><div class="box"><div class="tabs s"><b>pip</b><span class="m">uv</span><span class="m">Agent skill</span></div><div class="cmd s"><code style="font-size:14px">pip install notecharts</code><span class="m">Copy</span></div></div><p class="m s" style="margin-top:8px">The agent skill teaches a coding agent to make charts with notecharts.</p></div>
+    <div class="c6 try edge"><b>This: the labels say enough</b><div class="box"><div class="tabs"><b>pip</b><span>uv</span><span>Agent skill</span></div><div class="cmd"><code>pip install notecharts</code><span>Copy</span></div></div></div>
+  </div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="head"><h2>Twelve columns, square corners, empty space</h2><p class="m">Things line up on the grid and touch its edges. Compositions are lopsided on purpose: a heavy side, a light side, and room between.</p></div>
+  <div class="head"><h2>Twelve columns, square corners, empty space</h2><p>Things line up on the grid and touch its edges. Compositions are lopsided on purpose: a heavy side, a light side, and room between.</p></div>
   <div class="cols" id="cols" aria-hidden="true"></div>
   <div class="g" style="margin-top:32px">
-    <p class="c3"><b>Space.</b> <span class="m">4, 8, 16, 24, 48, 80 and 112 px. The columns are 24 px apart.</span></p>
-    <p class="c3"><b>Corners.</b> <span class="m">Square, everywhere. Only circles in charts and patterns are round.</span></p>
-    <p class="c3"><b>Lines.</b> <span class="m">1 px separates. 2 px in the text colour starts a new block. No shadows.</span></p>
-    <p class="c3"><b>Boxes.</b> <span class="m">Space first, then a line, then a grey fill. Outlines are for buttons and fields.</span></p>
+    <p class="c3"><b>Space.</b> <span>4, 8, 16, 24, 48, 80 and 112 px. The columns are 24 px apart.</span></p>
+    <p class="c3"><b>Corners.</b> <span>Square, everywhere. Only circles in charts and patterns are round.</span></p>
+    <p class="c3"><b>Lines.</b> <span>1 px separates. 2 px in the text colour starts a new block. No shadows.</span></p>
+    <p class="c3"><b>Boxes.</b> <span>Space first, then a line, then a grey fill. Outlines are for buttons and fields.</span></p>
   </div>
 </div></section>
 
 <section class="ink dark-sec"><div class="wrap">
-  <div class="head"><h2>Six patterns, one for each kind of chart</h2><p class="m">Each has one variable. Move it: the whole picture changes, because nothing else is there. These are the only patterns we use.</p></div>
+  <div class="head"><h2>Six patterns, one for each kind of chart</h2><p>Each has one variable. Move it: the whole picture changes, because nothing else is there. These are the only patterns we use.</p></div>
   <div class="g" id="pats"></div>
   <div class="g" style="margin-top:56px">
-    <p class="c3"><b>Crop it.</b> <span class="m">A pattern runs off at least one edge. It is a view of something larger.</span></p>
-    <p class="c3"><b>Two colours.</b> <span class="m">A ground and a mark, with teal as an accent at most. Or the ramp, on near black.</span></p>
-    <p class="c3"><b>Clear the words.</b> <span class="m">Text gets an empty part of the frame, never the pattern itself.</span></p>
-    <p class="c3"><b>Move slowly or not at all.</b> <span class="m">One pattern a view, in a seamless loop, still for readers who ask for less motion. Never on a page of text.</span></p>
+    <p class="c3"><b>Crop it.</b> <span>A pattern runs off at least one edge. It is a view of something larger.</span></p>
+    <p class="c3"><b>Two colours.</b> <span>A ground and a mark, with teal as an accent at most. Or the ramp, on near black.</span></p>
+    <p class="c3"><b>Clear the words.</b> <span>Text gets an empty part of the frame, never the pattern itself.</span></p>
+    <p class="c3"><b>Move slowly or not at all.</b> <span>One pattern a view, in a seamless loop, still for readers who ask for less motion. Never on a page of text.</span></p>
   </div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="head"><h2>The repaint: Fumadocs, in our colours</h2><p class="m">Same layout, sidebar, search and components. Only colour, type, corners and lines change, through Fumadocs’ own variables.</p></div>
+  <div class="head"><h2>The repaint: Fumadocs, in our colours</h2><p>Same layout, sidebar, search and components. Only colour, type, corners and lines change, through Fumadocs’ own variables.</p></div>
   <h3 style="margin-bottom:16px">A guide, light</h3>
   <div class="site L"><nav><div class="logo"><svg style="color:var(--blue)"><use href="#mark"/></svg>notecharts</div><b>Docs</b><span>Reference</span><span>Showcase</span><span>Playground</span></nav>
     <aside><b>Get started</b><span>Install</span><span>Quickstart</span><span>How a chart is built</span><b>Draw your data</b><span>Choose a chart</span><span class="on">Bar charts</span><span>Line charts</span><span>Scatter plots</span><span>Heatmaps</span><b>Refine it</b><span>Change the look</span><span>Choose colours</span></aside>
@@ -215,7 +230,7 @@ bar(df, x=<i>"day"</i>, y=<i>"sales"</i>)</pre></div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="head"><h2>The landing page will read as a set of posters</h2><p class="m">Direction only, for the second round. Each screen is one flat field, one pattern, one sentence. The words are placeholders from today’s page. Below it, link previews for two guides, each with its chart’s pattern.</p></div>
+  <div class="head"><h2>The landing page will read as a set of posters</h2><p>Direction only, for the second round. Each screen is one flat field, one pattern, one sentence. The words are placeholders from today’s page. Below it, link previews for two guides, each with its chart’s pattern.</p></div>
   <div class="app hero field"><canvas data-app="lines"></canvas><div><span class="logo" style="font-size:22px"><svg><use href="#mark"/></svg>notecharts</span><b>Interactive charts from a DataFrame</b></div></div>
   <div class="g" style="margin-top:24px">
     <div class="c6 app ink edge"><canvas data-app="tiles"></canvas><div><b>Heatmaps</b><span class="logo"><svg><use href="#mark"/></svg>notecharts</span></div></div>
@@ -223,10 +238,6 @@ bar(df, x=<i>"day"</i>, y=<i>"sales"</i>)</pre></div>
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <div class="head"><h2>What this changes in today’s rules</h2><p class="m">Everything else in the site’s design rules stays, including the four kinds of page and how they are written.</p></div>
-  <table class="stack"><thead><tr><th style="width:18%">Rule</th><th style="width:30%">Now</th><th>Proposed</th></tr></thead><tbody id="chg"></tbody></table>
-</div></section>
 
 <script>{
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],TAU=Math.PI*2,PHI=(1+5**.5)/2;
@@ -248,7 +259,7 @@ $('#pairs').innerHTML=[[K,W,'Body text'],[B,W,'Links'],['#616166',W,'Secondary t
   return`<div class="c3 pair edge" style="background:${g};color:${f}"><b>${r.toFixed(1)} : 1</b><span class="s" style="color:${r<4.5?(g===W?K:W):f}">${u}</span></div>`}).join('');
 
 /* Type */
-$('#type').innerHTML=[['Poster, 64 to 152 px','clamp(64px,10vw,132px)',700,'Charts','-.045em'],['Page title, 48 px','clamp(38px,4.4vw,48px)',700,'Break a chart down by group','-.03em'],['Heading, 28 px','28px',700,'Sort the bars by value','-.02em'],['Lead and h3, 20 px','20px',400,'Compare a value across categories, and label each one.','0'],['Body, 16 px','16px',400,'The bars follow the order of the rows. Hover over a bar to read its value.','0'],['Small, 14 px','14px',400,'Captions, tables, navigation and buttons. Nothing is smaller.','0'],['Code, 14 px','14px',400,'bar(df, x="day", y="sales")','0']]
+$('#type').innerHTML=[['Poster, 64 to 152 px','clamp(64px,10vw,132px)',700,'Charts','-.045em'],['Page title, 48 px','clamp(38px,4.4vw,48px)',700,'Break a chart down by group','-.03em'],['Heading, 28 px','28px',700,'Sort the bars by value','-.02em'],['Lead and h3, 20 px','20px',400,'Compare a value across categories, and label each one.','0'],['Body, 16 px','16px',400,'The bars follow the order of the rows. Hover over a bar to read its value.','0'],['Small, 14 px','14px',400,'Code, table cells, navigation, small controls. Never a sentence, and nothing is smaller.','0'],['Code, 14 px','14px',400,'bar(df, x="day", y="sales")','0']]
 .map(([n,s,w,t,l],i)=>`<div class="spec"><span class="m s">${n}</span><span style="font-size:${s};font-weight:${w};letter-spacing:${l}${i===6?';font-family:Google Sans Code,monospace':''}">${t}</span></div>`).join('');
 
 /* Grid */
@@ -273,7 +284,7 @@ const PATS=[
  ['Rings','Pies, radars','Shift of each ring',B,(x,w,h,v)=>rings(x,w,h,v,W,w*.56,h*.46,w*.66),.6],
  ['Cells','Heatmaps, calendars','Place of the fold',W,(x,w,h,v)=>tiles(x,w,h,v,K),.64],
  ['Beams','Looks and palettes','Number of beams',K,(x,w,h,v)=>{const n=4+Math.round(v*14),R=w*1.7,cx=w*1.06,cy=h*1.06,s=Math.PI/2/n;for(let i=-1;i<=n;i++)for(let k=0;k<48;k++){const a=Math.PI+(i+k/48)*s;x.fillStyle=ramp((1-k/47)**1.5);x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a,Math.min(a+s*3/48,Math.PI+(i+1)*s));x.fill()}},.35]];
-$('#pats').innerHTML=PATS.map((p,i)=>`<figure class="pat c4"><canvas id="p${i}" style="background:${p[3]};aspect-ratio:1" role="img" aria-label="${p[0]} pattern"></canvas><div class="t"><h3>${p[0]}</h3><small class="m">${p[1]}</small><label for="v${i}"><small>${p[2]}</small><input type="range" id="v${i}" min="0" max="1" step="any" value="${p[5]}"></label></div></figure>`).join('');
+$('#pats').innerHTML=PATS.map((p,i)=>`<figure class="pat c4"><canvas id="p${i}" style="background:${p[3]};aspect-ratio:1" role="img" aria-label="${p[0]} pattern"></canvas><div class="t"><h3>${p[0]}</h3><p>${p[1]}</p><label for="v${i}"><small>${p[2]}</small><input type="range" id="v${i}" min="0" max="1" step="any" value="${p[5]}"></label></div></figure>`).join('');
 PATS.forEach((p,i)=>{const v=$('#v'+i),go=fit($('#p'+i),(x,w,h)=>p[4](x,w,h,+v.value));v.addEventListener('input',go)});
 
 const APP={lines:(x,w,h)=>{const s=w<570,a=s?0:w*.5,b=s?h*.5:0;x.save();x.beginPath();x.rect(a,b,w,h);x.clip();x.translate(0,b);waves(x,w,h-b,.75,W,s?12:20,a);x.restore()},tiles:(x,w,h)=>tiles(x,w,h,.42,'#3f4cff',8,w*.52),rings:(x,w,h)=>rings(x,w,h,.6,B,w*.86,h*.4,h*.8,18)};
@@ -294,8 +305,5 @@ const draw=fit($('#shell'),(x,w,h)=>{
       x.beginPath();for(const[p,q]of top.concat(low))x.lineTo(p,q);x.fill()}}});
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let seen=true,last=0;new IntersectionObserver(e=>seen=e[0].isIntersecting).observe($('#shell'));
   const tick=t=>{if(seen){phase=(phase+Math.min(t-last,50)/5000)%1;draw()}last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick)}
-
-$('#chg').innerHTML=[['Colours','Beige paper, sleet greens, orange','White, near black, blue and teal, from scripts/brand.py'],['Corners','8 px','Square'],['Weights','400 and 600','400 and 700, as in the logo'],['Sizes','14, 16, 20, 24, 48 px','14, 16, 20, 28, 48 px, and a poster size for covers'],['Accent','Orange once a view','Blue for the current page, links, the main button and focus'],['Code','GitHub’s syntax colours','A slight grey fill with no outline. Text, muted comments, and one colour for literals: blue on light, teal on dark'],['Grey text','Leads, navigation and captions','Captions, comments and types only; leads and navigation are in the text colour'],['Patterns','None; no tinted sections or gradients','On covers only: the landing page, section openers, link previews'],['Motion','Only the charts’ own','The same on docs pages; one looping pattern a view on covers']]
-.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
 }</script>
 </body></html>

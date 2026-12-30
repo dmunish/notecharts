@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { EditorView, drawSelection, keymap, lineNumbers, highlightActiveLine } from "@codemirror/view";
+import { EditorView, keymap, lineNumbers, highlightActiveLine } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { HighlightStyle, bracketMatching, indentOnInput, syntaxHighlighting } from "@codemirror/language";
@@ -99,7 +99,7 @@ export function Playground({ opened }: { opened: Opened }) {
       state: EditorState.create({
         doc: LINKED ? "" : opened.code,
         extensions: [
-          lineNumbers(), drawSelection(), highlightActiveLine(), history(), bracketMatching(), indentOnInput(),
+          lineNumbers(), highlightActiveLine(), history(), bracketMatching(), indentOnInput(),
           keymap.of([runKey, indentWithTab, ...defaultKeymap, ...historyKeymap]),
           python(), syntaxHighlighting(highlight), EditorView.lineWrapping,
         ],

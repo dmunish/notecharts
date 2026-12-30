@@ -59,7 +59,7 @@ code, pre, kbd { font-variant-ligatures: none; }
 }
 .nc-example-bar button[aria-pressed="true"], .nc-example-looks button[aria-pressed="true"] {
   color: var(--nc-ink);
-  text-decoration: underline 2px var(--nc-blue);
+  text-decoration: underline 2px;
   text-underline-offset: 0.375rem;
 }
 .nc-example-panel, .nc-example-looks, .nc-example-table { border-top: 1px solid var(--nc-line); }
@@ -77,7 +77,6 @@ code, pre, kbd { font-variant-ligatures: none; }
 .nc-example-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .nc-example-table th, .nc-example-table td { padding: 0.25rem 1.5rem 0.25rem 0; text-align: left; white-space: nowrap; }
 .nc-example-table th { font-weight: 700; color: var(--nc-ink); border-bottom: 1px solid var(--nc-line); }
-.nc-example-table td { color: var(--nc-muted); }
 .nc-example-table p { margin: 0; padding: 0.5rem 0; color: var(--nc-muted); }
 .nc-example-code + .nc-example-table { border-top: 0; }
 
@@ -130,8 +129,8 @@ code, pre, kbd { font-variant-ligatures: none; }
   background: var(--nc-tint);
   transition: background 150ms, color 150ms;
 }
-.nc-card:has(> a):hover { background: var(--nc-blue); }
-.nc-card:has(> a):hover :is(.nc-card-title, .nc-card-body, .nc-card-body *) { color: var(--nc-on-blue); }
+.nc-card:has(> a):hover { background: var(--nc-ink); }
+.nc-card:has(> a):hover :is(.nc-card-title, .nc-card-body, .nc-card-body *) { color: var(--nc-paper); }
 .nc-card-title { display: block; margin-bottom: 0.25rem; font-size: 1rem; font-weight: 700; color: var(--nc-ink); text-decoration: none; }
 a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
 .nc-card-body { font-size: 1rem; color: var(--nc-ink); }
@@ -173,7 +172,7 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
 .nc-pg-bar { flex-wrap: wrap; }
 .nc-pg-bar .nc-pg-tab { padding-inline: 0; margin-right: 0.75rem; border-color: transparent; }
 .nc-pg-bar .nc-pg-tab:not(:disabled):hover { color: var(--nc-ink); background: none; }
-.nc-pg-bar .nc-pg-tab[aria-pressed="true"] { font-weight: 700; text-decoration: underline 2px var(--nc-blue); text-underline-offset: 0.375rem; }
+.nc-pg-bar .nc-pg-tab[aria-pressed="true"] { font-weight: 700; text-decoration: underline 2px; text-underline-offset: 0.375rem; }
 .nc-pg-bar button[aria-pressed="true"]:not(.nc-pg-tab) { color: var(--nc-paper); background: var(--nc-ink); }
 .nc-pg-bar button:disabled { opacity: 0.7; cursor: default; }
 .nc-pg-bar select { font: inherit; color: var(--nc-ink); background: var(--nc-paper); border: 1px solid var(--nc-ink); padding: 0.25rem 0.4rem; }
@@ -197,9 +196,8 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
 .nc-pg-editor .cm-scroller { font-family: var(--nc-mono); line-height: 1.6; }
 .nc-pg-editor .cm-gutters { background: var(--nc-tint); border-right: 0; color: var(--nc-muted); }
 .nc-pg-editor .cm-activeLine, .nc-pg-editor .cm-activeLineGutter { background: color-mix(in srgb, var(--nc-ink) 5%, transparent); }
-.nc-pg-editor .cm-cursor { border-left-color: var(--nc-blue); border-left-width: 2px; }
+.nc-pg-editor .cm-content { caret-color: var(--nc-blue); }
 .nc-pg-editor .cm-focused { outline: none; }
-.nc-pg-editor .cm-selectionBackground, .nc-pg-editor .cm-focused .cm-selectionBackground { background: color-mix(in oklch, var(--nc-blue) 22%, transparent) !important; }
 .nc-pg-output { flex: 1; min-height: 0; padding: 1rem 0; }
 .nc-pg-output iframe { width: 100%; height: 100%; border: 0; display: block; }
 .nc-pg-empty { display: grid; place-items: center; height: 100%; font-size: 0.875rem; color: var(--nc-muted); text-align: center; }
@@ -227,7 +225,7 @@ a.nc-card-title::before { content: ""; position: absolute; inset: 0; }
   transition: border-color 150ms;
 }
 .nc-chips-bar button:hover { border-color: var(--nc-ink); }
-.nc-chips-bar button[aria-pressed="true"] { color: var(--nc-on-blue); background: var(--nc-blue); border-color: var(--nc-blue); }
+.nc-chips-bar button[aria-pressed="true"] { color: var(--nc-paper); background: var(--nc-ink); border-color: var(--nc-ink); }
 .nc-chips > .nc-example:first-of-type, .nc-chips > :nth-child(2) { margin-top: 0; }
 .nc-style-keywords { margin: 0 0 2rem; border-block: 1px solid var(--nc-line); padding: 0.75rem 0; }
 .nc-style-keywords summary { cursor: pointer; font-size: 0.875rem; color: var(--nc-muted); }

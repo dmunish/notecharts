@@ -27,8 +27,8 @@ chart.save("seattle.gif")    # GIF, MP4 or WebP of the animation
 chart.save("seattle.html")   # a page that opens offline`;
 
 const block = "border-t-2 border-fd-foreground";  // a new block starts with a line, not a box
-const button = "inline-flex items-center border border-fd-foreground px-4 py-2 text-sm transition-colors hover:bg-fd-foreground hover:text-fd-background";
-const primary = "inline-flex items-center border border-(--nc-blue) px-4 py-2 text-sm font-semibold transition-colors bg-(--nc-blue) text-(--nc-on-blue) hover:border-fd-foreground hover:bg-fd-foreground hover:text-fd-background";
+const button = "inline-flex items-center border border-fd-foreground px-4 py-2 transition-colors hover:bg-fd-foreground hover:text-fd-background";
+const primary = "inline-flex items-center border border-(--nc-blue) px-4 py-2 font-semibold transition-colors bg-(--nc-blue) text-(--nc-on-blue) hover:border-fd-foreground hover:bg-fd-foreground hover:text-fd-background";
 const code = "text-sm [&_pre]:m-0! [&_pre]:p-4!";
 const h2 = "text-2xl font-semibold";
 const muted = "text-fd-muted-foreground";
@@ -45,7 +45,7 @@ const muted = "text-fd-muted-foreground";
         </p>
 
         <div class={`mt-6 max-w-md border border-fd-foreground`} data-tabs>
-          <div class="flex border-b text-sm" role="tablist">
+          <div class="flex border-b" role="tablist">
             {install.map((t, i) => (
               <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-tab={i}
                 class="px-3 py-1.5 text-fd-muted-foreground aria-selected:text-fd-foreground aria-selected:font-semibold">{t.label}</button>
@@ -53,12 +53,11 @@ const muted = "text-fd-muted-foreground";
           </div>
           {install.map((t, i) => (
             <div class="flex items-center" data-panel={i} hidden={i !== 0}>
-              <code class="flex-1 px-4 py-2 text-sm">{t.text}</code>
-              <button type="button" data-copy={t.text} class={`self-stretch border-l px-3 text-sm ${muted} hover:bg-fd-accent`}>Copy</button>
+              <code class="flex-1 px-3 py-2">{t.text}</code>
+              <button type="button" data-copy={t.text} class={`self-stretch border-l px-3 transition-colors hover:bg-fd-foreground hover:text-fd-background`}>Copy</button>
             </div>
           ))}
         </div>
-        <p class={`mt-2 max-w-md text-sm ${muted}`}>The agent skill teaches a coding agent to make charts with notecharts.</p>
 
         <div class="mt-6 flex flex-wrap gap-3">
           <a class={primary} href={url("/docs/quickstart")}>Follow the quickstart</a>
@@ -79,7 +78,7 @@ const muted = "text-fd-muted-foreground";
           <span class={`mr-1 ${muted}`}>theme=</span>
           {looks.map((look) => (
             <button type="button" data-look={look} aria-pressed={look === first ? "true" : "false"} {...attrs(look)}
-              class="border px-2 py-0.5 font-mono text-sm hover:border-fd-foreground aria-pressed:border-(--nc-blue) aria-pressed:bg-(--nc-blue) aria-pressed:text-(--nc-on-blue)">"{look}"</button>
+              class="border px-2 py-0.5 font-mono text-sm hover:border-fd-foreground aria-pressed:border-fd-foreground aria-pressed:bg-fd-foreground aria-pressed:text-fd-background">"{look}"</button>
           ))}
         </figcaption>
       </figure>
@@ -96,7 +95,7 @@ const muted = "text-fd-muted-foreground";
         <div class={`mt-5 ${code}`}>
           <Code code={call} lang="python" theme={theme} />
         </div>
-        <a class="mt-4 inline-block text-sm text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url("/docs/echarts-examples")}>Write ECharts options in Python</a>
+        <a class="mt-4 inline-block text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url("/docs/echarts-examples")}>Write ECharts options in Python</a>
       </div>
       <div class={`max-h-[26rem] overflow-auto ${code}`}>
         <Code code={hero.options} lang="python" theme={theme} />
@@ -112,7 +111,7 @@ const muted = "text-fd-muted-foreground";
           <li>Hover reads values, the mouse wheel zooms, and <code>chart.widget()</code> sends clicks back to Python.</li>
           <li>About 12 KB of notebook output for a simple chart.</li>
         </ul>
-        <a class="mt-4 inline-block text-sm text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url("/docs")}>Install it</a>
+        <a class="mt-4 inline-block text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url("/docs")}>Install it</a>
       </div>
       <div class={`${block}`}>
         <div class="pt-4 pb-4">
@@ -131,15 +130,15 @@ const muted = "text-fd-muted-foreground";
           <h2 class={h2}>Built from ECharts options</h2>
           <p class="mt-2 max-w-2xl">Each of these is <code>Chart()</code> with options written by hand, from the recipes the agent skill uses. Open one to read and run its code.</p>
         </div>
-        <a class="text-sm text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url("/showcase")}>See the Showcase</a>
+        <a class="text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url("/showcase")}>See the Showcase</a>
       </div>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         {gallery.map((g) => (
           <figure class={`m-0 flex flex-col`}>
             <nc-chart style="display:block;width:100%;height:480px" role="img" aria-label={g.title} data-chart={JSON.stringify(g.chart)}></nc-chart>
-            <figcaption class="flex items-center justify-between gap-3 border-t py-2 text-sm">
-              <span>{g.title} <span class={muted}>· {g.kind}, {g.lines} lines</span></span>
-              <a class={`${muted} hover:text-fd-foreground`} href={url(g.playground)}>Open the code</a>
+            <figcaption class="flex items-center justify-between gap-3 border-t py-2">
+              <span class="font-semibold">{g.title}</span>
+              <a class="text-(--nc-link) underline decoration-(--nc-blue) decoration-2 underline-offset-4" href={url(g.playground)}>Open the code</a>
             </figcaption>
           </figure>
         ))}
@@ -157,7 +156,7 @@ const muted = "text-fd-muted-foreground";
         <a class={button} href={url("/docs/reference")}>Reference</a>
         <a class={button} href={url("/playground")}>Playground</a>
       </div>
-      <p class={`text-sm ${muted} md:col-span-2`}>
+      <p class="md:col-span-2">
         MIT licensed. Apache ECharts, ECharts, Apache, the Apache feather and the Apache ECharts logo are trademarks
         of the Apache Software Foundation.
       </p>

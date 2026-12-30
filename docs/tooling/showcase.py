@@ -4,7 +4,7 @@ The hero is the quickstart's chart, drawn in every look; the gallery comes from 
 tests/test_skill.py keeps running.
 
 Writes generated/showcase.json: {hero: {code, looks: {look: {chart, dark?}}, options}, gallery: [{title, code,
-kind, lines, height, chart, playground}]}, generated/showcase-index.json: [{id, title, kind}], and for each recipe
+height, chart, playground}]}, generated/showcase-index.json: [{id, title, kind}], and for each recipe
 generated/examples/<id>.json (its /examples page) and public/nc/thumbs/<id>.avif.
 """
 
@@ -139,11 +139,8 @@ def gallery() -> list[dict]:
     for title in SHOWN:
         body = recipes[title]
         chart = run(body, setup)
-        call = re.findall(r'^(\w+)\(', body, re.M)[-1]  # the call that makes the chart, as run() finds it
         # Each chart fills its card's width, at its own height if it set one.
         result.append({'title': title, 'code': body, 'height': site_height(chart), 'chart': drawn(chart),
-                       'kind': 'Chart(options)' if call == 'Chart' else f'{call}()',
-                       'lines': len(page_code(body, setup)[1].splitlines()),  # as the editor it opens in numbers them
                        'playground': f'/examples/{slug(title)}'})
     return result
 

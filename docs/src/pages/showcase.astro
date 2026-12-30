@@ -17,7 +17,7 @@ import { url } from "../../components/url";
     <ul class="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
       {listed.map(({ id, title, thumb }) => (
         <li>
-          <a href={url(`/examples/${id}`)} class="block h-full bg-fd-secondary transition-colors hover:bg-(--nc-blue) hover:text-(--nc-on-blue)">
+          <a href={url(`/examples/${id}`)} class="block h-full bg-fd-secondary transition-colors hover:bg-fd-foreground hover:text-fd-background">
             {thumb && <img src={url(`/nc/thumbs/${id}.avif`)} alt="" loading="lazy" class="aspect-[4/3] w-full object-cover" />}
             <span class="block px-4 py-3 text-base font-semibold">{title}</span>
           </a>

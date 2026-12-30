@@ -373,13 +373,17 @@ Black on white, one blue, square and flush left, after the Swiss International S
 
 - **Type:**
   - Google Sans at 400 and 700; Google Sans Code only for code and literal values;
-  - 14 px (UI, captions, code), 16 (body), 20 (lead, h3), 28 (h2), 48 (a page's title; 36 on phones), and a poster size of 64–152 on covers only; nothing under 14 px;
+  - 16 px for anything read as a sentence, 20 (lead, h3), 28 (h2), 48 (a page's title; 36 on phones), and a poster size of 64–152 on covers only;
+  - 14 px only for code, table cells, navigation and the labels of small controls, never for a sentence; nothing under it. Text that seems to want to be small is usually text to cut;
+  - no subtitles: a heading, button, field or picture has no smaller line explaining it. Put the words in the heading or label, or in the paragraph after it, or leave them out. The one exception is a page's lead, at 20 px in the text colour;
   - from 28 px up set tight: letter spacing −2 to −4 %, and at 48 px a line height of 1;
   - flush left, sentence case; no eyebrows, all-caps or spaced-out labels, no italics for emphasis;
   - prose at 60–75 characters a line.
 - **Colour:** only `scripts/brand.py`'s, through `tokens.css`.
-  - Blue means "you are here" or "press this": the current page, links, the main button, focus. Apart from literals in code, nothing else on a docs page is blue.
-  - Text is the text colour, leads and navigation too; muted grey is for captions, comments and types.
+  - Blue answers "where am I?", "what do I press?" or "what have I selected?": the current page, links, the main button, focus, selected text. Apart from literals in code, nothing else on a docs page is blue.
+  - Spend it once per question: one solid blue control in a group of controls. A choice that is only a setting (a tab, a toggle, a chip) is marked in the text colour, by weight, an underline or a solid fill. Before adding blue, try weight, size or space.
+  - Selected text is white on blue; on a blue ground, blue on white.
+  - Text is the text colour, leads and navigation too; muted grey is for comments, types and the labels of small controls, not for making a sentence quieter.
   - Links are blue with a 2 px blue underline; on dark, white with that underline, because the blue there is 3.3:1.
   - Code is in three tones: text, muted comments, and one colour for literals, blue on light and teal on dark. That is teal's only text.
   - No red: an error is told by its words and a 2 px rule.
@@ -638,5 +642,6 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Badges:** labels in the light mode's text colour, values white on blue. Pale values faded into GitHub's white page. The README's heading icons are the dark mode's blue, since one colour serves both of GitHub's modes and the light mode's is too dim on the dark one.
 - **Site:** the first palette (a sunset ramp, orange and sleet greens) read as beige and brown on pages, and orange failed as text on white. The site now has the README's colours.
   - Pure white looked dull with nothing beside it. A slight grey behind code gives it something to be white against; near-black code blocks were the other idea, and too heavy on pages that are half code.
-  - Blue is kept off everything that isn't the current page or an action, so a page's one blue block always says where you are.
+  - Blue is kept off everything that isn't the current page, an action or a selection, so a page's one blue block always says where you are. Pressed tabs, chips and hovered cards were blue at first, and competed with it.
+  - The landing page's install box had a small grey line under it explaining the agent skill. The tab's name says enough; lines like that are what the rule against subtitles is for.
 - **Charts keep their looks:** docs examples render in notecharts' own looks; the brand colours dress the page around them.
