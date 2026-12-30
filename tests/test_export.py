@@ -862,3 +862,35 @@ def test_from_js_runs_an_example_and_writes_its_options_as_python():
         from_js("$.get(ROOT_PATH + '/data/x.json', function (data) { myChart.setOption({}); });")
     with pytest.raises(ValueError, match='set no option'):
         from_js('var x = 1;')
+
+
+@needs_browser
+def test_a_chart_fits_the_width_it_is_given_not_its_last():
+    # A resize fitted the title to the width before it, so a chart hidden by a tab came back with a title of 17 lines.
+    html = Chart({'title': {'text': 'A title that takes the whole of a wide chart'}, 'series': []}, height=300).to_html(page=True)
+    script = """(async () => {
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+        const el = () => document.querySelector('[id^=notecharts]');
+        for (let i = 0; i < 100 && !(window.echarts && el() && echarts.getInstanceByDom(el())); i++) await wait(50);
+        const lines = [];
+        for (const width of [700, 200, 700]) {
+            el().style.width = width + 'px';
+            await wait(200);
+            lines.push(echarts.getInstanceByDom(el()).getModel().getComponent('title').option.text.split('\\n').length);
+        }
+        return lines;
+    })()"""
+
+    def run(browser):
+        target = browser.call('Target.createTarget', url='about:blank')['targetId']
+        try:
+            session = browser.call('Target.attachToTarget', targetId=target, flatten=True)['sessionId']
+            frame = browser.call('Page.getFrameTree', session)['frameTree']['frame']['id']
+            browser.call('Page.setDocumentContent', session, frameId=frame, html=html)
+            return browser.call('Runtime.evaluate', session, expression=script, awaitPromise=True,
+                                returnByValue=True)['result']['value']
+        finally:
+            browser.call('Target.closeTarget', targetId=target)
+
+    wide, narrow, again = _cdp.with_browser(_browser.find_browser, run)
+    assert (wide, again) == (1, 1) and narrow > 1

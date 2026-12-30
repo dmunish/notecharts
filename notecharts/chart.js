@@ -391,11 +391,12 @@ function notecharts(config, payload) {
             }
             // end
             if (!config.export && !existing) {
-                // observe() reports the size at once, and a resize ends the entry animation
+                // observe() reports the size at once, and a resize ends the entry animation. fit() reads the width
+                // off zrender, which would still have the last one.
                 let size = `${el.clientWidth}x${el.clientHeight}`;
                 new ResizeObserver(() => {
                     const now = `${el.clientWidth}x${el.clientHeight}`;
-                    if (now !== size && !chart.isDisposed()) { size = now; chart.fit && chart.fit(); chart.resize(); }
+                    if (now !== size && !chart.isDisposed()) { size = now; if (chart.fit) { chart.getZr().resize(); chart.fit(); } chart.resize(); }
                 }).observe(el);
             }
             return chart;
