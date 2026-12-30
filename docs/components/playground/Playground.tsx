@@ -24,12 +24,9 @@ interface Result {
 }
 
 const highlight = HighlightStyle.define([
-  { tag: tags.keyword, color: "var(--nc-code-keyword)" },
-  { tag: [tags.string, tags.special(tags.string)], color: "var(--nc-code-string)" },
-  { tag: [tags.number, tags.bool, tags.null], color: "var(--nc-code-number)" },
-  { tag: tags.comment, color: "var(--nc-ink-3)", fontStyle: "italic" },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: "var(--nc-code-function)" },
-  { tag: tags.definition(tags.variableName), color: "var(--nc-ink)" },
+  // As styles/code.ts has it.
+  { tag: [tags.string, tags.special(tags.string), tags.number, tags.bool, tags.null], color: "var(--nc-literal)" },
+  { tag: tags.comment, color: "var(--nc-muted)" },
 ]);
 
 const label = ({ stage, error }: typeof started) => (stage === "failed" ? `failed: ${error}` : stage);

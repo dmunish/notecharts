@@ -1,33 +1,110 @@
-/* The tokens, mapped onto Fumadocs UI's colour variables; everything else is Fumadocs' own styling. Primary is
-   near black in light mode, since Fumadocs writes active links in it and orange text fails contrast on light
-   surfaces; on the dark field orange passes, so it is primary there. */
+/* The tokens, mapped onto Fumadocs UI's variables, then the few places where a variable can't say it. */
 
 @theme {
   --font-sans: var(--nc-font);
   --font-mono: var(--nc-mono);
+  /* Two weights, nothing under 14 px, square corners, no shadows. */
+  --font-weight-medium: 400;
+  --font-weight-semibold: 700;
+  --text-xs: 0.875rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.35;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.15;
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
 }
 
 html:root,
 html.dark {
-  --color-fd-background: var(--nc-field);
+  --color-fd-background: var(--nc-paper);
   --color-fd-foreground: var(--nc-ink);
-  --color-fd-muted: var(--nc-paper-2);
-  --color-fd-muted-foreground: var(--nc-ink-2);
+  --color-fd-muted: var(--nc-tint);
+  --color-fd-muted-foreground: var(--nc-muted);
   --color-fd-popover: var(--nc-paper);
   --color-fd-popover-foreground: var(--nc-ink);
   --color-fd-card: var(--nc-paper);
   --color-fd-card-foreground: var(--nc-ink);
-  --color-fd-border: var(--nc-rule);
+  --color-fd-border: var(--nc-line);
+  /* Fumadocs writes text in primary, which blue can't be on near black. */
   --color-fd-primary: var(--nc-ink);
-  --color-fd-primary-foreground: var(--nc-field);
-  --color-fd-secondary: var(--nc-paper-2);
+  --color-fd-primary-foreground: var(--nc-paper);
+  --color-fd-secondary: var(--nc-tint);
   --color-fd-secondary-foreground: var(--nc-ink);
-  --color-fd-accent: var(--nc-paper-2);
+  --color-fd-accent: var(--nc-tint);
   --color-fd-accent-foreground: var(--nc-ink);
-  --color-fd-ring: var(--nc-accent);
+  --color-fd-ring: var(--nc-blue);
 }
 
-html.dark {
-  --color-fd-primary: var(--nc-accent);
-  --color-fd-primary-foreground: var(--nc-on-accent);
+.rounded-full { border-radius: 0; }
+
+:focus-visible { outline: 2px solid var(--nc-blue); outline-offset: 2px; }
+[role="dialog"] input:focus-visible { outline: none; }  /* its caret shows it */
+
+/* The shell, in the text colour of the name beside it; blue on paper. */
+.nc-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 700; }
+.nc-logo::before {
+  content: "";
+  width: 1.375rem;
+  aspect-ratio: 98 / 116;
+  background: var(--nc-blue);
+  mask: url("../../styles/mark.svg") center / contain no-repeat;
 }
+.dark .nc-logo::before { background: var(--nc-ink); }
+
+/* Navigation is in the text colour, and the current page is blue. */
+#nd-sidebar a, #nd-sidebar-mobile a, #nd-subnav a, #nd-nav a { color: var(--nc-ink); }
+#nd-sidebar a[data-active="true"], #nd-sidebar-mobile a[data-active="true"] {
+  color: var(--nc-on-blue);
+  background: var(--nc-blue);
+}
+#nd-sidebar a[data-active="true"]::before { display: none; }
+#nd-sidebar p, #nd-sidebar-mobile p { font-weight: 700; }
+#nd-subnav a[data-active="true"], #nd-nav a[data-active="true"] {
+  font-weight: 700;
+  text-decoration: underline 2px var(--nc-blue);
+  text-underline-offset: 0.5rem;
+}
+/* A reference page is under /docs too: only the deeper link is current. */
+:is(#nd-subnav, #nd-nav) a[data-active="true"]:has(~ a[data-active="true"]) { font-weight: 400; text-decoration: none; }
+#nd-toc .bg-fd-primary { background: var(--nc-blue); }
+#nd-toc .stroke-fd-primary { stroke: var(--nc-blue); }
+
+/* Titles, headings and leads. */
+#nd-page h1, .prose h1 { font-size: 3rem; line-height: 1; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
+#nd-page h1 + p { color: var(--nc-ink); }
+.prose h2 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
+.prose h3 { font-size: 1.25rem; line-height: 1.2; font-weight: 700; }
+.prose h4 { font-weight: 700; }
+@media (max-width: 640px) { #nd-page h1, .prose h1 { font-size: 2.25rem; } }
+
+.prose a:not([data-card], .not-prose *, :is(h1, h2, h3, h4, h5, h6) a) {
+  color: var(--nc-link);
+  font-weight: 400;
+  text-decoration: underline 2px var(--nc-blue);
+  text-underline-offset: 3px;
+}
+.prose code:not(.not-prose) { border: 0; background: var(--nc-tint); }
+
+/* Code: a tint, no outline. */
+figure.shiki { border: 0; background: var(--nc-tint); }
+figure.shiki > div { font-size: 0.875rem; }
+/* Tabs: a line under their names, no box around them. */
+.bg-fd-secondary:has(> [role="tablist"]) { border: 0; background: none; }
+[role="tablist"].not-prose { padding-inline: 0; border-bottom: 1px solid var(--nc-line); }
+[role="tablist"] > [data-active] { border-color: var(--nc-blue); border-bottom-width: 2px; font-weight: 700; }
+[role="tabpanel"] { padding-inline: 0; }
+[role="tabpanel"] > figure:only-child { margin-inline: 0; }
+
+.fd-step::before { border-radius: 0; background: var(--nc-ink); color: var(--nc-paper); font-weight: 700; }

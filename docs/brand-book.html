@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>notecharts brand book</title>
+<meta name="claude:search" content="Brand book and design system for notecharts, a Python charting library. Shows the logo, colours, type, grid, six live op-art patterns with sliders, and previews of the repainted docs pages. Swiss, flat, white, near black and electric blue.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400..700&display=swap">
+<style>
+/* The brand's colours, as scripts/brand.py has them. .L and .D fix a mode for a preview; the page follows the viewer. */
+:root,.L{color-scheme:light;--paper:#fff;--text:#101116;--muted:#616166;--blue:#1f2bff;--teal:#00cf9b;--link:#1f2bff;--literal:#1f2bff;--line:rgb(16 17 22/.14);--tint:rgb(16 17 22/.05)}
+:root[data-theme=dark],.D{color-scheme:dark;--paper:#101116;--text:#fff;--muted:#97979b;--blue:#3f4cff;--teal:#5ef2c2;--link:#fff;--literal:#5ef2c2;--line:rgb(255 255 255/.14);--tint:rgb(255 255 255/.07)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#101116;--text:#fff;--muted:#97979b;--blue:#3f4cff;--teal:#5ef2c2;--link:#fff;--literal:#5ef2c2;--line:rgb(255 255 255/.14);--tint:rgb(255 255 255/.07)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.5 "Google Sans",ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,figure,dl,dd{margin:0;padding:0}
+h2{font-size:clamp(34px,4.4vw,56px);line-height:1;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+h3{font-size:20px;line-height:1.2;font-weight:700}
+small,.s{font-size:14px;line-height:1.45}
+code,pre{font-family:"Google Sans Code",ui-monospace,monospace;font-size:14px}
+code{overflow-wrap:anywhere}
+canvas{display:block;width:100%}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.m{color:var(--muted)}
+.wrap{max-width:1288px;margin:auto;padding-inline:24px}
+section{padding-block:clamp(56px,8vw,112px);border-top:1px solid var(--line)}
+.head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px 24px;margin-bottom:48px}
+.head h2{grid-column:span 7}.head p{grid-column:9/-1;align-self:end}
+.g{display:grid;gap:24px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c9{grid-column:span 9}
+.field{--g:#1f2bff;background:var(--g);color:#fff}.ink{--g:#101116;background:var(--g);color:#fff}.white{--g:#fff;background:var(--g);color:#101116}
+.edge{outline:1px solid var(--line);outline-offset:-1px}
+
+.cover{position:relative;border:0;padding:0;height:min(820px,94svh);min-height:560px;overflow:hidden}
+.cover canvas{position:absolute;inset:0;height:100%}
+.cover .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-block:32px}
+.cover h1{font-size:clamp(64px,11vw,152px);line-height:.88;letter-spacing:-.045em;font-weight:700}
+.cover p{max-width:23em;font-size:20px;line-height:1.3;margin-top:24px}
+.logo{display:flex;align-items:center;gap:.32em;font-weight:700;letter-spacing:-.01em;line-height:1}
+.logo svg{height:1.65em;width:1.41em;flex:none}
+/* The slices touch; a stroke in the ground's colour parts them. */
+#mark path{fill:currentColor;stroke:var(--g,var(--paper));stroke-width:1.68;stroke-linejoin:round}
+
+.idea{font-size:clamp(34px,6vw,80px);line-height:1;letter-spacing:-.035em;font-weight:700;max-width:14em;text-wrap:balance}
+.rules{margin-top:56px}.rules h3{margin-bottom:8px;padding-top:16px;border-top:2px solid var(--text)}
+
+.lockup{aspect-ratio:16/10;display:grid;place-items:center;font-size:clamp(26px,3.2vw,42px)}
+
+.bar{display:flex;height:260px}.bar div{padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.pair{padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;height:150px}
+.pair b{font-size:28px;line-height:1;letter-spacing:-.02em}
+.ramp{height:96px;background:linear-gradient(90deg,#101116,#0a0f8c,#1f2bff,#1583ee,#3cc8b4,#fff)}
+
+.spec{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 24px;align-items:baseline;padding-block:20px;border-top:1px solid var(--line)}
+.spec span:last-child{line-height:1.15;overflow-wrap:anywhere}
+
+.cols{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;height:360px;position:relative}
+.cols i{background:var(--tint)}
+.cols div{position:absolute;padding:16px;display:flex;align-items:end}
+
+.pat{margin:0}.pat .t{padding:16px 0 0}.pat label{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:4px;min-height:44px}
+input[type=range]{appearance:none;background:none;width:100%;height:44px;margin:0;cursor:ew-resize}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:#fff}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:28px;margin-top:-13px;background:#3f4cff;border:2px solid #fff}
+input[type=range]::-moz-range-track{height:2px;background:#fff}
+input[type=range]::-moz-range-thumb{width:8px;height:24px;background:#3f4cff;border:2px solid #fff;border-radius:0}
+.dark-sec{--muted:#97979b;border:0}
+
+.site{background:var(--paper);color:var(--text);outline:1px solid var(--line);display:grid;grid-template-columns:220px minmax(0,1fr)}
+.site nav{grid-column:1/-1;display:flex;align-items:center;gap:24px;height:56px;padding-inline:24px;border-bottom:1px solid var(--line);font-size:14px}
+.site nav .logo{font-size:18px;margin-right:auto}.site nav b{box-shadow:none;border-bottom:2px solid var(--blue);line-height:54px;height:56px}
+.site aside{border-right:1px solid var(--line);padding:24px 0;font-size:14px}
+.site aside b,.site aside span{display:block;padding:7px 24px}.site aside b:not(:first-child){margin-top:16px}
+.site aside .on{background:var(--blue);color:#fff}
+.site main{padding:40px 40px 48px;max-width:860px}
+.site h1{font-size:clamp(36px,4vw,48px);line-height:1;letter-spacing:-.03em}
+.site .lead{font-size:20px;line-height:1.35;margin:16px 0 32px}
+.site h2{font-size:28px;letter-spacing:-.02em;line-height:1.15;margin:40px 0 12px}
+.ex{margin-block:24px}.ex pre{margin:0;padding:16px 20px;overflow-x:auto;line-height:1.6;background:var(--tint)}
+pre::-webkit-scrollbar{height:6px}pre::-webkit-scrollbar-thumb{background:var(--muted)}
+.ex .foot{display:flex;flex-wrap:wrap;gap:4px 20px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}.ex .foot a{margin-left:auto}
+pre i{font-style:normal;color:var(--literal)}pre u{text-decoration:none;color:var(--muted)}
+.chart{padding:24px 0}.chart div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;font-size:14px;margin-top:8px}
+.chart p{display:flex;align-items:center;gap:8px}.chart p::before{content:"";height:36px;width:var(--w);background:var(--c)}
+.note{border-top:2px solid var(--text);padding-top:12px;margin-top:32px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+button{font:inherit;font-size:14px;min-height:44px;padding:0 18px;border:1px solid var(--text);border-radius:0;background:none;color:var(--text);cursor:pointer;transition:background 150ms,color 150ms}
+button:hover{background:var(--text);color:var(--paper)}
+button.p{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}button.p:hover{background:var(--text);border-color:var(--text);color:var(--paper)}
+.par{padding:16px 0;border-top:1px solid var(--line)}.par p{margin-top:4px}.par code:first-child{font-weight:700;margin-right:12px}
+
+.app{position:relative;overflow:hidden;aspect-ratio:1200/630}
+.app canvas{position:absolute;inset:0;height:100%}
+.app>div{position:absolute;inset:0;padding:clamp(18px,2.4vw,32px);display:flex;flex-direction:column;justify-content:space-between}
+.app b{font-size:clamp(28px,3.7vw,52px);line-height:.95;letter-spacing:-.035em}
+.hero{aspect-ratio:auto;height:clamp(440px,48vw,600px)}.hero b{font-size:clamp(42px,5.8vw,80px);max-width:6em}
+
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:14px 24px 14px 0;border-top:1px solid var(--line)}thead th{border-top:2px solid var(--text)}tbody td:first-child{font-weight:700}
+@media(max-width:900px){.c3,.c4{grid-column:span 6}.c5,.c6,.c7,.c8,.c9,.head h2,.head p{grid-column:1/-1}.site{grid-template-columns:minmax(0,1fr)}.site aside{display:none}.site main{padding:28px 20px}.cols{gap:8px}}
+@media(max-width:600px){.wrap{padding-inline:16px}.g{gap:16px}.pat,.rules>div,.lock{grid-column:1/-1}.site nav span,.site nav b{display:none}.spec{grid-template-columns:1fr}.bar{height:auto;flex-direction:column}.bar div{flex:none!important;min-height:92px}.pair{padding:14px}.hero{height:560px}.hero>div{justify-content:flex-start;gap:28px}
+.stack thead{display:none}.stack tr{display:block;padding-block:12px;border-top:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:nth-child(2)::before{content:"Now: "}.stack td:nth-child(3)::before{content:"Proposed: "}}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="180 93 104 122"><path d="M221 97.8584A2.8 2.8 0 0 1 223.9167 95.0608A70 70 0 0 1 256.3583 104.5865A2.8 2.8 0 0 1 257.2995 108.5169L227.8705 154.3093A2.8 2.8 0 0 1 224.5435 155.4216A10.2129 10.2129 0 0 0 223.1975 155.0264A2.8 2.8 0 0 1 221 152.2919Z"/>
+<path d="M254.126 113.4549A2.8 2.8 0 0 1 258.1013 112.6847A64.1358 64.1358 0 0 1 278.0629 135.7216A2.8 2.8 0 0 1 276.7348 139.5468L232.5597 159.7209A2.8 2.8 0 0 1 229.1595 158.8579A10.2129 10.2129 0 0 0 228.2408 157.7977A2.8 2.8 0 0 1 227.8705 154.3093Z"/>
+<path d="M271.8418 141.7813A2.8 2.8 0 0 1 275.6069 143.294A58.7628 58.7628 0 0 1 279.5103 170.4422A2.8 2.8 0 0 1 276.3238 172.9544L233.5787 166.8085A2.8 2.8 0 0 1 231.1849 164.2442A10.2129 10.2129 0 0 0 230.9852 162.8557A2.8 2.8 0 0 1 232.5597 159.7209Z"/>
+<path d="M271.4444 172.2528A2.8 2.8 0 0 1 273.7914 175.5742A53.84 53.84 0 0 1 263.5625 197.9724A2.8 2.8 0 0 1 259.5153 198.3737L230.6041 173.322A2.8 2.8 0 0 1 229.9766 169.8706A10.2129 10.2129 0 0 0 230.5594 168.5945A2.8 2.8 0 0 1 233.5787 166.8085Z"/>
+<path d="M256.1009 195.4151A2.8 2.8 0 0 1 256.2693 199.4889A49.3295 49.3295 0 0 1 237.7208 211.4092A2.8 2.8 0 0 1 234.0851 209.5639L224.5803 177.1933A2.8 2.8 0 0 1 225.9184 173.9505A10.2129 10.2129 0 0 0 227.0985 173.1921A2.8 2.8 0 0 1 230.6041 173.322Z"/>
+<path d="M232.9185 205.5908A2.8 2.8 0 0 1 230.8416 209.1124A45.197 45.197 0 0 1 211.1584 209.1124A2.8 2.8 0 0 1 209.0815 205.5908L217.4197 177.1933A2.8 2.8 0 0 1 220.2986 175.1887A10.2129 10.2129 0 0 0 221.7014 175.1887A2.8 2.8 0 0 1 224.5803 177.1933Z"/>
+<path d="M210.1508 201.9491A2.8 2.8 0 0 1 206.4826 203.7825A41.4106 41.4106 0 0 1 191.7529 194.3163A2.8 2.8 0 0 1 191.8969 190.218L211.3959 173.322A2.8 2.8 0 0 1 214.9015 173.1921A10.2129 10.2129 0 0 0 216.0816 173.9505A2.8 2.8 0 0 1 217.4197 177.1933Z"/>
+<path d="M194.5263 187.9396A2.8 2.8 0 0 1 190.4372 187.4827A37.9414 37.9414 0 0 1 183.9944 173.3748A2.8 2.8 0 0 1 186.3268 169.9852L208.4213 166.8085A2.8 2.8 0 0 1 211.4406 168.5945A10.2129 10.2129 0 0 0 212.0234 169.8706A2.8 2.8 0 0 1 211.3959 173.322Z"/>
+<path d="M189.4841 169.5313A2.8 2.8 0 0 1 186.2898 166.914A34.7629 34.7629 0 0 1 188.2351 153.3846A2.8 2.8 0 0 1 192.0373 151.7732L209.4403 159.7209A2.8 2.8 0 0 1 211.0148 162.8557A10.2129 10.2129 0 0 0 210.8151 164.2442A2.8 2.8 0 0 1 208.4213 166.8085Z"/>
+<path d="M194.6976 152.9881A2.8 2.8 0 0 1 193.4378 149.0379A31.8506 31.8506 0 0 1 201.2779 139.99A2.8 2.8 0 0 1 205.3672 140.6748L214.1295 154.3093A2.8 2.8 0 0 1 213.7592 157.7977A10.2129 10.2129 0 0 0 212.8405 158.8579A2.8 2.8 0 0 1 209.4403 159.7209Z"/>
+<path d="M206.8172 142.9311A2.8 2.8 0 0 1 207.9174 138.9144A29.1824 29.1824 0 0 1 217.9028 135.9825A2.8 2.8 0 0 1 221 138.7666L221 152.2919A2.8 2.8 0 0 1 218.8025 155.0264A10.2129 10.2129 0 0 0 217.4565 155.4216A2.8 2.8 0 0 1 214.1295 154.3093Z"/></symbol></svg>
+
+<section class="cover field">
+  <canvas id="shell" role="img" aria-label="The notecharts shell, its slices continued outwards past the edges of the page"></canvas>
+  <div class="wrap">
+    <div class="logo" style="font-size:26px"><svg><use href="#mark"/></svg>notecharts</div>
+    <div><h1>Brand<br>book</h1><p>One system for the docs, the landing page and the README. A proposal, to settle before the repaint.</p></div>
+  </div>
+</section>
+
+<section><div class="wrap">
+  <p class="idea">A pattern is a chart with its axes taken off.</p>
+  <div class="g rules">
+    <div class="c4"><h3>Draw it, don’t decorate it</h3><p class="m">Every graphic comes from a formula or a table, drawn with the same marks as our charts: points, lines, bars, slices, cells. No stock shapes, icons or illustrations.</p></div>
+    <div class="c4"><h3>Repeat one thing, change one thing</h3><p class="m">One shape, on a strict rhythm, with one property that varies. That is how op art works, and how a chart works.</p></div>
+    <div class="c4"><h3>Loud covers, quiet pages</h3><p class="m">The landing page, section covers and social images fill the frame with colour and pattern. Pages people read are white or near black, with charts as the only pictures.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>The logo is one colour on a flat ground</h2><p class="m">Eleven slices, each smaller than the last by the golden ratio every half turn. Use it on these three grounds and no others.</p></div>
+  <div class="g">
+    <div class="c4 lock lockup field"><div class="logo"><svg><use href="#mark"/></svg>notecharts</div></div>
+    <div class="c4 lock lockup white edge" style="color:#1f2bff"><div class="logo"><svg><use href="#mark"/></svg>notecharts</div></div>
+    <div class="c4 lock lockup ink edge"><div class="logo"><svg><use href="#mark"/></svg>notecharts</div></div>
+    <p class="c4 lock"><b>Space.</b> <span class="m">Keep half the shell’s height clear on every side.</span></p>
+    <p class="c4 lock"><b>Size.</b> <span class="m">The shell alone from 16 px, for a favicon. With the name, from 24 px high.</span></p>
+    <p class="c4 lock"><b>Never.</b> <span class="m">No teal, ramp or outline, and never on top of a busy part of a pattern.</span></p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>White, near black, and one electric blue</h2><p class="m">The README’s colours, unchanged, for light and for dark. Pages people read are almost all paper and text; covers may fill the frame with blue or near black.</p></div>
+  <div class="g">
+    <div class="c6"><div class="bar edge L" id="barL"></div></div>
+    <div class="c6"><div class="bar edge D" id="barD"></div></div>
+    <p class="c3"><b>Blue</b> <span class="m">means “you are here” or “press this”: the current page, links, the main button, focus. If it is neither, it is a cover or a chart.</span></p>
+    <p class="c3"><b>Teal</b> <span class="m">is the second voice: one part of a pattern or a chart, on blue or near black. Literals in dark code are its only text.</span></p>
+    <p class="c3"><b>Quiet grey</b> <span class="m">(#97979b) is secondary text on near black, and a third series in charts. On white it is for marks only.</span></p>
+    <p class="c3"><b>Lines</b> <span class="m">are the text colour at 14%. Code blocks and hovered rows are filled with it at 5%, or 7% on dark. No other greys.</span></p>
+  </div>
+  <h3 style="margin:56px 0 16px">Text that passes, and text that doesn’t</h3>
+  <div class="g" id="pairs"></div>
+  <h3 style="margin:56px 0 16px">The ramp is used whole</h3>
+  <div class="ramp edge" role="img" aria-label="Ramp from near black through navy, blue, sky and teal to white"></div>
+  <p class="m" style="margin-top:16px;max-width:44em">For patterns that fade and for scales of values. Its inner colours are never used alone, and it never sits behind text.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>One typeface, two weights, big jumps</h2><p class="m">Google Sans at 400 and 700, the weight of the logo. Set flush left, ragged right. Google Sans Code is for code and nothing else.</p></div>
+  <div id="type"></div>
+  <p class="m s" style="margin-top:20px;max-width:48em">Sizes from 48 px up are set tight: line height 1 or less, letter spacing −3 to −4%. Body text stays at 60 to 75 characters a line. Labels are in sentence case at 14 px: the small tracked capitals in some of the references are left out, because they are hard to read at that size.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>Twelve columns, square corners, empty space</h2><p class="m">Things line up on the grid and touch its edges. Compositions are lopsided on purpose: a heavy side, a light side, and room between.</p></div>
+  <div class="cols" id="cols" aria-hidden="true"></div>
+  <div class="g" style="margin-top:32px">
+    <p class="c3"><b>Space.</b> <span class="m">4, 8, 16, 24, 48, 80 and 112 px. The columns are 24 px apart.</span></p>
+    <p class="c3"><b>Corners.</b> <span class="m">Square, everywhere. Only circles in charts and patterns are round.</span></p>
+    <p class="c3"><b>Lines.</b> <span class="m">1 px separates. 2 px in the text colour starts a new block. No shadows.</span></p>
+    <p class="c3"><b>Boxes.</b> <span class="m">Space first, then a line, then a grey fill. Outlines are for buttons and fields.</span></p>
+  </div>
+</div></section>
+
+<section class="ink dark-sec"><div class="wrap">
+  <div class="head"><h2>Six patterns, one for each kind of chart</h2><p class="m">Each has one variable. Move it: the whole picture changes, because nothing else is there. These are the only patterns we use.</p></div>
+  <div class="g" id="pats"></div>
+  <div class="g" style="margin-top:56px">
+    <p class="c3"><b>Crop it.</b> <span class="m">A pattern runs off at least one edge. It is a view of something larger.</span></p>
+    <p class="c3"><b>Two colours.</b> <span class="m">A ground and a mark, with teal as an accent at most. Or the ramp, on near black.</span></p>
+    <p class="c3"><b>Clear the words.</b> <span class="m">Text gets an empty part of the frame, never the pattern itself.</span></p>
+    <p class="c3"><b>Move slowly or not at all.</b> <span class="m">One pattern a view, in a seamless loop, still for readers who ask for less motion. Never on a page of text.</span></p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>The repaint: Fumadocs, in our colours</h2><p class="m">Same layout, sidebar, search and components. Only colour, type, corners and lines change, through Fumadocs’ own variables.</p></div>
+  <h3 style="margin-bottom:16px">A guide, light</h3>
+  <div class="site L"><nav><div class="logo"><svg style="color:var(--blue)"><use href="#mark"/></svg>notecharts</div><b>Docs</b><span>Reference</span><span>Showcase</span><span>Playground</span></nav>
+    <aside><b>Get started</b><span>Install</span><span>Quickstart</span><span>How a chart is built</span><b>Draw your data</b><span>Choose a chart</span><span class="on">Bar charts</span><span>Line charts</span><span>Scatter plots</span><span>Heatmaps</span><b>Refine it</b><span>Change the look</span><span>Choose colours</span></aside>
+    <main><h1>Bar charts</h1><p class="lead">Compare a value across categories, sort the bars, turn them sideways and label each one.</p>
+      <p>Comparing groups of bars? See <a href="#repaint">Break a chart down by group</a>.</p>
+      <div class="ex"><pre>bar(latest.sort_values(<i>"net_generation"</i>), x=<i>"source"</i>, y=<i>"net_generation"</i>,
+    horizontal=<i>True</i>,  <u># the largest bar at the top</u>
+    title=<i>"Net generation in Iowa in 2017, by source (GWh)"</i>)</pre>
+        <div class="chart"><b>Net generation in Iowa in 2017, by source (GWh)</b><div>Fossil fuels<p style="--w:85%;--c:var(--blue)">29,329</p></div><div>Renewables<p style="--w:64%;--c:var(--blue)">21,933</p></div><div>Nuclear<p style="--w:15%;--c:var(--blue)">5,214</p></div></div>
+        <div class="foot"><span>Data</span><span>Options</span><span>Looks</span><a href="#repaint">Open in playground</a></div></div>
+      <h2>Before you start</h2><p>You need one row per bar: a column of category names and a column of values.</p>
+      <p class="note"><b>Note.</b> If a category appears in more than one row, sum or average the rows first.</p>
+      <div class="btns"><button class="p" type="button">Run it</button><button type="button">Copy the code</button></div></main></div>
+  <h3 id="repaint" style="margin:56px 0 16px">A reference page, dark</h3>
+  <div class="site D"><nav><div class="logo"><svg><use href="#mark"/></svg>notecharts</div><span>Docs</span><b>Reference</b><span>Showcase</span><span>Playground</span></nav>
+    <aside><b>Chart</b><span>Chart()</span><span>Chart.show()</span><span>Chart.save()</span><b>Templates</b><span class="on">bar()</span><span>line()</span><span>scatter()</span><span>histogram()</span></aside>
+    <main><h1>bar()</h1><p class="lead">Draw bars that compare a value across categories.</p>
+      <div class="ex"><pre><u># one bar per row</u>
+bar(df, x=<i>"day"</i>, y=<i>"sales"</i>)</pre></div>
+      <h2>Parameters</h2>
+      <div class="par"><code>group</code><code class="m">str | None = None</code><p>A column whose values split the bars into series, one colour each.</p></div>
+      <div class="par"><code>stack</code><code class="m">bool = False</code><p>Pile the series on top of each other instead of side by side.</p></div>
+      <div class="par"><code>facet</code><code class="m">str | None = None</code><p>A column whose values each get a small chart. See <a href="#repaint">small multiples</a>.</p></div></main></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>The landing page will read as a set of posters</h2><p class="m">Direction only, for the second round. Each screen is one flat field, one pattern, one sentence. The words are placeholders from today’s page. Below it, link previews for two guides, each with its chart’s pattern.</p></div>
+  <div class="app hero field"><canvas data-app="lines"></canvas><div><span class="logo" style="font-size:22px"><svg><use href="#mark"/></svg>notecharts</span><b>Interactive charts from a DataFrame</b></div></div>
+  <div class="g" style="margin-top:24px">
+    <div class="c6 app ink edge"><canvas data-app="tiles"></canvas><div><b>Heatmaps</b><span class="logo"><svg><use href="#mark"/></svg>notecharts</span></div></div>
+    <div class="c6 app white edge" style="color:#101116"><canvas data-app="rings"></canvas><div><b>Pie<br>charts</b><span class="logo"><svg><use href="#mark"/></svg>notecharts</span></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>What this changes in today’s rules</h2><p class="m">Everything else in the site’s design rules stays, including the four kinds of page and how they are written.</p></div>
+  <table class="stack"><thead><tr><th style="width:18%">Rule</th><th style="width:30%">Now</th><th>Proposed</th></tr></thead><tbody id="chg"></tbody></table>
+</div></section>
+
+<script>{
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],TAU=Math.PI*2,PHI=(1+5**.5)/2;
+const W='#ffffff',K='#101116',B='#1f2bff',T='#00cf9b',T2='#5ef2c2';
+const RAMP=[K,'#0a0f8c',B,'#1583ee','#3cc8b4',W].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+const ramp=t=>{t=Math.max(0,Math.min(.9999,t))*5;const i=t|0,f=t-i;return`rgb(${RAMP[i].map((v,j)=>Math.round(v+(RAMP[i+1][j]-v)*f))})`};
+const smooth=t=>(t=Math.max(0,Math.min(1,t)),t*t*(3-2*t));
+
+const D=TAU/11; // one slice of the shell
+
+/* Colour */
+const bar=(id,c)=>$(id).innerHTML=c.map(([n,h,f,fg])=>`<div style="flex:${f};background:${h};color:${fg}"><b>${n}</b><span class="s">${h}</span></div>`).join('');
+bar('#barL',[['Paper',W,5,K],['Text',K,2.4,W],['Muted','#616166',1.7,W],['Blue',B,1.7,W],['Teal',T,1.5,K]]);
+bar('#barD',[['Paper',K,5,W],['Text',W,2.4,K],['Muted','#97979b',1.7,K],['Blue','#3f4cff',1.7,W],['Teal',T2,1.5,K]]);
+const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+const ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
+$('#pairs').innerHTML=[[K,W,'Body text'],[B,W,'Links'],['#616166',W,'Secondary text'],[W,B,'Covers, buttons'],['#97979b',K,'Secondary text, dark'],[T2,K,'Literals in dark code'],
+ ['#3f4cff',K,'Not for text: underline a link instead'],[T,W,'Not for text: thick marks only']].map(([f,g,u])=>{const r=ratio(f,g);
+  return`<div class="c3 pair edge" style="background:${g};color:${f}"><b>${r.toFixed(1)} : 1</b><span class="s" style="color:${r<4.5?(g===W?K:W):f}">${u}</span></div>`}).join('');
+
+/* Type */
+$('#type').innerHTML=[['Poster, 64 to 152 px','clamp(64px,10vw,132px)',700,'Charts','-.045em'],['Page title, 48 px','clamp(38px,4.4vw,48px)',700,'Break a chart down by group','-.03em'],['Heading, 28 px','28px',700,'Sort the bars by value','-.02em'],['Lead and h3, 20 px','20px',400,'Compare a value across categories, and label each one.','0'],['Body, 16 px','16px',400,'The bars follow the order of the rows. Hover over a bar to read its value.','0'],['Small, 14 px','14px',400,'Captions, tables, navigation and buttons. Nothing is smaller.','0'],['Code, 14 px','14px',400,'bar(df, x="day", y="sales")','0']]
+.map(([n,s,w,t,l],i)=>`<div class="spec"><span class="m s">${n}</span><span style="font-size:${s};font-weight:${w};letter-spacing:${l}${i===6?';font-family:Google Sans Code,monospace':''}">${t}</span></div>`).join('');
+
+/* Grid */
+const cell=(a,b,t,h,c,s)=>`<div style="left:calc((100% + 24px)*${a}/12);width:calc((100% + 24px)*${b}/12 - 24px);top:${t}px;height:${h}px;${c}">${s}</div>`;
+$('#cols').innerHTML='<i></i>'.repeat(12)+cell(0,7,0,224,`background:${B};color:#fff`,'7 columns')+cell(9,3,136,88,'background:var(--text);color:var(--paper)','3')+cell(3,4,248,112,'border:1px solid var(--text)','4')+cell(7,5,248,112,'background:var(--teal);color:#101116','5');
+
+/* Drawing. Every pattern is f(ctx, width, height, v), v from 0 to 1. */
+function fit(cv,f){const go=()=>{const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);f(x,w,h)};
+  new ResizeObserver(go).observe(cv);return go}
+const dot=(x,a,b,r)=>{x.beginPath();x.arc(a,b,r,0,TAU);x.fill()};
+const waves=(x,w,h,v,color,n=22,x0=0)=>{x.fillStyle=color;const s=h/n;for(let i=-3;i<n+5;i++){const y0=(i+.5)*s,k=(i+1)/n,th=s*(.12+.62*smooth(k));
+  const y=p=>{const u=(p-x0)/(w-x0);return y0-v*h*.34*smooth(u/.18)*(Math.exp(-(((u-.36-.3*k)/.13)**2))-.75*Math.exp(-(((u-.74+.2*k)/.12)**2)))*Math.sin(Math.PI*Math.max(0,Math.min(1,k)))};
+  x.beginPath();for(let p=x0;p<=w+4;p+=4)x.lineTo(p,y(p)-th/2);for(let p=w+4;p>x0;p-=4)x.lineTo(p,y(p)+th/2);x.lineTo(x0,y(x0)+th/2);x.fill()}};
+const rings=(x,w,h,v,color,cx,cy,R,n=20)=>{x.strokeStyle=color;x.lineWidth=R/n*.42;for(let i=0;i<n;i++){const r=R*(1-i/n),o=(R-r)*v*.96;x.beginPath();x.arc(cx-o*.72,cy+o*.69,r,0,TAU);x.stroke()}};
+const tiles=(x,w,h,v,color,rows=10,x0=0)=>{x.fillStyle=color;const s=h/rows,f=x0+(w-x0)*v;let a=x0,c=0;while(a<w){const d=Math.abs(a+s*.2-f)/(w-x0),z=Math.max(2,s*smooth(.06+d*1.9));for(let r=c%2;r<rows;r+=2)x.fillRect(a,r*s,z+.3,s);a+=z;c++}};
+
+const PATS=[
+ ['Points','Scatter plots','Turn between points',K,(x,w,h,v)=>{const a=(137.508+(v-.5)*3)*TAU/360,R=w*.98;for(let i=6;i<2300;i++){const r=R*Math.sqrt(i/2300);x.fillStyle=ramp(.94-.56*r/R);dot(x,w*.32+r*Math.cos(i*a),h*.36+r*Math.sin(i*a),1+r/w*8.5)}},.5],
+ ['Lines','Line charts','Height of the wave',W,(x,w,h,v)=>waves(x,w,h,v,B),.7],
+ ['Bars','Bar charts, histograms','How fast they narrow',B,(x,w,h,v)=>{const q=.78+v*.19;for(let row=0;row<3;row++){let s=w*(1-q)*1.05+2,a=0,i=0;while(a<w&&i<90){const z=Math.max(s,3);x.fillStyle=row===1&&i===4?T:W;const b=z*.6;x.fillRect(row%2?w-a-b:a,row*h/3,b,h/3);a+=z;s*=q;i++}}},.5],
+ ['Rings','Pies, radars','Shift of each ring',B,(x,w,h,v)=>rings(x,w,h,v,W,w*.56,h*.46,w*.66),.6],
+ ['Cells','Heatmaps, calendars','Place of the fold',W,(x,w,h,v)=>tiles(x,w,h,v,K),.64],
+ ['Beams','Looks and palettes','Number of beams',K,(x,w,h,v)=>{const n=4+Math.round(v*14),R=w*1.7,cx=w*1.06,cy=h*1.06,s=Math.PI/2/n;for(let i=-1;i<=n;i++)for(let k=0;k<48;k++){const a=Math.PI+(i+k/48)*s;x.fillStyle=ramp((1-k/47)**1.5);x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a,Math.min(a+s*3/48,Math.PI+(i+1)*s));x.fill()}},.35]];
+$('#pats').innerHTML=PATS.map((p,i)=>`<figure class="pat c4"><canvas id="p${i}" style="background:${p[3]};aspect-ratio:1" role="img" aria-label="${p[0]} pattern"></canvas><div class="t"><h3>${p[0]}</h3><small class="m">${p[1]}</small><label for="v${i}"><small>${p[2]}</small><input type="range" id="v${i}" min="0" max="1" step="any" value="${p[5]}"></label></div></figure>`).join('');
+PATS.forEach((p,i)=>{const v=$('#v'+i),go=fit($('#p'+i),(x,w,h)=>p[4](x,w,h,+v.value));v.addEventListener('input',go)});
+
+const APP={lines:(x,w,h)=>{const s=w<570,a=s?0:w*.5,b=s?h*.5:0;x.save();x.beginPath();x.rect(a,b,w,h);x.clip();x.translate(0,b);waves(x,w,h-b,.75,W,s?12:20,a);x.restore()},tiles:(x,w,h)=>tiles(x,w,h,.42,'#3f4cff',8,w*.52),rings:(x,w,h)=>rings(x,w,h,.6,B,w*.86,h*.4,h*.8,18)};
+$$('[data-app]').forEach(c=>fit(c,APP[c.dataset.app]));
+
+/* The cover: the logo's spiral, continued past the page. A turn of one slice and a scale of one step map it onto
+   itself, so the loop is that movement and has no seam. */
+let phase=0;const STEP=PHI**(1/5.5);
+const draw=fit($('#shell'),(x,w,h)=>{
+  const narrow=w<760,cx=w*(narrow?.62:.7),cy=h*(narrow?.36:.47),far=Math.hypot(w,h)*1.05,m=8,g=.045;
+  // The bars thin out to nothing towards the words: how thick one is, is the only thing that changes.
+  const room=narrow?(p,q)=>smooth((q-76)/110)*smooth((h*.66-q)/(h*.2)):(p,q)=>smooth((p/w+(1-q/h)*.2-Math.max(.44,510/w))/.2);
+  x.fillStyle=W;
+  for(let k=0;k<Math.log(far*PHI**2/20)/Math.log(STEP);k++){const R=20*STEP**(k+phase),r0=R/PHI**2,a=-(k+phase)*D-Math.PI/2+g,s=(D-2*g)/10;
+    for(let j=0;j<m;j++){const lo=r0*(R/r0)**(j/m),d=(r0*(R/r0)**((j+1)/m)-lo)*(.14+.68*(j/(m-1))**1.15);if(lo>far)break;
+      const top=[],low=[];
+      for(let i=0;i<=10;i++){const c=Math.cos(a+i*s),n=Math.sin(a+i*s),q=lo+d*room(cx+lo*c,cy+lo*n);top.push([cx+q*c,cy+q*n]);low.unshift([cx+lo*c,cy+lo*n])}
+      x.beginPath();for(const[p,q]of top.concat(low))x.lineTo(p,q);x.fill()}}});
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let seen=true,last=0;new IntersectionObserver(e=>seen=e[0].isIntersecting).observe($('#shell'));
+  const tick=t=>{if(seen){phase=(phase+Math.min(t-last,50)/5000)%1;draw()}last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+
+$('#chg').innerHTML=[['Colours','Beige paper, sleet greens, orange','White, near black, blue and teal, from scripts/brand.py'],['Corners','8 px','Square'],['Weights','400 and 600','400 and 700, as in the logo'],['Sizes','14, 16, 20, 24, 48 px','14, 16, 20, 28, 48 px, and a poster size for covers'],['Accent','Orange once a view','Blue for the current page, links, the main button and focus'],['Code','GitHub’s syntax colours','A slight grey fill with no outline. Text, muted comments, and one colour for literals: blue on light, teal on dark'],['Grey text','Leads, navigation and captions','Captions, comments and types only; leads and navigation are in the text colour'],['Patterns','None; no tinted sections or gradients','On covers only: the landing page, section openers, link previews'],['Motion','Only the charts’ own','The same on docs pages; one looping pattern a view on covers']]
+.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+}</script>
+</body></html>

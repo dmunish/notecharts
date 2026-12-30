@@ -1,31 +1,26 @@
-/* Design tokens: in light mode one sheet of paper, ink, one grey and orange as the one highlight; surfaces are
-   told apart by rules, not fills. Dark mode keeps the brand's sleet greens. Orange is a fill, never text on a light
-   surface (3.1:1); near black on orange is 6.1:1. */
+/* Design tokens. The colours are the brand's (scripts/brand.py; a test compares them). Blue means "you are here" or
+   "press this". On near black it is 3.3:1, so there a link is text underlined in it, and literals in code are teal. */
 
 :root {
-  --nc-field: #eeebe3;       /* paper: the page, and the cards, code and sidebar on it */
-  --nc-paper: #eeebe3;
-  --nc-paper-2: rgb(26 26 24 / 0.06);  /* hover and card footers: the ink, thinned */
-  --nc-ink: #1a1a18;         /* text */
-  --nc-ink-2: #5c5b55;       /* secondary text (5.9:1 on the paper) */
-  --nc-ink-3: #8e8c84;       /* gutters, comments */
-  --nc-rule: rgb(26 26 24 / 0.16);
-  --nc-scroll: rgb(26 26 24 / 0.25);   /* scrollbar thumbs */
-  --nc-accent: #ef6b39;      /* orange */
-  --nc-accent-2: #d95a2b;    /* orange, hovered */
-  --nc-on-accent: #101210;
-  --nc-radius: 8px;          /* the one corner radius */
+  --nc-paper: #ffffff;
+  --nc-ink: #101116;         /* text, leads and navigation */
+  --nc-muted: #616166;       /* captions, comments and types only */
+  --nc-blue: #1f2bff;
+  --nc-on-blue: #ffffff;
+  --nc-link: var(--nc-blue);
+  --nc-literal: var(--nc-blue);  /* strings, numbers and constants in code */
+  --nc-line: color-mix(in srgb, var(--nc-ink) 14%, transparent);
+  --nc-tint: color-mix(in srgb, var(--nc-ink) 5%, var(--nc-paper));  /* code blocks and hovered rows */
   --nc-font: "Google Sans", ui-sans-serif, system-ui, sans-serif;
   --nc-mono: "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .dark {
-  --nc-field: #141613;
-  --nc-paper: #1d201c;
-  --nc-paper-2: #2c2f2b;     /* grey 800 */
-  --nc-ink: #eef1ed;
-  --nc-ink-2: #b2b7b1;
-  --nc-ink-3: #747973;
-  --nc-rule: rgb(238 241 237 / 0.11);
-  --nc-scroll: rgb(238 241 237 / 0.18);
+  --nc-paper: #101116;
+  --nc-ink: #ffffff;
+  --nc-muted: #97979b;
+  --nc-blue: #3f4cff;
+  --nc-link: var(--nc-ink);
+  --nc-literal: #5ef2c2;     /* teal */
+  --nc-tint: color-mix(in srgb, var(--nc-ink) 7%, var(--nc-paper));
 }

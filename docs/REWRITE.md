@@ -924,7 +924,10 @@ entry starts with Guide. A reader never hits a dead end.
 
 ## 12. Design guidelines
 
-Written 2026-12-19. AGENTS.md holds the rules and points here for the
+Superseded on 2026-12-30 by AGENTS.md and `docs/brand-book.html`: the colours,
+weights, sizes and corners below are the old site's.
+
+Written 2026-12-19. AGENTS.md held the rules and pointed here for the
 reasons. The study confirms them: Stripe, Sentry and Supabase are calm pages
 with one accent, 16 px body text and the product's output as the only
 colour. The site should look like its content: charts and code on a calm

@@ -51,14 +51,14 @@ notecharts/
   _typos.py          OptionWarning
   palette/           palette/gradient (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md, references/ (patterns, looks, features, recipes, api), evals/
-scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_gallery.py (assets/gallery/ and assets/logo.svg, from the example notebooks); make_readme.py (assets/readme/); make_cards.py (assets/cards/); brand.py (the brand's colours);
+scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_gallery.py (assets/gallery/ and assets/logo.svg, from the example notebooks); make_readme.py (assets/readme/); make_cards.py (assets/cards/); make_icons.py (the docs site's logo mark and favicon, from assets/logo.svg); brand.py (the brand's colours);
                      payload.py (benchmark: codec vs JSON, deflate, zstd, on tables and other charts) with decode.js
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
 examples/            notebooks for the README gallery; ammonite-logo.ipynb draws its banner
 docs/                the docs site (Fumapress on Astro); PLAN.md is its design
   content/docs/      guides as MDX; reference/ is GENERATED from the docstrings, options-reference/ from ECharts' option docs, releases.mdx from GitHub
   components/        React components, engine-neutral (Example, Param, Cards, playground/)
-  styles/            tokens.css (brand colours), components.css (our components, drawn like Fumadocs')
+  styles/            tokens.css (brand.py's colours), components.css (our components), code.ts (code's three tones), mark.svg (GENERATED)
   examples/          one example per file, <id>.py, each runnable alone; pages include them with <Example id="..." />
   tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs ```python run blocks), examples.py (runs the example files), showcase.py, options.py (options reference), releases.py, why.py (measured numbers), playground.py (bytecode and file list for the playground)
   adapters/fumapress/  the only engine-specific code: MDX component map, Sätteri plugin, colour mapping
@@ -369,32 +369,38 @@ Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show t
 
 ### The docs site's design
 
-Charts and code on a calm page; every rule removes something. The reasons are in `docs/REWRITE.md` §12; `tests/test_site.py` checks the sizes, weights, radius and shadows.
+Black on white, one blue, square and flush left, after the Swiss International Style. `docs/brand-book.html` shows every rule drawn; `tests/test_site.py` checks the colours, sizes, weights, corners and shadows.
 
 - **Type:**
-  - four sizes: 14 px (UI, captions, code), 16 (body), 20 (lead, h3), 24 (h2); 48 (36 on phones) only for the landing's h1;
-  - nothing under 14 px: remove what doesn't earn it;
-  - two weights, 400 and 600; hierarchy comes from size and space;
-  - no eyebrows, kickers, all-caps or letter-spaced labels;
-  - sentence case everywhere; no italics for emphasis; monospace only for code and literal values;
+  - Google Sans at 400 and 700; Google Sans Code only for code and literal values;
+  - 14 px (UI, captions, code), 16 (body), 20 (lead, h3), 28 (h2), 48 (a page's title; 36 on phones), and a poster size of 64–152 on covers only; nothing under 14 px;
+  - from 28 px up set tight: letter spacing −2 to −4 %, and at 48 px a line height of 1;
+  - flush left, sentence case; no eyebrows, all-caps or spaced-out labels, no italics for emphasis;
   - prose at 60–75 characters a line.
-- **Colour:**
-  - text is ink or ink 2, at 4.5:1 or more in both modes; grey 400 is for rules and gutters, never text;
-  - orange once per view, never as text on a light surface;
-  - colour lives in the charts: no tinted sections, gradients, glows or coloured callouts.
-- **Space and surfaces:**
-  - spacing from 4, 8, 16, 24, 48, 80 px;
-  - separate with space, then a line, and only then a box;
-  - one radius (8 px), one 1 px border, no shadows except on floating popovers; no box inside a box.
+- **Colour:** only `scripts/brand.py`'s, through `tokens.css`.
+  - Blue means "you are here" or "press this": the current page, links, the main button, focus. Apart from literals in code, nothing else on a docs page is blue.
+  - Text is the text colour, leads and navigation too; muted grey is for captions, comments and types.
+  - Links are blue with a 2 px blue underline; on dark, white with that underline, because the blue there is 3.3:1.
+  - Code is in three tones: text, muted comments, and one colour for literals, blue on light and teal on dark. That is teal's only text.
+  - No red: an error is told by its words and a 2 px rule.
+- **Space, then a line, then a fill:**
+  - spacing from 4, 8, 16, 24, 48, 80, 112 px;
+  - a 1 px line separates; a 2 px one in the text colour starts a new block;
+  - one fill, a slight grey (`--nc-tint`), for code and hovered rows; no other greys;
+  - outlines are for buttons and fields. A chart has no box: it sits on the paper with a thin line under it.
+- **Corners are square,** and there are no shadows. Only charts and patterns have circles.
 - **Components:**
-  - filled and outlined buttons only, one filled per view;
+  - one filled button a view, blue with bold white text; the others are outlined. Hover inverts them;
+  - callouts are a 2 px rule and a bold one-word label, without a fill or an icon;
   - icons only where they act (copy, search, theme, menu, external link);
-  - no badges except "New in", no emoji, no illustrations, no icon-title-blurb grids;
+  - no badges except "New in", no emoji, no icon-title-blurb grids;
   - labels are verbs or destinations, never "Learn more".
-- **Charts and motion:**
+- **Covers** (the landing page, section openers, link previews) may use the brand's patterns: points, lines, bars, rings, cells, beams. One slow, seamless loop a view, still under reduced motion.
+- **Charts and motion elsewhere:**
   - charts are the only pictures, each with its code;
   - one chart height per context, and thumbnails hide axis labels rather than shrink them;
-  - no entrance animations; hover and focus changes at 150 ms or less.
+  - no motion but the charts' own; hover and focus changes at 150 ms or less.
+- **The logo** is one colour on blue, white or near black, with half the shell's height clear around it: the shell alone from 16 px, with the name from 24 px high.
 - **Done** means it uses only `tokens.css` values or the matching Tailwind steps (`text-sm`, `text-base`, `text-xl`, `text-2xl`), and has been looked at in light and dark, on a phone and on a wide screen, with a visible focus ring.
 
 ## 7. Development
@@ -591,13 +597,14 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 - **Options reference:** `options.py` writes a page per component and series type (70) from the `option.json` that `generate_option.py` reads, as a small MDX page and a JSON tree that `OptionTree` draws server-side (7,000 keys as MDX would compile slowly). Each key shows its path as Python and ECharts' first paragraph, nested in collapsible rows; keys with nothing under them share one page. The text is Apache-2.0, said on every page, and the site's word checks skip it. Search doesn't scope to it yet.
 - **Two versions, one deploy:** a repository has one Pages site and each deploy replaces all of it, so every run builds both branches. The `github-pages` environment must allow both to deploy.
 - **Served under `/notecharts`:** GitHub Pages serves a project site under its name, set once as `base` in `astro.config.mjs`. Fumapress prefixes the sidebar, navigation and Markdown links itself; our own components put a site path through `components/url.ts`. Content keeps writing `/docs/...`.
-- **Fumadocs' own styling:** the first version drew the reference image's drafting look (chamfered cards, `◇` rules with dotted leaders, `001` numbers, halftone fields, line-art icons). It was taken out for Fumadocs UI's layout, cards and code blocks, with only the brand's colours and fonts mapped onto its variables (`adapters/fumapress/theme.css`). Primary is near black in light mode, where orange text fails contrast, and orange in dark mode.
+- **Fumadocs' layout, our surface:** the first version drew a drafting look (chamfered cards, `◇` rules, `001` numbers, halftone fields), and the second was Fumadocs as it comes. Now its layout stays and `adapters/fumapress/theme.css` sets its look, by resetting Tailwind's own steps in `@theme` (radii and shadows to nothing, semibold to 700, `text-xs` to 14 px), so a Fumadocs update stays square without a list of selectors. `primary` is the text colour, not blue, because Fumadocs writes text in it.
+- **Two code themes:** the guides are coloured by Fumadocs' highlighter, which takes a Zed theme and refuses CSS variables except through `cssVariables`; the pages in `src/` by Astro's Shiki, which takes TextMate scopes. `styles/code.ts` holds both, side by side. Colours are tokens, so one theme serves both modes.
 - **Bun:** the site installs with Bun and `bunfig.toml` runs its tools (Astro, tsc) on Bun's runtime, not Node.
 - **Site charts fill their box:** every chart on the site draws at the width of its container; a height it set is kept as its box's least height, and one it left at the default gets the site's (`snippets.site_height`). A size equal to the default counts as unset, because settings read back as CSS (`"700px"`): comparing with `700` never matched, and every example drew at 700 × 500. The landing gallery was a sideways scroller of recipes at their own pixel sizes, with cards stretched past shorter charts.
 
 ### Brand
 
-- **Palette by role:** `scripts/brand.py` holds the brand's colours: paper, text, muted, quiet, blue and teal for light and dark, white, and one ramp. It replaces the sunset ramp, orange and sleet greens below, which stay on the site until it is redrawn.
+- **Palette by role:** `scripts/brand.py` holds the brand's colours: paper, text, muted, quiet, blue and teal for light and dark, white, and one ramp. It replaced a sunset ramp with orange and sleet greens; tried before those were BluYl, jade and lime (neon), four unrelated colours (busy) and single hues (flat at README size).
   - Roles, not shades: a first version had 19 swatches in four families, and in-between shades are how a palette drifts. Lines are the text colour at 14 %.
   - The ramp is used whole, for decoration and scales of values. Its inner colours are never used alone.
   - Blue leads and teal is rare. Both are for fills and marks; the one that is also text is blue on light paper. On dark, a link is text underlined in blue. White on the light mode's blue, and dark text on the dark mode's teal, work in both modes.
@@ -629,14 +636,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - The background is GitHub's dark page (`#0d1117`, its `--bgColor-default`), so the pictures have no edges there. Transparent ones lost their pale half on white, which is PyPI's page and GitHub's light one.
   - JPEGs, drawn at 4 pixels to one and halved by Pillow with full colour detail: 0.7 MB for the first four, one of them a point cloud, against 1.3 MB as PNG and SVG at a lower resolution. The browser's own JPEG halves the colour detail, which dulled the network's thin blue lines.
 - **Badges:** labels in the light mode's text colour, values white on blue. Pale values faded into GitHub's white page. The README's heading icons are the dark mode's blue, since one colour serves both of GitHub's modes and the light mode's is too dim on the dark one.
-- **Two sets:** a sunset ramp for decoration, and plain colours for everything that holds text.
-  - Ramp, light to dark: cream `#faedbc`, amber `#edb25a`, tangerine `#e27949`, brick `#c95242`, wine `#72313b`. Muted from a sunset-stripes reference (chroma about 0.15 where it was 0.2), with cream added at the light end.
-  - Plain: orange `#ef6b39` (OKLCH 0.70, 0.185, 40), sleet `#d4d9d3`, sleet 50 `#eef1ed`, grey 400 `#9ba09a`, grey 600 `#60655f`, grey 800 `#2c2f2b`, near black `#101210`. The greys lean slightly green (hue 140), like sleet.
-- **Roles:**
-  - Orange is the accent: icons, one card. It is 3.1:1 on white, so text never sits in orange on white; near black on orange is 6.1:1.
-  - Near black and sleet carry the rest: a near-black card on GitHub dark gets a grey 800 edge.
-- **Why:** the ramp is loud, so it decorates; text and surfaces get the calmer orange, sleet, greys and near black of a sleet-and-orange reference.
-  - Tried before: BluYl; jade and lime, which read as neon; four unrelated colours (Bauhaus, vintage, cyberpunk) were busy in thin stripes; single hues were flat at README size.
-  - Bands follow the ramp's order so the marble reads as one sunset; random colours put wine against cream.
-- **Site in light mode:** one sheet of paper, `#eeebe3`, for the page, cards, code and sidebar alike, told apart by rules and not by fills (three beige and grey surfaces read as too many colours). Ink `#1a1a18`, one grey `#5c5b55` for secondary text (5.9:1), and orange as the one highlight; hover is the ink at 6 %. Dark mode keeps the sleet greens. All of it is in `docs/styles/tokens.css`.
+- **Site:** the first palette (a sunset ramp, orange and sleet greens) read as beige and brown on pages, and orange failed as text on white. The site now has the README's colours.
+  - Pure white looked dull with nothing beside it. A slight grey behind code gives it something to be white against; near-black code blocks were the other idea, and too heavy on pages that are half code.
+  - Blue is kept off everything that isn't the current page or an action, so a page's one blue block always says where you are.
 - **Charts keep their looks:** docs examples render in notecharts' own looks; the brand colours dress the page around them.

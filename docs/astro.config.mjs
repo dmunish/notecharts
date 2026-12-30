@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import press from "@fumapress/astro";
+import { fumadocs as code } from "./styles/code.ts";
 import { examplesPlugin } from "./adapters/fumapress/examples.ts";
 
 // The dev branch's docs are built under /notecharts/dev (.github/workflows/docs.yaml).
@@ -25,6 +26,7 @@ export default defineConfig({
       components: "./adapters/fumapress/mdx.tsx",
       mdastPlugins: [examplesPlugin],
       lastModified: true,
+      rehypeCodeOptions: { themes: { light: code, dark: code } },
     }),
   ],
   vite: { plugins: [tailwindcss()] },
