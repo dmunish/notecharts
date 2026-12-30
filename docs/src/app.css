@@ -1,6 +1,7 @@
 @import "@fumapress/astro/css/default.css";
 @import "../styles/tokens.css";
 @import "../adapters/fumapress/theme.css";
+@import "../styles/scrollbars.css";
 @import "../styles/components.css";
 @source "../components";
 @source "../adapters";

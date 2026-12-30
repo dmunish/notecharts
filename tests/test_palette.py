@@ -60,6 +60,7 @@ def test_browser_shows_names_and_custom_colours(monkeypatch):
     browse_palettes(['viridis', 'Magma'])
     browse_palettes(['#003566', '#ffc300'], mode='gradient')
     assert 'Viridis' in shown[0] and 'Magma' in shown[0]
+    assert all(html.count('onclick') == 1 for html in shown)  # one a swatch made 410 KB of all 185
     assert 'Custom Palette' in shown[1] and 'linear-gradient' in shown[1]
 
 

@@ -1,0 +1,13 @@
+/* Its own file because these rules stop at a shadow root and a frame, where displayed HTML loads them again. */
+/* Scrollbars: a thin, muted thumb over no track, and no arrow buttons. Chromium on Windows keeps its buttons under
+   scrollbar-color and then ignores ::-webkit-scrollbar, so the standard properties are only for browsers without it. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background: var(--nc-line) padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--nc-muted); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--nc-line) transparent; }
+}

@@ -1,11 +1,12 @@
-import { Children, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import scrollbars from "../styles/scrollbars.css?raw";
 import { url } from "./url";
 
 interface Drawn { config: unknown; payload: string; height: string }
 interface Table { columns: string[]; rows: string[][]; size: [number, number] }
 interface Shown {
   id?: string; title?: string; partial?: boolean; table?: Table; output_table?: Table;
-  chart?: Drawn; dark?: Drawn; theme?: string | null; output?: string; error?: string; playground: string;
+  chart?: Drawn; dark?: Drawn; theme?: string | null; output?: string; html?: string; error?: string; playground: string;
 }
 type Panel = "data" | "options" | "looks";
 
@@ -21,6 +22,15 @@ function DataTable({ table }: { table: Table }) {
       <p>{rows > table.rows.length ? `The first ${table.rows.length} of ${rows.toLocaleString("en")} rows` : `${rows} rows`}, {columns} columns.</p>
     </div>
   );
+}
+
+/** What a call displays in a notebook, apart from the page's styles and it from theirs. Only for HTML from the build. */
+function Displayed({ html }: { html: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    (box.current!.shadowRoot ?? box.current!.attachShadow({ mode: "open" })).innerHTML = `<style>${scrollbars}</style>${html}`;
+  }, [html]);
+  return <div ref={box} className="nc-example-html" />;
 }
 
 /** The code an example file holds, its live chart or output, and what it was drawn from, its options and its looks. */
@@ -66,6 +76,7 @@ export function Example({ data, children }: { data: string; children?: ReactNode
         </div>
       )}
       {shown.output_table && <DataTable table={shown.output_table} />}
+      {shown.html && <Displayed html={shown.html} />}
       {shown.output && <pre className="nc-example-output">{shown.output}</pre>}
       {shown.error && <pre className="nc-example-output nc-error">{shown.error}</pre>}
       <figcaption className="nc-example-bar">

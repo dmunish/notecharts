@@ -14,6 +14,7 @@ from notecharts import Chart
 DOCS = Path(__file__).parents[1] / 'docs'
 sys.path.insert(0, str(DOCS / 'tooling'))
 import reference  # noqa: E402
+import snippets  # noqa: E402
 import sync_docstrings  # noqa: E402  (on the path through reference)
 
 # Releases is written on GitHub and the options reference by ECharts, so their words aren't ours to check.
@@ -214,3 +215,13 @@ def test_guides_stay_within_their_length(path):
     # docs/REWRITE.md §7.5: past about 1,500 words of prose, split the guide by job.
     words = len(re.findall(r"[A-Za-z][A-Za-z'-]*", prose(path)))
     assert words <= 1500, f'{path.name}: {words} words'
+
+
+def test_a_block_keeps_the_html_it_displays_once(tmp_path):
+    page = tmp_path / 'page.mdx'
+    page.write_text('---\ntitle: A\n---\n```python run\nfrom notecharts import browse_palettes\nbrowse_palettes("Teal")\n```\n'
+                    '```python run\n1 + 1\n```\n', encoding='utf-8')
+    with snippets.quiet_exports():
+        swatches, number = snippets.run_page(page).values()
+    assert swatches['html'].count('class="nc-palettes"') == 1  # the check that a block runs alone runs it too
+    assert 'html' not in number and number['output'] == '2'

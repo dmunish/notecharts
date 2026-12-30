@@ -2,7 +2,8 @@
 
 Blocks run in page order in one namespace per page, as cells of a notebook do.
 A block whose last expression is a Chart gives the chart's payload (and its
-dark twin's, for looks that have one); any other value gives its text. A block
+dark twin's, for looks that have one); HTML it displays is kept as it is; any
+other value gives its text. A block
 that raises fails the build, except in generated reference pages, whose
 examples tests/test_docstrings.py already runs with a real browser.
 
@@ -37,6 +38,7 @@ FENCE = re.compile(r'^```python run[^\n]*\n(.*?)^```$', re.S | re.M)
 PRELUDE = 'import numpy as np\nimport pandas as pd\nimport notecharts as nc\nfrom notecharts import *\n'
 DARK = {'light': 'dark', 'ink': 'ink-dark', 'echarts': 'echarts-dark'}
 SITE_HEIGHT = '420px'
+DISPLAYED: list[str] = []  # the HTML a block displayed itself, as browse_palettes() does
 
 
 def key(code: str) -> str:
@@ -110,6 +112,7 @@ def run_page(path: Path) -> dict:
         # Docstring examples lean on the prelude's names; guides import what they use.
         lead = '' if strict else PRELUDE + '\n'
         result: dict = {'playground': share(lead + (code if alone(lead + code) else ''.join(c + '\n' for c in earlier) + code))}
+        DISPLAYED.clear()  # alone() ran the block too
         try:
             with contextlib.redirect_stdout(stdout):
                 exec(compile(tree, str(path), 'exec'), namespace)
@@ -121,6 +124,8 @@ def run_page(path: Path) -> dict:
                 raise SystemExit(f'{path.relative_to(DOCS)}: a block failed\n\n{code}\n\n{error}')
             result['error'] = error.strip().splitlines()[-1]
             print(f'  warning: {path.name}: {result["error"]}', file=sys.stderr)
+        if DISPLAYED:
+            result['html'] = ''.join(DISPLAYED)
         if printed := stdout.getvalue():
             result['output'] = printed + result.get('output', '')
         results[key(code)] = result
@@ -130,11 +135,13 @@ def run_page(path: Path) -> dict:
 
 @contextlib.contextmanager
 def quiet_exports():
-    """Run examples in a scratch folder, with exports that write placeholders.
+    """Run examples in a scratch folder, with exports that write placeholders and displayed HTML kept.
 
     The site shows charts; test_export.py checks real files.
     """
     image, encode = chart_module.render_image, chart_module.encode
+    browser = sys.modules['notecharts.palette._browser']  # the function palette hides the package
+    display, browser.display = browser.display, lambda html: DISPLAYED.append(html.data)
     chart_module.render_image = lambda page: b''
     chart_module.encode = lambda format, fps, frames: b''
     cwd = os.getcwd()
@@ -144,7 +151,7 @@ def quiet_exports():
             yield
         finally:
             os.chdir(cwd)
-            chart_module.render_image, chart_module.encode = image, encode
+            chart_module.render_image, chart_module.encode, browser.display = image, encode, display
 
 
 def write() -> int:

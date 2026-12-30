@@ -14,8 +14,8 @@ from pyodide.http import open_url
 # as a notebook's does, so chart.show() displays the chart here instead of opening a browser.
 shown = []
 display = types.ModuleType('IPython.display')
-display.HTML = lambda html: html
-display.display = lambda *values: [shown.append(v) if isinstance(v, notecharts.Chart) else print(v) for v in values]
+display.HTML = type('HTML', (), {'__init__': lambda self, data: setattr(self, 'data', data)})
+display.display = lambda *values: [shown.append(v) if isinstance(v, (notecharts.Chart, display.HTML)) else print(v) for v in values]
 ipython = types.ModuleType('IPython')
 ipython.get_ipython = lambda: types.SimpleNamespace(kernel=None)
 sys.modules.setdefault('IPython', ipython)
@@ -92,13 +92,15 @@ def run(code: str) -> str:
         exec(compile(tree, FILE, 'exec'), namespace)
         value = eval(compile(ast.Expression(last.value), FILE, 'eval'), namespace) if last else None
         if value is None and shown:
-            value = shown[-1]  # there is room for one chart
+            value = shown[-1]  # there is room for one
         if isinstance(value, notecharts.Chart):
             config, payload, _ = value.with_options(width='100%', height='100%')._bundle()
             result['chart'] = {'config': config, 'payload': payload, 'theme': value.theme
                                if isinstance(value.theme, str) else 'custom'}
             result['options'], result['js'] = str(value.to_python()), str(value.to_js())
             result['renderer'], result['looks'] = value.renderer, list(THEMES)
+        elif isinstance(value, display.HTML):
+            result['html'] = value.data
         elif isinstance(value, Code):
             result['value'] = str(value)
         elif value is not None:

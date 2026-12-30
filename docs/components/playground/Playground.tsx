@@ -8,7 +8,7 @@ import { tags } from "@lezer/highlight";
 import { fromHash, toHash } from "./share";
 import { url } from "../url";
 import { stage as started, worker } from "./boot";
-import { download, frame, script, type Drawn } from "./frame";
+import { displayed, download, frame, script, type Drawn } from "./frame";
 
 interface Result {
   chart?: Drawn & { theme?: string };
@@ -17,6 +17,7 @@ interface Result {
   renderer?: string | null;
   looks?: string[];
   value?: string;
+  html?: string;
   stdout?: string;
   error?: string;
   line?: number;
@@ -182,6 +183,8 @@ export function Playground({ opened }: { opened: Opened }) {
         <div ref={output} className="nc-pg-output">
           {chart && js ? (
             <iframe title="Chart" sandbox="allow-scripts" srcDoc={frame(chart, js)} />
+          ) : result.html ? (
+            <iframe title="Output" sandbox="allow-scripts" allow="clipboard-write *" srcDoc={displayed(result.html)} />
           ) : (
             <div className="nc-pg-empty">{empty}</div>
           )}

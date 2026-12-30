@@ -19,11 +19,14 @@ _STYLE = """<style>
            opacity: .9; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>"""
 
+# One handler for every card: a copy of it on each of the 1,110 swatches was most of the output. A swatch or name
+# holds what it copies as its title.
 _COPY = (
-    "navigator.clipboard.writeText(this.dataset.copy);"
-    "var n=this.closest('.nc-card').querySelector('.nc-name');"
-    "n.textContent='Copied: '+this.dataset.copy;"
-    "setTimeout(function(){n.textContent=n.dataset.copy},1000)"
+    "var t=event.target.closest('[title]');"
+    "if(t)navigator.clipboard.writeText(t.title).then(function(){"
+    "var n=t.closest('.nc-card').querySelector('.nc-name');"
+    "n.textContent='Copied: '+t.title;"
+    "setTimeout(function(){n.textContent=n.title},1000)})"
 )
 
 
@@ -94,7 +97,7 @@ def browse_palettes(
         cards = {NAMES.get(name.lower(), name): palette(name, n) for name in names}
 
     body = ''.join(_card(name, colors, mode) for name, colors in cards.items())
-    display(HTML(f'{_STYLE}<div class="nc-palettes">{body}</div>'))
+    display(HTML(f'{_STYLE}<div class="nc-palettes" onclick="{_COPY}">{body}</div>'))
 
 
 def _card(name: str, colors: list[str], mode: str, height: int = 50, width: int = 250) -> str:
@@ -103,9 +106,8 @@ def _card(name: str, colors: list[str], mode: str, height: int = 50, width: int 
                     f'background:linear-gradient(90deg, {", ".join(colors)})"></div>')
     else:
         swatches = f'<div class="nc-swatches" style="height:{height}px">' + ''.join(
-            f'<div style="background:{c}" title="Click to copy {c}" data-copy="{c}" onclick="{_COPY}"></div>'
-            for c in colors
+            f'<div style="background:{c}" title="{c}"></div>' for c in colors
         ) + '</div>'
     label = html.escape(name, quote=True)
     return (f'<div class="nc-card" style="flex:0 0 {width}px;width:{width}px">{swatches}'
-            f'<div class="nc-name" data-copy="{label}" onclick="{_COPY}">{label}</div></div>')
+            f'<div class="nc-name" title="{label}">{label}</div></div>')

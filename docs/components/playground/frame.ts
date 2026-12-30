@@ -1,5 +1,6 @@
 // The chart's page inside a sandboxed frame: notecharts' own chart.js, inlined because a sandboxed frame has an
 // opaque origin, which dev servers refuse. A download is the same page in export mode, as to_image() draws it.
+import scrollbars from "../../styles/scrollbars.css?raw";
 import { url } from "../url";
 
 export interface Drawn { config: Record<string, unknown>; payload: string }
@@ -14,6 +15,11 @@ export function frame(chart: Drawn, js: string, extra: Record<string, unknown> =
 <script>${js}</script></head><body><div id="chart"></div>
 <script>const d=${data};notecharts(d.config,JSON.parse(d.payload));${after}</script></body></html>`;
 }
+
+/** The page of HTML that a script displayed. It is sandboxed as a chart is, since a shared link can hold any script;
+ * the frame's allow lets a click copy. Its text and ground follow the site's light or dark, which a frame inherits. */
+export const displayed = (html: string) =>
+  `<!doctype html><meta charset="utf-8"><style>:root{color-scheme:light dark;--nc-line:color-mix(in srgb,CanvasText 14%,transparent);--nc-muted:color-mix(in srgb,CanvasText 60%,transparent)}body{margin:0}${scrollbars}</style>${html}`;
 
 /** Save *chart* as a PNG or SVG file, drawn at *width* by *height* in a hidden frame. */
 export function download(chart: Drawn, js: string, type: "png" | "svg", width: number, height: number) {
