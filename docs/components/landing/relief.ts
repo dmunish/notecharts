@@ -263,13 +263,13 @@ export function relief(canvas: HTMLCanvasElement, work: Work) {
     pointer.x = e.clientX - box.left;
     pointer.y = e.clientY - box.top;
     pointer.here = true;
-    pointer.free = !(e.target as HTMLElement).closest("a, button");
+    pointer.free = !(e.target as HTMLElement).closest(".actions");
     if (still.matches) run();
   };
   area.addEventListener("pointermove", place, { passive: true });
   area.addEventListener("pointerleave", () => { pointer.here = pointer.down = false; if (still.matches) run(); });
   area.addEventListener("pointerdown", (e) => {
-    if ((e.target as HTMLElement).closest("a, button")) return;
+    if ((e.target as HTMLElement).closest(".actions")) return;
     place(e);
     pointer.down = true;
     if (!work.notch) return;

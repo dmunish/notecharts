@@ -33,19 +33,19 @@ function step(from: number, to: number, middle: number, gap: number, round: numb
   return [edge(to, 1), edge(from, -1)];
 }
 
-function shell(colour: (ring: number, step: number) => Tone, rings: number, growth: number): Piece[] {
+function shell(tone: Tone, rings: number, growth: number): Piece[] {
   return Array.from({ length: rings * STEPS }, (_, i) => {
     const ring = Math.floor(i / STEPS), n = i % STEPS, from = growth ** ring, to = growth ** (ring + 1);
     const middle = ((n + 0.5) / STEPS) * TURN, r = (from + to) / 2;
     return {
       sides: step(from + 0.04, to - 0.04, middle, 0.09, Math.min(0.12, from * 0.07)),
-      centre: [Math.sin(middle) * r, Math.cos(middle) * r], ring, tone: colour(ring, n),
+      centre: [Math.sin(middle) * r, Math.cos(middle) * r], ring, tone,
     };
   });
 }
 
 /** Rows of long blocks, each row cut at its own places. */
-function rows(colour: (row: number, block: number) => Tone, count: number, reach: number): Piece[] {
+function rows(tone: Tone, count: number, reach: number): Piece[] {
   const pieces: Piece[] = [], corner = 0.12;
   for (let row = 0; row < count; row++) {
     const low = row - count / 2 + 0.045, high = low + 0.91;
@@ -57,7 +57,7 @@ function rows(colour: (row: number, block: number) => Tone, count: number, reach
         return [...bend.map((a): Point => [from + corner * (1 - Math.cos(a)), y - out * corner * (1 - Math.sin(a))]),
           ...bend.reverse().map((a): Point => [to - corner * (1 - Math.cos(a)), y - out * corner * (1 - Math.sin(a))])];
       };
-      pieces.push({ sides: [edge(high, 1), edge(low, -1)], centre: [(from + to) / 2, (low + high) / 2], ring: 0, tone: colour(row, block) });
+      pieces.push({ sides: [edge(high, 1), edge(low, -1)], centre: [(from + to) / 2, (low + high) / 2], ring: 0, tone });
       from += long;
     }
   }
@@ -71,19 +71,20 @@ const stair = (low: number, swell: number) => (piece: number, time: number, scro
   return growth ** wound * (low + swell * Math.sin(wound * TURN * 0.5 - time * 0.35 - scrolled * 3));
 };
 
+// The pieces of a work are one colour: one that differs looks as if the pointer were on it.
 export const works: Record<string, () => Work> = {
   opening() {
     const blue = tone("--art-blue"), white = tone("--art-white"), night = tone("--art-night"), teal = tone("--art-teal");
     return {
-      pieces: shell((ring, n) => (ring === 6 && n === 6 ? teal : white), 8, growth),
+      pieces: shell(white, 8, growth),
       height: stair(0.42, 0.3), press: 2.2, reach: 1.7, bevel: 0.035, ground: blue, mark: teal, shade: blend(blue, night, 0.3),
       view: { yaw: 0.5, pitch: 0.72 }, light: { yaw: 2.2, pitch: 0.85 }, extent: 13, notch: TURN / STEPS,
       frame: (w, h) => (w >= 900 ? { x: 0.8, y: 0.55, unit: Math.min(h / 15.5, w / 28) } : { x: 0.58, y: 0.5, unit: w / 18 }),
     };
   },
   pause() {
-    const blue = tone("--art-blue"), white = tone("--art-white"), night = tone("--art-night"), teal = tone("--art-teal");
-    const pieces = rows((row, block) => ((row * 7 + block * 3) % 19 === 0 ? teal : (row * 5 + block) % 7 === 0 ? white : blue), 11, 16);
+    const blue = tone("--art-blue"), night = tone("--art-night"), teal = tone("--art-teal");
+    const pieces = rows(blue, 11, 16);
     return {
       pieces,
       height: (i, time, scrolled) => {
@@ -98,7 +99,7 @@ export const works: Record<string, () => Work> = {
   closing() {
     const white = tone("--art-white"), night = tone("--art-night"), teal = tone("--art-teal");
     return {
-      pieces: shell((ring, n) => (ring === 6 && n === 8 ? white : teal), 9, growth),
+      pieces: shell(teal, 9, growth),
       height: stair(0.3, 0.22), press: 2.2, reach: 1.7, bevel: 0.035, ground: night, mark: white, shade: blend(teal, night, 0.85),
       view: { yaw: 2.4, pitch: 0.45 }, light: { yaw: 3.6, pitch: 0.9 }, extent: 17, notch: TURN / STEPS,
       frame: (w, h) => (w >= 900 ? { x: 0.97, y: 0.86, unit: Math.min(h / 15, w / 27) } : { x: 0.85, y: 0.8, unit: w / 17 }),
@@ -106,7 +107,7 @@ export const works: Record<string, () => Work> = {
   },
   relief() {
     const blue = tone("--art-blue"), white = tone("--art-white"), teal = tone("--art-teal");
-    const pieces = rows((row, block) => (row === 5 && block === 3 ? teal : white), 14, 13);
+    const pieces = rows(white, 14, 13);
     return {
       pieces,
       height: (i, time, scrolled) => {
@@ -119,9 +120,9 @@ export const works: Record<string, () => Work> = {
     };
   },
   ring() {
-    const blue = tone("--art-blue"), white = tone("--art-white"), night = tone("--art-night");
+    const blue = tone("--art-blue"), night = tone("--art-night");
     return {
-      pieces: shell((ring, n) => (ring === 4 && n === 6 ? white : blue), 6, growth),
+      pieces: shell(blue, 6, growth),
       height: stair(0.4, 0.34), press: 1.2, reach: 1, bevel: 0.03, ground: night, mark: tone("--art-teal"), shade: night,
       view: { yaw: -0.4, pitch: 0.68 }, light: { yaw: 1.6, pitch: 0.85 }, extent: 8, notch: TURN / STEPS,
       frame: (w, h) => ({ x: 0.5, y: 0.56, unit: Math.min(h / 9.6, w / 12.5) }),

@@ -35,17 +35,18 @@
 .nc-land .words :is(h1, h2) { font-size: clamp(3.75rem, min(9.4vw, 17svh), 9.5rem); line-height: 0.92; letter-spacing: -0.05em; }
 
 .nc-land .actions { display: flex; flex-wrap: wrap; margin-top: 2rem; padding: 2px 0 0 2px; font-size: 1.125rem; }
-.nc-land .actions > * { display: flex; gap: 1.5rem; align-items: center; min-height: 3.5rem; padding: 0 1.5rem; border: 2px solid var(--art-white); cursor: pointer; transition: background-color 150ms, color 150ms; }
+.nc-land .actions > * { display: flex; gap: 1.5rem; align-items: center; min-height: 3.5rem; padding: 0 1.5rem; border: 2px solid var(--art-white); }
+.nc-land .actions :is(a, button) { cursor: pointer; transition: background-color 150ms, color 150ms; }
 .nc-land .actions > :not(.press) { background: var(--art-ground, var(--art-night)); }
 .nc-land .blue { --art-ground: var(--art-blue); }
 .nc-land .actions > * { margin: -2px 0 0 -2px; }
 .nc-land .actions .press { background: var(--art-white); color: var(--art-night); font-weight: 700; }
-.nc-land .actions > :not(.press):hover { background: var(--art-white); color: var(--art-night); }
+.nc-land .actions :is(a:not(.press), button):hover { background: var(--art-white); color: var(--art-night); }
 .nc-land .actions .press:hover { background: var(--art-night); color: var(--art-white); }
 .nc-land .night .actions .press:hover { background: var(--art-blue); }
-.nc-land .words button code { white-space: nowrap; }
-.nc-land .side button code { text-align: left; }
-.nc-land button[data-copy] svg { flex: none; }
+.nc-land .actions .command { gap: 0.5rem; padding-right: 0; }
+.nc-land .words .command code { white-space: nowrap; }
+.nc-land .command button { display: grid; place-items: center; flex: none; align-self: stretch; width: 3.25rem; }
 .nc-land button[data-copied] .copy, .nc-land button:not([data-copied]) .copied { display: none; }
 
 /* ── Charts and their code ── */
@@ -101,7 +102,7 @@
   .nc-land .art canvas { position: static; order: 1; width: calc(100% + 2 * var(--pad)); height: 24rem; margin: 1.5rem calc(-1 * var(--pad)) 0; }
   .nc-land .template nc-chart { height: 22rem; }
   .nc-land .wide nc-chart { height: 22rem; }
-  .nc-land button[data-copy] { gap: 1rem; padding: 0 1rem; }
+  .nc-land .actions .command { padding-left: 1rem; }
 }
 @media (min-width: 900px) {
   .nc-land > section { padding-block: 9rem; }

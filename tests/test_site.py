@@ -280,6 +280,12 @@ def test_zooming_the_stars_keeps_every_group():
     assert code.count('"type": "inside"') == code.count('"filterMode": "none"') == 2
 
 
+def test_only_the_pointer_colours_a_piece_of_the_art():
+    works = (DOCS / 'components' / 'landing' / 'works.ts').read_text(encoding='utf-8')
+    calls = re.findall(r'pieces(?:: | = )(?:shell|rows)\((\w+),', works)
+    assert len(calls) == 5 and not set(calls) - {'white', 'teal', 'blue'}
+
+
 def test_the_landing_pages_sizes_are_the_ones_measured():
     import json
     measured = json.loads((DOCS / 'compare' / 'measured.json').read_text(encoding='utf-8'))['large']
