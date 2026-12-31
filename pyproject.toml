@@ -5,14 +5,14 @@ build-backend = "uv_build"
 [project]
 name = "notecharts"
 version = "0.6.0"
-description = "Interactive charts from DataFrames, for notebooks, scripts and web pages. Built on Apache ECharts."
+description = "Interactive charts for Python. Draw a DataFrame in one line, or any Apache ECharts chart as a dict."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
 authors = [
     {name = "Danish Munib", email = "danishmunibcontact@gmail.com"},
 ]
-keywords = ["echarts", "apache-echarts", "charts", "plotting", "visualization", "data-visualization", "jupyter", "notebook", "pandas", "polars"]
+keywords = ["echarts", "apache-echarts", "charts", "interactive", "plotting", "visualization", "data-visualization", "jupyter", "notebook", "dataframe", "pandas", "polars"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Framework :: Jupyter",
@@ -49,7 +49,7 @@ all = ["notecharts[widget,video]"]
 dev = ["pytest", "numpy", "pandas", "polars", "pillow", "pyright", "anywidget", "vega-datasets", "opensimplex", "imageio-ffmpeg"]
 
 [project.urls]
-Homepage = "https://github.com/dmunish/notecharts"
+Homepage = "https://dmunish.github.io/notecharts/"
 Documentation = "https://dmunish.github.io/notecharts/docs"
 Repository = "https://github.com/dmunish/notecharts.git"
 Issues = "https://github.com/dmunish/notecharts/issues"
