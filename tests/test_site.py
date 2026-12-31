@@ -274,10 +274,10 @@ def test_the_landing_page_offers_every_template_and_look():
         assert (DOCS / 'examples' / f'{id}.py').read_text(encoding='utf-8').rstrip().split('\n\n')[-1].startswith(f'{name}('), id
 
 
-def test_zooming_the_stars_keeps_every_group():
-    # A zoom that filters can empty a group, and ECharts' large mode throws on an empty one: the chart went blank.
+def test_zooming_the_stars_keeps_the_plot_in_place():
+    # ECharts, fitting margins to a flipped axis' labels, squashed the plot to a quarter of its height at some zooms.
     code = (DOCS / 'examples' / 'landing-stars.py').read_text(encoding='utf-8')
-    assert code.count('"type": "inside"') == code.count('"filterMode": "none"') == 2
+    assert '"outerBoundsMode": "none"' in code
 
 
 def test_only_the_pointer_colours_a_piece_of_the_art():

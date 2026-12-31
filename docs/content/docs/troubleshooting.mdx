@@ -149,7 +149,7 @@ You should see one line running left to right.
 {"type": "scatter", "data": points, "large": True, "symbolSize": 3, "itemStyle": {"opacity": 0.2}}
 ```
 
-`"minmax"` draws the lowest and highest of the points that share a pixel; it would bridge a gap. `"large"` draws the dots in one pass, in one colour per series. Aggregating before you plot is faster still, and makes a smaller notebook.
+`"minmax"` draws the lowest and highest of the points that share a pixel; it would bridge a gap. `"large"` draws the dots in one pass, in one colour per series. If the chart also has a `dataZoom`, set its `"filterMode"` to `"none"`: ECharts leaves the chart blank when a zoom hides every point of a large series. Aggregating before you plot is faster still, and makes a smaller notebook.
 
 You should see the chart appear and hover without delay.
 

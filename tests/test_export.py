@@ -894,3 +894,11 @@ def test_a_chart_fits_the_width_it_is_given_not_its_last():
 
     wide, narrow, again = _cdp.with_browser(_browser.find_browser, run)
     assert (wide, again) == (1, 1) and narrow > 1
+
+
+@needs_browser
+def test_a_large_scatter_draws_when_a_zoom_hides_a_group():
+    # ECharts' large mode threw on the emptied series: "Cannot read properties of undefined (reading 'length')".
+    x = list(range(6000))
+    chart = scatter(x=x, y=x, group=['low' if v < 100 else 'high' for v in x], options={'dataZoom': {'type': 'inside', 'start': 50}})
+    assert chart.to_image()

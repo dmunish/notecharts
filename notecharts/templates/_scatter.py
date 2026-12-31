@@ -135,10 +135,10 @@ def scatter(
             raise ValueError('facet= draws 2D panels, so it can\'t take z.')
         _require_table('scatter', table, x, facet)
         rows = len(table.resolve(x))
-        return _facet(lambda panel: _scatter_base(panel, x, y, z, group, style, rows), table, facet, style,
-                      _drawn(table, x, [y], False), table.name(y) or 'y')
+        return _zoomable(_facet(lambda panel: _scatter_base(panel, x, y, z, group, style, rows), table, facet, style,
+                                _drawn(table, x, [y], False), table.name(y) or 'y'))
     base = _scatter_base(table, x, y, z, group, style)
-    return _chart(base, len(base['series']), style)
+    return _zoomable(_chart(base, len(base['series']), style))
 
 
 def _scatter_base(table: Table, x: Any, y: Any, z: Any, group: Any, style: dict[str, Any], rows: int | None = None) -> dict:
@@ -171,6 +171,18 @@ def _cloud(rows: int) -> dict[str, Any]:
     lays see-through dots over each other only under 4 px. Outlines would cover the dots beneath them."""
     return {'large': True, 'largeThreshold': 0, 'symbolSize': 3,  # 0: small groups get the same dots
             'itemStyle': {'opacity': round(max(0.15, 0.4 * math.sqrt(_MANY / rows)), 2), 'borderWidth': 0}}
+
+
+def _zoomable(chart: Chart) -> Chart:
+    """The same chart, whose zooms keep the points out of view: ECharts' large mode throws on a series that a zoom
+    has emptied, and the chart goes blank."""
+    series, zooms = chart.options['series'], chart.options.get('dataZoom') or []
+    if isinstance(series, list) and any(one.get('large') for one in series):
+        feature = (chart.options.get('toolbox') or {}).get('feature') or {}
+        for zoom in [*(zooms if isinstance(zooms, list) else [zooms]), feature.get('dataZoom')]:
+            if isinstance(zoom, dict):
+                zoom.setdefault('filterMode', 'none')
+    return chart
 
 
 def _styled_by_point(options: dict[str, Any]) -> bool:

@@ -1022,6 +1022,18 @@ def test_options_win_over_the_dots_of_a_large_scatter():
     assert not series['large'] and series['itemStyle'] == {'opacity': 1, 'borderWidth': 0}
 
 
+def test_zooming_a_large_scatter_keeps_its_points():
+    zoom = {'type': 'inside'}
+    given = {'dataZoom': [zoom, {'type': 'slider', 'filterMode': 'filter'}], 'toolbox': {'feature': {'dataZoom': {}}}}
+    for facet in (None, 'g'):
+        options = scatter(cloud(6000), 'x', 'y', facet=facet, options=given).options
+        assert [z['filterMode'] for z in options['dataZoom']] == ['none', 'filter']  # a user's own mode stays
+        assert options['toolbox']['feature']['dataZoom'] == {'filterMode': 'none'}
+    assert scatter(cloud(6000), 'x', 'y', options={'dataZoom': zoom}).options['dataZoom']['filterMode'] == 'none'
+    assert 'filterMode' not in scatter(cloud(100), 'x', 'y', options={'dataZoom': zoom}).options['dataZoom']
+    assert zoom == {'type': 'inside'}
+
+
 N = 6000
 MINUTES = pd.date_range('2024-01-01', periods=N, freq='min')
 WAVE = np.sin(np.arange(N))
