@@ -18,6 +18,7 @@ export default defineConfig({
     "/docs/templates": `${base}/docs/choose-a-chart`,
     "/docs/exporting": `${base}/docs/images`,
     "/docs/echarts-options": `${base}/docs/echarts-examples`,
+    "/showcase": `${base}/examples`,
   },
   integrations: [
     {

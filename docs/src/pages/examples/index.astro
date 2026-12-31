@@ -1,14 +1,14 @@
 ---
 // The recipes of the agent skill, one still picture each; a chart is only drawn on its own page.
 import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
-import listed from "../../generated/showcase-index.json";
-import { url } from "../../components/url";
+import listed from "../../../generated/showcase-index.json";
+import { url } from "../../../components/url";
 ---
 
-<HomeLayout title="Showcase" description="Charts drawn with notecharts, each with the Python that made it, to run and change in your browser.">
+<HomeLayout title="Examples" description="Charts drawn with notecharts, each with the Python that made it, to run and change in your browser.">
   <main class="mx-auto flex w-full max-w-(--fd-layout-width) flex-col gap-8 px-4 py-12 md:px-6">
     <header>
-      <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">Showcase</h1>
+      <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">Examples</h1>
       <p class="mt-4 max-w-2xl text-xl">
         Open a chart to read its code, run it and change it. Each has its own look and form, and most are
         ECharts options written by hand with <code>Chart()</code>.

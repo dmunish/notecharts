@@ -1,4 +1,4 @@
-"""Draw every recipe of the skill as an example of the Showcase; tests/test_skill.py keeps them running.
+"""Draw every recipe of the skill for the Examples page; tests/test_skill.py keeps them running.
 
 Writes generated/showcase-index.json: [{id, title, thumb}], and for each recipe
 generated/examples/<id>.json (its /examples page) and public/nc/thumbs/<id>.avif.
@@ -92,7 +92,7 @@ def pages() -> list[dict]:
         except RuntimeError as error:
             print(f'  warning: {name}: no thumbnail: {error}', file=sys.stderr)
         texts = {'options': str(chart.to_python()), 'js': str(chart.to_js())}
-        shown = {'id': name, 'title': title, 'code': code, 'guide': '/showcase', 'chart': drawn(chart),
+        shown = {'id': name, 'title': title, 'code': code, 'guide': '/examples', 'chart': drawn(chart),
                  'missing': missing(code),
                  **{key: text for key, text in texts.items() if len(text) <= LONGEST}}
         (EXAMPLES / f'{name}.json').write_text(json.dumps(shown), encoding='utf-8')
