@@ -6,8 +6,8 @@ import { buttonVariants } from "fumadocs-ui/components/ui/button";
 /** Whether the code blocks inside start wrapped. */
 export const Wrapped = createContext(false);
 
-export function CodeBlock(props: ComponentProps<typeof Block>) {
-  const [wrap, setWrap] = useState(use(Wrapped));
+export function CodeBlock({ wrapped, ...props }: ComponentProps<typeof Block> & { wrapped?: boolean }) {
+  const inside = use(Wrapped), [wrap, setWrap] = useState(wrapped ?? inside);
   return (
     <Block
       {...props}

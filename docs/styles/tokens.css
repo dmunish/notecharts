@@ -9,6 +9,8 @@
   --nc-on-blue: #ffffff;
   --nc-teal: #00cf9b;
   --nc-on-teal: #101116;
+  --nc-cover-blue: #1f2bff;  /* covers and their art look the same in both modes */
+  --nc-cover-teal: #00cf9b;
   --nc-link: var(--nc-blue);
   --nc-link-line: var(--nc-blue);
   --nc-line: color-mix(in srgb, var(--nc-ink) 14%, transparent);

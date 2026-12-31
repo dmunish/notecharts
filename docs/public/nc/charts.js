@@ -4,7 +4,8 @@
 // framework puts it back into the page. Inside hydrated content it waits while it has data-wait: drawing first gave
 // React DOM it didn't render, and it threw the page away. The component removes it in an effect, which React runs
 // only once hydrated; Astro's ssr attribute went sooner. Its aria-label names the chart from the start: an image until
-// it is drawn, then a group around the drawing, whose own label (ECharts') reads out the data.
+// it is drawn, then a group around the drawing, whose own label (ECharts') reads out the data. With data-src the chart
+// and its dark twin come from that address when it is near.
 
 let script, drawings = 0;
 const load = () => (script ??= new Promise((resolve, reject) => {
@@ -36,6 +37,11 @@ class NcChart extends HTMLElement {
     this.replaceChildren();
   }
   async draw() {
+    if (this.dataset.src && !this.dataset.chart) {
+      const { chart, dark } = await (this.fetched ??= fetch(this.dataset.src).then((answer) => answer.json()));
+      this.dataset.chart = JSON.stringify(chart);
+      if (dark) this.dataset.dark = JSON.stringify(dark);
+    }
     const which = dark() && this.dataset.dark ? 'dark' : 'chart';
     if (this.drawn === which || this.hasAttribute('data-wait')) return;
     this.drawn = which; // before the await, so a second call meanwhile doesn't draw over this one

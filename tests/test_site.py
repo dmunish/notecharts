@@ -250,7 +250,34 @@ def test_the_features_page_shows_what_was_measured():
     assert {p.stem for p in (DOCS / 'public' / 'compare').iterdir()} == others
 
 
-def test_the_landing_page_has_a_picture_of_every_look():
-    # scripts/make_landing.py draws them by hand, so a new look would only show as a broken picture.
+def test_scripts_a_page_imports_for_their_effects_survive_the_build():
+    # package.json's sideEffects lists the files that do something when imported. The landing page's wasn't there, so
+    # the deployed page had no script at all, while the dev server, which drops nothing, showed it working.
+    import json
+    kept = {(DOCS / path).resolve() for path in json.loads((DOCS / 'package.json').read_text(encoding='utf-8'))['sideEffects']}
+    for page in [*(DOCS / 'src').rglob('*.astro'), *(DOCS / 'components').rglob('*.astro')]:
+        for script in re.findall(r'<script>(.*?)</script>', page.read_text(encoding='utf-8'), re.S):
+            for path in re.findall(r'^\s*import "(\.[^"]+)"', script, re.M):
+                assert (page.parent / f'{path}.ts').resolve() in kept, f'{page.name}: {path}'
+
+
+def test_the_landing_page_offers_every_template_and_look():
+    from notecharts import templates
     from notecharts.themes import THEMES
-    assert {path.stem for path in (DOCS / 'public' / 'landing').glob('*.avif')} == set(THEMES)
+    page = (DOCS / 'src' / 'pages' / 'index.astro').read_text(encoding='utf-8')
+    looks = re.search(r'const looks = \[(.*?)\]', page)[1]
+    assert set(re.findall(r'"([\w-]+)"', looks)) == set(THEMES)
+    charts = (DOCS / 'components' / 'landing' / 'charts.ts').read_text(encoding='utf-8')
+    drawn = re.findall(r'\{ name: "(\w+)", id: "([\w-]+)" \}', charts)
+    assert {name for name, _ in drawn} == {name for name in vars(templates) if name in notecharts.__all__}
+    for name, id in drawn:  # the page shows an example's last lines as the call that draws it
+        assert (DOCS / 'examples' / f'{id}.py').read_text(encoding='utf-8').rstrip().split('\n\n')[-1].startswith(f'{name}('), id
+
+
+def test_the_landing_pages_sizes_are_the_ones_measured():
+    import json
+    measured = json.loads((DOCS / 'compare' / 'measured.json').read_text(encoding='utf-8'))['large']
+    code = (DOCS / 'examples' / 'landing-sizes.py').read_text(encoding='utf-8')
+    names = re.findall(r'"([\w ]+)"', re.search(r'"library": \[(.*?)\]', code)[1])
+    sizes = [float(n) for n in re.search(r'"MB": \[(.*?)\]', code)[1].split(',')]
+    assert sizes == [round(measured[name.lower()] / 1e6, 1) for name in names]

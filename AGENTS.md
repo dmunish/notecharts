@@ -51,15 +51,15 @@ notecharts/
   _typos.py          OptionWarning
   palette/           palette/gradient (_palette), colour maths (_color), names (_catalog), browse_palettes (_browser)
 skills/notecharts/   agent skill: SKILL.md, references/ (patterns, looks, features, recipes, api), evals/
-scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_gallery.py (assets/gallery/ and assets/logo.svg, from the example notebooks); make_readme.py (assets/readme/); make_cards.py (assets/cards/); make_landing.py (docs/public/landing/: one chart in every look, for the landing page); make_icons.py (the docs site's logo mark and favicon, from assets/logo.svg); brand.py (the brand's colours); compare_libraries.py (docs/compare/: the same chart in other libraries, for the Features page);
+scripts/             generate_option.py (writes option.pyi, _option_keys.json); sync_docstrings.py; make_gallery.py (assets/gallery/ and assets/logo.svg, from the example notebooks); make_readme.py (assets/readme/); make_cards.py (assets/cards/); make_icons.py (the docs site's logo mark and favicon, from assets/logo.svg); brand.py (the brand's colours); compare_libraries.py (docs/compare/: the same chart in other libraries, for the Features page);
                      payload.py (benchmark: codec vs JSON, deflate, zstd, on tables and other charts) with decode.js
 tests/               pytest; conftest's run_js runs a chart's real chart.js in Node
 examples/            notebooks for the README gallery; ammonite-logo.ipynb draws its banner
 docs/                the docs site (Fumapress on Astro); PLAN.md is its design
   content/docs/      guides as MDX; reference/ is GENERATED from the docstrings, options-reference/ from ECharts' option docs, releases.mdx from GitHub
-  components/        React components, engine-neutral (Example, Param, Cards, playground/); landing/ moves the landing page: scenes.ts (scroll and pointer), surfaces.ts (shaders), tiles.ts (patterns)
+  components/        React components, engine-neutral (Example, Param, Cards, playground/); landing/ is the landing page's: relief.ts (draws the art), works.ts (what each picture is made of), charts.ts (which charts it shows), landing.ts (tabs, looks, copy buttons)
   styles/            tokens.css (brand.py's colours), components.css (our components), landing.css, mark.svg (GENERATED)
-  storyboard/        the landing page's scenes as still frames
+  storyboard/        the scenes of the landing page before this one, as still frames
   compare/           the same chart in matplotlib, Plotly, Altair and pyecharts, and the measured sizes
   examples/          one example per file, <id>.py, each runnable alone; pages include them with <Example id="..." />
   tooling/           generate.py: wheel, reference.py (docstrings -> MDX), snippets.py (runs ```python run blocks), examples.py (runs the example files), showcase.py, options.py (options reference), releases.py, playground.py (bytecode and file list for the playground)
@@ -375,7 +375,7 @@ Black on white, one blue, square and flush left, after the Swiss International S
 
 - **Type:**
   - Google Sans at 400 and 700; Google Sans Code only for code and literal values;
-  - 16 px for anything read as a sentence, 20 (lead, h3), 28 (h2), 48 (a page's title; 36 on phones), and a poster size of 64–152 on covers only;
+  - 16 px for anything read as a sentence, 20 (lead, h3), 28 (h2), 48 (a page's title; 36 on phones), and poster sizes of 40–152 on covers only;
   - 14 px only for code, table cells, navigation and the labels of small controls, never for a sentence; nothing under it. Text that seems to want to be small is usually text to cut;
   - no subtitles: a heading, button, field or picture has no smaller line explaining it. Put the words in the heading or label, or in the paragraph after it, or leave them out. The one exception is a page's lead, at 20 px in the text colour;
   - from 28 px up set tight: letter spacing −2 to −4 %, and at 48 px a line height of 1;
@@ -402,6 +402,7 @@ Black on white, one blue, square and flush left, after the Swiss International S
   - no badges except "New in", no emoji, no icon-title-blurb grids;
   - labels are verbs or destinations, never "Learn more".
 - **Covers** (the landing page, section openers, link previews) may use the brand's patterns: points, lines, bars, rings, cells, beams.
+  - On the landing page a picture is art or a chart, never both. Art has no data, axes or code: solid pieces in flat colour, one hard light, cropped by the page, clear of the words. A chart is live and complete, near its code, with nothing decorative beside it.
   - They may be lit by gradients, in the brand's ramp only (near black, blue, teal, white) and with a fine still grain.
   - Motion comes from scrolling and the pointer; without either, one slow drift a view. Under reduced motion everything is still and nothing is pinned.
 - **Charts and motion elsewhere:**
@@ -612,11 +613,13 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - Until then the examples sat in a sticky second column, as Stripe's do. Stripe's code belongs to the paragraph beside it; ours didn't, and stayed on "Basic" while the text moved on. At 1536 px each column was 434 px, against 653 for `bar()`'s first example and 1,199 for its signature, and `Chart()` had 448 px of examples beside 4,229 of text.
   - A tab is named by the caption before its examples, and results under one caption share a tab: one tab a result gave names like "Example 3". So a caption's words up to its first comma must name the example, and one that ends by assigning a chart needs a last line that shows it.
   - The six style keywords have their own section. They were folded away when the column was narrow.
-- **Landing page:** one page of eleven sections in place of a landing page and a Features page that repeated each other; `/features` stays, linked from it, for the comparison.
-  - One device runs through it: upright stripes, which are bars. They are the glass over the shell, the wipe from one scene to the next, and the squares of the file sizes.
-  - Seven scenes are pinned while the next wipes over them, with CSS `sticky` and three numbers from `scenes.ts` (`--in`, `--go`, `--pts`). The scrollbar stays the reader's own. Windows under 1,000 × 620 px and reduced motion get the same sections in normal flow.
-  - Shaders are drawn at no more than 1.5 pixels to one, and only while in view: 60 frames a second at 1440 × 900 on an Intel UHD 620. A browser pane in the background runs at one frame a second, whatever the page does.
-  - A made-up theme for the page (20,000 flights) was dropped: the subject is the marks, not a dataset.
+- **Landing page:** art and live charts take turns and never mix. The page before it (scrolling scenes with bars, patterns and a "1M" in dots) merged the two, to the cost of both: the art had to explain something, and the charts lost their axes and couldn't be used. `/features` stays, linked from it, for the comparison of libraries.
+  - The art is one form, from the logo: a ring cut into eleven steps, wound like a shell, and straightened into rows. Pieces sink under the pointer, and a click turns a ring by a notch. It is WebGL2 by hand (`relief.ts`), one draw call and one for the shadows: 7–12 ms a frame at 1800 × 1055 on an Intel UHD 620, timed with a `readPixels` after each. It draws only in view, and one still picture under reduced motion.
+  - The art's blue and teal are the light mode's in both modes (`--nc-cover-*`): it is drawn once, not again when a reader changes the mode.
+  - Charts come from `/charts/<id>.json` when near (`<nc-chart data-src>`), so 41,412 ZIP codes (298 KB) cost nothing to those who don't scroll to them. The Showcase's are drawn at the size they were laid out for and scaled, since their labels are placed by hand.
+  - The wheel moves the page until a chart is clicked: a chart that zooms would catch every reader scrolling past.
+  - `landing.ts` is in `package.json`'s `sideEffects`. The last page's script wasn't, so the build dropped it, and the deployed page stood still while the dev server's worked.
+  - A browser pane in the background runs at one or two frames a second, whatever the page does.
 - **Features page:** `/features` tells more than the README's opening does, at the length the README can't afford: the cards, then each feature at work, a short comparison and the limits. It replaced `/why`, nine claims each with its proof and its cost, which said less to a reader deciding than the README did. A page that was only a comparison came between and left out what notecharts is.
   - The comparison is one chart in five libraries, each written as its docs do and shown at one size in one place. Settings that would misrepresent a library are set for it: pyecharts' zoom crops the data by default, and Altair's axes start at 0.
   - `scripts/compare_libraries.py` draws the pictures and measures the notebook sizes, by hand: the site's build would need all four libraries.
