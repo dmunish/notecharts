@@ -434,7 +434,9 @@ def theme(
 ) -> dict:
     """Return a look with its font, colours or other keys changed, for theme=.
 
-        theme("editorial", font="Inter")
+    ```python
+    theme("editorial", font="Inter")
+    ```
 
     The result is a plain ECharts theme dict, a copy, so it prints, edits
     and saves like any dict. Pass it to theme=, or to set_defaults(theme=...)
@@ -444,6 +446,8 @@ def theme(
 
     Args:
         base: The look to start from. By default "light".
+            "echarts-dark" is drawn by ECharts itself and has no dict to
+            adjust, so it isn't accepted.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
             - "dark": light's dark twin, for dark notebooks and apps.
@@ -456,17 +460,18 @@ def theme(
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts": ECharts' own look, unchanged.
             - An ECharts theme dict, such as JSON from the Theme Builder.
-            "echarts-dark" is drawn by ECharts itself and has no dict to
-            adjust, so it isn't accepted.
-        overrides: ECharts theme keys merged over the look, in ECharts'
-            camelCase. {"title": {"textStyle": {"fontSize": 22}}} changes the
-            title's size and keeps the rest of its style. Dicts merge key by
-            key; other values replace. By default, none.
-        font: A Google Fonts family for all of the look's text, such as
-            "Inter" or "Poppins". A look with a title font of its own, such
-            as editorial's serif, loses it; set it back in overrides. Quote a
-            name with a digit in it: "'Source Serif 4'". By default, the
-            look's own.
+
+        overrides: ECharts theme keys to merge over the look, in camelCase.
+            {"title": {"textStyle": {"fontSize": 22}}} changes the title's
+            size and keeps the rest of its style. Dicts merge key by key;
+            other values replace. By default, none.
+
+        font: A Google Fonts family for all of the look's text.
+            For example "Inter" or "Poppins". A look with a title font of
+            its own, such as editorial's serif, loses it; set it back in
+            overrides. Quote a name with a digit in it: "'Source Serif 4'".
+            By default, the look's own.
+
         colors: The series colours. By default, the look's own.
             - A palette name, sampled to as many colours as the look has.
               browse_palettes() shows all 185.
@@ -496,9 +501,11 @@ def theme(
         >>> set_defaults()
 
     See Also:
-        set_defaults: use the look for every chart, not just one.
-        Chart.with_options: a chart's copy with a new theme or more options.
-        palette: colours for the colors argument, or for any colour option.
+        - set_defaults: use the look for every chart, not just one.
+        - Chart.with_options: a chart's copy with a new theme or more
+          options.
+        - palette: colours for the colors argument, or for any colour
+          option.
     """
     if isinstance(base, str):
         look = THEMES.get(base)

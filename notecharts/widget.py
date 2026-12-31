@@ -54,6 +54,7 @@ class ChartWidget(anywidget.AnyWidget):
 
     Attributes:
         chart: The Chart shown now.
+
         clicked: The last item clicked, or None: a dict of seriesIndex,
             seriesName (None for a series without a name), name, dataIndex
             and value. To act on every click, the same item twice included,
@@ -89,9 +90,10 @@ class ChartWidget(anywidget.AnyWidget):
         Button.on_click.
 
         Args:
-            callback: A function that takes the click: a dict of seriesIndex,
-                seriesName (None for a series without a name), name, dataIndex
-                and value, as clicked holds.
+            callback: A function that takes the click, as a dict.
+                Its keys are seriesIndex, seriesName (None for a series without
+                a name), name, dataIndex and value, as clicked holds.
+
             remove: Stop calling callback instead of starting to.
 
         Examples:
@@ -123,8 +125,9 @@ class ChartWidget(anywidget.AnyWidget):
         series the same id and "universalTransition": True.
 
         Args:
-            chart: A Chart, whose size, theme and renderer the widget takes; or
-                ECharts options, drawn with the widget's current settings.
+            chart: A Chart, or ECharts options as a dict.
+                A Chart brings its size, theme and renderer. Options are drawn
+                with the widget's current settings.
 
         Examples:
             >>> w = bar(x=["a", "b", "c"], y=[3, 1, 2]).widget()

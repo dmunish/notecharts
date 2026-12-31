@@ -49,22 +49,26 @@ def browse_palettes(
             - "Viridis": one palette.
             - ["Viridis", "Teal"]: several, side by side.
             - ["#003566", "#ffc300"]: your own colours, blended as one.
-        type: Only the palettes for one kind of data. By default, every
-            kind.
+
+        type: Only the palettes for one kind of data.
+            By default, every kind.
             - "qualitative": categories without an order, such as series.
             - "sequential": order from low to high, such as a heatmap's
               scale.
             - "diverging": distance from a midpoint, such as correlations
               around 0.
-        n: How many colours each swatch shows, as palette(name, n) returns
-            them.
-        mode: How each palette is drawn:
+
+        n: How many colours each swatch shows.
+            They are the ones palette(name, n) returns.
+
+        mode: How each palette is drawn, "discrete" or "gradient".
             - "discrete" (default): n separate bands, as series colours
               look.
             - "gradient": a smooth strip, as a colour scale looks.
 
     Raises:
         TypeError: palettes is an empty list, or neither a name nor a list.
+
         ValueError: type is not one of the kinds above.
 
     Examples:
@@ -77,7 +81,7 @@ def browse_palettes(
         >>> browse_palettes(["#003566", "#ffc300"], mode="gradient")
 
     See Also:
-        palette: the colours themselves, as a list.
+        - palette: the colours themselves, as a list.
     """
     if type not in (None, 'qualitative', 'sequential', 'diverging'):
         raise ValueError(f'Invalid type {type!r}. Supported: "qualitative", "sequential", "diverging".')

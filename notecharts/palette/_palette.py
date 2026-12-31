@@ -20,7 +20,9 @@ def palette(
 ) -> list[str]:
     """Return colours from a named palette or a blend of your own.
 
-        palette("Set2", 3)
+    ```python
+    palette("Set2", 3)
+    ```
 
     Use the list for "color" (one colour per series) or for
     visualMap.inRange.color (a colour scale), or take one colour for any
@@ -36,13 +38,14 @@ def palette(
     Guide: https://dmunish.github.io/notecharts/docs/colours
 
     Args:
-        colors: What to take the colours from:
+        colors: A palette's name, a list of colours, or one colour.
+            Colours are "#rgb", "#rrggbb", "#rrggbbaa", "rgb()" or "rgba()",
+            and keep their opacity: "#4e79a700" is transparent.
             - A palette name. Case doesn't matter, and "_r" reverses one:
               "Viridis_r". Editors complete all 185, and browse_palettes()
               shows them.
             - A list of colours to blend between, or one colour.
-            Colours are "#rgb", "#rrggbb", "#rrggbbaa", "rgb()" or "rgba()",
-            and keep their opacity: "#4e79a700" is transparent.
+
         n: How many colours.
             - A qualitative palette gives its own colours in order, repeating
               past its size. By default, all of them.
@@ -50,14 +53,18 @@ def palette(
               without the near-white or near-black 10% at each end. It needs
               n.
             - A list of colours gives one each by default.
-        reverse: Start from the palette's far end. For a sequential palette,
-            that is usually the darkest colour.
-        lighten: How much lighter, from -1 (black) to 1 (white). Negative
-            darkens.
-        saturate: How much more saturated, from -1 (grey) to 1. Negative
-            mutes.
-        alpha: Opacity, from 0 (transparent) to 1, multiplying each colour's
-            own.
+
+        reverse: Start from the palette's far end.
+            For a sequential palette, that is usually the darkest colour.
+
+        lighten: How much lighter, from -1 (black) to 1 (white).
+            Negative darkens.
+
+        saturate: How much more saturated, from -1 (grey) to 1.
+            Negative mutes.
+
+        alpha: Opacity, from 0 (transparent) to 1.
+            It multiplies each colour's own.
 
     Returns:
         CSS colours: "#rrggbb", or "rgba()" when not fully opaque.
@@ -93,8 +100,8 @@ def palette(
         >>> palette("Teal", 4, lighten=-0.2, alpha=0.8)
 
     See Also:
-        gradient: one colour that fades along an area or a bar.
-        browse_palettes: every palette, as swatches to click and copy.
+        - gradient: one colour that fades along an area or a bar.
+        - browse_palettes: every palette, as swatches to click and copy.
     """
     return _colors(colors, n, reverse, lighten, saturate, alpha)
 
@@ -110,7 +117,9 @@ def gradient(
 ) -> dict:
     """Return a linear gradient through a palette, for any one-colour option.
 
-        gradient(["#4766e5", "#4766e500"])
+    ```python
+    gradient(["#4766e5", "#4766e500"])
+    ```
 
     Use it for areaStyle.color (a fill that fades under a line),
     itemStyle.color (shaded bars) or backgroundColor. It runs top to bottom,
@@ -120,22 +129,27 @@ def gradient(
     Guide: https://dmunish.github.io/notecharts/docs/colours
 
     Args:
-        colors: What to take the colours from:
+        colors: A palette's name, a list of colours, or one colour.
+            Colours are "#rgb", "#rrggbb", "#rrggbbaa", "rgb()" or "rgba()",
+            and keep their opacity: "#4e79a700" is transparent.
             - A palette name. Case doesn't matter, and "_r" reverses one:
               "Viridis_r". Editors complete all 185, and browse_palettes()
               shows them.
             - A list of colours to blend between, or one colour.
-            Colours are "#rgb", "#rrggbb", "#rrggbbaa", "rgb()" or "rgba()",
-            and keep their opacity: "#4e79a700" is transparent.
+
         horizontal: Run left to right instead of top to bottom.
-        reverse: Start from the palette's far end. For a sequential palette,
-            that is usually the darkest colour.
-        lighten: How much lighter, from -1 (black) to 1 (white). Negative
-            darkens.
-        saturate: How much more saturated, from -1 (grey) to 1. Negative
-            mutes.
-        alpha: Opacity, from 0 (transparent) to 1, multiplying each colour's
-            own.
+
+        reverse: Start from the palette's far end.
+            For a sequential palette, that is usually the darkest colour.
+
+        lighten: How much lighter, from -1 (black) to 1 (white).
+            Negative darkens.
+
+        saturate: How much more saturated, from -1 (grey) to 1.
+            Negative mutes.
+
+        alpha: Opacity, from 0 (transparent) to 1.
+            It multiplies each colour's own.
 
     Returns:
         An ECharts gradient, the dict form of JavaScript's
@@ -162,7 +176,7 @@ def gradient(
         ...     options={"series": {"itemStyle": {"color": shade}}})
 
     See Also:
-        palette: separate colours, one per series or step of a scale.
+        - palette: separate colours, one per series or step of a scale.
     """
     stops = _colors(colors, _GRADIENT_STOPS, reverse, lighten, saturate, alpha)
     return {

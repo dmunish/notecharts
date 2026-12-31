@@ -29,7 +29,9 @@ def heatmap(
 ) -> Chart:
     """Draw a grid of cells coloured by value.
 
-        heatmap(df.corr())
+    ```python
+    heatmap(df.corr())
+    ```
 
     Give a matrix as data, such as a correlation or confusion matrix, or
     name three columns with x, y and value. Up to 200 cells show their
@@ -38,17 +40,23 @@ def heatmap(
     Guide: https://dmunish.github.io/notecharts/docs/heatmaps
 
     Args:
-        data: What to draw:
+        data: A matrix to draw as it is, or a table with a row per cell.
             - A matrix, drawn as it is: a DataFrame such as df.corr(), its
               columns across and its index down, or a 2D array or list of
               rows, numbered from 0. Label an array with
               pd.DataFrame(matrix, index=labels, columns=labels).
             - A DataFrame or dict of columns, which x, y and value name.
+
         x: The column labels, along the bottom.
+
         y: The row labels, down the side, the first at the top.
+
         value: The cell values. Missing cells stay empty.
-        title: Text above the chart. A long one wraps, and the plot moves down;
-            without one, the plot moves up into its space.
+
+        title: Text above the chart. A long one wraps.
+            The plot moves down to make room for it. Without a title, the
+            plot moves up into its space.
+
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
@@ -62,23 +70,29 @@ def heatmap(
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts", "echarts-dark": ECharts' own look, unchanged.
             - A theme dict, from theme() or the ECharts Theme Builder.
-        palette: The colour scale, low to high. By default, the look's own
-            scale; values on both sides of zero get a diverging scale centred
-            on zero, which fades into the background.
+
+        palette: The colour scale, low to high. By default, the look's own.
+            Values on both sides of zero then get a diverging scale centred
+            on zero, which fades into the background. For low to high, try
+            "Viridis", "Teal" or "Blues". For both sides of a midpoint,
+            "RdBu" or "PuOr".
             - A palette name, such as "Viridis". Case doesn't matter, and
               "_r" reverses one: "RdBu_r". browse_palettes() shows all 185.
             - A list of colours, low to high.
-            For low to high, try "Viridis", "Teal" or "Blues". For both sides
-            of a midpoint, "RdBu" or "PuOr".
-        width: Pixels, or a CSS size such as "100%". By default 700, or what
-            set_defaults() set. Images and videos need pixels.
-        height: Pixels, or a CSS size. By default 500, or what set_defaults()
-            set. Use pixels in a notebook: a cell has no height for a
-            percentage to fill.
-        options: ECharts options merged over the ones built, for anything the
-            keywords don't cover, such as {"yAxis": {"name": "USD"}}. Dicts
-            merge key by key; other values replace. A "series" dict applies
-            to every series. They override the theme.
+
+        width: The width, in pixels or as a CSS size such as "100%".
+            By default 700, or what set_defaults() set. Images and videos
+            need pixels.
+
+        height: The height, in pixels or as a CSS size.
+            By default 500, or what set_defaults() set. Use pixels in a
+            notebook: a cell has no height for a percentage to fill.
+
+        options: ECharts options merged over the ones built.
+            Use them for anything the keywords don't cover, such as
+            {"yAxis": {"name": "USD"}}. Dicts merge key by key; other values
+            replace. A "series" dict applies to every series. They override
+            the theme.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its
@@ -87,6 +101,7 @@ def heatmap(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
+
         ValueError: one of these:
             - a column isn't in data, or the columns differ in length;
             - the values are text, not numbers;
@@ -115,7 +130,7 @@ def heatmap(
         >>> heatmap(visits, x="hour", y="day", value="visits", palette="Blues")
 
     See Also:
-        scatter: the points behind a correlation.
+        - scatter: the points behind a correlation.
     """
     style = _style(locals())
     if data is not None and x is None and y is None and value is None:

@@ -22,7 +22,9 @@ _FINE_DATES = {f'datetime64[{unit}]' for unit in ('ns', 'ps', 'fs', 'as')}
 class JS:
     """A JavaScript function or expression, for options that take one.
 
-        JS("v => '$' + v")
+    ```python
+    JS("v => '$' + v")
+    ```
 
     Use it wherever the ECharts docs accept a function: formatter,
     valueFormatter, renderItem, symbolSize, itemStyle.color or

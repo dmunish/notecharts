@@ -153,7 +153,7 @@ def inline(text: str) -> str:
 
 
 def body(lines: list[str]) -> str:
-    """Docstring lines (dedented) as Markdown: paragraphs, "- " lists, indented code."""
+    """Docstring lines (dedented) as Markdown: paragraphs, "- " lists, fenced code."""
     blocks, block = [], []
     for line in lines + ['']:
         if line.strip():
@@ -163,8 +163,8 @@ def body(lines: list[str]) -> str:
             block = []
     out = []
     for block in blocks:
-        if all(line.startswith('    ') for line in block):
-            out.append('```python\n' + '\n'.join(line[4:] for line in block) + '\n```')
+        if block[0].startswith('```'):
+            out.append('\n'.join(block))
             continue
         items: list[tuple[int, list[str]]] = []   # (indent, text) per list item; -1 is a paragraph
         for line in block:
@@ -210,6 +210,8 @@ def annotation(tp) -> str:
         return tp
     if tp is type(None):
         return 'None'
+    if isinstance(tp, list):  # a Callable's arguments
+        return f'[{", ".join(map(annotation, tp))}]'
     if getattr(tp, '__name__', None) == 'PaletteName' or type(tp).__name__ == 'TypeAliasType':
         return tp.__name__
     origin, args = typing.get_origin(tp), typing.get_args(tp)
@@ -428,15 +430,17 @@ def page(name: str) -> str:
         for method, f in vars(obj).items():
             if method.startswith('_') or not inspect.isfunction(f) or not f.__doc__:
                 continue
-            mdoc = inspect.getdoc(f)
+            mdoc = sections(inspect.getdoc(f))
             lines += [f'## {method}()', '', f'```python\n{signature(f"{name.lower()}.{method}", f)}\n```', '',
-                      body(mdoc.split('\n')), '']
+                      body(mdoc['']), '', '<Params>', '']
+            for arg, entry in entries(mdoc['Args']).items():
+                lines += param(arg, dedent_entry(entry)[1], *defaults(f)[arg], anchor=False)
+            lines += ['</Params>', '', examples(mdoc['Examples']).replace('```python run', '```python'), '']
     if 'See Also' in parts:
         lines += ['## See also', '', '<Cards>', '']
-        for entry in entries(parts['See Also']).values():
-            other, desc = dedent_entry(entry)
-            href = LINKS.get(other, LINKS.get(other.split('.')[-1], ''))
-            lines += [f'<Card title={json.dumps(other)} href="{href}">', '', inline(' '.join(desc)), '', '</Card>', '']
+        for other, entry in entries(parts['See Also']).items():
+            _, desc = dedent_entry(entry)
+            lines += [f'<Card title={json.dumps(other)} href="{LINKS[other]}">', '', inline(' '.join(desc)), '', '</Card>', '']
         lines += ['</Cards>', '']
     if (extra := EXTRA / f'{slug(name)}.mdx').exists():
         lines += [extra.read_text(encoding='utf-8')]

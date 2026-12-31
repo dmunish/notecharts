@@ -129,7 +129,9 @@ def find_browser() -> str:
 def install_browser(with_deps: bool = False) -> str:
     """Download a browser for exporting images and videos, where there is none.
 
-        install_browser(with_deps=True)
+    ```python
+    install_browser(with_deps=True)
+    ```
 
     Exports draw the chart in a headless Chromium-based browser. They use,
     in order: the one named by the environment variable NOTECHARTS_BROWSER,
@@ -141,10 +143,10 @@ def install_browser(with_deps: bool = False) -> str:
     Guide: https://dmunish.github.io/notecharts/docs/images#check-for-a-browser
 
     Args:
-        with_deps: On Linux, first install the system libraries the browser
-            needs and the machine lacks, with apt-get. It works as root, or
-            through sudo without a password, as on Colab and in Docker.
-            Elsewhere it does nothing.
+        with_deps: On Linux, first install the system libraries it needs.
+            They are the ones the machine lacks, installed with apt-get. It
+            works as root, or through sudo without a password, as on Colab
+            and in Docker. Elsewhere it does nothing.
 
     Returns:
         The path to the browser.
@@ -153,6 +155,7 @@ def install_browser(with_deps: bool = False) -> str:
         RuntimeError: on Linux, system libraries are missing. The message has
             the apt-get command that installs them: use with_deps=True, or
             run it in a terminal when sudo needs a password.
+
         OSError: the download failed.
 
     Examples:

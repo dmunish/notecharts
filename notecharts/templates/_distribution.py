@@ -25,7 +25,9 @@ def histogram(
 ) -> Chart:
     """Draw how one variable's values are spread out, as counts in bins.
 
-        histogram(df, x="score")
+    ```python
+    histogram(df, x="score")
+    ```
 
     Each bin counts the values from its left edge up to its right edge; the
     last bin includes both. Groups share the same bins, so their bars line
@@ -34,27 +36,36 @@ def histogram(
     Guide: https://dmunish.github.io/notecharts/docs/distributions
 
     Args:
-        data: The table to draw: a pandas or polars DataFrame, or a dict of
-            equal-length columns. The other data arguments name its columns.
-            A Series, array or list on its own is the values to draw.
-            Without data, give the values themselves to the other arguments.
-        x: The values to count. Their name labels the axis. Missing values
-            (None, NaN) are left out.
-        bins: How to cut the values:
+        data: The table to draw, as a DataFrame or a dict of columns.
+            pandas and polars DataFrames both work, and a dict's columns must
+            be equal in length. The other data arguments name the columns. A
+            Series, array or list on its own is the values to draw. Without
+            data, give the values themselves to the other arguments.
+
+        x: The values to count. Their name labels the axis.
+            Missing values (None, NaN) are left out.
+
+        bins: How many bins to cut the values into, or their edges.
             - 20 (default): that many bins of equal width, from the smallest
               value to the largest.
             - [0, 10, 50, 100]: the bin edges. Values outside them are left
               out.
-        group: A column that splits the values into a histogram each, such
-            as a class or a treatment. They overlap, translucent, which suits
-            two or three groups; for more, use boxplot().
-        normalize: Draw each bin's share of its group instead of its count,
-            so groups of different sizes compare. With bins of unequal width,
-            each share is divided by its bin's width (a density, as numpy's
-            density=True), so the bars' areas are the shares.
-        facet: Split the chart into small panels, a histogram per value, for
-            when group= would pile the bars up. Every panel has the same bins
-            and count axis. Needs data, and works with group=. By default,
+
+        group: A column that splits the values into a histogram each.
+            It holds a class or a treatment, for example. The histograms
+            overlap, translucent, which suits two or three groups; for more,
+            use boxplot().
+
+        normalize: Draw each bin's share of its group instead of its count.
+            Groups of different sizes then compare. When the bins' widths
+            differ, each share is divided by the width of its bin, so the
+            bars' areas are the shares: a density, as with numpy's
+            density=True.
+
+        facet: Split the chart into small panels, a histogram per value.
+            Use it when group= would pile the bars up. Every panel has the
+            same bins and count axis, and they follow the order their values
+            first appear in. Needs data, and works with group=. By default,
             none.
             - "region": a panel per region, up to three in a row, then
               wrapped into a roughly square block.
@@ -62,9 +73,11 @@ def histogram(
               year.
             - (None, "year"): one row of panels.
             - ("region", None): one column of panels.
-            Panels follow the order their values first appear in.
-        title: Text above the chart. A long one wraps, and the plot moves down;
-            without one, the plot moves up into its space.
+
+        title: Text above the chart. A long one wraps.
+            The plot moves down to make room for it. Without a title, the
+            plot moves up into its space.
+
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
@@ -78,23 +91,29 @@ def histogram(
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts", "echarts-dark": ECharts' own look, unchanged.
             - A theme dict, from theme() or the ECharts Theme Builder.
+
         palette: The series colours. By default, the look's own.
+            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
+            safe). For order from low to high, "Viridis" or "Blues". For
+            distance from a midpoint, "RdBu".
             - A palette name, such as "Set2". Case doesn't matter, and "_r"
               reverses one: "Viridis_r". browse_palettes() shows all 185.
             - A list of colours, such as ["#4e79a7", "#f28e2b"] or
               palette("Teal", 3).
-            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
-            safe). For order from low to high, "Viridis" or "Blues". For
-            distance from a midpoint, "RdBu".
-        width: Pixels, or a CSS size such as "100%". By default 700, or what
-            set_defaults() set. Images and videos need pixels.
-        height: Pixels, or a CSS size. By default 500, or what set_defaults()
-            set. Use pixels in a notebook: a cell has no height for a
-            percentage to fill.
-        options: ECharts options merged over the ones built, for anything the
-            keywords don't cover, such as {"yAxis": {"name": "USD"}}. Dicts
-            merge key by key; other values replace. A "series" dict applies
-            to every series. They override the theme.
+
+        width: The width, in pixels or as a CSS size such as "100%".
+            By default 700, or what set_defaults() set. Images and videos
+            need pixels.
+
+        height: The height, in pixels or as a CSS size.
+            By default 500, or what set_defaults() set. Use pixels in a
+            notebook: a cell has no height for a percentage to fill.
+
+        options: ECharts options merged over the ones built.
+            Use them for anything the keywords don't cover, such as
+            {"yAxis": {"name": "USD"}}. Dicts merge key by key; other values
+            replace. A "series" dict applies to every series. They override
+            the theme.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its
@@ -103,6 +122,7 @@ def histogram(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
+
         ValueError: a column isn't in data, or holds text where numbers
             are drawn.
 
@@ -132,9 +152,9 @@ def histogram(
         >>> histogram(exams, x="score", facet="class", bins=5)
 
     See Also:
-        boxplot: many groups' distributions side by side, where overlapping
-            histograms would be too many.
-        bar: values per category that are already counted.
+        - boxplot: many groups' distributions side by side, where
+          overlapping histograms would be too many.
+        - bar: values per category that are already counted.
     """
     style = _style(locals())
     table, x = Table.of(data, x)
@@ -214,7 +234,9 @@ def boxplot(
 ) -> Chart:
     """Draw box-and-whisker plots that compare the distributions of groups.
 
-        boxplot(df, x="species", y="mass")
+    ```python
+    boxplot(df, x="species", y="mass")
+    ```
 
     Each box spans the middle half of the values, from the first to the
     third quartile, with a line at the median. The whiskers reach the
@@ -224,31 +246,38 @@ def boxplot(
     Guide: https://dmunish.github.io/notecharts/docs/distributions
 
     Args:
-        data: The table to draw: a pandas or polars DataFrame, or a dict of
-            equal-length columns. The other data arguments name its columns.
-            A Series, array or list on its own is the values to draw.
-            Without data, give the values themselves to the other arguments.
-        x: The groups, a box per value, in order of first appearance. Without
-            it, a box per y column.
-        y: The values:
+        data: The table to draw, as a DataFrame or a dict of columns.
+            pandas and polars DataFrames both work, and a dict's columns must
+            be equal in length. The other data arguments name the columns. A
+            Series, array or list on its own is the values to draw. Without
+            data, give the values themselves to the other arguments.
+
+        x: The groups, a box per value, in order of first appearance.
+            Without it, a box per y column.
+
+        y: The values, as a column name, a list or a dict.
+            Missing values (None, NaN) are left out.
             - "mass": one column, split into the groups x names.
             - ["before", "after"]: a box per column, without x.
             - {"Before": "score_before", "After": "score_after"}: boxes with
               names of your own, without x.
-            Missing values (None, NaN) are left out.
-        facet: Split the chart into small panels, a boxplot per value. Every
-            panel shows every group, in the same order and on one value axis;
-            a group with no values in a panel keeps an empty slot. Needs
-            data. By default, none.
+
+        facet: Split the chart into small panels, a boxplot per value.
+            Every panel shows every group, in the same order and on one
+            value axis; a group with no values in a panel keeps an empty
+            slot. The panels follow the order their values first appear in.
+            Needs data. By default, none.
             - "region": a panel per region, up to three in a row, then
               wrapped into a roughly square block.
             - ("region", "year"): a grid, a row per region and a column per
               year.
             - (None, "year"): one row of panels.
             - ("region", None): one column of panels.
-            Panels follow the order their values first appear in.
-        title: Text above the chart. A long one wraps, and the plot moves down;
-            without one, the plot moves up into its space.
+
+        title: Text above the chart. A long one wraps.
+            The plot moves down to make room for it. Without a title, the
+            plot moves up into its space.
+
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
@@ -262,23 +291,29 @@ def boxplot(
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts", "echarts-dark": ECharts' own look, unchanged.
             - A theme dict, from theme() or the ECharts Theme Builder.
+
         palette: The series colours. By default, the look's own.
+            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
+            safe). For order from low to high, "Viridis" or "Blues". For
+            distance from a midpoint, "RdBu".
             - A palette name, such as "Set2". Case doesn't matter, and "_r"
               reverses one: "Viridis_r". browse_palettes() shows all 185.
             - A list of colours, such as ["#4e79a7", "#f28e2b"] or
               palette("Teal", 3).
-            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
-            safe). For order from low to high, "Viridis" or "Blues". For
-            distance from a midpoint, "RdBu".
-        width: Pixels, or a CSS size such as "100%". By default 700, or what
-            set_defaults() set. Images and videos need pixels.
-        height: Pixels, or a CSS size. By default 500, or what set_defaults()
-            set. Use pixels in a notebook: a cell has no height for a
-            percentage to fill.
-        options: ECharts options merged over the ones built, for anything the
-            keywords don't cover, such as {"yAxis": {"name": "USD"}}. Dicts
-            merge key by key; other values replace. A "series" dict applies
-            to every series. They override the theme.
+
+        width: The width, in pixels or as a CSS size such as "100%".
+            By default 700, or what set_defaults() set. Images and videos
+            need pixels.
+
+        height: The height, in pixels or as a CSS size.
+            By default 500, or what set_defaults() set. Use pixels in a
+            notebook: a cell has no height for a percentage to fill.
+
+        options: ECharts options merged over the ones built.
+            Use them for anything the keywords don't cover, such as
+            {"yAxis": {"name": "USD"}}. Dicts merge key by key; other values
+            replace. A "series" dict applies to every series. They override
+            the theme.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its
@@ -287,6 +322,7 @@ def boxplot(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
+
         ValueError: a column isn't in data, the columns differ in length, or
             one holds text where numbers are drawn.
 
@@ -309,7 +345,7 @@ def boxplot(
         >>> boxplot(penguins, x="species", y="mass", facet="island")
 
     See Also:
-        histogram: one distribution in detail, with its shape.
+        - histogram: one distribution in detail, with its shape.
     """
     style = _style(locals())
     table, y = Table.of(data, y)

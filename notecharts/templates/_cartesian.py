@@ -26,7 +26,9 @@ def bar(
 ) -> Chart:
     """Draw bars that compare a value across categories.
 
-        bar(df, x="day", y="sales")
+    ```python
+    bar(df, x="day", y="sales")
+    ```
 
     Bars show the values as given, one per category. Nothing is summed or
     averaged, so aggregate repeated rows first.
@@ -34,37 +36,47 @@ def bar(
     Guide: https://dmunish.github.io/notecharts/docs/bar-charts
 
     Args:
-        data: The table to draw: a pandas or polars DataFrame, or a dict of
-            equal-length columns. The other data arguments name its columns.
-            A Series, array or list on its own is the values to draw.
-            Without data, give the values themselves to the other arguments.
-        x: The categories, one bar each, in the order given. Each appears
-            once, or once per group. By default, the pandas index, or
-            0, 1, 2, ...
-        y: The bar heights:
+        data: The table to draw, as a DataFrame or a dict of columns.
+            pandas and polars DataFrames both work, and a dict's columns must
+            be equal in length. The other data arguments name the columns. A
+            Series, array or list on its own is the values to draw. Without
+            data, give the values themselves to the other arguments.
+
+        x: The categories, one bar each, in the order given.
+            Each appears once, or once per group. By default, the pandas
+            index, or 0, 1, 2, ...
+
+        y: The bar heights, as a column name, a list or a dict.
             - "sales": one series.
             - ["sales", "costs"]: a series per column, side by side.
             - {"Sales": "sales_usd", "Costs": "costs_usd"}: series with names
               of your own. Without data, the dict's values are the heights.
-        group: A column that says which series each row belongs to, such as
-            "region". Each of its values becomes a series named after it.
-        stack: Pile the series on each other, so each bar shows the
-            category's total.
-        horizontal: Draw the bars sideways, first category at the top. Use it
-            for long category names.
-        facet: Split the chart into small panels, one per value, to see
-            whether a pattern holds everywhere. The panels share their axes
-            and one legend. Needs data and x, and works with group=. By
-            default, none.
+
+        group: A column that says which series each row belongs to.
+            Each of its values becomes a series named after it, such as one
+            per region.
+
+        stack: Pile the series up, so each bar shows the category's total.
+
+        horizontal: Draw the bars sideways, first category at the top.
+            Use it for long category names.
+
+        facet: Split the chart into small panels, one per value.
+            Use it to see whether a pattern holds everywhere. The panels
+            share their axes and one legend, and follow the order their
+            values first appear in. Needs data and x, and works with group=.
+            By default, none.
             - "region": a panel per region, up to three in a row, then
               wrapped into a roughly square block.
             - ("region", "year"): a grid, a row per region and a column per
               year.
             - (None, "year"): one row of panels.
             - ("region", None): one column of panels.
-            Panels follow the order their values first appear in.
-        title: Text above the chart. A long one wraps, and the plot moves down;
-            without one, the plot moves up into its space.
+
+        title: Text above the chart. A long one wraps.
+            The plot moves down to make room for it. Without a title, the
+            plot moves up into its space.
+
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
@@ -78,23 +90,29 @@ def bar(
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts", "echarts-dark": ECharts' own look, unchanged.
             - A theme dict, from theme() or the ECharts Theme Builder.
+
         palette: The series colours. By default, the look's own.
+            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
+            safe). For order from low to high, "Viridis" or "Blues". For
+            distance from a midpoint, "RdBu".
             - A palette name, such as "Set2". Case doesn't matter, and "_r"
               reverses one: "Viridis_r". browse_palettes() shows all 185.
             - A list of colours, such as ["#4e79a7", "#f28e2b"] or
               palette("Teal", 3).
-            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
-            safe). For order from low to high, "Viridis" or "Blues". For
-            distance from a midpoint, "RdBu".
-        width: Pixels, or a CSS size such as "100%". By default 700, or what
-            set_defaults() set. Images and videos need pixels.
-        height: Pixels, or a CSS size. By default 500, or what set_defaults()
-            set. Use pixels in a notebook: a cell has no height for a
-            percentage to fill.
-        options: ECharts options merged over the ones built, for anything the
-            keywords don't cover, such as {"yAxis": {"name": "USD"}}. Dicts
-            merge key by key; other values replace. A "series" dict applies
-            to every series. They override the theme.
+
+        width: The width, in pixels or as a CSS size such as "100%".
+            By default 700, or what set_defaults() set. Images and videos
+            need pixels.
+
+        height: The height, in pixels or as a CSS size.
+            By default 500, or what set_defaults() set. Use pixels in a
+            notebook: a cell has no height for a percentage to fill.
+
+        options: ECharts options merged over the ones built.
+            Use them for anything the keywords don't cover, such as
+            {"yAxis": {"name": "USD"}}. Dicts merge key by key; other values
+            replace. A "series" dict applies to every series. They override
+            the theme.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its
@@ -103,6 +121,7 @@ def bar(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
+
         ValueError: one of these:
             - a column isn't in data, or the columns differ in length;
             - a category repeats within a series (the message shows the
@@ -148,11 +167,12 @@ def bar(
         >>> bar(teams, x="quarter", y="sales", facet="team")
 
     See Also:
-        line: the same data as lines. Use it for change over time, where the
-            order of the categories matters.
-        histogram: how one variable is spread out, binned for you. Use it
-            rather than bar() on raw values.
-        Chart: ECharts options written by hand, for charts no template draws.
+        - line: the same data as lines. Use it for change over time, where
+          the order of the categories matters.
+        - histogram: how one variable is spread out, binned for you. Use it
+          rather than bar() on raw values.
+        - Chart: ECharts options written by hand, for charts no template
+          draws.
     """
     return _cartesian('bar', data, x, y, group, _style(locals()), stack=stack, horizontal=horizontal, facet=facet)
 
@@ -169,9 +189,11 @@ def line(
 ) -> Chart:
     """Draw lines that show how values change: over time, epochs, or along x.
 
-        line(df, x="date", y="close")
+    ```python
+    line(df, x="date", y="close")
+    ```
 
-    The x axis follows the data: dates get a time axis, numbers a value axis
+    The x axis follows the data. Dates get a time axis, numbers a value axis
     that starts at the data, and anything else categories in the order
     given. On a time or value axis, lines drop their dots to keep dense
     data clear.
@@ -185,35 +207,44 @@ def line(
     Guide: https://dmunish.github.io/notecharts/docs/line-charts
 
     Args:
-        data: The table to draw: a pandas or polars DataFrame, or a dict of
-            equal-length columns. The other data arguments name its columns.
-            A Series, array or list on its own is the values to draw.
-            Without data, give the values themselves to the other arguments.
-        x: The x values: dates, numbers or categories. Call to_timestamp()
-            on pandas periods for a time axis. By default, the pandas index,
-            or 0, 1, 2, ...
-        y: The y values:
+        data: The table to draw, as a DataFrame or a dict of columns.
+            pandas and polars DataFrames both work, and a dict's columns must
+            be equal in length. The other data arguments name the columns. A
+            Series, array or list on its own is the values to draw. Without
+            data, give the values themselves to the other arguments.
+
+        x: The x values: dates, numbers or categories.
+            By default, the pandas index, or 0, 1, 2, ... Call
+            to_timestamp() on pandas periods for a time axis.
+
+        y: The y values, as a column name, a list or a dict.
+            A missing value (None, NaN) breaks the line, and a point with no
+            neighbour keeps its dot.
             - "loss": one line.
             - ["loss", "val_loss"]: a line per column.
             - {"Train": "loss", "Validation": "val_loss"}: lines with names
               of your own. Without data, the dict's values are the y values.
-            A missing value (None, NaN) breaks the line, and a point with no
-            neighbour keeps its dot.
-        group: A column that says which series each row belongs to, such as
-            "region". Each of its values becomes a series named after it.
-        facet: Split the chart into small panels, one per value, to see
-            whether a pattern holds everywhere. The panels share their axes
-            and one legend. Needs data and x, and works with group=. By
-            default, none.
+
+        group: A column that says which series each row belongs to.
+            Each of its values becomes a series named after it, such as one
+            per region.
+
+        facet: Split the chart into small panels, one per value.
+            Use it to see whether a pattern holds everywhere. The panels
+            share their axes and one legend, and follow the order their
+            values first appear in. Needs data and x, and works with group=.
+            By default, none.
             - "region": a panel per region, up to three in a row, then
               wrapped into a roughly square block.
             - ("region", "year"): a grid, a row per region and a column per
               year.
             - (None, "year"): one row of panels.
             - ("region", None): one column of panels.
-            Panels follow the order their values first appear in.
-        title: Text above the chart. A long one wraps, and the plot moves down;
-            without one, the plot moves up into its space.
+
+        title: Text above the chart. A long one wraps.
+            The plot moves down to make room for it. Without a title, the
+            plot moves up into its space.
+
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
@@ -227,23 +258,29 @@ def line(
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts", "echarts-dark": ECharts' own look, unchanged.
             - A theme dict, from theme() or the ECharts Theme Builder.
+
         palette: The series colours. By default, the look's own.
+            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
+            safe). For order from low to high, "Viridis" or "Blues". For
+            distance from a midpoint, "RdBu".
             - A palette name, such as "Set2". Case doesn't matter, and "_r"
               reverses one: "Viridis_r". browse_palettes() shows all 185.
             - A list of colours, such as ["#4e79a7", "#f28e2b"] or
               palette("Teal", 3).
-            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
-            safe). For order from low to high, "Viridis" or "Blues". For
-            distance from a midpoint, "RdBu".
-        width: Pixels, or a CSS size such as "100%". By default 700, or what
-            set_defaults() set. Images and videos need pixels.
-        height: Pixels, or a CSS size. By default 500, or what set_defaults()
-            set. Use pixels in a notebook: a cell has no height for a
-            percentage to fill.
-        options: ECharts options merged over the ones built, for anything the
-            keywords don't cover, such as {"yAxis": {"name": "USD"}}. Dicts
-            merge key by key; other values replace. A "series" dict applies
-            to every series. They override the theme.
+
+        width: The width, in pixels or as a CSS size such as "100%".
+            By default 700, or what set_defaults() set. Images and videos
+            need pixels.
+
+        height: The height, in pixels or as a CSS size.
+            By default 500, or what set_defaults() set. Use pixels in a
+            notebook: a cell has no height for a percentage to fill.
+
+        options: ECharts options merged over the ones built.
+            Use them for anything the keywords don't cover, such as
+            {"yAxis": {"name": "USD"}}. Dicts merge key by key; other values
+            replace. A "series" dict applies to every series. They override
+            the theme.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its
@@ -252,6 +289,7 @@ def line(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
+
         ValueError: a column isn't in data, the columns differ in length, or
             one holds text where numbers are drawn.
 
@@ -288,9 +326,10 @@ def line(
         >>> line(runs, x="step", y="reward", facet="run")
 
     See Also:
-        bar: the same data as bars, to compare categories.
-        scatter: points, for two variables without an order.
-        Chart: ECharts options written by hand, for charts no template draws.
+        - bar: the same data as bars, to compare categories.
+        - scatter: points, for two variables without an order.
+        - Chart: ECharts options written by hand, for charts no template
+          draws.
     """
     return _cartesian('line', data, x, y, group, _style(locals()), facet=facet)
 

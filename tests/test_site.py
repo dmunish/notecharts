@@ -53,6 +53,14 @@ def test_docstring_text_becomes_mdx():
     assert reference.inline('a <div> and {braces}') == r'a \<div\> and \{braces\}'
 
 
+def test_each_sibling_a_docstring_names_gets_its_own_card():
+    page = reference.page('theme')
+    assert re.findall(r'<Card title="(.*?)" href="(.*?)">', page) == [
+        ('set_defaults', '/docs/reference/set-defaults'),
+        ('Chart.with_options', '/docs/reference/chart-with-options'),
+        ('palette', '/docs/reference/palette')]
+
+
 @pytest.mark.parametrize('name', reference.NAMES)
 def test_each_docstring_links_to_a_guide_that_exists(name):
     # help() readers get one line to the site; it must name a guide page, and section, that is there.

@@ -22,7 +22,9 @@ def radar(
 ) -> Chart:
     """Draw one polygon per item over several measures, to compare profiles.
 
-        radar(df, names="player", max=10)
+    ```python
+    radar(df, names="player", max=10)
+    ```
 
     Each row of data is a polygon, and each other column an axis. It reads
     best with up to about five items and measures on a similar scale: set
@@ -31,22 +33,30 @@ def radar(
     Guide: https://dmunish.github.io/notecharts/docs/choose-a-chart
 
     Args:
-        data: The table to draw: a pandas or polars DataFrame, or a dict of
-            equal-length columns. The other data arguments name its columns.
+        data: The table to draw, as a DataFrame or a dict of columns.
+            pandas and polars DataFrames both work, and a dict's columns must
+            be equal in length. The other data arguments name the columns.
             Without data, give the values themselves to the other arguments.
-        axes: The columns to use as axes, in order. By default, every column
-            except names.
-        names: The column that names each polygon. By default, "Series 1",
-            "Series 2", ...
-        values: Instead of data, a dict of {polygon name: [value per axis]},
-            with axes naming the axes.
-        max: Each axis's maximum. By default, ECharts picks each from the
-            data.
+
+        axes: The columns to use as axes, in order.
+            By default, every column except names.
+
+        names: The column that names each polygon.
+            By default, "Series 1", "Series 2", ...
+
+        values: A dict of {polygon name: [value per axis]}, instead of data.
+            Name the axes with axes.
+
+        max: Each axis's maximum, as one number, a list or a dict.
+            By default, ECharts picks each from the data.
             - 10: one maximum for every axis.
             - [10, 5, 100]: one per axis, in order.
             - {"speed": 10, "power": 5}: by axis name.
-        title: Text above the chart. A long one wraps, and the plot moves down;
-            without one, the plot moves up into its space.
+
+        title: Text above the chart. A long one wraps.
+            The plot moves down to make room for it. Without a title, the
+            plot moves up into its space.
+
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
@@ -60,23 +70,29 @@ def radar(
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts", "echarts-dark": ECharts' own look, unchanged.
             - A theme dict, from theme() or the ECharts Theme Builder.
+
         palette: The series colours. By default, the look's own.
+            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
+            safe). For order from low to high, "Viridis" or "Blues". For
+            distance from a midpoint, "RdBu".
             - A palette name, such as "Set2". Case doesn't matter, and "_r"
               reverses one: "Viridis_r". browse_palettes() shows all 185.
             - A list of colours, such as ["#4e79a7", "#f28e2b"] or
               palette("Teal", 3).
-            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
-            safe). For order from low to high, "Viridis" or "Blues". For
-            distance from a midpoint, "RdBu".
-        width: Pixels, or a CSS size such as "100%". By default 700, or what
-            set_defaults() set. Images and videos need pixels.
-        height: Pixels, or a CSS size. By default 500, or what set_defaults()
-            set. Use pixels in a notebook: a cell has no height for a
-            percentage to fill.
-        options: ECharts options merged over the ones built, for anything the
-            keywords don't cover, such as {"yAxis": {"name": "USD"}}. Dicts
-            merge key by key; other values replace. A "series" dict applies
-            to every series. They override the theme.
+
+        width: The width, in pixels or as a CSS size such as "100%".
+            By default 700, or what set_defaults() set. Images and videos
+            need pixels.
+
+        height: The height, in pixels or as a CSS size.
+            By default 500, or what set_defaults() set. Use pixels in a
+            notebook: a cell has no height for a percentage to fill.
+
+        options: ECharts options merged over the ones built.
+            Use them for anything the keywords don't cover, such as
+            {"yAxis": {"name": "USD"}}. Dicts merge key by key; other values
+            replace. A "series" dict applies to every series. They override
+            the theme.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its
@@ -85,6 +101,7 @@ def radar(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
+
         ValueError: a column isn't in data, or holds text where numbers
             are drawn.
 
@@ -99,7 +116,7 @@ def radar(
         ...       values={"Ana": [7, 5, 9], "Ben": [6, 8, 4]}, max=10)
 
     See Also:
-        bar: the same values grouped by measure, which read more exactly.
+        - bar: the same values grouped by measure, which read more exactly.
     """
     style = _style(locals())
     if data is not None and values is None:

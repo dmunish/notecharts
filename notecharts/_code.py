@@ -119,7 +119,9 @@ _RUN = '''<!DOCTYPE html>
 def from_js(js: str) -> Code:
     """Return Python code for an ECharts example written in JavaScript.
 
-        from_js("option = {xAxis: {...}, ...}")
+    ```python
+    from_js("option = {xAxis: {...}, ...}")
+    ```
 
     Paste an example from the ECharts gallery, the docs or the web, and get
     the Chart() call that draws it, ready to edit. Functions, such as
@@ -136,9 +138,9 @@ def from_js(js: str) -> Code:
     Guide: https://dmunish.github.io/notecharts/docs/echarts-examples
 
     Args:
-        js: The JavaScript: code that sets option = {...} and calls
-            setOption, as gallery examples do (myChart and chart are
-            provided), or the option object on its own.
+        js: The JavaScript code, or its option object on its own.
+            Code sets option = {...} and calls setOption, as gallery
+            examples do. myChart and chart are provided.
 
     Returns:
         The Python code, a string that shows as highlighted code as a cell's
@@ -148,6 +150,7 @@ def from_js(js: str) -> Code:
         ValueError: the JavaScript failed, or set no option. The message says
             why. An example that downloads its data fails with the data's
             address, to download and put in the options instead.
+
         RuntimeError: no browser could start; call install_browser().
 
     Examples:
@@ -160,8 +163,8 @@ def from_js(js: str) -> Code:
         ... ''')
 
     See Also:
-        Chart.to_python: Python code for a chart made here.
-        Chart.to_js: a chart made here as JavaScript.
+        - Chart.to_python: Python code for a chart made here.
+        - Chart.to_js: a chart made here as JavaScript.
     """
     from ._assets import library_urls
     from ._export import _with_browser

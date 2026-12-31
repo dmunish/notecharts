@@ -26,7 +26,9 @@ def pie(
 ) -> Chart:
     """Draw slices that show the parts of a whole.
 
-        pie(df, names="answer", values="count")
+    ```python
+    pie(df, names="answer", values="count")
+    ```
 
     Each slice's label says its name and share, so there is no legend. On a
     narrow chart the labels wrap and the pie makes room for them. Change their
@@ -41,16 +43,23 @@ def pie(
     Guide: https://dmunish.github.io/notecharts/docs/pie-charts
 
     Args:
-        data: The table to draw: a pandas or polars DataFrame, or a dict of
-            equal-length columns. The other data arguments name its columns.
-            A Series, array or list on its own is the values to draw.
-            Without data, give the values themselves to the other arguments.
-        names: The slice labels. By default, the pandas index of the values,
-            as value_counts() makes it.
-        values: The slice sizes. A dict of {label: size} also works, here or
-            as data.
-        title: Text above the chart. A long one wraps, and the plot moves down;
-            without one, the plot moves up into its space.
+        data: The table to draw, as a DataFrame or a dict of columns.
+            pandas and polars DataFrames both work, and a dict's columns must
+            be equal in length. The other data arguments name the columns. A
+            Series, array or list on its own is the values to draw. Without
+            data, give the values themselves to the other arguments.
+
+        names: The slice labels. By default, the pandas index.
+            value_counts() makes such an index, with its counts as the
+            values.
+
+        values: The slice sizes, or a dict of {label: size}.
+            The dict can also be given as data.
+
+        title: Text above the chart. A long one wraps.
+            The plot moves down to make room for it. Without a title, the
+            plot moves up into its space.
+
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
@@ -64,23 +73,29 @@ def pie(
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts", "echarts-dark": ECharts' own look, unchanged.
             - A theme dict, from theme() or the ECharts Theme Builder.
+
         palette: The series colours. By default, the look's own.
+            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
+            safe). For order from low to high, "Viridis" or "Blues". For
+            distance from a midpoint, "RdBu".
             - A palette name, such as "Set2". Case doesn't matter, and "_r"
               reverses one: "Viridis_r". browse_palettes() shows all 185.
             - A list of colours, such as ["#4e79a7", "#f28e2b"] or
               palette("Teal", 3).
-            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
-            safe). For order from low to high, "Viridis" or "Blues". For
-            distance from a midpoint, "RdBu".
-        width: Pixels, or a CSS size such as "100%". By default 700, or what
-            set_defaults() set. Images and videos need pixels.
-        height: Pixels, or a CSS size. By default 500, or what set_defaults()
-            set. Use pixels in a notebook: a cell has no height for a
-            percentage to fill.
-        options: ECharts options merged over the ones built, for anything the
-            keywords don't cover, such as {"yAxis": {"name": "USD"}}. Dicts
-            merge key by key; other values replace. A "series" dict applies
-            to every series. They override the theme.
+
+        width: The width, in pixels or as a CSS size such as "100%".
+            By default 700, or what set_defaults() set. Images and videos
+            need pixels.
+
+        height: The height, in pixels or as a CSS size.
+            By default 500, or what set_defaults() set. Use pixels in a
+            notebook: a cell has no height for a percentage to fill.
+
+        options: ECharts options merged over the ones built.
+            Use them for anything the keywords don't cover, such as
+            {"yAxis": {"name": "USD"}}. Dicts merge key by key; other values
+            replace. A "series" dict applies to every series. They override
+            the theme.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its
@@ -89,6 +104,7 @@ def pie(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
+
         ValueError: a column isn't in data, the columns differ in length, or
             one holds text where numbers are drawn.
 
@@ -107,8 +123,8 @@ def pie(
         ...     title="Would you recommend us?")
 
     See Also:
-        bar: the sizes side by side. It reads more accurately with more than
-            about six parts, or with parts of similar size.
+        - bar: the sizes side by side. It reads more accurately with more
+          than about six parts, or with parts of similar size.
     """
     style = _style(locals())
     if values is None and isinstance(data, dict) and all(isinstance(v, _NUMBERS) for v in data.values()):

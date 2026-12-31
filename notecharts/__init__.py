@@ -1,7 +1,9 @@
 """Apache ECharts in Jupyter, VS Code and Colab, written as in the ECharts docs.
 
-    import notecharts as nc
-    nc.bar(df, x="day", y="sales")
+```python
+import notecharts as nc
+nc.bar(df, x="day", y="sales")
+```
 
 There are two ways to make a chart:
 

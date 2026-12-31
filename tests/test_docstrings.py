@@ -71,10 +71,48 @@ def test_docstrings_are_plain_text_every_tool_shows(name):
     text = doc(name)
     summary, _, rest = text.partition('\n')
     assert summary.endswith('.') and (not rest or rest.startswith('\n')), 'a one-line summary'
-    assert '``' not in text, 'reST literals show raw in Jupyter: write the code plainly'
+    assert '``' not in text.replace('```', ''), 'reST literals show raw in Jupyter: write the code plainly'
     assert not re.search(r'(?<![\w*])\*\w[^*\n]*\*(?![\w*])', text), '*emphasis* shows raw: write the name plainly'
     wide = [line for line in text.split('\n') if len(line) > 80]
     assert not wide, 'plain-text tools show lines as written, and notebook tooltips are narrow: wrap at 80'
+
+
+def hint(text: str, parameter: str) -> str:
+    """What Pyright and Pylance show while a parameter is typed: the first line anywhere in the docstring
+    that holds its name and a colon or a bracket, from there on."""
+    for line in text.split('\n'):
+        for mark in (': ', ' ('):
+            if parameter + mark in line:
+                return line[line.index(parameter + mark):].strip()
+
+
+@pytest.mark.parametrize('name', DOCUMENTED_PARAMETERS)
+def test_an_editors_hint_for_a_parameter_is_a_whole_sentence_about_it(name):
+    for parameter, entry in sync_docstrings.entries(sync_docstrings.sections(doc(name)).get('Args', [])).items():
+        first = entry[0].strip()
+        assert first.endswith('.'), f'the hint shows this line alone: {first}'
+        assert hint(doc(name), parameter) == first, 'an earlier line reads as this parameter'
+
+
+@pytest.mark.parametrize('name', [*PUBLIC, 'notecharts'])
+def test_docstrings_keep_their_layout_in_hovers(name):
+    """Each rule is one that Pylance's or Pyright's Markdown needs; AGENTS.md says what breaks without it."""
+    parts = sync_docstrings.sections(doc(name) if name in PUBLIC else notecharts.__doc__)
+    fenced = False
+    for line in parts['']:
+        fenced ^= line.startswith('```')
+        assert fenced or not line.startswith('    '), f'code goes between ``` lines: {line}'
+    assert not {'Raises', 'Attributes'} <= set(parts), 'Pylance lists the attributes as errors: put them in the prose'
+    for section in {'Args', 'Attributes', 'Raises'} & set(parts):
+        entries = sync_docstrings.entries(parts[section])
+        assert '\n'.join(parts[section]).strip() == '\n'.join(sync_docstrings.spaced(entries)).strip(), 'a blank line between'
+        for entry in entries.values():
+            bullets = [i for i, line in enumerate(entry) if line.startswith('        - ')]
+            after = entry[bullets[0]:] if bullets else []
+            assert all(line.startswith(('        - ', '          ')) for line in after), f'a list ends its entry: {entry[0]}'
+    if 'See Also' in parts:
+        assert all(line.startswith(('    - ', '      ')) for line in parts['See Also'] if line), 'a bullet each'
+        assert set(sync_docstrings.entries(parts['See Also'])) <= set(PUBLIC) | {m.split('.')[1] for m in PUBLIC if '.' in m}
 
 
 @pytest.mark.parametrize('name', [n for n in DOCUMENTED_PARAMETERS if {'theme', 'base'} & set(sync_docstrings.entries(

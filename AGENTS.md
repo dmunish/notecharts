@@ -303,17 +303,23 @@ A candidate counts only if it starts headless and renders a test page, checked o
 
 Docstrings are the reference: `?`, Shift-Tab, `help()` and Pylance hovers show them; `.pyi` stubs aren't shown.
 
-- **Style:** Google style (`Args:`, `Returns:`, …) in plain text. No backtick literals, emphasis or tables. Lists are `- ` lines only, allowed values included. Short sentences, one idea each.
+- **Style:** Google style (`Args:`, `Returns:`, …) in plain text, with code between ` ``` ` lines. No other backticks, emphasis or tables. Lists are `- ` lines only, allowed values included. Short sentences, one idea each.
 - **Width:** wrapped by hand at 80 columns.
 - **Content:**
   - a one-line summary that starts with a verb and names the result;
-  - in a long docstring, the plainest call right under the summary, so the first screen is enough to use it;
+  - in a long docstring, the plainest call right under the summary, in a ` ```python ` block, so the first screen is enough to use it;
   - a paragraph only for what users wouldn't guess, such as bar() never aggregating; nothing that is true of every chart;
-  - each parameter's meaning, default and why, visible effect, and what it interacts with;
+  - each parameter's meaning, default and why, visible effect, and what it interacts with. The first line is a whole sentence that is enough while typing a call, and a list of choices comes last;
   - Returns, and Raises for errors users hit;
   - Examples from the plainest call up, on tiny inline data, a few lines each. A caption's words up to its first comma name the example's tab on the docs site;
-  - See Also: the siblings, each with when to use it instead.
+  - See Also: the siblings, a `- ` bullet each, with when to use it instead.
   - a last line before the first section, "Guide: " and the URL of the docs site's guide (and section) for it. The reference page turns it into a site link; `tests/test_site.py` checks the guide and section exist.
+- **Layout for hovers:** what VS Code shows is Markdown made by Pylance (Pyright in other editors), and `tests/test_docstrings.py` holds each rule it needs:
+  - An indented call outside a ` ``` ` block made Pylance give up on the whole docstring: no headings, no bold names, parameters run together.
+  - While a call is typed, only the first line of a parameter shows. It is the first line anywhere that has its name and `: ` or ` (`, so prose such as "follows the data: dates" is taken for `data`.
+  - A blank line goes between parameters. Pyright runs everything after a list together until the next one.
+  - Text after a list joins its last bullet.
+  - Pylance leaves out a See Also whose entries aren't bullets, and lists Attributes after Raises as errors.
 - **Order:** keywords by how often they're used. A template's own come first, then the six shared ones in one order: `title`, `theme`, `palette`, `width`, `height`, `options`. Args follow the signature.
 - **Looks** are described by how they look, from renders, not by their fonts. Every entry that takes a look lists them all.
 - **Shared parameters** are written once and copied by `scripts/sync_docstrings.py`; `tests/test_docstrings.py` fails on drift and runs every example.
@@ -588,6 +594,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
 
 - **Build backend:** setuptools staged files in `build/` and never deleted them, so a wheel once shipped the deleted `templates/` package beside its replacement. `uv_build` packs the tree as it is.
 - **Docstrings:** pandas' decorator-built docstrings drifted, and Pyright can't see text formatted in at import. So every docstring keeps its full text and a script syncs the copies.
+- **`Args:`, not FastAPI's `Annotated[type, Doc("...")]`:** tried on `bar()` in Pylance 2026.2 and IPython 9. Hovers and hints showed no parameter text at all, and `?` printed every `Doc` as an escaped string inside the signature.
 - **Docstring lines:** hard-wrapped, not left to reflow. `?`, `help()` and notebook tooltips show text as written, so a long line scrolls or wraps without its indent, and Markdown hovers rejoin wrapped lines anyway. 80 columns, because tooltips are narrow.
 
 ### Docs site

@@ -23,7 +23,9 @@ def scatter(
 ) -> Chart:
     """Draw points that show how two variables relate, or three in 3D.
 
-        scatter(df, x="bill", y="mass")
+    ```python
+    scatter(df, x="bill", y="mass")
+    ```
 
     The axes fit the data instead of starting at zero, and are named after
     their columns. With z, the points are drawn in 3D by ECharts-GL, which
@@ -31,7 +33,7 @@ def scatter(
 
     Past 5,000 points in 2D, the dots get small, see-through and without an
     outline, so dense places look darker. Hovering still reads a point. The
-    "svg" renderer, and SVG and PDF files, can't show density: they draw a
+    "svg" renderer, and SVG and PDF files, can't show density and draw a
     pale, even cloud, so save a PNG. Options that style each point, a
     visualMap or a JS function, keep the full dots, which are slow past
     20,000 points.
@@ -39,28 +41,38 @@ def scatter(
     Guide: https://dmunish.github.io/notecharts/docs/scatter-plots
 
     Args:
-        data: The table to draw: a pandas or polars DataFrame, or a dict of
-            equal-length columns. The other data arguments name its columns.
+        data: The table to draw, as a DataFrame or a dict of columns.
+            pandas and polars DataFrames both work, and a dict's columns must
+            be equal in length. The other data arguments name the columns.
             Without data, give the values themselves to the other arguments.
+
         x: The horizontal positions.
+
         y: The vertical positions.
-        group: A column that says which series each row belongs to, such as
-            "region". Each of its values becomes a series named after it.
-        facet: Split the chart into small panels, one per value, to see
-            whether a pattern holds everywhere. The panels share their axes
-            and one legend. Needs data and x, and works with group=. By
-            default, none.
+
+        group: A column that says which series each row belongs to.
+            Each of its values becomes a series named after it, such as one
+            per region.
+
+        facet: Split the chart into small panels, one per value.
+            Use it to see whether a pattern holds everywhere. The panels
+            share their axes and one legend, and follow the order their
+            values first appear in. Needs data and x, and works with group=.
+            By default, none.
             - "region": a panel per region, up to three in a row, then
               wrapped into a roughly square block.
             - ("region", "year"): a grid, a row per region and a column per
               year.
             - (None, "year"): one row of panels.
             - ("region", None): one column of panels.
-            Panels follow the order their values first appear in.
-        z: The depth positions. Giving them draws the points in 3D, which
-            facet= can't do.
-        title: Text above the chart. A long one wraps, and the plot moves down;
-            without one, the plot moves up into its space.
+
+        z: The depth positions, which draw the points in 3D.
+            They can't be used with facet=.
+
+        title: Text above the chart. A long one wraps.
+            The plot moves down to make room for it. Without a title, the
+            plot moves up into its space.
+
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
@@ -74,23 +86,29 @@ def scatter(
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts", "echarts-dark": ECharts' own look, unchanged.
             - A theme dict, from theme() or the ECharts Theme Builder.
+
         palette: The series colours. By default, the look's own.
+            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
+            safe). For order from low to high, "Viridis" or "Blues". For
+            distance from a midpoint, "RdBu".
             - A palette name, such as "Set2". Case doesn't matter, and "_r"
               reverses one: "Viridis_r". browse_palettes() shows all 185.
             - A list of colours, such as ["#4e79a7", "#f28e2b"] or
               palette("Teal", 3).
-            For categories, try "Tableau", "Set2" or "Safe" (colour-blind
-            safe). For order from low to high, "Viridis" or "Blues". For
-            distance from a midpoint, "RdBu".
-        width: Pixels, or a CSS size such as "100%". By default 700, or what
-            set_defaults() set. Images and videos need pixels.
-        height: Pixels, or a CSS size. By default 500, or what set_defaults()
-            set. Use pixels in a notebook: a cell has no height for a
-            percentage to fill.
-        options: ECharts options merged over the ones built, for anything the
-            keywords don't cover, such as {"yAxis": {"name": "USD"}}. Dicts
-            merge key by key; other values replace. A "series" dict applies
-            to every series. They override the theme.
+
+        width: The width, in pixels or as a CSS size such as "100%".
+            By default 700, or what set_defaults() set. Images and videos
+            need pixels.
+
+        height: The height, in pixels or as a CSS size.
+            By default 500, or what set_defaults() set. Use pixels in a
+            notebook: a cell has no height for a percentage to fill.
+
+        options: ECharts options merged over the ones built.
+            Use them for anything the keywords don't cover, such as
+            {"yAxis": {"name": "USD"}}. Dicts merge key by key; other values
+            replace. A "series" dict applies to every series. They override
+            the theme.
 
     Returns:
         The chart, which shows itself as a cell's last expression. Its
@@ -99,6 +117,7 @@ def scatter(
 
     Raises:
         TypeError: a needed argument is missing. The message names it.
+
         ValueError: a column isn't in data, the columns differ in length, or
             one holds text where numbers are drawn.
 
@@ -123,9 +142,11 @@ def scatter(
         >>> scatter(x=[1, 2, 3, 4], y=[2, 1, 4, 3], z=[3, 4, 1, 2])
 
     See Also:
-        line: y that changes along an ordered x, such as time.
-        heatmap: a correlation matrix, to see many pairs of variables at once.
-        Chart: ECharts options written by hand, for charts no template draws.
+        - line: y that changes along an ordered x, such as time.
+        - heatmap: a correlation matrix, to see many pairs of variables at
+          once.
+        - Chart: ECharts options written by hand, for charts no template
+          draws.
     """
     style = _style(locals())
     _require('scatter', x=x, y=y)

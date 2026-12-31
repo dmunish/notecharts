@@ -52,14 +52,20 @@ def sections(doc: str) -> dict[str, list[str]]:
 
 
 def entries(lines: list[str]) -> dict[str, list[str]]:
-    """An Args section's lines by parameter name."""
+    """A section's lines by what each entry names: a parameter, an error, or a "- " bullet's sibling."""
     result: dict[str, list[str]] = {}
     for line in lines:
-        if match := re.match(r'    (\w+): ', line):
+        if match := re.match(r'    (?:- )?(\w[\w., ]*): ', line):
             result[match[1]] = []
         if result and line.strip():
             result[list(result)[-1]].append(line)
     return result
+
+
+def spaced(args: dict[str, list[str]]) -> list[str]:
+    """Entries as a section's lines, a blank one between them: without it, Pyright runs every parameter after
+    a list together."""
+    return [line for entry in args.values() for line in [*entry, '']]
 
 
 def join(parts: dict[str, list[str]]) -> str:
@@ -87,7 +93,7 @@ def synced(target: str, docs: dict[str, str]) -> str:
             args = entries(parts['Args'])
             args[name] = entries(theirs['Args'])[name]
             order = [p for p in inspect.signature(resolve(target)).parameters if p in args]
-            parts['Args'] = [line for p in order for line in args[p]]
+            parts['Args'] = spaced({p: args[p] for p in order})
     return join(parts)
 
 

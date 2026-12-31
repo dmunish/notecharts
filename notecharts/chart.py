@@ -163,11 +163,13 @@ class Video(Image):
 class Chart:
     """Draw a chart from ECharts options, written as a Python dict.
 
-        Chart({
-            "xAxis": {"type": "category", "data": ["Mon", "Tue", "Wed"]},
-            "yAxis": {},
-            "series": [{"type": "bar", "data": [120, 200, 150]}],
-        })
+    ```python
+    Chart({
+        "xAxis": {"type": "category", "data": ["Mon", "Tue", "Wed"]},
+        "yAxis": {},
+        "series": [{"type": "bar", "data": [120, 200, 150]}],
+    })
+    ```
 
     Write the options exactly as the ECharts docs and examples write them
     in JavaScript: https://echarts.apache.org/en/option.html. The chart
@@ -190,14 +192,18 @@ class Chart:
     itemStyle, raises an OptionWarning. Other unknown keys pass quietly,
     since they may be newer than notecharts or from an extension.
 
-    Change a chart by setting its attributes, such as chart.width = 600, or
-    by editing chart.options in place. with_options() makes a changed copy.
+    Change a chart by setting its attributes, named as the arguments are:
+    chart.width = 600. None takes set_defaults()' value again, and sizes
+    read back as CSS, such as "600px". Or edit chart.options in place: it
+    holds plain dicts, lists, strings and numbers, with maps as GeoJSON.
+    with_options() makes a changed copy.
 
     Guide: https://dmunish.github.io/notecharts/docs/options
 
     Args:
-        options: The ECharts options. They are copied, never modified, and
-            override the theme.
+        options: The ECharts options, which override the theme.
+            They are copied, never modified.
+
         theme: The look. By default "light", or what set_defaults() set.
             - "light": clean and modern, like a product dashboard: vivid
               colours and rounded bars on white.
@@ -211,34 +217,33 @@ class Chart:
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts", "echarts-dark": ECharts' own look, unchanged.
             - A theme dict, from theme() or the ECharts Theme Builder.
-        width: Pixels, or a CSS size such as "100%". By default 700, or what
-            set_defaults() set. Images and videos need pixels.
-        height: Pixels, or a CSS size. By default 500, or what set_defaults()
-            set. Use pixels in a notebook: a cell has no height for a
-            percentage to fill.
+
+        width: The width, in pixels or as a CSS size such as "100%".
+            By default 700, or what set_defaults() set. Images and videos
+            need pixels.
+
+        height: The height, in pixels or as a CSS size.
+            By default 500, or what set_defaults() set. Use pixels in a
+            notebook: a cell has no height for a percentage to fill.
+
         renderer: How the chart is drawn in the notebook and in saved pages.
-            By default "canvas", or what set_defaults() set.
+            By default "canvas", or what set_defaults() set. Exports choose
+            for themselves: SVG files are drawn as SVG, and everything else
+            on a canvas.
             - "canvas": the fastest, and the one for large data.
             - "svg": vector shapes, so text stays crisp when zoomed or
               printed.
-            Exports choose for themselves: SVG files are drawn as SVG, and
-            everything else on a canvas.
-        pixel_ratio: Pixels drawn per CSS pixel. By default "auto", or what
-            set_defaults() set.
+
+        pixel_ratio: How many pixels are drawn per CSS pixel.
+            By default "auto", or what set_defaults() set.
             - "auto": the screen's own in the notebook, 2 for images and 1
               for videos, whose recording time grows with their pixels.
             - A number, used everywhere: 3 for print, 2 for a sharp video.
 
     Raises:
         TypeError: options is not a dict.
-        ValueError: a setting is not one of the values above.
 
-    Attributes:
-        options: The options as plain JSON values (dicts, lists, strings,
-            numbers; maps as GeoJSON), to read and edit in place.
-        theme, width, height, renderer, pixel_ratio: The settings. Set one to
-            change the chart, or to None to take set_defaults()' again.
-            width and height read back as CSS, such as "600px".
+        ValueError: a setting is not one of the values above.
 
     Examples:
         A DataFrame as the dataset, each series picking its columns by name:
@@ -262,10 +267,12 @@ class Chart:
         >>> chart
 
     See Also:
-        bar, line, scatter, histogram, boxplot, heatmap, pie, radar: a chart
-            from a DataFrame in one call, with options to read and adapt.
-        JS: JavaScript functions, such as formatters, inside options.
-        palette, gradient: colours for any colour option.
+        - bar: a chart from a DataFrame in one call, with options to read
+          and adapt. line, scatter, histogram, boxplot, heatmap, pie and
+          radar work the same way.
+        - JS: JavaScript functions, such as formatters, inside options.
+        - palette: colours for any colour option.
+        - gradient: a colour that fades, for any colour option.
     """
 
     def __init__(
@@ -306,7 +313,9 @@ class Chart:
     ) -> 'Chart':
         """Return a copy of the chart with options merged in, or other settings.
 
-            chart.with_options({"yAxis": {"name": "USD"}}, theme="dark")
+        ```python
+        chart.with_options({"yAxis": {"name": "USD"}}, theme="dark")
+        ```
 
         Use it to make variants of one chart, such as a dark one for a slide or
         an SVG one for print, or to add what a template's keywords don't cover.
@@ -316,9 +325,10 @@ class Chart:
         Guide: https://dmunish.github.io/notecharts/docs/options
 
         Args:
-            options: ECharts options merged over the chart's own. Dicts merge key
-                by key; other values replace. A "series" dict applies to every
-                series. By default, none.
+            options: ECharts options merged over the chart's own.
+                Dicts merge key by key; other values replace. A "series" dict
+                applies to every series. By default, none.
+
             theme: The new look. By default, the chart's own.
                 - "light": clean and modern, like a product dashboard: vivid
                   colours and rounded bars on white.
@@ -332,15 +342,19 @@ class Chart:
                 - "studio": bright and playful on deep navy, for social posts.
                 - "echarts", "echarts-dark": ECharts' own look, unchanged.
                 - A theme dict, from theme() or the ECharts Theme Builder.
-            width: The new width: pixels, or a CSS size such as "100%". By
-                default, the chart's own.
-            height: The new height: pixels, or a CSS size. By default, the
-                chart's own.
+
+            width: The new width, in pixels or as a CSS size such as "100%".
+                By default, the chart's own.
+
+            height: The new height, in pixels or as a CSS size.
+                By default, the chart's own.
+
             renderer: How the chart is drawn in the notebook and in saved pages.
                 By default, the chart's own.
                 - "canvas": the fastest, and the one for large data.
                 - "svg": vector shapes, so text stays crisp when zoomed or
                   printed.
+
             pixel_ratio: Pixels drawn per CSS pixel. By default, the chart's own.
                 - "auto": the screen's own in the notebook, 2 for images and 1
                   for videos.
@@ -351,6 +365,7 @@ class Chart:
 
         Raises:
             TypeError: options is not a dict.
+
             ValueError: a setting is not one of the values above.
 
         Examples:
@@ -369,8 +384,8 @@ class Chart:
             >>> chart.with_options(renderer="svg", pixel_ratio=3)
 
         See Also:
-            theme: a look with its font, colours or keys changed.
-            set_defaults: the settings of every chart made after it.
+            - theme: a look with its font, colours or keys changed.
+            - set_defaults: the settings of every chart made after it.
         """
         if options is not None and not isinstance(options, dict):
             raise TypeError(f'options must be a dict, got {type(options).__name__}.')
@@ -385,7 +400,9 @@ class Chart:
     def show(self) -> None:
         """Show the chart: under the cell in a notebook, in the web browser elsewhere.
 
-            chart.show()
+        ```python
+        chart.show()
+        ```
 
         A notebook shows a chart by itself when it is a cell's last expression.
         Call show() for one in a loop or in the middle of a cell.
@@ -411,8 +428,8 @@ class Chart:
             ...     bar(x=["Mon", "Tue", "Wed"], y=sales, title=name).show()
 
         See Also:
-            save: write a page, an image or a video to a file you keep.
-            widget: a chart Python can redraw and read clicks from.
+            - save: write a page, an image or a video to a file you keep.
+            - widget: a chart Python can redraw and read clicks from.
         """
         if hasattr(get_ipython(), 'kernel'):  # the IPython terminal has a shell too, but can't draw HTML
             display(self)
@@ -434,12 +451,14 @@ class Chart:
         Guide: https://dmunish.github.io/notecharts/docs/web-pages
 
         Args:
-            page: What to return:
+            page: Return a whole page instead of a fragment.
                 - False (default): a fragment, a <div> and a <script>.
                 - True: a whole HTML document, which opens in any browser.
-            inline: Where ECharts and the fonts come from. By default, built in
-                for a whole page and from the internet for a fragment, unless the
-                environment variable NOTECHARTS_OFFLINE=1 is set.
+
+            inline: Build ECharts and the fonts into the HTML.
+                By default, a whole page has them built in, and a fragment loads
+                them from the internet unless the environment variable
+                NOTECHARTS_OFFLINE=1 is set.
                 - False: loaded from jsDelivr and Google Fonts. The page needs
                   internet, and the HTML stays a few kilobytes plus the data.
                 - True: built into the HTML, which adds 1.5-3.5 MB, so it opens
@@ -457,8 +476,8 @@ class Chart:
             >>> page = chart.to_html(page=True, inline=False)
 
         See Also:
-            save: write the page, or an image or a video, to a file.
-            widget: a chart Python can redraw and read clicks from.
+            - save: write the page, or an image or a video, to a file.
+            - widget: a chart Python can redraw and read clicks from.
         """
         inline = (page or _offline()) if inline is None else inline
         fragment = self._html(source='inline' if inline else 'cdn')
@@ -479,7 +498,7 @@ class Chart:
         Guide: https://dmunish.github.io/notecharts/docs/images
 
         Args:
-            format: The image format:
+            format: The image format. By default, "png".
                 - "png" (default): for notebooks, documents, slides and the web.
                 - "jpeg" or "jpg": smaller for busy images, but text gets fuzzy
                   edges.
@@ -505,8 +524,8 @@ class Chart:
             >>> chart.to_image("svg")
 
         See Also:
-            save: write an image, a video or a page to a file.
-            install_browser: how the browser is found, and one to download.
+            - save: write an image, a video or a page to a file.
+            - install_browser: how the browser is found, and one to download.
         """
         format = 'jpeg' if _choice(format, ImageFormat, 'format') == 'jpg' else format
         if format == 'pdf':
@@ -538,25 +557,28 @@ class Chart:
         Guide: https://dmunish.github.io/notecharts/docs/videos
 
         Args:
-            format: The video format:
+            format: The video format. By default, "gif".
                 - "gif" (default): plays wherever images do, such as READMEs,
                   chat and email. 256 colours a frame, so gradients band.
                 - "mp4": the smallest by far, for slides, social posts and pages.
                 - "webp": lossless and smaller than a GIF, for the web and
                   GitHub. Not every app plays it.
+
             fps: Frames per second. By default 25, smooth for a chart's motion.
                 More takes longer to record; fewer makes a smaller GIF.
-            duration: Seconds to record. By default, until nothing moves and a
-                timeline has reached its last period, plus one second, so the
-                finished chart can be read before a GIF loops. Endless motion,
-                such as effectScatter ripples or ECharts-GL's autoRotate, needs
-                it.
+
+            duration: Seconds to record. By default, until nothing moves.
+                A timeline also reaches its last period, and one more second is
+                recorded, so the finished chart can be read before a GIF loops.
+                Endless motion, such as effectScatter ripples or ECharts-GL's
+                autoRotate, needs a duration.
 
         Returns:
             The video file's bytes, which play as a cell's last expression.
 
         Raises:
             ValueError: fps or duration is not positive.
+
             RuntimeError: one of these, with the details in the message:
                 - no ffmpeg with the format's encoder was found;
                 - no browser could start;
@@ -569,7 +591,7 @@ class Chart:
             >>> chart.to_video("mp4", duration=2)
 
         See Also:
-            save: write the video to a file.
+            - save: write the video to a file.
         """
         format = _choice(format, VideoFormat, 'format')
         if fps <= 0 or duration is not None and duration <= 0:
@@ -583,7 +605,9 @@ class Chart:
              fps: float | None = None, duration: float | None = None) -> None:
         """Write the chart to a file: an image, a video, or a page that opens offline.
 
-            chart.save("sales.png")
+        ```python
+        chart.save("sales.png")
+        ```
 
         Images and videos are made as by to_image() and to_video(). A page is
         to_html(page=True), with ECharts and the fonts built in (1.5-3.5 MB), so
@@ -593,20 +617,26 @@ class Chart:
 
         Args:
             path: The file to write.
-            format: The file format. By default, path's suffix: ".png", ".jpeg",
-                ".jpg", ".svg", ".pdf", ".gif", ".mp4", ".webp" or ".html".
+
+            format: The file format. By default, path's suffix.
+                One of ".png", ".jpeg", ".jpg", ".svg", ".pdf", ".gif", ".mp4",
+                ".webp" or ".html".
+
             fps: Frames per second. By default 25, smooth for a chart's motion.
                 More takes longer to record; fewer makes a smaller GIF.
-            duration: Seconds to record. By default, until nothing moves and a
-                timeline has reached its last period, plus one second, so the
-                finished chart can be read before a GIF loops. Endless motion,
-                such as effectScatter ripples or ECharts-GL's autoRotate, needs
-                it.
+
+            duration: Seconds to record. By default, until nothing moves.
+                A timeline also reaches its last period, and one more second is
+                recorded, so the finished chart can be read before a GIF loops.
+                Endless motion, such as effectScatter ripples or ECharts-GL's
+                autoRotate, needs a duration.
 
         Raises:
             ValueError: the format is not one of those above, or path has no
                 suffix to tell it from.
+
             TypeError: fps or duration is given for a format that isn't a video.
+
             RuntimeError: as for to_image() and to_video().
 
         Examples:
@@ -643,9 +673,10 @@ class Chart:
         Guide: https://dmunish.github.io/notecharts/docs/quickstart
 
         Args:
-            data: Write every row of each table. By default, a long table shows
-                its first rows and says how many more there are, so the options
-                stay readable; that code draws only the rows shown.
+            data: Write every row of each table, however long.
+                By default, a long table shows its first rows and says how many
+                more there are, so the options stay readable; that code draws
+                only the rows shown.
 
         Returns:
             The Python code, a string that shows as highlighted code as a cell's
@@ -659,8 +690,8 @@ class Chart:
             >>> code = line(x=list(range(10)), y=list(range(10))).to_python(data=True)
 
         See Also:
-            to_js: the same chart as JavaScript, for a web page.
-            from_js: Python code from an ECharts example in JavaScript.
+            - to_js: the same chart as JavaScript, for a web page.
+            - from_js: Python code from an ECharts example in JavaScript.
         """
         settings = []
         for field in dataclasses.fields(Settings):
@@ -693,8 +724,8 @@ class Chart:
             >>> bar(x=["Mon", "Tue", "Wed"], y=[120, 200, 150]).to_js()
 
         See Also:
-            to_python: the same chart as Python code.
-            to_html: the chart as HTML, which loads ECharts by itself.
+            - to_python: the same chart as Python code.
+            - to_html: the chart as HTML, which loads ECharts by itself.
         """
         theme = THEMES[self.theme] if isinstance(self.theme, str) else self.theme
         name = {'echarts': None, 'echarts-dark': 'dark'}.get(self.theme, 'notecharts') if isinstance(self.theme, str) else 'notecharts'
@@ -959,7 +990,9 @@ def set_defaults(
 ) -> None:
     """Set the look and size of every chart made after it.
 
-        set_defaults(theme="academic", width=600, height=360)
+    ```python
+    set_defaults(theme="academic", width=600, height=360)
+    ```
 
     Call it once at the top of a notebook instead of on every chart. A
     chart's own arguments still win, and charts already made keep their
@@ -985,14 +1018,19 @@ def set_defaults(
             - "studio": bright and playful on deep navy, for social posts.
             - "echarts", "echarts-dark": ECharts' own look, unchanged.
             - A theme dict, from theme() or the ECharts Theme Builder.
-        width: Pixels, or a CSS size such as "100%", which fills the cell or
-            the page. Built in: 700. Images and videos need pixels.
+
+        width: The width, in pixels or as a CSS size. Built in: 700.
+            "100%" fills the cell or the page. Images and videos need
+            pixels.
+
         height: Pixels, or a CSS size. Built in: 500.
+
         renderer: How charts are drawn in the notebook and in saved pages.
             Built in: "canvas".
             - "canvas": the fastest, and the one for large data.
             - "svg": vector shapes, so text stays crisp when zoomed or
               printed.
+
         pixel_ratio: Pixels drawn per CSS pixel. Built in: "auto".
             - "auto": the screen's own in the notebook, 2 for images and 1
               for videos.
@@ -1015,8 +1053,8 @@ def set_defaults(
         >>> set_defaults()
 
     See Also:
-        theme: a look with its font, colours or keys changed, to set here.
-        Chart.with_options: one chart's copy with other settings.
+        - theme: a look with its font, colours or keys changed, to set here.
+        - Chart.with_options: one chart's copy with other settings.
     """
     global _defaults
     given = dict(theme=theme, width=width, height=height, renderer=renderer, pixel_ratio=pixel_ratio)
