@@ -8,6 +8,9 @@ url = "https://cdn.jsdelivr.net/npm/vega-datasets@2/data/iowa-electricity.csv"
 elec = pd.read_csv(url)
 latest = elec[elec["year"] == "2017-01-01"]
 
-pie(latest, names="source", values="net_generation",
-    title="Each source's share of Iowa's electricity, 2017",
-    options={"series": {"radius": ["45%", "70%"]}})
+pie(
+    latest,
+    names="source", values="net_generation",
+    title="Iowa's electricity in 2017, by source",
+    options={"series": {"radius": ["45%", "70%"]}},
+)

@@ -34,7 +34,8 @@ const looks = all("[data-look]");
 let drawn: Promise<Record<string, unknown>> | undefined, chosen = false;
 const press = (look: string) => {
   looks.forEach((each) => each.setAttribute("aria-pressed", String(each.dataset.look === look)));
-  document.querySelector("[data-look-name]")!.textContent = look;
+  const name = all(".looks pre span").findLast((span) => !span.children.length && /^"[\w-]+"$/.test(span.textContent!))!;  // theme= is last
+  name.textContent = `"${look}"`;
 };
 /** Until one is chosen, the chart is drawn in the site's own mode. */
 const follow = () => { if (!chosen) press(document.documentElement.classList.contains("dark") ? "dark" : "light"); };
@@ -50,12 +51,6 @@ for (const button of looks) button.addEventListener("click", async () => {
   next.dataset.chart = JSON.stringify(themes[look!]);
   old.replaceWith(next);
 });
-
-// The Showcase's charts keep the size they were laid out for, and are scaled to the page.
-const fit = new ResizeObserver((boxes) => {
-  for (const { target, contentRect } of boxes) (target as HTMLElement).style.setProperty("--scale", String(contentRect.width / Number((target as HTMLElement).dataset.width)));
-});
-for (const box of all("[data-width]")) fit.observe(box);
 
 // A chart that zooms with the wheel would catch a reader scrolling past, so the wheel is the page's until a click.
 let zoomed: Element | null = null;

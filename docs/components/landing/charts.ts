@@ -10,16 +10,14 @@ export const templates = [
   { name: "pie", id: "pie-finished" },
   { name: "radar", id: "landing-radar" },
 ];
-/** The Showcase's charts, at the size each was laid out for. */
+/** The README's kind of chart, in the brand's colours, all drawn at one size. */
 export const gallery = [
-  { id: "seattle-day-by-day", name: "A year of weather, day by day", width: 720, height: 740 },
-  { id: "hours-of-daylight", name: "Hours of daylight in Edinburgh", width: 760, height: 640 },
-  { id: "fuel-economy-ridges", name: "Fuel economy, as ridges", width: 720, height: 640 },
-  { id: "dependency-network", name: "The Python data stack, as a network", width: 760, height: 700 },
-  { id: "where-the-money-goes", name: "Where a company's money goes, as a sankey", width: 800, height: 500 },
-  { id: "seats-in-parliament", name: "Seats in a parliament", width: 720, height: 480 },
+  { id: "landing-bars", name: "Amazon's share price, 2000 to 2010" },
+  { id: "landing-network", name: "Who meets whom in Les Misérables" },
+  { id: "landing-map", name: "Where people live in Hong Kong" },
+  { id: "landing-cube", name: "A cloud of 68,921 points in 3D" },
 ];
-export const others = ["landing-looks", "landing-zipcodes", "landing-sizes"];
+export const others = ["landing-looks", "landing-stars", "landing-sizes"];
 
 interface Example { title: string; code: string; chart: unknown; dark?: unknown }
 const files = import.meta.glob<{ default: Example }>("../../generated/examples/*.json");

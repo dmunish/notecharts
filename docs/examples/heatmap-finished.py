@@ -12,5 +12,8 @@ weather["month"] = weather["date"].dt.strftime("%b")
 highs = (weather.groupby(["year", "month"], sort=False, as_index=False)["temp_max"]
          .mean().round(1))
 
-heatmap(highs, x="month", y="year", value="temp_max", palette="RdYlBu_r",
-        title="Average daily high in Seattle (°C)")
+heatmap(
+    highs, x="month", y="year",
+    value="temp_max", palette="RdYlBu_r",
+    title="Average daily high in Seattle (°C)",
+)

@@ -11,5 +11,9 @@ weather = weather[weather["date"].dt.year == 2015]
 weather["month"] = weather["date"].dt.strftime("%b")
 sky = weather.groupby(["month", "weather"], sort=False).size().reset_index(name="days")
 
-bar(sky, x="month", y="days", group="weather", stack=True,
-    title="Seattle's weather in 2015, days a month")
+bar(
+    sky, x="month", y="days",
+    group="weather", stack=True,
+    title="Seattle's weather in 2015, in days",
+    theme="light",
+)

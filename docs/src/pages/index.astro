@@ -68,12 +68,14 @@ const others = [
         <h2>Nine looks, chosen by name.</h2>
         <p>A look settles the type, colour, spacing and axes together, so you don't have to tune them one by one. Try a few on this chart.</p>
       </header>
-      <div class="looks">
-        <p class="call"><code>bar(sky, x="month", y="days", group="weather", stack=True, <b>theme="<span data-look-name>light</span>"</b>)</code></p>
-        <nc-chart data-src={source("landing-looks")} aria-label="Seattle's weather in 2015, days a month" />
-        <div class="names" role="group" aria-label="Looks">
-          {looks.map((look, i) => <button type="button" data-look={look} aria-pressed={i === 0 ? "true" : "false"}>{look}</button>)}
+      <div class="looks template">
+        <div>
+          <Code code={call(await example("landing-looks"))} wrapped />
+          <div class="names" role="group" aria-label="Looks">
+            {looks.map((look, i) => <button type="button" data-look={look} aria-pressed={i === 0 ? "true" : "false"}><span>{look}</span></button>)}
+          </div>
         </div>
+        <nc-chart data-src={source("landing-looks")} aria-label="Seattle's weather in 2015, in days" />
       </div>
       <div class="notes">
         <div><h3>Adjust one to suit you</h3><p><code>theme()</code> starts from any look and takes your own fonts and colours. Use it for one chart or for a whole notebook.</p></div>
@@ -90,17 +92,15 @@ const others = [
       </div>
     </section>
 
-    <section class="paper">
+    <section class="night">
       <header>
         <h2>Then draw almost anything.</h2>
-        <p>ECharts can draw maps, networks, sankeys, calendars and 3D. Describe any of them with a Python dict, using the option names from its own documentation. These six are live, so do point at them.</p>
+        <p>ECharts can draw maps, networks, sankeys, calendars and 3D. Describe any of them with a Python dict, using the option names from its own documentation. These four are live: point at a bar, pull at a character, turn the cube.</p>
       </header>
       <div class="gallery">
-        {gallery.map(({ id, name, width, height }) => (
+        {gallery.map(({ id, name }) => (
           <figure>
-            <div data-width={width} style={`aspect-ratio:${width}/${height}`}>
-              <nc-chart data-src={source(id)} aria-label={name} style={`width:${width}px;height:${height}px`} />
-            </div>
+            <nc-chart data-src={source(id)} aria-label={name} />
             <figcaption><a href={url(`/examples/${id}`)}>{name}</a></figcaption>
           </figure>
         ))}
@@ -116,9 +116,10 @@ const others = [
     <section class="night wide">
       <header>
         <h2>Room for every row.</h2>
-        <p>You can usually leave out the sampling step. Each dot here is one of 41,412 ZIP codes, coloured by its first digit. Click the chart, then scroll to zoom in on a city.</p>
+        <p>You can usually leave out the sampling step. Each dot here is one of 107,608 stars near the sun. Most, like it, fall on the long diagonal; the cloud at the top right is the giants. Click the chart, then scroll to zoom in.</p>
       </header>
-      <nc-chart data-src={source("landing-zipcodes")} aria-label="Every ZIP code in the lower 48 states, by its first digit" />
+      <nc-chart data-src={source("landing-stars")} aria-label="Stars near the sun, by colour and brightness" />
+      <a class="more" href={url("/examples/landing-stars")}>See the code and the star catalogue behind it</a>
       <div class="notes">
         <div><h3>A million, if you need them</h3><p>On a computer without a graphics card, a scatter plot of 100,000 points draws in 0.7 seconds, and one of a million in 4.4.</p></div>
         <div><h3>Nothing to switch on</h3><p>Above 5,000 points, <code>scatter()</code> and <code>line()</code> change how they draw by themselves.</p></div>

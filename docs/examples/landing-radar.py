@@ -10,5 +10,7 @@ cars = pd.read_json(url).rename(columns={"Miles_per_Gallon": "Miles per gallon",
 measures = ["Miles per gallon", "Acceleration", "Weight (lb)", "Horsepower", "Displacement"]
 origins = cars.groupby("Origin", as_index=False)[measures].mean().round(1)
 
-radar(origins, axes=measures, names="Origin",
-      title="Cars of the 1970s, by where they were made")
+radar(
+    origins, axes=measures, names="Origin",
+    title="Cars of the 1970s, by origin",
+)

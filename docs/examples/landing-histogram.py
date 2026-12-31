@@ -10,5 +10,8 @@ weather = pd.read_csv(url, parse_dates=["date"])
 weather["season"] = weather["date"].dt.month.map({12: "Winter", 1: "Winter", 2: "Winter", 6: "Summer", 7: "Summer", 8: "Summer"})
 seasons = weather.dropna(subset=["season"])
 
-histogram(seasons, x="temp_max", group="season", bins=30,
-          title="Summer and winter highs in Seattle (°C)")
+histogram(
+    seasons, x="temp_max",
+    group="season", bins=30,
+    title="Highs in Seattle, by season (°C)",
+)

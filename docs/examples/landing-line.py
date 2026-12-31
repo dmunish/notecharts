@@ -10,5 +10,8 @@ weather = pd.read_csv(url, parse_dates=["date"])
 monthly = (weather.resample("MS", on="date")[["temp_max", "temp_min"]]
            .mean().round(1).reset_index())
 
-line(monthly, x="date", y={"High": "temp_max", "Low": "temp_min"},
-     title="Seattle, monthly mean temperature (°C)")
+line(
+    monthly, x="date",
+    y={"High": "temp_max", "Low": "temp_min"},
+    title="Seattle, monthly mean (°C)",
+)
