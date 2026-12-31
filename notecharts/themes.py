@@ -73,13 +73,14 @@ class Look:
     def _head(self) -> dict:
         """The keys every look sets from its design values."""
         bands = self.bands()
+        edge = {'left': self.left, 'padding': [5, 0]} if self.above else {}  # ECharts' own 5 px at the sides would indent both
         return {
             'color': self.colors, 'backgroundColor': self.surface, 'gradientColor': self.scale,
             'textStyle': {'fontFamily': self.font, 'color': self.body or self.text},
-            'title': {'top': self.head},
+            'title': {'top': self.head, **edge},
             'grid': {'left': self.left, 'right': self.right, 'top': bands['top'], 'bottom': bands['bottom']},
             'pie': {'top': bands['top'], 'bottom': bands['bottom']},
-            **({'legend': {'top': bands['legend']}} if self.above else {}),
+            **({'legend': {'top': bands['legend'], **edge}} if self.above else {}),
         }
 
 
@@ -253,10 +254,10 @@ _EDITORIAL = Look(
     scale=palette(['#e9eff5', '#1f4e79'], 7), font='Libre Franklin, sans-serif', body='#333333',
     head=20, title=41, subtitle=22, legend=22, above=True, foot=28, left=24, right=32, base=_BASE, overrides={
         'animationDuration': 700,
-        'title': {'left': 24, 'itemGap': 8,
+        'title': {'itemGap': 8,
                   'textStyle': {'fontFamily': "'Source Serif 4', serif", 'fontSize': 24, 'fontWeight': 600, 'color': '#121212'},
                   'subtextStyle': {'fontSize': 14, 'color': '#666666'}},
-        'legend': {'bottom': 'auto', 'left': 20, 'icon': 'rect', 'itemWidth': 14, 'itemHeight': 4,
+        'legend': {'bottom': 'auto', 'icon': 'rect', 'itemWidth': 14, 'itemHeight': 4,
                    'itemGap': 20, 'textStyle': {'fontSize': 13, 'color': '#333333'}},
         'tooltip': {'padding': [8, 12], 'shadowBlur': 0, 'borderWidth': 1, 'borderColor': '#cccccc',
                     'extraCssText': 'border-radius: 2px;'},
@@ -327,10 +328,10 @@ _PAPER = Look(
     head=24, title=34, legend=22, above=True, foot=28, left=28, right=28, base=_BASE, overrides={
         'animationDuration': 900,
         'animationEasing': 'quarticOut',
-        'title': {'left': 28, 'itemGap': 6,
+        'title': {'itemGap': 6,
                   'textStyle': {'fontSize': 18, 'fontWeight': 700, 'color': _PAPER_INK},
                   'subtextStyle': {'fontSize': 13, 'color': '#6f6c64'}},
-        'legend': {'bottom': 'auto', 'left': 22, 'icon': 'circle', 'itemWidth': 8,
+        'legend': {'bottom': 'auto', 'icon': 'circle', 'itemWidth': 8,
                    'itemHeight': 8, 'itemGap': 18, 'textStyle': {'fontSize': 12, 'color': '#55524b'}},
         'tooltip': {'backgroundColor': _PAPER_INK, 'padding': [10, 14], 'shadowBlur': 0,
                     'textStyle': {'color': _PAPER_BG, 'fontSize': 12}, 'extraCssText': 'border-radius: 10px;'},
@@ -366,8 +367,8 @@ _STUDIO = Look(
     colors=['#7b8cff', '#ff6b8b', '#ffc15e', '#3dd9d6', '#b48cff', '#8be28f', '#ff9a5c'],
     scale=palette(['#1c2142', '#7b8cff', '#e3e7ff'], 7), font='Bricolage Grotesque, sans-serif',
     head=24, title=42, subtitle=22, legend=24, above=True, foot=28, left=28, right=28, base=_BASE, tooltip='#ffffff', overrides={
-        'title': {'left': 28, 'itemGap': 8, 'textStyle': {'fontSize': 26, 'fontWeight': 700}},
-        'legend': {'bottom': 'auto', 'left': 22, 'itemGap': 20, 'itemWidth': 10, 'itemHeight': 10},
+        'title': {'itemGap': 8, 'textStyle': {'fontSize': 26, 'fontWeight': 700}},
+        'legend': {'bottom': 'auto', 'itemGap': 20, 'itemWidth': 10, 'itemHeight': 10},
         'tooltip': {'textStyle': {'color': _STUDIO_BG}, 'padding': [12, 16]},
         'categoryAxis': {'nameGap': 8},
         'valueAxis': {'nameGap': 8},

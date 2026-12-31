@@ -562,6 +562,7 @@ Decisions and measurements that the code doesn't show. Read before undoing somet
   - fill only some lines (`line.areaStyle` fills all);
   - round only some corners (bar radii stay 4 px).
 - **Position defaults:** a theme's `right` doesn't clear ECharts' default `left`. The toolbox once wrapped into the plot. A look that sets one side sets the other (`'auto'`), and a test checks this.
+- **One left edge:** ECharts pads a title and a legend by 5 px inside their `left`. Looks with the legend above made up for it in the legend alone, so the title sat 4–6 px further in. `_head` now starts both at the look's `left`, the plot's edge, without padding at the sides. A big letter still brings its own space, 1–2 px.
 - **Axis types:** `timeAxis`/`logAxis` copy the category and value axis styles; dates were 2.5:1 contrast on studio.
 - **Calendar:** ECharts draws a calendar's days white with a `#ccc` frame, and its year in sans-serif whatever `textStyle` says; on dark looks the frame showed as white dots between heatmap cells. `_furniture` gives it the look's surface, rules, greys and font.
 - **Marked areas:** ECharts fills a `markArea` with its series' colour, which in ink and academic was a solid grey block behind the line. `_furniture` gives it a 14 % tint of the look's muted grey.

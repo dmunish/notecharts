@@ -439,6 +439,15 @@ def test_a_legend_above_the_plot_sits_under_the_title_and_the_plot_under_what_sh
     assert _fit_bands(keyed, look)['grid'] == {'top': full['top'] - look.legend}
 
 
+def test_a_title_and_the_legend_under_it_start_at_the_plots_edge():
+    # ECharts pads both by 5 px; only the legend made up for it, so the title sat 4 to 6 px further in.
+    from notecharts.themes import LOOKS
+    for look in (look for look in LOOKS.values() if look.above):
+        theme = look.theme()
+        for part in (theme['title'], theme['legend']):
+            assert part['left'] == theme['grid']['left'] and part['padding'] == [5, 0]
+
+
 def test_academic_axis_names_take_room_only_when_given():
     theme = THEMES['academic']
     assert theme['grid']['outerBoundsContain'] == 'all' and theme['grid']['bottom'] < THEMES['light']['grid']['bottom']
