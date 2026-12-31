@@ -76,7 +76,7 @@ export const works: Record<string, () => Work> = {
     const blue = tone("--art-blue"), white = tone("--art-white"), night = tone("--art-night"), teal = tone("--art-teal");
     return {
       pieces: shell((ring, n) => (ring === 6 && n === 6 ? teal : white), 8, growth),
-      height: stair(0.42, 0.3), press: 2.2, reach: 1.7, bevel: 0.035, ground: blue, shade: blend(blue, night, 0.3),
+      height: stair(0.42, 0.3), press: 2.2, reach: 1.7, bevel: 0.035, ground: blue, mark: teal, shade: blend(blue, night, 0.3),
       view: { yaw: 0.5, pitch: 0.72 }, light: { yaw: 2.2, pitch: 0.85 }, extent: 13, notch: TURN / STEPS,
       frame: (w, h) => (w >= 900 ? { x: 0.8, y: 0.55, unit: Math.min(h / 15.5, w / 28) } : { x: 0.58, y: 0.5, unit: w / 18 }),
     };
@@ -90,7 +90,7 @@ export const works: Record<string, () => Work> = {
         const [x, y] = pieces[i].centre;
         return 1.3 + 1.1 * Math.sin(x * 0.33 + y * 0.5 - time * 0.4 - scrolled * 2) * Math.cos(y * 0.35 + time * 0.13);
       },
-      press: 1.8, reach: 2, bevel: 0.035, ground: night, shade: night,
+      press: 1.8, reach: 2, bevel: 0.035, ground: night, mark: teal, shade: night,
       view: { yaw: -0.6, pitch: 0.75 }, light: { yaw: 1.9, pitch: 0.85 }, extent: 17,
       frame: (w, h) => (w >= 900 ? { x: 0.62, y: 0.16, unit: w / 24 } : { x: 0.5, y: 0.5, unit: w / 12 }),
     };
@@ -99,7 +99,7 @@ export const works: Record<string, () => Work> = {
     const white = tone("--art-white"), night = tone("--art-night"), teal = tone("--art-teal");
     return {
       pieces: shell((ring, n) => (ring === 6 && n === 8 ? white : teal), 9, growth),
-      height: stair(0.3, 0.22), press: 2.2, reach: 1.7, bevel: 0.035, ground: night, shade: blend(teal, night, 0.85),
+      height: stair(0.3, 0.22), press: 2.2, reach: 1.7, bevel: 0.035, ground: night, mark: white, shade: blend(teal, night, 0.85),
       view: { yaw: 2.4, pitch: 0.45 }, light: { yaw: 3.6, pitch: 0.9 }, extent: 17, notch: TURN / STEPS,
       frame: (w, h) => (w >= 900 ? { x: 0.97, y: 0.86, unit: Math.min(h / 15, w / 27) } : { x: 0.85, y: 0.8, unit: w / 17 }),
     };
@@ -113,7 +113,7 @@ export const works: Record<string, () => Work> = {
         const [x, y] = pieces[i].centre;
         return 0.9 + 0.8 * Math.sin(x * 0.5 - y * 0.4 + time * 0.35 + scrolled * 2);
       },
-      press: 1.2, reach: 1.6, bevel: 0.035, ground: white, shade: blue,
+      press: 1.2, reach: 1.6, bevel: 0.035, ground: white, mark: teal, shade: blue,
       view: { yaw: 0.7, pitch: 0.6 }, light: { yaw: 2.6, pitch: 0.9 }, extent: 17,
       frame: (w, h) => ({ x: 0.5, y: 0.55, unit: Math.max(h / 13, w / 13) }),
     };
@@ -122,7 +122,7 @@ export const works: Record<string, () => Work> = {
     const blue = tone("--art-blue"), white = tone("--art-white"), night = tone("--art-night");
     return {
       pieces: shell((ring, n) => (ring === 4 && n === 6 ? white : blue), 6, growth),
-      height: stair(0.4, 0.34), press: 1.2, reach: 1, bevel: 0.03, ground: night, shade: night,
+      height: stair(0.4, 0.34), press: 1.2, reach: 1, bevel: 0.03, ground: night, mark: tone("--art-teal"), shade: night,
       view: { yaw: -0.4, pitch: 0.68 }, light: { yaw: 1.6, pitch: 0.85 }, extent: 8, notch: TURN / STEPS,
       frame: (w, h) => ({ x: 0.5, y: 0.56, unit: Math.min(h / 9.6, w / 12.5) }),
     };

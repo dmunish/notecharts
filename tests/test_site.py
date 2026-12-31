@@ -274,6 +274,12 @@ def test_the_landing_page_offers_every_template_and_look():
         assert (DOCS / 'examples' / f'{id}.py').read_text(encoding='utf-8').rstrip().split('\n\n')[-1].startswith(f'{name}('), id
 
 
+def test_zooming_the_stars_keeps_every_group():
+    # A zoom that filters can empty a group, and ECharts' large mode throws on an empty one: the chart went blank.
+    code = (DOCS / 'examples' / 'landing-stars.py').read_text(encoding='utf-8')
+    assert code.count('"type": "inside"') == code.count('"filterMode": "none"') == 2
+
+
 def test_the_landing_pages_sizes_are_the_ones_measured():
     import json
     measured = json.loads((DOCS / 'compare' / 'measured.json').read_text(encoding='utf-8'))['large']

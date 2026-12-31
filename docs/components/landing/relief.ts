@@ -12,6 +12,8 @@ export type Work = {
   /** How far the pointer sinks a piece, and how far around it. */
   press: number; reach: number; bevel: number;
   ground: Tone; shade: Tone;
+  /** The colour of the piece under the pointer. */
+  mark: Tone;
   /** Where the camera and the light stand: turned by yaw, tilted by pitch from straight above. */
   view: { yaw: number; pitch: number }; light: { yaw: number; pitch: number };
   /** Half the width of what the light covers. */
@@ -25,28 +27,29 @@ export type Work = {
 const VERTEX = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 at; layout(location=1) in vec3 normal; layout(location=2) in vec3 tone; layout(location=3) in float piece;
-uniform highp sampler2D state; uniform mat4 view, sun;
-out vec3 facing, colour; out vec4 lit;
+uniform highp sampler2D state; uniform mat4 view, sun; uniform vec3 mark;
+out vec3 facing, colour; out vec4 lit; out float marked;
 void main() {
-  vec2 s = texelFetch(state, ivec2(int(piece), 0), 0).xy;
+  vec3 s = texelFetch(state, ivec2(int(piece), 0), 0).xyz;
   mat2 turn = mat2(cos(s.y), sin(s.y), -sin(s.y), cos(s.y));
   // at.z is 1 at a piece's foot, else how far below its top the point is, as a negative number.
   vec3 p = vec3(turn * at.xy, at.z > 0.5 ? -0.5 : s.x + at.z);
-  facing = vec3(turn * normal.xy, normal.z); colour = tone;
+  facing = vec3(turn * normal.xy, normal.z); colour = mix(tone, mark, s.z); marked = s.z;
   lit = sun * vec4(p + facing * 0.03, 1.0);
   gl_Position = view * vec4(p, 1.0);
 }`;
 const FRAGMENT = `#version 300 es
 precision highp float;
-in vec3 facing, colour; in vec4 lit;
+in vec3 facing, colour; in vec4 lit; in float marked;
 uniform highp sampler2DShadow depths; uniform vec3 towards, shade; uniform float texel;
 out vec4 o;
 void main() {
   vec3 at = lit.xyz * 0.5 + 0.5;
   float open = 0.0;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) open += texture(depths, vec3(at.xy + vec2(x, y) * texel, at.z - 0.0008));
+  open = mix(open / 9.0, 1.0, marked);  // no shadow falls on the piece under the pointer
   vec3 n = normalize(facing);
-  float light = clamp(dot(n, towards) / towards.z, 0.0, 1.0) * open / 9.0;
+  float light = clamp(dot(n, towards) / towards.z, 0.0, 1.0) * open;
   o = vec4(mix(mix(colour, shade, 0.86), colour, light * 0.78 + 0.22 * n.z * n.z), 1.0);
 }`;
 const NOTHING = `#version 300 es
@@ -101,7 +104,7 @@ function program(gl: WebGL2RenderingContext, fragment: string) {
 const SHADOW = 2048;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-/** Draws a work while it is in view. Pieces sink under the pointer, and a click turns the ring it lands on. */
+/** Draws a work while it is in view. Pieces sink under the pointer, the one it is on changes colour, and a click turns the ring it lands on. */
 export function relief(canvas: HTMLCanvasElement, work: Work) {
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "low-power" });
   if (!gl) return;  // the section keeps its colour and its words
@@ -118,8 +121,8 @@ export function relief(canvas: HTMLCanvasElement, work: Work) {
   });
   gl.enable(gl.DEPTH_TEST);
 
-  // Unit 0 holds every piece's height and angle, unit 1 the light's view of the depths.
-  const state = new Float32Array(wide * 2), shadows = gl.createTexture(), buffer = gl.createFramebuffer();
+  // Unit 0 holds every piece's height, angle and how far it has taken the pointer's colour, unit 1 the light's view of the depths.
+  const state = new Float32Array(wide * 4), shadows = gl.createTexture(), buffer = gl.createFramebuffer();
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, shadows);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW);
@@ -144,6 +147,7 @@ export function relief(canvas: HTMLCanvasElement, work: Work) {
   gl.uniform1f(gl.getUniformLocation(paint, "texel"), 0.75 / SHADOW);
   gl.uniform3f(gl.getUniformLocation(paint, "towards"), -Math.sin(yaw) * Math.sin(pitch), -Math.cos(yaw) * Math.sin(pitch), Math.cos(pitch));
   gl.uniform3f(gl.getUniformLocation(paint, "shade"), ...work.shade);
+  gl.uniform3f(gl.getUniformLocation(paint, "mark"), ...work.mark);
   const view = gl.getUniformLocation(paint, "view");
 
   let width = 0, height = 0, frame = { x: 0.5, y: 0.5, unit: 1 };
@@ -156,9 +160,9 @@ export function relief(canvas: HTMLCanvasElement, work: Work) {
     frame = work.frame(width, height);
   };
 
-  const heights = pieces.map((_, i) => work.height(i, 0, 0)), speeds = pieces.map(() => 0);
+  const heights = pieces.map((_, i) => work.height(i, 0, 0)), speeds = pieces.map(() => 0), glows = pieces.map(() => 0);
   const rings = Array.from({ length: Math.max(...pieces.map((p) => p.ring)) + 1 }, () => ({ angle: 0, speed: 0, goal: 0 }));
-  const pointer = { x: 0, y: 0, here: false, down: false };
+  const pointer = { x: 0, y: 0, here: false, down: false, free: false };
   const c = Math.cos(work.view.yaw), s = Math.sin(work.view.yaw), low = Math.cos(work.view.pitch), high = Math.sin(work.view.pitch);
   /** How far the top of a piece is from the pointer on the screen, squared, in units. */
   const away = (i: number) => {
@@ -166,6 +170,34 @@ export function relief(canvas: HTMLCanvasElement, work: Work) {
     const tx = x * ca - y * sa, ty = x * sa + y * ca;
     const right = c * tx - s * ty, up = (s * tx + c * ty) * low + heights[i] * high;
     return ((pointer.x - frame.x * width) / frame.unit - right) ** 2 + ((frame.y * height - pointer.y) / frame.unit - up) ** 2;
+  };
+
+  const outlines = pieces.map(({ sides: [upper, lower], centre: [x, y] }) => {
+    const line = [...upper, ...[...lower].reverse()];
+    return { line, wide: Math.max(...line.map((p) => Math.hypot(p[0] - x, p[1] - y))) };
+  });
+  const within = (line: Point[], x: number, y: number) => {
+    let inside = false;
+    for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
+      const [ax, ay] = line[i], [bx, by] = line[j];
+      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+    }
+    return inside;
+  };
+  /** The piece seen under the pointer, its walls too: the first one met going down along the line of sight. */
+  const under = () => {
+    if (!pointer.here || !pointer.free) return -1;
+    const right = (pointer.x - frame.x * width) / frame.unit, up = (frame.y * height - pointer.y) / frame.unit;
+    for (let z = Math.max(...heights); z > 0; z -= 0.06) {
+      const along = (up - z * high) / low, px = c * right + s * along, py = c * along - s * right;
+      for (let i = 0; i < pieces.length; i++) {
+        if (heights[i] < z) continue;
+        const { centre: [x, y], ring } = pieces[i], { angle } = rings[ring], ca = Math.cos(angle), sa = Math.sin(angle);
+        const qx = px * ca + py * sa, qy = py * ca - px * sa;
+        if (Math.hypot(qx - x, qy - y) < outlines[i].wide && within(outlines[i].line, qx, qy)) return i;
+      }
+    }
+    return -1;
   };
 
   let time = 0, turned = 0, turns = 0;
@@ -181,15 +213,16 @@ export function relief(canvas: HTMLCanvasElement, work: Work) {
       ring.angle += ring.speed * dt;
     }
     const pressed = pieces.map((_, i) => (pointer.here ? work.press * (pointer.down ? 1.5 : 1) * Math.exp(-away(i) / work.reach ** 2) : 0));
+    const marked = under(), step = dt ? 1 - Math.exp(-dt * 16) : 1;
     pieces.forEach(({ ring }, i) => {
       speeds[i] += ((Math.max(0.04, work.height(i, time, scrolled) - pressed[i]) - heights[i]) * 130 - speeds[i] * 13) * dt;
       heights[i] += speeds[i] * dt;
-      state[i * 2] = Math.max(0.02, heights[i]);
-      state[i * 2 + 1] = rings[ring].angle;
+      glows[i] += (Number(i === marked) - glows[i]) * step;
+      state.set([Math.max(0.02, heights[i]), rings[ring].angle, glows[i]], i * 4);
     });
   }
   function draw() {
-    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RG32F, wide, 1, 0, gl!.RG, gl!.FLOAT, state);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA32F, wide, 1, 0, gl!.RGBA, gl!.FLOAT, state);
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, buffer);
     gl!.viewport(0, 0, SHADOW, SHADOW);
     gl!.clear(gl!.DEPTH_BUFFER_BIT);
@@ -230,16 +263,18 @@ export function relief(canvas: HTMLCanvasElement, work: Work) {
     pointer.x = e.clientX - box.left;
     pointer.y = e.clientY - box.top;
     pointer.here = true;
+    pointer.free = !(e.target as HTMLElement).closest("a, button");
+    if (still.matches) run();
   };
   area.addEventListener("pointermove", place, { passive: true });
-  area.addEventListener("pointerleave", () => { pointer.here = pointer.down = false; });
+  area.addEventListener("pointerleave", () => { pointer.here = pointer.down = false; if (still.matches) run(); });
   area.addEventListener("pointerdown", (e) => {
     if ((e.target as HTMLElement).closest("a, button")) return;
     place(e);
     pointer.down = true;
     if (!work.notch) return;
-    const off = pieces.map((_, i) => away(i));
-    rings[pieces[off.indexOf(Math.min(...off))].ring].goal += work.notch;
+    const off = pieces.map((_, i) => away(i)), hit = under();
+    rings[pieces[hit < 0 ? off.indexOf(Math.min(...off)) : hit].ring].goal += work.notch;
     turned = time;
   });
   for (const end of ["pointerup", "pointercancel"] as const) area.addEventListener(end, (e) => {

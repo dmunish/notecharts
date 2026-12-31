@@ -60,10 +60,9 @@ addEventListener("pointerover", (e) => { if (under(e) !== zoomed) zoomed = null;
 addEventListener("wheel", (e) => { if (under(e) && under(e) !== zoomed) e.stopPropagation(); }, { capture: true, passive: true });
 
 for (const button of all("[data-copy]")) {
-  const label = button.querySelector("span")!;
   button.addEventListener("click", async () => {
     await navigator.clipboard.writeText(button.dataset.copy!);
-    label.textContent = "Copied";
-    setTimeout(() => { label.textContent = "Copy"; }, 1500);
+    button.dataset.copied = "";  // landing.css shows the tick
+    setTimeout(() => { delete button.dataset.copied; }, 1500);
   });
 }

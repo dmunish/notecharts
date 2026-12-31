@@ -45,7 +45,8 @@
 .nc-land .night .actions .press:hover { background: var(--art-blue); }
 .nc-land .words button code { white-space: nowrap; }
 .nc-land .side button code { text-align: left; }
-.nc-land button[data-copy] span { min-width: 3.75rem; font-weight: 700; text-align: left; }
+.nc-land button[data-copy] svg { flex: none; }
+.nc-land button[data-copied] .copy, .nc-land button:not([data-copied]) .copied { display: none; }
 
 /* ── Charts and their code ── */
 .nc-land .tabs { display: flex; gap: 0 2rem; overflow-x: auto; border-bottom: 1px solid var(--nc-line); scrollbar-width: none; }
@@ -119,6 +120,7 @@
   .nc-land .looks { padding-top: 0; }
   .nc-land .looks > div { display: flex; flex-direction: column; }
   .nc-land .names { flex: 1; }
+  .nc-land .looks nc-chart { min-height: clamp(22rem, 100svh - 26rem, 38rem); height: auto; }  /* as tall as the code and the names, when they are taller */
   .nc-land .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 5rem; }
   .nc-land .notes.six { margin-top: 0; row-gap: 3.5rem; }
   .nc-land .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -131,7 +133,7 @@
   .nc-land .formats dt { grid-column: 1 / 8; }
   .nc-land .formats dd { grid-column: 9 / -1; }
 }
-@media (min-width: 1400px) {
+@media (min-width: 1700px) {
   .nc-land .template > div { grid-column: 1 / 5; }
   .nc-land .template nc-chart { grid-column: 5 / -1; }
 }

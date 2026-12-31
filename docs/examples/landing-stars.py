@@ -17,4 +17,6 @@ scatter(stars.sort_values("band"), x="ci", y="absmag", group="band", theme="dark
                  "xAxis": {"name": "Blue to red (colour index)", "min": -0.5, "max": 2},
                  "yAxis": {"name": "Brightness (absolute magnitude)", "min": -10, "max": 15, "inverse": True},
                  "series": {"symbol": "rect", "symbolSize": 1.3, "itemStyle": {"opacity": 0.8}},
-                 "dataZoom": [{"type": "inside", "xAxisIndex": 0}, {"type": "inside", "yAxisIndex": 0}]})
+                 # "none" keeps the points out of view: ECharts can't draw a large group that a zoom has emptied
+                 "dataZoom": [{"type": "inside", "xAxisIndex": 0, "filterMode": "none"},
+                              {"type": "inside", "yAxisIndex": 0, "filterMode": "none"}]})
